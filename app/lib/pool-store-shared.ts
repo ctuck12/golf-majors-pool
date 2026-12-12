@@ -48,6 +48,8 @@ export type PublicPoolEntry = {
   rosters: Partial<Record<TournamentId, number[]>>;
   tieBreaks: Partial<Record<TournamentId, number>>;
   rosterSubmittedAt?: Partial<Record<TournamentId, string>>;
+  // Picks a commissioner changed after they locked: when, and who (shown to everyone in the league).
+  commishEdits?: Partial<Record<TournamentId, { at: string; by: string }>>;
   // The member's Venmo, shown to the league's commissioners only (for paying out winnings).
   venmo?: string | null;
   // Their mobile number (or one the commissioner filled in), commissioners only, for texting the pool.
@@ -176,10 +178,14 @@ export type MemberUpdates = {
   displayName?: string;
   email?: string;
   password?: string;
-  // The member's Venmo username (null or '' clears it). Set by the commissioner or the app admin.
+  // The member's Venmo username (null or '' clears it). A commissioner can only fill in a missing
+  // one (it's account-wide: other leagues pay it too); the app admin can change it (venmoAnyway).
   venmo?: string | null;
+  venmoAnyway?: boolean;
   rosters?: Partial<Record<TournamentId, unknown>>;
   tieBreaks?: Partial<Record<TournamentId, number | null>>;
+  // Events whose picks had locked: those roster changes are stamped "edited by the commissioner".
+  editedAfterLock?: TournamentId[];
 };
 
 export const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 30;

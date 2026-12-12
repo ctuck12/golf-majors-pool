@@ -8,8 +8,10 @@ import {
   TOURNAMENT_IDS,
   type TournamentId,
 } from '../../lib/pool-store';
-import { currentTournamentMeta, effectiveLockTime, picksSeason } from '../../lib/tournament-config';
-import { getLockTimeOverrides } from '../../lib/lock-time-store';
+import { picksSeason } from '../../lib/tournament-config';
+import { picksLocked } from '../../lib/picks-lock';
+import { rosterSalaryError } from '../../lib/roster-salary';
+import { sanitizeRoster } from '../../lib/pool-store-shared';
 import { pushPicksSubmitted } from '../../lib/push-triggers';
 import { eventName, eventStatus, type SeasonEventStatus } from '../../lib/season-events';
 
@@ -74,14 +76,13 @@ export async function POST(request: Request) {
     if (excluded && session.pool) {
       return NextResponse.json({ error: excludedPicksError(excluded, session.pool.name, tournamentId) }, { status: 403 });
     }
-    if (session.pool?.lineupLocks?.[tournamentId] === true) {
+    if (await picksLocked(session.pool, tournamentId)) {
       return NextResponse.json({ error: 'Picks are locked for this tournament.' }, { status: 403 });
     }
-    const lockOverrides = await getLockTimeOverrides().catch(() => ({} as Awaited<ReturnType<typeof getLockTimeOverrides>>));
-    const lockAtIso = effectiveLockTime(lockOverrides[tournamentId], currentTournamentMeta(tournamentId)?.lockAtUtc);
-    if (lockAtIso && Date.now() >= new Date(lockAtIso).getTime()) {
-      return NextResponse.json({ error: 'Picks are locked for this tournament.' }, { status: 403 });
-    }
+
+    // The pick sheet checks the cap and the field too; this catches a roster sent straight to the API.
+    const capError = await rosterSalaryError(tournamentId, sanitizeRoster(body.roster));
+    if (capError) return NextResponse.json({ error: capError }, { status: 400 });
 
     const roster = await saveRosterForUser(session.user.id, tournamentId, body.roster);
 

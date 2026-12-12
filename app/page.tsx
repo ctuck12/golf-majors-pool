@@ -183,6 +183,8 @@ export default function Page() {
     setAccountPreferencesView,
     accountPassword,
     setAccountPassword,
+    accountCurrentPassword,
+    setAccountCurrentPassword,
     showAccountPassword,
     setShowAccountPassword,
     showAuthPassword,
@@ -526,6 +528,7 @@ export default function Page() {
                   setAccountMessage('');
                   setAccountPreferencesView('root');
                   setAccountPassword('');
+                  setAccountCurrentPassword('');
                   setAccountDisplayName(sessionUser.displayName);
                 }}
                 style={{
@@ -634,12 +637,21 @@ export default function Page() {
                     {accountPreferencesView === 'password' ? (
                       <>
                         <div style={{ fontSize: 15, fontWeight: 900, color: '#0f1720' }}>Change password</div>
-                        <div style={{ position: 'relative', marginTop: 10 }}>
+                        <input
+                          type={showAccountPassword ? 'text' : 'password'}
+                          value={accountCurrentPassword}
+                          onChange={(event) => setAccountCurrentPassword(event.target.value)}
+                          placeholder="Current password"
+                          autoComplete="current-password"
+                          style={{ ...fieldStyle(), marginTop: 10 }}
+                        />
+                        <div style={{ position: 'relative', marginTop: 8 }}>
                           <input
                             type={showAccountPassword ? 'text' : 'password'}
                             value={accountPassword}
                             onChange={(event) => setAccountPassword(event.target.value)}
                             placeholder="New password (8+ characters)"
+                            autoComplete="new-password"
                             style={{ ...fieldStyle(), marginTop: 0, paddingRight: 40 }}
                           />
                           <button
@@ -649,6 +661,9 @@ export default function Page() {
                           >
                             {showAccountPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                           </button>
+                        </div>
+                        <div style={{ marginTop: 8, fontSize: 12, color: '#6b7b88', lineHeight: 1.4 }}>
+                          Saving signs you out on your other devices. Forgot your current one? Sign out and tap “Forgot password?” on the sign-in screen.
                         </div>
                       </>
                     ) : null}

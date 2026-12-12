@@ -527,7 +527,7 @@ Key points:
 - Not playing a tournament (e.g. The Open)? Commish → "Tournaments This Season" → Skipped, before its picks
   lock. See §7 "Which tournaments a league plays".
 - New join code: Leagues → "New code" opens a "Change league code" card with two tabs. "Random" starts on
-  the current code and "Shuffle" puts up a new 6-character one (tap again for another); "Custom" lets them type their own (4–12 letters and
+  the current code and "Shuffle" puts up a new 6-character one (tap again for another); "Custom" lets them type their own (6–12 letters and
   numbers, shown in capitals, with a count like "7/12"). Then "Save code". Nothing changes, and the old code keeps working,
   until "Save code". Saving the code they already have shows "That's your current code" (tap Shuffle,
   or type a different one). The card warns "Once you save, <old code> and invites already sent stop

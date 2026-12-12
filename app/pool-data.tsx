@@ -1037,6 +1037,8 @@ export type PoolEntry = {
   rosters: Partial<Record<TournamentId, number[]>>;
   tieBreaks: Partial<Record<TournamentId, number>>;
   rosterSubmittedAt?: Partial<Record<TournamentId, string>>;
+  // Picks a commissioner changed after they locked (shown to everyone).
+  commishEdits?: Partial<Record<TournamentId, { at: string; by: string }>>;
   // Shown to commissioners only, for paying winners.
   venmo?: string | null;
   // Commissioners only: mobile number, for texting the pool.

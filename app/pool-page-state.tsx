@@ -389,6 +389,7 @@ export function usePoolPage() {
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [accountPreferencesView, setAccountPreferencesView] = useState<'root' | 'preferences' | 'password' | 'displayName' | 'phone' | 'delete'>('root');
   const [accountPassword, setAccountPassword] = useState('');
+  const [accountCurrentPassword, setAccountCurrentPassword] = useState('');
   const [showAccountPassword, setShowAccountPassword] = useState(false);
   const [showAuthPassword, setShowAuthPassword] = useState(false);
   const [showMemberPassword, setShowMemberPassword] = useState(false);
@@ -1195,6 +1196,7 @@ export function usePoolPage() {
       setAccountMenuOpen(false);
       setAccountPreferencesView('root');
       setAccountPassword('');
+      setAccountCurrentPassword('');
       setAccountDisplayName('');
       setAccountMessage('');
       clearStoredSession();
@@ -1220,12 +1222,13 @@ export function usePoolPage() {
       const payload = await readJson<{ user: AuthUser }>('/api/account', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: accountPassword }),
+        body: JSON.stringify({ password: accountPassword, currentPassword: accountCurrentPassword }),
       });
 
       setSessionUser(payload.user);
       setAccountPassword('');
-      setAccountMessage('Password updated.');
+      setAccountCurrentPassword('');
+      setAccountMessage('Password updated. Other devices were signed out.');
     } catch (err) {
       setAccountMessage(err instanceof Error ? err.message : 'Unable to update password.');
     } finally {
@@ -3341,6 +3344,8 @@ export function usePoolPage() {
     setAccountPreferencesView,
     accountPassword,
     setAccountPassword,
+    accountCurrentPassword,
+    setAccountCurrentPassword,
     showAccountPassword,
     setShowAccountPassword,
     showAuthPassword,

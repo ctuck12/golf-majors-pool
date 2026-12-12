@@ -6,11 +6,16 @@ import { legacyRowKey, legacyYears } from '@/app/lib/legacy-archive';
 import { eventHasStarted } from '@/app/lib/tournament-config';
 import { isExcluded } from '@/app/lib/season-events';
 import { cookies } from 'next/headers';
-import { DEFAULT_POOL_ID, getSessionContext, SESSION_COOKIE_NAME, archiveSeasonsFor, readStandingsArchive, saveStandingsArchive, userDataBackend } from '@/app/lib/pool-store';
+import { DEFAULT_POOL_ID, getSessionContext, SESSION_COOKIE_NAME, archiveSeasonsFor, leagueEntriesFor, readStandingsArchive, saveStandingsArchive, userDataBackend } from '@/app/lib/pool-store';
+import { getDynamicPlayers } from '@/app/lib/dynamic-pool-store';
+import { PLAYER_POOL_WITH_PGA_IDS } from '@/app/lib/player-pool';
+import { canonicalNameKey } from '@/app/lib/name-match';
 
 // "Past Results": each league's final standings, one snapshot per (tournament, season), kept in
 // Postgres. Standings are computed on the client, so a member's app posts the final table when a
-// tournament is complete. The founder league's 2026 history was first saved in Redis (one shared
+// tournament is complete. The server checks what's posted against its own copy (every row is a
+// real member, each member's points match their picks' points on the final leaderboard, payouts
+// fit the pot), so nobody can post made-up results. The founder league's 2026 history was first saved in Redis (one shared
 // set); it's read from there and copied into the database the first time it's opened.
 
 const TOURNAMENT_IDS = new Set(['players', 'masters', 'pga', 'us-open', 'open']);
@@ -73,7 +78,7 @@ export async function POST(req: NextRequest) {
   if (!TOURNAMENT_IDS.has(tid)) return Response.json({ error: 'unknown tournament' }, { status: 400 });
   if (isNaN(year) || year < 2000 || year > 2100) return Response.json({ error: 'bad year' }, { status: 400 });
   // Results can only be final for an event that has been played.
-  if (!eventHasStarted(tid, year)) return Response.json({ error: 'That tournament has not been played yet.' }, { status: 400 });
+  if (!eventHasStarted(tid, year)) return Response.json({ ok: true, skipped: 'not played yet' });
   // Nothing is saved for an event the league skipped or started after.
   if (isExcluded(league.seasonEvents, tid, year)) return Response.json({ ok: true, skipped: 'not played by this league' });
   // Require a real, non-trivial standings payload so a partial/empty client render can't clobber a
@@ -96,17 +101,68 @@ export async function POST(req: NextRequest) {
     })) : [],
   }));
 
-  const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
-  const payouts: ArchivePayouts | undefined = body.payouts
+  const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : undefined);
+  let payouts: ArchivePayouts | undefined = body.payouts
     ? { first: num(body.payouts.first), second: num(body.payouts.second), third: num(body.payouts.third) }
     : undefined;
 
+  // Check the rows against the server's own picks and the final leaderboard.
+  const checked = await checkStandings(league.id, tid, year, clean);
+  if (checked.skip) return Response.json({ ok: true, skipped: checked.skip });
+  if (checked.error) return Response.json({ error: checked.error }, { status: 400 });
+  const rows = checked.rows!;
+  // Payouts can't be more than the pot: entry fee x entries, or the amounts the commissioner typed in.
+  if (payouts) {
+    const manual = league.payouts?.[tid as keyof NonNullable<typeof league.payouts>];
+    const manualTotal = manual ? (manual.first ?? 0) + (manual.second ?? 0) + (manual.third ?? 0) : 0;
+    const fee = league.entryFees?.[tid as keyof NonNullable<typeof league.entryFees>] ?? 0;
+    const pot = Math.max(fee * checked.entrants!, manualTotal);
+    const total = (payouts.first ?? 0) + (payouts.second ?? 0) + (payouts.third ?? 0);
+    if (total > pot + 15) payouts = undefined;
+  }
+
   try {
     // A smaller (partly loaded) snapshot never replaces a larger one.
-    const saved = await saveStandingsArchive(league.id, tid, year, clean, payouts ?? null);
+    const saved = await saveStandingsArchive(league.id, tid, year, rows, payouts ?? null);
     if (!saved) return Response.json({ ok: true, skipped: 'existing archive is larger' });
   } catch {
     return Response.json({ error: 'store failed' }, { status: 500 });
   }
-  return Response.json({ ok: true, count: clean.length });
+  return Response.json({ ok: true, count: rows.length });
+}
+
+// The posted table, checked: only the event's final results, only real members (their names as the
+// server has them), and each member's points equal to their picks' points on the final leaderboard.
+// The founder league's history includes entries from before accounts existed, so it's only
+// checked for the event being final.
+async function checkStandings(leagueId: string, tid: string, year: number, rows: ArchiveRow[]): Promise<{ rows?: ArchiveRow[]; entrants?: number; error?: string; skip?: string }> {
+  const { GET } = await import('../leaderboard/route');
+  const res = await GET(new NextRequest(`http://internal/api/leaderboard?tournamentId=${tid}`));
+  const feed = (await res.json().catch(() => ({}))) as { season?: number; tournamentComplete?: boolean; players?: { canonicalName?: string; scoreBreakdown?: { totalPoints?: number } }[] };
+  if (feed.season !== year || !feed.tournamentComplete) return { skip: 'results are not final yet' };
+  const entries = await leagueEntriesFor(leagueId, tid, year);
+  const entrants = entries.filter((e) => (e.golfer_ids?.length ?? 0) > 0).length;
+  if (leagueId === DEFAULT_POOL_ID) return { rows, entrants };
+
+  const dynamic = await getDynamicPlayers().catch(() => []);
+  const idByName = new Map([...PLAYER_POOL_WITH_PGA_IDS, ...dynamic].map((p) => [canonicalNameKey(p.name), p.id]));
+  const pointsByGolfer = new Map<number, number>();
+  for (const row of feed.players ?? []) {
+    const id = idByName.get(canonicalNameKey(row.canonicalName ?? ''));
+    if (id != null) pointsByGolfer.set(id, row.scoreBreakdown?.totalPoints ?? 0);
+  }
+  const byId = new Map(entries.map((e) => [e.user_id, e]));
+  const out: ArchiveRow[] = [];
+  for (const row of rows) {
+    const entry = row.id ? byId.get(row.id) : undefined;
+    if (!entry) continue; // not a member of this league
+    const expected = Math.round((entry.golfer_ids ?? []).reduce((sum, id) => sum + (pointsByGolfer.get(id) ?? 0), 0) * 10) / 10;
+    if (Math.abs(expected - row.points) > 0.15) {
+      console.warn('standings-archive: points mismatch', { leagueId, tid, year, userId: entry.user_id, posted: row.points, expected });
+      return { error: 'Those results don’t match the final scores.' };
+    }
+    out.push({ ...row, name: entry.display_name });
+  }
+  if (out.length === 0) return { error: 'empty standings' };
+  return { rows: out, entrants };
 }

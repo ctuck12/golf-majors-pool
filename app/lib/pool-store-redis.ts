@@ -450,7 +450,9 @@ export async function updateUserAccount(
   userId: string,
   updates: {
     password?: string;
+    currentPassword?: string;
     displayName?: string;
+    keepSessionToken?: string;
   },
 ) {
   const database = await readDatabase();
@@ -473,6 +475,11 @@ export async function updateUserAccount(
   if (typeof updates.password === 'string' && updates.password.length > 0) {
     if (updates.password.length < 8) {
       throw new Error('Password must be at least 8 characters.');
+    }
+    const expected = Buffer.from(user.passwordHash, 'hex');
+    const given = Buffer.from(hashPassword(updates.currentPassword ?? '', user.passwordSalt), 'hex');
+    if (expected.length !== given.length || !timingSafeEqual(expected, given)) {
+      throw new Error('Your current password is incorrect.');
     }
 
     const passwordSalt = randomBytes(16).toString('hex');
