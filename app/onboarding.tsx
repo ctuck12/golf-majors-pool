@@ -403,17 +403,13 @@ export function VenmoSetupStep<T>({
         {isCommissioner ? (
           <>Members pay their entry fees to your <VenmoMark tone="blue" /> in one tap when they submit picks, and you pay winners from the app in a few taps.</>
         ) : (
-          <>This is how you get paid if you win: your commissioner sends your winnings to your <VenmoMark tone="blue" /> right from the app.
-          It also lets you pay your entry fee in one tap when you submit your picks.</>
+          required
+            ? <>{leagueName ?? 'Your league'} uses <VenmoMark tone="blue" />: pay your entry fee in one tap, and get your winnings straight from your commissioner.</>
+            : <>Pay entry fees in one tap, and get your winnings straight from your commissioner.</>
         )}
       </div>
-      {required ? (
-        <div style={{ fontSize: 14, color: '#3d4b58', lineHeight: 1.5 }}>
-          {leagueName ?? 'Your league'} uses <VenmoMark tone="blue" />{' '}for entry fees and winnings.
-        </div>
-      ) : null}
       <div style={{ background: '#f1f7ff', border: '1px solid #cfe3fb', borderRadius: 14, padding: '12px 14px', fontSize: 14, color: '#1d3a5c', lineHeight: 1.5, display: 'grid', gap: 10 }}>
-        <div><b>Don&apos;t know it?</b> Tap below to open <VenmoMark tone="blue" />, then tap <b>Me</b> (your photo, bottom right). Your username is the <b>@name</b> under your name. Come back here and type it in.</div>
+        <div><b>Don&apos;t know it?</b> It&apos;s the <b>@name</b> under your name on the <b>Me</b> tab (your photo, bottom right) in <VenmoMark tone="blue" />.</div>
         <button type="button" onClick={openVenmoApp} style={{ border: `1.5px solid ${venmoBlue}`, borderRadius: 12, padding: '10px 14px', background: '#fff', color: venmoBlue, fontSize: 14.5, fontWeight: 800, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
           <span>Open my <VenmoMark tone="blue" /> to find it</span>
         </button>

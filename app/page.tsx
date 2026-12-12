@@ -362,9 +362,9 @@ export default function Page() {
   return (
     <FounderLeagueContext.Provider value={isFounderPool}>
     <TipsProvider
-      // No welcome or tips until the email is confirmed (so nothing covers the code screen) and the
-      // notification question is answered.
-      userId={sessionUser && !needsEmailCode && !pushAskPending ? sessionUser.id : null}
+      // No welcome or tips until the sign-up steps are done (email code, mobile number, Venmo in a
+      // Venmo league), so nothing covers them, and the notification question is answered.
+      userId={sessionUser && !needsEmailCode && !needsPhone && !needsVenmo && !showVenmoSetup && !pushAskPending ? sessionUser.id : null}
       serverTips={sessionUser?.tips}
       onWatchVideo={() => {
         handleMainTabChange('Details');
@@ -844,7 +844,7 @@ export default function Page() {
                 </div>
                 {authMode === 'register' ? (
                   <label style={{ display: 'grid', gap: 6 }}>
-                  <span style={{ fontSize: 12, fontWeight: 800, color: '#5b6b79' }}>League code (from your commissioner&apos;s invite; no code? leave it blank and join later)</span>
+                  <span style={{ fontSize: 12, fontWeight: 800, color: '#5b6b79' }}>League code (optional, from your commissioner&apos;s invite)</span>
                   <input
                     value={registerForm.joinCode}
                     onChange={(event) => setRegisterForm({ ...registerForm, joinCode: event.target.value.toUpperCase() })}

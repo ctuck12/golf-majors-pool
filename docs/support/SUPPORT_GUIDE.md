@@ -299,6 +299,9 @@ Golf Majors Pool for every league at once, not by commissioners.
   typed how members pay and tapped Save. The popup shows a yellow reminder until then.
 - With Venmo on, "Submit & Pay" opens Venmo with the fee filled in. The commissioner confirms it came
   through in the "Entry Fee Tracker".
+- **Sign-up Venmo step:** only members of a league that uses Venmo are asked for their Venmo after
+  confirming their email ("Add your Venmo", with "Open my Venmo to find it"). Members of other leagues,
+  or of no league yet, aren't asked; they're asked later if they join a Venmo league.
 - No Venmo? Tap "I don't use Venmo" — they won't be asked again, and can tap "I paid" once
   they've paid the commissioner another way (it asks "How did you pay?"). "Undo" takes it back.
 - **Entry fee card** (My Entry, under the picks and Edit Picks, centered): one compact row, e.g.
@@ -401,7 +404,8 @@ Golf Majors Pool for every league at once, not by commissioners.
 - The Standings card for each tournament shows that major's trophy (from the Golf Majors Pool logo; the
   Masters' is the silver clubhouse, The Players' is the gold golfer) in every league except the founder
   league, which shows the original tournament emblems.
-- The first time someone opens the app (after confirming their email) they see a "Welcome to GMP!" popup
+- The first time someone opens the app (after confirming their email, and in a Venmo league after the
+  Venmo step) they see a "Welcome to GMP!" popup
   offering the video and the tips.
 - **Tips** are small pop-ups pointing at a feature the first time it's on screen, one at a time ("Got
   it" or "Turn off tips"; tapping the button the tip points at also counts as "Got it", so it won't
