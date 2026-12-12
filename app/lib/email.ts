@@ -171,8 +171,8 @@ export async function sendRenewalReminderEmail(input: {
     `Hi ${first},`,
     `${input.leagueName} needs its ${input.season} season pass. Until you renew it, your members can't make picks or join the league.`,
     input.nextEventName && input.nextLockText
-      ? `${input.nextEventName} picks lock ${input.nextLockText}. Renewing takes a minute in the app: open the Admin tab and tap Renew.`
-      : 'Renewing takes a minute in the app: open the Admin tab and tap Renew.',
+      ? `${input.nextEventName} picks lock ${input.nextLockText}. Renewing takes a minute in the app: open the Commish tab and tap Renew.`
+      : 'Renewing takes a minute in the app: open the Commish tab and tap Renew.',
     'One season pass covers every major left this season. Nothing renews automatically.',
   ];
   const link = appBaseUrl();

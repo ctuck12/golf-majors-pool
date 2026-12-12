@@ -6,7 +6,7 @@ import { formatMoney } from './lib/venmo';
 import { eventName, playedTournaments } from './lib/season-events';
 import { TOURNAMENTS, type PoolInfo } from './pool-data';
 
-// The top of a commissioner's Admin tab: everything a league needs before the season, in order,
+// The top of a commissioner's Commish tab ("Admin" in the founder league): everything a league needs before the season, in order,
 // one row and one button each. Replaces the separate banners (renewal, Venmo, season pool) so a
 // brand-new commissioner has one obvious place to start. Once the required steps are done it
 // shrinks to a single "all set" line.
@@ -48,6 +48,7 @@ export function AdminSetupCard({
   onTournaments: () => void;
 }) {
   const [noBusy, setNoBusy] = useState(false);
+  const [noError, setNoError] = useState('');
   const [expanded, setExpanded] = useState(false);
   const season = pool.poolSeason ?? new Date().getFullYear();
   const seasonPool = pool.seasonPools?.[season];
@@ -93,19 +94,29 @@ export function AdminSetupCard({
     action: seasonPool === undefined ? 'Yes' : 'Change',
     onClick: onSeasonPool,
     secondary: seasonPool === undefined
-      ? { label: 'No', busy: noBusy, onClick: () => { setNoBusy(true); void onNoSeasonPool().finally(() => setNoBusy(false)); } }
+      ? {
+        label: 'No',
+        busy: noBusy,
+        onClick: () => {
+          setNoBusy(true);
+          setNoError('');
+          void onNoSeasonPool()
+            .catch((err: unknown) => setNoError(err instanceof Error ? err.message : 'That didn’t save. Try again.'))
+            .finally(() => setNoBusy(false));
+        },
+      }
       : undefined,
   });
   steps.push({
     key: 'fees',
     title: 'Entry fees & how members pay',
     detail: !fees.length
-      ? 'No entry fees: a free league. Set fees any time.'
+      ? 'Free league: no entry fees. Tap Set fees to charge one.'
       : hasPayment
       ? `${formatMoney(Math.min(...fees))}${Math.max(...fees) !== Math.min(...fees) ? `–${formatMoney(Math.max(...fees))}` : ''} per tournament · ${venmoOn && pool.venmo ? 'paid on Venmo' : 'your payment note'}`
       : venmoOn ? 'Add your Venmo (or turn Venmo off and say how members pay you).' : 'Type how members pay you (cash, Zelle, etc.).',
     done: !fees.length || hasPayment,
-    action: !fees.length || hasPayment ? 'Change' : 'Set up',
+    action: !fees.length ? 'Set fees' : hasPayment ? 'Change' : 'Set up',
     onClick: onEntryFees,
   });
   steps.push({
@@ -115,6 +126,17 @@ export function AdminSetupCard({
     done: !fees.length || !!pool.payoutPlan,
     action: !fees.length || pool.payoutPlan ? 'Change' : 'Set up',
     onClick: onPayouts,
+  });
+  // Always last: members can join any time, so it never counts toward "done".
+  const members = pool.memberCount ?? 0;
+  steps.push({
+    key: 'invite',
+    title: 'Invite your members',
+    detail: members <= 1 ? 'Just you so far. Share your league code or invite link.' : `${members} in the league. Share the code to add more.`,
+    done: true,
+    info: true,
+    action: 'Invite',
+    onClick: onInvite,
   });
   const required = steps.filter((s) => !s.optional && !s.info);
   const doneCount = required.filter((s) => s.done).length;
@@ -162,6 +184,7 @@ export function AdminSetupCard({
                 {step.optional ? <span style={{ fontSize: 10.5, fontWeight: 800, color: '#5b6b79', background: '#eef3f7', borderRadius: 999, padding: '2px 7px' }}>OPTIONAL</span> : null}
               </div>
               <div style={{ fontSize: 12.5, color: step.urgent ? '#a61b1b' : '#5b6b79', lineHeight: 1.35, marginTop: 1 }}>{step.detail}</div>
+              {step.key === 'season' && noError ? <div role="alert" style={{ fontSize: 12.5, color: '#a61b1b', marginTop: 3 }}>{noError}</div> : null}
             </div>
             {step.secondary ? (
               <button type="button" disabled={step.secondary.busy} onClick={step.secondary.onClick} style={{ border: '1px solid #cfd8e3', borderRadius: 10, padding: '7px 12px', background: '#fff', color: '#0f1720', fontWeight: 800, fontSize: 13, cursor: 'pointer', flexShrink: 0, opacity: step.secondary.busy ? 0.6 : 1 }}>

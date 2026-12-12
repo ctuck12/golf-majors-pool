@@ -1,15 +1,16 @@
 'use client';
 
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useContext, useState, type CSSProperties, type ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { computePayouts, FOUNDER_PAYOUT_PLAN } from './lib/payout-plan';
 import { formatMoney } from './lib/venmo';
 import { VenmoMark } from './venmo-mark';
+import { FounderLeagueContext } from './tournament-wordmark';
 import { Modal, secondaryButton } from './venmo-ui';
 import type { TournamentId } from './lib/pool-store-shared';
 
 // The Commissioner Guide: how a season runs, in short sections a brand-new commissioner can follow.
-// Setup itself lives in the checklist at the top of Admin; this is the reference. The wording
+// Setup itself lives in the checklist at the top of the Commish tab ("Admin" in the founder league); this is the reference. The wording
 // follows the league's own settings (Venmo on or off, season pool on or off).
 
 const SUGGESTED_FEE = 30;
@@ -69,6 +70,8 @@ export function CommissionerGuide<P>({
   const toggle = (key: string) => setOpenSection((current) => (current === key ? null : key));
   const example = computePayouts(FOUNDER_PAYOUT_PLAN, 20 * SUGGESTED_FEE, SUGGESTED_FEE);
   const venmo = status.venmoEnabled;
+  // The founder league's tab is "Admin"; every other league's is "Commish".
+  const tab = useContext(FounderLeagueContext) ? 'Admin' : 'Commish';
 
   const bullets = (items: ReactNode[]) => (
     <ul style={{ margin: '0 0 10px', paddingLeft: 18 }}>
@@ -79,16 +82,16 @@ export function CommissionerGuide<P>({
   return (
     <Modal title="Commissioner Guide" onClose={onClose}>
       <div style={{ fontSize: 14, color: '#3d4b58', lineHeight: 1.5 }}>
-        How a season runs, start to finish. Setup is the checklist at the top of Admin; this is everything else.
+        How a season runs, start to finish. Setup is the checklist at the top of {tab}; this is everything else.
       </div>
 
       <div style={{ display: 'grid', gap: 10 }}>
         <Section title="1. Before the season" subtitle="Setup, and a proven starting point" open={openSection === 'before'} onToggle={() => toggle('before')}>
           {bullets([
-            <>Work through the <b>Get ready</b> checklist at the top of Admin: season pool, entry fees{venmo ? <> and your <VenmoMark tone="blue" /></> : ' and how members pay'}, payouts, then invite your members.</>,
+            <>Work through the <b>Get ready</b> checklist at the top of {tab}: season pool, entry fees{venmo ? <> and your <VenmoMark tone="blue" /></> : ' and how members pay'}, payouts, then invite your members.</>,
             <>Everything you set shows up for members on the <b>Details</b> tab, so the rules are always in one place.</>,
             <>Agree your house rules up front: pay before the first tee, and what happens with late picks.</>,
-            <>Not playing all five majors? <b>Tournaments This Season</b> in Admin lets you skip one (and bring it back) until its picks lock. A skipped major has no picks, fees or reminders and doesn&apos;t count toward the season standings. Started mid-season? Majors that teed off before your league began aren&apos;t part of your season.</>,
+            <>Not playing all five majors? <b>Tournaments This Season</b> in {tab} lets you skip one (and bring it back) until its picks lock. A skipped major has no picks, fees or reminders and doesn&apos;t count toward the season standings. Started mid-season? Majors that teed off before your league began aren&apos;t part of your season.</>,
           ])}
           <h3 style={h3}>Not sure what to pick? Use ours</h3>
           <p style={p}>In our own league it&apos;s {formatMoney(SUGGESTED_FEE)} a tournament, top 3 paid: 3rd doubles their money, 1st gets 70% of the rest, 2nd the remainder. With 20 entries that&apos;s 1st {formatMoney(example.first)}, 2nd {formatMoney(example.second)}, 3rd {formatMoney(example.third)}. To use it, open <button type="button" onClick={openPayouts} style={{ ...linkButton, fontSize: 14 }}>Payouts</button>, tap <b>Payout plan</b>, then <b>Use this plan</b>, then set your fee in <button type="button" onClick={openEntryFees} style={{ ...linkButton, fontSize: 14 }}>Entry Fees</button>.</p>
@@ -98,8 +101,8 @@ export function CommissionerGuide<P>({
         <Section title="2. Tournament week" subtitle="Picks open Monday, lock Thursday" open={openSection === 'week'} onToggle={() => toggle('week')}>
           {[
             ['Monday', <>Picks open for every league automatically once the field and salaries are set. Send the <b>Message Your Pool</b> text to your group.</>],
-            ['Mon – Wed', <>Members pick 6 golfers under the $50,000 cap{venmo ? <> and tap <b>Submit &amp; Pay</b>; <VenmoMark tone="blue" /> opens with the fee filled in</> : <> and pay you the way your payment note says</>}. See who&apos;s in and who&apos;s paid in the <b>Entry Fee Tracker</b>, and send reminders from there.</>],
-            ['Thursday', <>Picks lock at the first tee time. Late or wrong picks? <b>Member Management</b> → the member → <b>Manage or Submit Picks</b> (works after the lock too).</>],
+            ['Mon – Wed', <>Members pick 6 golfers under the $50,000 cap{venmo ? <> and tap <b>Submit &amp; Pay</b>; <VenmoMark tone="blue" /> opens with the fee filled in</> : <> and pay you the way your payment note says</>}. See who&apos;s in and who&apos;s paid in the <b>Entry Fee Tracker</b>; nudge late pickers with the <b>Last call</b> text in <b>Message Your Pool</b>.</>],
+            ['Thursday', <>Picks lock at the first tee time. Late or wrong picks? <b>Member Management</b> → the member → <b>Manage or submit picks</b> (works after the lock too).</>],
             ['Thu – Sun', <>Scoring, bonuses, withdrawals and round leaders update on their own.</>],
             ['Sunday night', <>Results go final and the tiebreaker settles itself. Pay your winners (next section).</>],
           ].map(([day, text]) => (
@@ -129,6 +132,7 @@ export function CommissionerGuide<P>({
         <Section title="4. How the money works" subtitle="You collect and pay; the app does the math" open={openSection === 'money'} onToggle={() => toggle('money')}>
           {bullets([
             <>The app never holds or moves money. It works out the pot and each place&apos;s amount, and shows them on the standings.</>,
+            <>With entry fees, your season pass cost comes back to you out of the pots (split evenly over your tournaments) before winners are paid.</>,
             <>The pot is the entry fee times the entries, so payouts grow as picks come in. Need a one-off? <b>Payouts</b> → set exact amounts for that tournament.</>,
             venmo
               ? <>Entry fees go to your <VenmoMark tone="blue" />. Rather not use it? Switch it off in <b>Entry Fees</b> and write how members pay you instead.</>

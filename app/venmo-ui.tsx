@@ -292,12 +292,15 @@ export function VenmoModal<T>({
   isCommissioner,
   onClose,
   onSession,
+  zIndex,
 }: {
   open: boolean;
   currentVenmo: string | null;
   isCommissioner: boolean;
   onClose: () => void;
   onSession: (payload: T) => void;
+  // Above another pop-up (opened from Entry Fees, which stays open underneath with its edits).
+  zIndex?: number;
 }) {
   const [value, setValue] = useState(currentVenmo ? formatVenmo(currentVenmo) : '');
   const [busy, setBusy] = useState(false);
@@ -325,7 +328,7 @@ export function VenmoModal<T>({
   };
 
   return (
-    <Modal title={<>Your <VenmoMark /></>} onClose={onClose}>
+    <Modal title={<>Your <VenmoMark /></>} onClose={onClose} zIndex={zIndex}>
       <div style={{ fontSize: 14, color: '#3d4b58', lineHeight: 1.5 }}>
         {isCommissioner
           ? <>Members pay their entry fee to this <VenmoMark tone="blue" /> when they submit their roster, and you get paid here if you win.</>

@@ -304,12 +304,15 @@ export function VenmoSetupStep<T>({
   required = false,
   leagueName,
   onSignOut,
+  isCommissioner = false,
 }: {
   onSession: (payload: T) => void;
   onDone: () => void;
   required?: boolean;
   leagueName?: string;
   onSignOut?: () => void;
+  // The league's commissioner: entry fees come to their Venmo, and they pay the winners.
+  isCommissioner?: boolean;
 }) {
   const [value, setValue] = useState('');
   const [busy, setBusy] = useState(false);
@@ -355,7 +358,9 @@ export function VenmoSetupStep<T>({
         </div>
         <div style={{ fontSize: 22, fontWeight: 900, color: '#0f1720' }}>No Venmo? No problem.</div>
         <div style={{ fontSize: 15, color: '#3d4b58', lineHeight: 1.55, maxWidth: 340 }}>
-          Pay your entry fee to your commissioner another way (cash, Zelle, Cash App…). After you submit your picks, tap <b>I paid</b>{' '}on your entry fee so they know. If you win, they&apos;ll pay you directly.
+          {isCommissioner
+            ? <>Members can&apos;t pay you on Venmo until you add it. Rather collect another way? Turn Venmo off in <b>Commish → Entry Fees</b> and say how members pay you.</>
+            : <>Pay your entry fee to your commissioner another way (cash, Zelle, Cash App…). After you submit your picks, tap <b>I paid</b>{' '}on your entry fee so they know. If you win, they&apos;ll pay you directly.</>}
         </div>
         <button type="button" disabled={busy} onClick={() => void noVenmo()} style={{ ...primary(busy, '#173b63'), width: '100%' }}>
           {busy ? 'Saving…' : 'Continue without Venmo'}
@@ -395,8 +400,12 @@ export function VenmoSetupStep<T>({
     <section style={card}>
       <div style={{ fontSize: 22, fontWeight: 900, color: '#0f1720', display: 'flex', alignItems: 'center', gap: 7 }}><span>Add your <VenmoMark tone="blue" /></span></div>
       <div style={{ fontSize: 15, color: '#3d4b58', lineHeight: 1.55 }}>
-        This is how you get paid if you win: your commissioner sends your winnings to your <VenmoMark tone="blue" /> right from the app.
-        It also lets you pay your entry fee in one tap when you submit your picks.
+        {isCommissioner ? (
+          <>Members pay their entry fees to your <VenmoMark tone="blue" /> in one tap when they submit picks, and you pay winners from the app in a few taps.</>
+        ) : (
+          <>This is how you get paid if you win: your commissioner sends your winnings to your <VenmoMark tone="blue" /> right from the app.
+          It also lets you pay your entry fee in one tap when you submit your picks.</>
+        )}
       </div>
       {required ? (
         <div style={{ fontSize: 14, color: '#3d4b58', lineHeight: 1.5 }}>

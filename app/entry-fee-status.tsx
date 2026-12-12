@@ -8,7 +8,7 @@ import { VenmoMark } from './venmo-mark';
 import { useTip } from './tips';
 
 // Under a member's submitted picks: their entry fee, as a small statement card. Paying through
-// Submit & Pay, or "I already paid" (which asks how they paid), marks it "pending" until the
+// Submit & Pay, or "I paid" (which asks how they paid), marks it "pending" until the
 // commissioner confirms it.
 export function EntryFeeStatus({
   fee,

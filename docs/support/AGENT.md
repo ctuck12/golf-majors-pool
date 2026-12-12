@@ -110,11 +110,13 @@ No ref line? Look up the address they wrote from instead:
   `resetCodeValidForMinutes` / `confirmationCodeValidForMinutes` (a reset or confirmation code we
   emailed is still live; null = none). `null` if it couldn't be read.
 - `supportActions`: what support already did for this account (action, outcome, thread, when),
-  newest first. Check it before acting so you don't repeat yourself or contradict an earlier reply.
+  newest first (the newest 10). Check it before acting so you don't repeat yourself or contradict an earlier reply.
 - `leagues`: each league's name, join code, their role, member count, plan, whether the season
   pass has expired, whether it collects with Venmo, which one they're viewing now, and for
-  each tournament this season their picks (none / submitted when), tie-break and entry fee status
-- `recentContacts`: when they tapped Contact us, in which league, on what app version
+  each tournament this season their picks (none / submitted when), tie-break and entry fee status,
+  and its `leagueStatus` (`played`, `skipped` by the commissioner, or `before_start` = the league
+  began after that tournament locked)
+- `recentContacts` (the newest 5): when they tapped Contact us, in which league, on what app version
   ("iPhone app 1.4 (12)" or "Website"), device and screen
 
 Use it to answer precisely (e.g. "your picks for the Masters are in", "your league's pass expired,

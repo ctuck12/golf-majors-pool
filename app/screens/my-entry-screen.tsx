@@ -98,7 +98,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
     ro.observe(el);
     return () => ro.disconnect();
   });
-  // The ⋮ button and its menu (placed in the Options column, or beside Edit Picks).
+  // The Options button (⋮, or "··· Options" beside Edit Picks) and its menu (placed in the Options column, or beside Edit Picks).
   const optionsMenu = (
     <>
                     {myEntriesMenuOpen ? (

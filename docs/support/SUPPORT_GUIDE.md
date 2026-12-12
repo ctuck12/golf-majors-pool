@@ -234,7 +234,7 @@ The agent can also send a new code to the account's own address (§16).
     <year> season — your league started with <first event>", and those events show "—" in Season
     Standings. This is fixed; it can't be added back by the commissioner.
   - **Skipped:** every tournament is "Playing" by default. The commissioner can switch one to
-    "Skipped" for the season (Admin → Tournaments This Season, also the "Tournaments this season"
+    "Skipped" for the season (Commish → Tournaments This Season, also the "Tournaments this season"
     row of the Get ready checklist), and back, any time **before its picks lock**. After the lock
     it's fixed. A skipped tournament's tab is dimmed and shows a "Skipped" card when tapped; the app
     opens on the next tournament the league plays instead.
@@ -317,7 +317,7 @@ Golf Majors Pool for every league at once, not by commissioners.
   - The tournament name above the picks (in its tab lettering) is larger in every league but the founder league.
 - The Details tab shows each tournament's entry fee, how the pot is paid, and how to pay ("How to pay:
   <the commissioner's note>" in non-Venmo leagues).
-- Entry fee labels a commissioner sees in the tracker: "Paid", "Sent on Venmo", "Says paid · <method>",
+- Entry fee labels a commissioner sees in the tracker: "Paid" (or "Paid · <method>"), "Sent on Venmo", "Says paid · <method>",
   "No Venmo · collect", "Not paid yet". Only the commissioner can confirm a payment; a member's "I
   paid" can't undo a confirmation.
 - Venmo username errors: "That doesn't look like a Venmo username. It's the @name on your Venmo profile,
@@ -339,6 +339,7 @@ Golf Majors Pool for every league at once, not by commissioners.
   2. **Your pass** — "League name", "League size" (each size shows its price and about how much that is
      per member), the green "You get it back" note, then **Pay and create league · $price**. A back
      arrow in the header returns to step 1. "Have a promo code?" and unused passes are on this step.
+  After the league is created the app opens straight to its **Commish** tab, on the "Get ready" checklist.
 - Prices by league size: up to 6 members $8.99 · 12 $24.99 · 25 $49.99 · 50 $79.99 · 100 $99.99.
   Upgrading to a bigger size costs only the difference.
 - **The commissioner gets the pass cost back** (leagues with entry fees): it comes out of the
@@ -437,7 +438,7 @@ Golf Majors Pool for every league at once, not by commissioners.
     3 weeks before The Players (or the league's first tournament), and the week of each major still
     to come. Nothing is sent in the fall.
   - *Set up your pool:* a league that is active for the season (renewed, or free founder league) but
-    whose "Get ready" checklist in Admin isn't done: season-long pool yes/no for this season, entry
+    whose "Get ready" checklist in Commish isn't done: season-long pool yes/no for this season, entry
     fees plus how members pay (Venmo on with their Venmo added, or Venmo off with a payment note), and a payout plan. A league with no entry
     fees counts as a free league: only the season-long pool question is needed. Sent about 4 weeks before
     The Players, again in the last 10 days before it, and once in the week before the next major for a
@@ -464,10 +465,13 @@ Point commissioners to the "Commissioner Guide" tile at the top of the Commish t
   the popup; on success it closes and shows "Member added." A person added without a mobile number is
   asked for one the first time they open the app.
 - The "Leagues" button on the "Viewing league" card at the top (there's no separate Invite & Leagues
-  tool any more) opens the Leagues panel: switch leagues, the league code with "Copy invite link" and
-  "New code" side by side, join or create a league, and "Delete League". "Copy invite link" copies four
-  lines: "Golf Majors Pool", the download link (golfmajorspool.com/download), "League Code: <code>" and
-  "League Name: <league>".
+  tool any more) opens the Leagues panel: switch leagues, the league code with the invite button and
+  "New code" side by side, join or create a league, and "Delete League". On a phone (and in the iPhone
+  app) the invite button is **"Share invite"** and opens the share sheet (Messages, WhatsApp, email…);
+  on a computer it's **"Copy invite link"** and copies the text. Either way it's four lines: "Golf Majors
+  Pool", the invite link (golfmajorspool.com/download?join=<code>), "League Code: <code>" and "League
+  Name: <league>". On the website the link opens straight to joining that league (after sign-in); on an
+  iPhone without the app it goes to the App Store, so the friend types the code from the message.
 - "Message Your Pool" — the tournament-week text ("Picks are open" / "Last call ⏰"), as a group text,
   or one by one (texts only: no app notification from here; that's Pool Announcement). Both messages start "⛳ Golf Majors
   Pool" and end with "New? Create an account & join league", then "League Code: <code>" and "League
@@ -501,16 +505,22 @@ Point commissioners to the "Commissioner Guide" tile at the top of the Commish t
 
 Key points:
 - Before the season: the "Get ready" checklist at the top of the Commish tab (season pass, entry fees,
-  payment method, payouts, invites). Suggested setup: $30 per tournament, top 3 paid (3rd doubles their
+  payment method, payouts, invites). Rows: "Renew for <season>" (only when expired), "Tournaments this
+  season" (Change), "Season-long pool?" (Yes / No; if "No" fails to save, a red message shows under it),
+  "Entry fees & how members pay" (a free league shows "Free league: no entry fees" with **Set fees**),
+  "Payouts", and "Invite your members" (how many are in the league, **Invite** opens the Leagues panel).
+  Once the required rows are done it shrinks to "You're all set for <season>" with Invite · Review.
+  Tapping "Add Venmo" inside Entry Fees opens the Venmo pop-up on top, so fees typed but not saved yet
+  are still there when it closes. Suggested setup: $30 per tournament, top 3 paid (3rd doubles their
   money, 1st 70% of the rest, 2nd the remainder). The Commissioner Guide only describes it; the
   "Use this plan" button is in the Payouts pop-up, under "Payout plan (every tournament)", and the fee is set in Entry Fees.
 - Tournament week: "Message Your Pool" on Monday; the Entry Fee Tracker shows who's in and paid;
-  late picks via Member Management. Reminder emails (to members without picks, or with picks but
-  unpaid) can go out once per kind every 6 hours ("A reminder went out in the last 6 hours. Try
-  again later.").
+  late picks via Member Management. Reminders: in the last two days before picks lock, Message Your
+  Pool switches to a "Last call" text for members who still haven't picked. (There are no reminder
+  emails a commissioner sends from the app.)
 - After it's final: "Pay Winners"; results save to Past Results (Reports → "Pool Standings History");
   season standings in Reports → "Season Standings"; winners in Reports → "Hall of Champions".
-- Not playing a tournament (e.g. The Open)? Admin → "Tournaments This Season" → Skipped, before its picks
+- Not playing a tournament (e.g. The Open)? Commish → "Tournaments This Season" → Skipped, before its picks
   lock. See §7 "Which tournaments a league plays".
 - New join code: Leagues → "New code" opens a "Change league code" card with two tabs. "Random" starts on
   the current code and "Shuffle" puts up a new 6-character one (tap again for another); "Custom" lets them type their own (4–12 letters and
@@ -560,7 +570,6 @@ Customers often paste the exact message. Find it here; the section in brackets h
 |---|---|
 | A code was just sent. Wait a minute before asking for another. | Codes go out once a minute. Wait, then "Resend code". [§5] |
 | A league with that name already exists. Please choose a different name. | League names are unique. [§12] |
-| A reminder went out in the last 6 hours. Try again later. | Commissioner reminders are limited. [§12] |
 | An account with that email already exists. | They already signed up: sign in, or "Forgot Password?". [§5] |
 | Confirm your email first. Enter the code we emailed you. | Verify the email before saving picks. [§5, §16] |
 | Creating new leagues opens soon. | League creation isn't open to everyone yet. [§12] |

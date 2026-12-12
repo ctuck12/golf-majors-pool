@@ -1093,6 +1093,7 @@ export default function Page() {
           <VenmoSetupStep<SessionPayload>
             required={needsVenmo}
             leagueName={pool?.name}
+            isCommissioner={pool?.role === 'commissioner'}
             onSignOut={() => void handleLogout()}
             onSession={applySession}
             onDone={() => { setShowVenmoSetup(false); settleViewAfterKeyboard(); }}
@@ -1116,7 +1117,7 @@ export default function Page() {
           mode={paywallMode}
           userId={sessionUser?.id ?? ''}
           onClose={() => setPaywallMode(null)}
-          onSession={(payload) => { applySession(payload); setPendingJoinCode(''); setMainTab('Standings'); }}
+          onSession={(payload) => { applySession(payload); setPendingJoinCode(''); setMainTab(paywallMode?.kind === 'create' ? 'Commissioner Hub' : 'Standings'); }}
         />
 
         {venmoModalOpen && sessionUser ? (
@@ -1126,6 +1127,7 @@ export default function Page() {
             isCommissioner={pool?.role === 'commissioner'}
             onClose={() => setVenmoModalOpen(false)}
             onSession={applySession}
+            zIndex={entryFeesOpen ? 1100 : undefined}
           />
         ) : null}
 
@@ -1139,7 +1141,7 @@ export default function Page() {
             paymentNote={pool.paymentNote ?? null}
             onClose={() => setEntryFeesOpen(false)}
             onPool={(next) => setPool((current) => (current ? { ...current, ...next } : next))}
-            onAddVenmo={() => { setEntryFeesOpen(false); setVenmoModalOpen(true); }}
+            onAddVenmo={() => setVenmoModalOpen(true)}
             venmoEnabled={pool.venmoEnabled !== false}
             passPayback={pool.passPayback ?? null}
             leagueName={pool.name}

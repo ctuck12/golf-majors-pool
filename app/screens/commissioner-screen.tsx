@@ -150,8 +150,9 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
       : 'minmax(220px, 1.1fr) minmax(260px, 1.25fr) minmax(180px, 0.8fr) 90px');
   const answerNoSeasonPool = async () => {
     const res = await fetch('/api/commissioner/season', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enabled: false, fee: null, plan: null }) });
-    const payload = (await res.json().catch(() => ({}))) as { pool?: NonNullable<typeof pool> };
-    if (res.ok && payload.pool) setPool((current) => (current ? { ...current, ...payload.pool } : payload.pool!));
+    const payload = (await res.json().catch(() => ({}))) as { pool?: NonNullable<typeof pool>; error?: string };
+    if (!res.ok || !payload.pool) throw new Error(payload.error ?? 'That didn’t save. Try again.');
+    setPool((current) => (current ? { ...current, ...payload.pool } : payload.pool!));
   };
   const isCommissioner = pool?.role === 'commissioner';
   // One tool tile (same look for every group).
