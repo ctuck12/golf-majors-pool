@@ -647,19 +647,20 @@ if (SUPPORT_TOKEN) {
       const [admin] = await sql`select id from users where email = ${ADMIN_EMAIL}`;
       const now = new Date();
       const passSeason = now.getUTCMonth() >= 8 ? now.getUTCFullYear() + 1 : now.getUTCFullYear();
-      await sql`update leagues set plan = 'small', member_limit = 12, paid_season = ${passSeason} where id = ${league.id}`;
+      await sql`update leagues set plan = 'twenty', member_limit = 20, paid_season = ${passSeason} where id = ${league.id}`;
       await sql`insert into league_purchases (id, user_id, product_id, store, league_id, action, season, redeemed_at)
-        values (${`smoke-payback-${unique}`}, ${admin.id}, 'gmp.season.12', 'app_store', ${league.id}, 'renew', ${passSeason}, now())`;
+        values (${`smoke-payback-${unique}`}, ${admin.id}, 'gmp.season.30', 'app_store', ${league.id}, 'renew', ${passSeason}, now())`;
       let r = await call('admin', '/api/auth/session');
       assert.equal(r.json.pool.id, league.id);
       const payback = r.json.pool.passPayback;
       assert.ok(payback, 'the commissioner sees the payback plan');
-      assert.equal(payback.paid, 24.99);
-      const sum = (shares) => Object.values(shares).reduce((a, b) => a + b, 0);
+      assert.equal(payback.paid, 44.99);
       // Only tournaments still to come this season are played by a brand-new league.
       const played = Object.keys(payback.shares);
-      assert.equal(sum(payback.shares), 25, JSON.stringify(payback));
-      // Skip one: the full $25 is split over one fewer tournament, and nothing comes from the skipped one.
+      // $44.99 rounds up to $45, split evenly with each share rounded up to whole dollars.
+      const evenShares = (n) => Array(n).fill(Math.ceil(45 / n));
+      assert.deepEqual(Object.values(payback.shares), evenShares(played.length), JSON.stringify(payback));
+      // Skip one: the $45 is split over one fewer tournament, and nothing comes from the skipped one.
       const skip = played.find((tid) => (r.json.pool.seasonEvents?.[passSeason]?.[tid] ?? null) === null);
       const res = await call('admin', '/api/commissioner/season-events', 'POST', { tournamentId: skip, season: passSeason, skipped: true });
       if (res.status === 200) {
@@ -667,9 +668,7 @@ if (SUPPORT_TOKEN) {
         const after = r.json.pool.passPayback;
         assert.equal(after.shares[skip], undefined, JSON.stringify(after));
         assert.equal(Object.keys(after.shares).length, played.length - 1);
-        assert.equal(sum(after.shares), 25, JSON.stringify(after));
-        const amounts = Object.values(after.shares);
-        assert.ok(Math.max(...amounts) - Math.min(...amounts) <= 1, 'even, to the dollar');
+        assert.deepEqual(Object.values(after.shares), evenShares(played.length - 1), JSON.stringify(after));
       }
       // Members never see it.
       await register('pip', 'Pip', 'Pitch', league.code);
@@ -688,12 +687,12 @@ if (SUPPORT_TOKEN) {
         const b = await leagueFor(`Pass B ${unique}`);
         await joinLeague('jo', b.code);
         await handTo(joId);
-        await sql`update leagues set plan = 'six', member_limit = 6, paid_season = null where id in ${sql([a.id, b.id])}`;
+        await sql`update leagues set plan = 'ten', member_limit = 10, paid_season = null where id in ${sql([a.id, b.id])}`;
 
         let r = await support('/actions/request-apply-pass', { email: email('jo') });
         assert.equal(r.json.outcome, 'no_unused_pass', JSON.stringify(r.json));
-        revenueCat.set(joId, { 'gmp.season.6': [{ id: `smoke-pur-${unique}`, store: 'app_store', purchase_date: new Date().toISOString() }] });
-        revenueCat.set(jar.bobId, { 'gmp.season.6': [{ id: `smoke-pur-bob-${unique}`, store: 'app_store', purchase_date: new Date().toISOString() }] });
+        revenueCat.set(joId, { 'gmp.season.10': [{ id: `smoke-pur-${unique}`, store: 'app_store', purchase_date: new Date().toISOString() }] });
+        revenueCat.set(jar.bobId, { 'gmp.season.10': [{ id: `smoke-pur-bob-${unique}`, store: 'app_store', purchase_date: new Date().toISOString() }] });
 
         r = await support('/actions/request-apply-pass', { email: email('bob') });
         assert.equal(r.json.outcome, 'not_commissioner', JSON.stringify(r.json));

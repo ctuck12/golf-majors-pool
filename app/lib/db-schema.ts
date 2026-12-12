@@ -473,6 +473,12 @@ begin
   end if;
 end $$;
 
+-- December 2026 sizes: 10, 20 and 30 members replaced 6, 12 and 25. Leagues on an old size move up
+-- to the next new one at no cost (the founder league has no limit and is untouched).
+update leagues set member_limit = 10, plan = 'ten' where member_limit = 6 and plan <> 'founder';
+update leagues set member_limit = 20, plan = 'twenty' where member_limit = 12 and plan <> 'founder';
+update leagues set member_limit = 30, plan = 'thirty' where member_limit = 25 and plan <> 'founder';
+
 alter table users enable row level security;
 alter table sessions enable row level security;
 alter table leagues enable row level security;

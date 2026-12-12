@@ -357,11 +357,15 @@ Golf Majors Pool for every league at once, not by commissioners.
      per member), the green "You get it back" note, then **Pay and create league · $price**. A back
      arrow in the header returns to step 1. "Have a promo code?" and unused passes are on this step.
   After the league is created the app opens straight to its **Commish** tab, on the "Get ready" checklist.
-- Prices by league size: up to 6 members $8.99 · 12 $24.99 · 25 $49.99 · 50 $79.99 · 100 $99.99.
-  Upgrading to a bigger size costs only the difference.
+- Prices by league size: up to 10 members $9.99 · 20 $24.99 · 30 $44.99 · 50 $79.99 · 100 $99.99.
+  Upgrading to a bigger size costs only the difference. (Until December 2026 the sizes were 6 $8.99,
+  12 $24.99 and 25 $49.99. Leagues on those were moved up to 10, 20 and 30 members for free, and an
+  old pass bought but not yet used gives the new size: 6 → 10, 12 → 20, 25 → 30.)
 - **The commissioner gets the pass cost back** (leagues with entry fees): it comes out of the
-  tournament pots evenly, before winners are paid, rounded up to whole dollars, split over only the
-  tournaments the league plays this season (skip The Players → split 4 ways, not 5). Every payout
+  tournament pots in equal shares, before winners are paid, split over only the tournaments the
+  league plays this season (skip The Players → split 4 ways, not 5). The price is rounded up to whole
+  dollars first, and each share is rounded up to whole dollars too: $44.99 → $45 → $9 from each of 5
+  tournaments, or $12 from each of 4 ($11.25 rounded up, $48 in all). Every payout
   amount already takes it out. If a pot is too small for its share, the rest comes out of the next
   tournament. A pass bought mid-season is split over the tournaments that haven't locked yet.
   Commissioners see the plan ("Your season pass is paid back to you", with each tournament's share)
