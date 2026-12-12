@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useTip } from '../tips';
 import { latestStartedSeason, picksSeason } from '@/app/lib/tournament-config';
-import { ArrowLeft, CircleUserRound, CheckCircle2, History, MoreVertical, Pencil, Search } from 'lucide-react';
+import { ArrowLeft, CircleUserRound, CheckCircle2, History, MoreHorizontal, MoreVertical, Pencil, Search } from 'lucide-react';
 import { SALARY_CAP, REQUIRED_GOLFERS, totalParFor, TOURNAMENTS, TOURNAMENT_PICKS_HEADER, PICKS_HEADER_LOGO_H, TOURNAMENT_ENTRIES_INTRO, TOURNAMENT_TAB_LOGOS, TOURNAMENT_EVENT_LOGOS, eventLogoStyle, pickSheetTrophyStyle, PickSheetArt, cardArtSrc, PICK_HISTORY_NAMES, pgaPhoto, playerPhotoSrc, photoOnError, MOBILE_TWO_LINE_NAMES, MOBILE_CUSTOM_SPLITS, rosterInSeason, fieldStyle, FOUNDER_POOL_ID } from '../pool-data';
 import { EntryFeeStatus } from '../entry-fee-status';
 import type { PoolPage } from '../pool-page-state';
@@ -121,7 +121,23 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                     <button
                       ref={historyTip}
                       onClick={() => setMyEntriesMenuOpen((current) => !current)}
-                      style={{
+                      aria-label="Entry options"
+                      style={optionsBesideEdit ? {
+                        // Beside Edit Picks: a labeled outline button the same height as Edit Picks.
+                        border: `1.5px solid ${entriesTournamentSolid}`,
+                        borderRadius: 16,
+                        padding: '9px 14px',
+                        background: '#fff',
+                        color: entriesTournamentSolid,
+                        fontSize: 14,
+                        fontWeight: 900,
+                        fontFamily: 'inherit',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 6,
+                        whiteSpace: 'nowrap',
+                        cursor: 'pointer',
+                      } : {
                         border: entriesTournamentId === 'open' ? `1px solid ${entriesTournamentSolid}` : '1px solid #d7e0e8',
                         borderRadius: 10,
                         width: isMobile ? 34 : 48,
@@ -131,14 +147,14 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                         cursor: 'pointer',
                       }}
                     >
-                      <MoreVertical size={isMobile ? 14 : 18} />
+                      {optionsBesideEdit ? <><MoreHorizontal size={15} strokeWidth={2.6} /> Options</> : <MoreVertical size={isMobile ? 14 : 18} />}
                     </button>
                     {myEntriesMenuOpen ? (
                       <div
                         onClick={(event) => event.stopPropagation()}
                         style={{
                           position: 'absolute',
-                          top: isMobile ? 34 : 48,
+                          top: optionsBesideEdit ? 'calc(100% + 6px)' : isMobile ? 34 : 48,
                           right: 0,
                           width: 240,
                           borderRadius: 16,
@@ -388,7 +404,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                             })}
                           </div>
                         </div>
-                        <div style={{ position: 'relative', width: '100%', display: 'flex', justifyContent: 'center' }}>
+                        <div style={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 10 }}>
                         <button
                           onClick={entriesLocked ? undefined : openMyEntriesEditor}
                           disabled={entriesLocked}
@@ -413,7 +429,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                           Edit Picks
                         </button>
                           {optionsBesideEdit ? (
-                            <div style={{ position: 'absolute', right: 0, top: 'calc(50% - 17px)', textAlign: 'right' }}>
+                            <div style={{ position: 'relative', textAlign: 'right' }}>
                               {optionsMenu}
                             </div>
                           ) : null}
