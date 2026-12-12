@@ -24,6 +24,7 @@ import { EntryFeesModal, ModalHeaderContext, PayWinnersModal, VenmoFallbackNotic
 import { formatVenmo } from '@/app/lib/venmo';
 import { AlertCircle, CircleUserRound, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Eye, EyeOff, KeyRound, Layers, LogIn, LogOut, Mail, Settings, Smartphone, Trash2, Trophy, UserPlus, UserRound, Wallet } from 'lucide-react';
 import { FounderLeagueContext, TournamentTabName } from './tournament-wordmark';
+import { useEscapeClosesPopups } from './escape-close';
 import { REGISTRATION_OPEN, SALARY_CAP, REQUIRED_GOLFERS, TOURNAMENTS, TOURNAMENT_TAB_LOGOS, TOURNAMENT_TAB_WORDMARKS, KNOCKOUT_TAB_LOGOS, TOURNAMENT_TAB_LOGO_HEIGHTS, TOURNAMENT_CARD_WIDTH, TOURNAMENT_CARD_HEIGHT, MAIN_TABS, REPORT_OPTIONS, REPORT_TOURNAMENT_SOLID, fieldStyle, type TournamentId, type ReportType, type PoolInfo, type SessionPayload } from './pool-data';
 import { usePoolPage } from './pool-page-state';
 import { usePopupScrollLock } from './popup-scroll-lock';
@@ -67,6 +68,7 @@ const WEEK_NAMES: Record<TournamentId, string> = {
 // The app's one page. Its state and logic live in usePoolPage() (app/pool-page-state.tsx).
 export default function Page() {
   const p = usePoolPage();
+  useEscapeClosesPopups();
   usePopupScrollLock();
   const {
     mainTab,
@@ -658,7 +660,7 @@ export default function Page() {
                               </span>
                               <span style={{ flex: 1, minWidth: 0 }}>
                                 <span style={{ display: 'block', fontSize: 14.5, fontWeight: 800, color: row.key === 'delete' ? '#b42318' : '#0f1720' }}>{row.title}</span>
-                                <span style={{ display: 'block', marginTop: 1, fontSize: 12, color: '#6b7b88', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.sub}</span>
+                                <span style={{ display: 'block', marginTop: 1, fontSize: 12, color: '#5f6f7c', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.sub}</span>
                               </span>
                               <ChevronRight size={16} style={{ flexShrink: 0, color: '#a3b1bf' }} />
                             </>
@@ -694,12 +696,12 @@ export default function Page() {
                           <button
                             type="button"
                             onClick={() => setShowAccountPassword((v) => !v)}
-                            style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: '#6b7b88', display: 'flex', alignItems: 'center' }}
+                            style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: '#5f6f7c', display: 'flex', alignItems: 'center' }}
                           >
                             {showAccountPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                           </button>
                         </div>
-                        <div style={{ marginTop: 8, fontSize: 12, color: '#6b7b88', lineHeight: 1.4 }}>
+                        <div style={{ marginTop: 8, fontSize: 12, color: '#5f6f7c', lineHeight: 1.4 }}>
                           Saving signs you out on your other devices. Forgot your current one? Sign out and tap “Forgot password?” on the sign-in screen.
                         </div>
                       </>
@@ -777,7 +779,7 @@ export default function Page() {
                       </div>
                     ) : null}
                     {accountPreferencesView === 'root' ? (
-                      <div style={{ marginTop: 8, textAlign: 'center', fontSize: 11, lineHeight: 1.4, color: '#8794a1' }}>
+                      <div style={{ marginTop: 8, textAlign: 'center', fontSize: 11, lineHeight: 1.4, color: '#627280' }}>
                         Golf Majors Pool is not affiliated with or endorsed by the PGA TOUR, the Masters, the PGA of America, the USGA or The R&amp;A.
                       </div>
                     ) : null}
@@ -889,7 +891,7 @@ export default function Page() {
                     type="button"
                     onClick={() => setShowAuthPassword((v) => !v)}
                     aria-label={showAuthPassword ? 'Hide password' : 'Show password'}
-                    style={{ padding: '0 12px', background: 'none', border: 'none', cursor: 'pointer', color: '#6b7b88', display: 'flex', alignItems: 'center', flexShrink: 0 }}
+                    style={{ padding: '0 12px', background: 'none', border: 'none', cursor: 'pointer', color: '#5f6f7c', display: 'flex', alignItems: 'center', flexShrink: 0 }}
                   >
                     {showAuthPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
@@ -924,7 +926,7 @@ export default function Page() {
                   {authBusy ? (authMode === 'login' ? 'Signing in…' : 'Creating your account…') : authMode === 'login' ? 'Sign in' : 'Create account'}
                 </button>
                 {authMode === 'register' ? (
-                  <div style={{ fontSize: 12, color: '#6b7b88', lineHeight: 1.45, textAlign: 'center' }}>
+                  <div style={{ fontSize: 12, color: '#5f6f7c', lineHeight: 1.45, textAlign: 'center' }}>
                     By creating an account you agree to the{' '}
                     <a href="https://golfmajorspool.com/terms.html" target="_blank" rel="noreferrer" style={{ color: '#2f5f96' }}>Terms of Use</a>
                     {' '}and{' '}
@@ -938,7 +940,7 @@ export default function Page() {
                   onClick={() => { setAuthMode('login'); setAuthError(''); }}
                   style={{ marginTop: 14, border: 'none', background: 'transparent', color: '#2f5f96', fontSize: 13, fontWeight: 700, cursor: 'pointer', padding: 0 }}
                 >
-                  Already have an account? Click here to sign in
+                  Already have an account? Tap here to sign in
                 </button>
               )}
 
@@ -958,7 +960,7 @@ export default function Page() {
                     }}
                     style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: '#2f5f96', fontSize: 13, fontWeight: 700, textDecoration: 'underline' }}
                   >
-                    Forgot Password?
+                    Forgot password?
                   </button>
                   {REGISTRATION_OPEN && (
                     <>
@@ -1051,7 +1053,7 @@ export default function Page() {
                           <button
                             type="button"
                             onClick={() => setShowForgotNewPassword((v) => !v)}
-                            style={{ padding: '0 12px', background: 'none', border: 'none', cursor: 'pointer', color: '#6b7b88', display: 'flex', alignItems: 'center', flexShrink: 0 }}
+                            style={{ padding: '0 12px', background: 'none', border: 'none', cursor: 'pointer', color: '#5f6f7c', display: 'flex', alignItems: 'center', flexShrink: 0 }}
                           >
                             {showForgotNewPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                           </button>
@@ -1087,7 +1089,7 @@ export default function Page() {
                           }}
                           style={{ marginTop: 14, width: '100%', border: 'none', borderRadius: 14, padding: '13px 16px', background: 'linear-gradient(135deg, #315f95 0%, #284f7d 100%)', color: '#fff', fontSize: 15, fontWeight: 900, cursor: forgotBusy ? 'wait' : 'pointer' }}
                         >
-                          {forgotBusy ? 'Updating…' : 'Update Password'}
+                          {forgotBusy ? 'Updating…' : 'Update password'}
                         </button>
                       </>
                     )}

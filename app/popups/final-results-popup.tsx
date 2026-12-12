@@ -83,7 +83,7 @@ export function FinalResultsPopup({ p }: { p: PoolPage }) {
               <span style={{ fontSize: 26, lineHeight: 1 }}>{MEDALS[entry.place]}</span>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 16, fontWeight: 900, color: '#0f1720', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry.name}</div>
-                <div style={{ fontSize: 12.5, color: '#6b7b88', fontWeight: 600 }}>{formatPointValue(entry.rosterPoints)} pts</div>
+                <div style={{ fontSize: 12.5, color: '#5f6f7c', fontWeight: 600 }}>{formatPointValue(entry.rosterPoints)} pts</div>
               </div>
               {amounts[entry.place - 1] > 0 ? (
                 <div style={{ textAlign: 'right' }}>
@@ -103,7 +103,7 @@ export function FinalResultsPopup({ p }: { p: PoolPage }) {
           <button type="button" onClick={() => hide(true)} style={{ border: 'none', background: 'none', color: '#4b5d70', fontSize: 14, fontWeight: 700, cursor: 'pointer', padding: 6 }}>
             Later
           </button>
-          <div style={{ fontSize: 12, color: '#6b7b88', textAlign: 'center', lineHeight: 1.4 }}>
+          <div style={{ fontSize: 12, color: '#5f6f7c', textAlign: 'center', lineHeight: 1.4 }}>
             Only you see this. It goes away once every winner is paid.
           </div>
         </div>

@@ -269,7 +269,7 @@ export default function CommissionerSalaryPage() {
       const asText = rowsToText(rows);
       if (!asText) { setMsg({ kind: 'err', text: 'Couldn’t read any rows from that file.' }); return; }
       setText(asText);
-      setMsg({ kind: 'ok', text: `Loaded ${rows.length} rows from ${file.name}. Review below, then Save & Apply.` });
+      setMsg({ kind: 'ok', text: `Loaded ${rows.length} rows from ${file.name}. Review below, then Save & apply.` });
     } catch (e) {
       setMsg({ kind: 'err', text: e instanceof Error ? e.message : 'Could not read that file.' });
     }
@@ -354,7 +354,7 @@ export default function CommissionerSalaryPage() {
                   onChange={(e) => { const f = e.target.files?.[0]; setFieldFileName(f ? f.name : ''); if (f) onFieldFile(f); }}
                   style={{ display: 'none' }}
                 />
-                <button type="button" onClick={() => fieldFileRef.current?.click()} style={{ fontSize: 13, fontWeight: 700, padding: '9px 16px', borderRadius: 9, border: '1px solid #cbd5e1', background: '#fff', color: '#0f1720', cursor: 'pointer' }}>Choose File</button>
+                <button type="button" onClick={() => fieldFileRef.current?.click()} style={{ fontSize: 13, fontWeight: 700, padding: '9px 16px', borderRadius: 9, border: '1px solid #cbd5e1', background: '#fff', color: '#0f1720', cursor: 'pointer' }}>Choose file</button>
                 <span style={{ fontSize: 14, color: '#64748b' }}>{fieldFileName || 'No file selected'}</span>
               </div>
               <textarea
@@ -402,7 +402,7 @@ export default function CommissionerSalaryPage() {
                     onChange={(e) => { const f = e.target.files?.[0]; setProFileName(f ? f.name : ''); if (f) onProFile(f); }}
                     style={{ display: 'none' }}
                   />
-                  <button type="button" onClick={() => proFileRef.current?.click()} style={{ fontSize: 13, fontWeight: 700, padding: '9px 16px', borderRadius: 9, border: '1px solid #d8c99e', background: '#fff', color: '#0f1720', cursor: 'pointer' }}>Choose File</button>
+                  <button type="button" onClick={() => proFileRef.current?.click()} style={{ fontSize: 13, fontWeight: 700, padding: '9px 16px', borderRadius: 9, border: '1px solid #d8c99e', background: '#fff', color: '#0f1720', cursor: 'pointer' }}>Choose file</button>
                   <span style={{ fontSize: 14, color: '#8a7d5c' }}>{proFileName || 'No file selected'}</span>
                 </div>
                 <textarea
@@ -468,7 +468,7 @@ export default function CommissionerSalaryPage() {
                 onChange={(e) => { const f = e.target.files?.[0]; setFileName(f ? f.name : ''); if (f) onFile(f); }}
                 style={{ display: 'none' }}
               />
-              <button type="button" onClick={() => fileRef.current?.click()} style={{ fontSize: 13, fontWeight: 700, padding: '9px 16px', borderRadius: 9, border: '1px solid #cbd5e1', background: '#f8fafc', color: '#0f1720', cursor: 'pointer' }}>Choose File</button>
+              <button type="button" onClick={() => fileRef.current?.click()} style={{ fontSize: 13, fontWeight: 700, padding: '9px 16px', borderRadius: 9, border: '1px solid #cbd5e1', background: '#f8fafc', color: '#0f1720', cursor: 'pointer' }}>Choose file</button>
               <span style={{ fontSize: 14, color: '#64748b' }}>{fileName || 'No file selected'}</span>
             </div>
 
@@ -507,7 +507,7 @@ export default function CommissionerSalaryPage() {
                   <div style={{ maxHeight: 360, overflowY: 'auto' }}>
                     {resp.preview.map((p, i) => (
                       <div key={p.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '6px 12px', fontSize: 13, background: i % 2 ? '#f8fafc' : '#fff', borderBottom: '1px solid #eef2f6' }}>
-                        <span style={{ color: '#0f1720', fontWeight: 600 }}>{p.worldRank != null && <span style={{ color: '#94a3b8', fontWeight: 700, marginRight: 8 }}>#{p.worldRank}</span>}{p.name}</span>
+                        <span style={{ color: '#0f1720', fontWeight: 600 }}>{p.worldRank != null && <span style={{ color: '#627280', fontWeight: 700, marginRight: 8 }}>#{p.worldRank}</span>}{p.name}</span>
                         <span style={{ color: '#2c6449', fontWeight: 800 }}>${p.salary.toLocaleString()}</span>
                       </div>
                     ))}
@@ -529,7 +529,7 @@ export default function CommissionerSalaryPage() {
             <div style={{ fontSize: 13, color: '#5b6b79', lineHeight: 1.55, marginBottom: 22 }}>This overrides the salary pick list (and any world ranks) the pool uses with the list above.</div>
             <div style={{ display: 'flex', gap: 10 }}>
               <button onClick={() => setConfirmOpen(false)} style={{ flex: 1, padding: '11px 0', borderRadius: 10, border: '1px solid #d1dae3', background: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', color: '#374151' }}>Cancel</button>
-              <button onClick={() => { setConfirmOpen(false); void save(); }} style={{ flex: 1, padding: '11px 0', borderRadius: 10, border: 'none', background: '#2c6449', color: '#fff', fontWeight: 800, fontSize: 14, cursor: 'pointer' }}>Save &amp; Apply</button>
+              <button onClick={() => { setConfirmOpen(false); void save(); }} style={{ flex: 1, padding: '11px 0', borderRadius: 10, border: 'none', background: '#2c6449', color: '#fff', fontWeight: 800, fontSize: 14, cursor: 'pointer' }}>Save &amp; apply</button>
             </div>
           </div>
         </div>

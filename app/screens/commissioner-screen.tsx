@@ -182,7 +182,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
   const toolGroup = (title: string, tools: Parameters<typeof toolTile>[0][], note?: string) => (
     <section key={title} style={{ background: '#fff', borderRadius: 20, padding: isMobile ? '12px 14px 6px' : 20, boxShadow: '0 18px 40px rgba(9, 34, 51, 0.08)' }}>
       <div style={sectionHeading}>{title}</div>
-      {note ? <div style={{ fontSize: 12, color: '#8a99a6', marginTop: 2 }}>{note}</div> : null}
+      {note ? <div style={{ fontSize: 12, color: '#627280', marginTop: 2 }}>{note}</div> : null}
       <div style={{ marginTop: isMobile ? 4 : 12, display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fill, minmax(280px, 1fr))', gap: isMobile ? 0 : 12 }}>
         {tools.map((t, index) => toolTile(t, index))}
       </div>
@@ -243,7 +243,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                   </span>
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: 'block', fontSize: 14.5, fontWeight: 800, color: '#0f1720' }}>See it as other leagues do</span>
-                    <span style={{ display: 'block', fontSize: 12, color: '#6b7b88', marginTop: 1 }}>{p.standardLook ? 'On: the look every other league has' : 'Off: the founder league look'}</span>
+                    <span style={{ display: 'block', fontSize: 12, color: '#5f6f7c', marginTop: 1 }}>{p.standardLook ? 'On: the look every other league has' : 'Off: the founder league look'}</span>
                   </span>
                   <span style={{ width: 46, height: 28, borderRadius: 999, background: p.standardLook ? '#2c9a5a' : '#cfd8e2', position: 'relative', flexShrink: 0, transition: 'background 0.15s' }}>
                     <span style={{ position: 'absolute', top: 3, left: p.standardLook ? 21 : 3, width: 22, height: 22, borderRadius: 999, background: '#fff', boxShadow: '0 1px 3px rgba(0,0,0,0.25)', transition: 'left 0.15s' }} />
@@ -258,7 +258,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                     <Trophy size={isMobile ? 18 : 20} />
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#7a8a99' }}>Viewing league</div>
+                    <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#627280' }}>Viewing league</div>
                     <div style={{ marginTop: 1, fontSize: isMobile ? 16 : 17, fontWeight: 900, color: '#173b63', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{pool.name}</div>
                   </div>
                   {/* Leagues: switch, invite (code and link), join, create, and Delete League. */}
@@ -473,7 +473,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                               disabled={!canManagePool || clearLeaderBusy}
                               style={{ border: '1.5px solid #dc2626', borderRadius: 10, padding: '10px 14px', background: '#fff', color: '#dc2626', fontWeight: 800, fontSize: 13, cursor: (!canManagePool || clearLeaderBusy) ? 'not-allowed' : 'pointer', opacity: (!canManagePool || clearLeaderBusy) ? 0.5 : 1 }}
                             >
-                              Clear Rnd {rnd} Leader
+                              Clear round {rnd} leader
                             </button>
                           ))}
                         </div>
@@ -577,7 +577,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                               </button>
                             ))
                           ) : (
-                            <div style={{ color: '#6b7b88', fontSize: isMobile ? 11 : 14 }}>No one has submitted picks yet.</div>
+                            <div style={{ color: '#5f6f7c', fontSize: isMobile ? 11 : 14 }}>No one has submitted picks yet.</div>
                           )}
                         </>
                       ) : null}
@@ -603,7 +603,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                           ))}
                           </>
                         ) : (
-                          <div style={{ color: '#6b7b88', fontSize: isMobile ? 11 : 14 }}>Everyone has submitted picks.</div>
+                          <div style={{ color: '#5f6f7c', fontSize: isMobile ? 11 : 14 }}>Everyone has submitted picks.</div>
                         )
                       ) : null}
                     </div>
@@ -633,7 +633,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                   >
                     <div>
                       <div style={sectionHeading}>Pick Popularity</div>
-                      <div style={{ marginTop: 2, fontSize: isMobile ? 11 : 12, color: '#8a99a6' }}>
+                      <div style={{ marginTop: 2, fontSize: isMobile ? 11 : 12, color: '#627280' }}>
                         {rows.length > 0 ? `${rows.length} player${rows.length === 1 ? '' : 's'} picked across ${submittedCommissionerMembers.length} submitted team${submittedCommissionerMembers.length === 1 ? '' : 's'}` : 'No picks submitted yet'}
                       </div>
                     </div>
@@ -714,7 +714,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                           {name}
                         </div>
                       )) : (
-                        <div style={{ color: '#6b7b88', fontSize: 13 }}>No entries have this player.</div>
+                        <div style={{ color: '#5f6f7c', fontSize: 13 }}>No entries have this player.</div>
                       )}
                     </div>
                   </div>
@@ -767,7 +767,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                           </div>
                         </div>
                       )) : (
-                        <div style={{ color: '#6b7b88', fontSize: 13 }}>No roster found for this tournament.</div>
+                        <div style={{ color: '#5f6f7c', fontSize: 13 }}>No roster found for this tournament.</div>
                       )}
                       {roster.length > 0 && (
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, borderTop: '1px solid #e2e8ef', paddingTop: 10, marginTop: 2 }}>
@@ -838,7 +838,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                   <div style={{ marginTop: isMobile ? 4 : 8, fontSize: isMobile ? 11 : 13, color: '#5b6b79' }}>
                     {!isAppAdmin
                       ? (locked ? 'Picks are locked for this tournament' : 'Locks automatically at the first tee time')
-                      : locked ? 'Click to unlock roster editing' : 'Click to lock roster editing'}
+                      : locked ? 'Tap to unlock roster editing' : 'Tap to lock roster editing'}
                   </div>
                 </button>
                 <button
@@ -864,7 +864,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                   <div style={{ marginTop: isMobile ? 4 : 8, fontSize: isMobile ? 11 : 13, color: '#5b6b79' }}>
                     {!isAppAdmin
                       ? (pool?.picksOpen?.[selectedTournament] ? 'Members can make picks now' : 'Opens once the field is set')
-                      : pool?.picksOpen?.[selectedTournament] ? 'Click to hide pick sheet' : 'Click to show pick sheet'}
+                      : pool?.picksOpen?.[selectedTournament] ? 'Tap to hide pick sheet' : 'Tap to show pick sheet'}
                   </div>
                 </button>
               </div>
@@ -878,7 +878,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                 <div style={{ fontSize: 11, textTransform: 'uppercase', fontWeight: 800, color: '#5b6b79' }}>
                   Standings view
                 </div>
-                <div style={{ fontSize: 11.5, color: '#8a99a6', marginTop: 1, marginBottom: isMobile ? 8 : 10 }}>Each tournament on its own · tap to switch</div>
+                <div style={{ fontSize: 11.5, color: '#627280', marginTop: 1, marginBottom: isMobile ? 8 : 10 }}>Each tournament on its own · tap to switch</div>
                 <div style={isMobile ? { border: '1px solid #e2e9ef', borderRadius: 12, overflow: 'hidden', display: 'grid' } : { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
                   {(() => {
                     void preTournamentTick; // re-read module maps when any override changes
@@ -1013,7 +1013,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                     cursor: 'pointer',
                   }}
                 >
-                  Add Member
+                  Add member
                 </button>
               </div>
 
@@ -1153,9 +1153,9 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                 </div>
 
                 {commissionerBusy && commissionerMembers.length === 0 ? (
-                  <div style={{ padding: isMobile ? 14 : 24, color: '#6b7b88', fontSize: isMobile ? 12 : 14 }}>Loading members...</div>
+                  <div style={{ padding: isMobile ? 14 : 24, color: '#5f6f7c', fontSize: isMobile ? 12 : 14 }}>Loading members...</div>
                 ) : filteredCommissionerMembers.length === 0 ? (
-                  <div style={{ padding: isMobile ? 14 : 24, color: '#6b7b88', fontSize: isMobile ? 12 : 14 }}>No members matched your search.</div>
+                  <div style={{ padding: isMobile ? 14 : 24, color: '#5f6f7c', fontSize: isMobile ? 12 : 14 }}>No members matched your search.</div>
                 ) : (
                   filteredCommissionerMembers.map((member) => (
                     <div
@@ -1418,7 +1418,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                     <div style={{ fontSize: isMobile ? 22 : 28, fontWeight: 900, color: '#0f1720' }}>Your Roster</div>
 
                     <div style={{ fontSize: isMobile ? 12 : 13, color: entriesTournamentId === 'open' ? '#000000' : '#607282', marginTop: -4 }}>
-                      Click the plus sign to add a golfer or the minus sign to remove them.
+                      Tap the plus sign to add a golfer or the minus sign to remove them.
                     </div>
 
                     {Array.from({ length: REQUIRED_GOLFERS }, (_, index) => {
@@ -1521,7 +1521,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                         cursor: !canSaveCommissionerRoster || commissionerBusy ? 'not-allowed' : 'pointer',
                       }}
                     >
-                      Submit Roster
+                      Submit roster
                     </button>
 
                     <div style={{ fontSize: 13, color: entriesTournamentId === 'open' ? '#000000' : '#607282', marginTop: 4 }}>

@@ -51,11 +51,12 @@ export function HowToVideoCard({ isMobile, gold = false, accent = '#173b63', ven
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') { e.preventDefault(); setOpen(false); }
       else if (videoRef.current?.paused && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); stepVideo(videoRef.current, stops, e.key === 'ArrowRight' ? 1 : -1); }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    // Capture, so it runs before the app-wide Escape handler (useEscapeClosesPopups).
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
   }, [open, stops]);
   const thumbH = isMobile ? 84 : 108;
   // The description stays on one line: shrink its font until it fits the card (re-fit on resize).

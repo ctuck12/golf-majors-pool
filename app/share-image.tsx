@@ -183,7 +183,7 @@ export function ShareImageModal({ input, fileName, onClose }: { input: ShareCard
             </a>
           </div>
         ) : null}
-        {url && !canShareFile ? <div style={{ fontSize: 12.5, color: '#6b7b88', textAlign: 'center' }}>On a phone you can also press and hold the image to save or share it.</div> : null}
+        {url && !canShareFile ? <div style={{ fontSize: 12.5, color: '#5f6f7c', textAlign: 'center' }}>On a phone you can also press and hold the image to save or share it.</div> : null}
       </div>
     </div>
   );

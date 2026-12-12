@@ -63,12 +63,12 @@ export function HallOfChampionsReport({ p }: { p: PoolPage }) {
             <div style={{ display: 'grid', gap: 8 }}>
               {leaders.map((l, i) => (
                 <div key={l.name + i} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <span style={{ width: 26, fontSize: 16, textAlign: 'center' }}>{i < 3 ? ['🥇', '🥈', '🥉'][i] : <span style={{ fontSize: 13, fontWeight: 800, color: '#8a99a6' }}>{i + 1}</span>}</span>
+                  <span style={{ width: 26, fontSize: 16, textAlign: 'center' }}>{i < 3 ? ['🥇', '🥈', '🥉'][i] : <span style={{ fontSize: 13, fontWeight: 800, color: '#627280' }}>{i + 1}</span>}</span>
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: 'block', fontSize: 15, fontWeight: 800, color: '#0f1720', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{l.name}</span>
                     {(() => {
                       const played = seasonsPlayed.get(l.key)?.size ?? 0;
-                      return played ? <span style={{ display: 'block', fontSize: 12, color: '#8a99a6' }}>{played} season{played === 1 ? '' : 's'} played</span> : null;
+                      return played ? <span style={{ display: 'block', fontSize: 12, color: '#627280' }}>{played} season{played === 1 ? '' : 's'} played</span> : null;
                     })()}
                   </span>
                   <span style={{ fontSize: 13, color: '#5b6b79', whiteSpace: 'nowrap' }}>

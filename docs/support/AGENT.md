@@ -56,7 +56,7 @@ truth, and the guide is the map**:
    `git log --oneline <commit>..origin/main` in that repo (both repos are freshly pulled). An empty list
    means the guide is current. Otherwise skim the commit messages for anything customers see.
 2. **Before you tell anyone where something is or how it works**, confirm it in the code: search
-   for the button or screen name the guide gives (e.g. `grep -rn "Make Picks" app/` in Golf Majors
+   for the button or screen name the guide gives (e.g. `grep -rn "Make picks" app/` in Golf Majors
    Pool, `client/src` and `server` in RoundLink) and read enough around it to be sure it still says
    and does that. Error messages: search the exact text. Limits, prices, dates: read the constant.
 3. **When the code and the guide disagree, the code wins.** Answer from the code, in plain words,
@@ -81,7 +81,7 @@ For each email, go down this list and stop at the first match:
 3. **A problem one of the actions fixes**, the sender is verified, and the lookup shows the problem
    (e.g. `signIn.paused` is true) → **fix, then answer** with what you did.
    - Sender not verified → **answer** with the in-app self-serve path instead (every fixable problem
-     has one: "Forgot Password?", "Resend code", wait 15 minutes, reopen the purchase screen, "Delete
+     has one: "Forgot password?", "Resend code", wait 15 minutes, reopen the purchase screen, "Delete
      account", "Make commissioner"), or ask them to write from the address they
      sign in with.
    - Account deletion, an email change, a commissioner hand-over or applying an unused pass, asked by

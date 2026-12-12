@@ -353,7 +353,7 @@ export function VenmoModal<T>({
           autoComplete="off"
           style={inputStyle}
         />
-        <div style={{ fontSize: 12.5, color: '#6b7b88', lineHeight: 1.45 }}>
+        <div style={{ fontSize: 12.5, color: '#5f6f7c', lineHeight: 1.45 }}>
           In <VenmoMark tone="blue" />, tap <b>Me</b>: it&apos;s the @name under your photo.
         </div>
         <ErrorText>{error}</ErrorText>
@@ -626,7 +626,7 @@ export function EntryFeesModal<P>({
           style={{ ...inputStyle, padding: '9px 12px', ...(venmoOn ? { background: '#eef2f5', color: '#9aa7b3', border: '1px solid #e1e7ed', cursor: 'not-allowed' } : null) }}
         />
         {venmoOn ? (
-          <div style={{ fontSize: 12, color: '#9aa7b3', marginTop: 4, lineHeight: 1.35 }}>
+          <div style={{ fontSize: 12, color: '#627280', marginTop: 4, lineHeight: 1.35 }}>
             Turn Venmo off above to type another way to pay.
           </div>
         ) : noteMissing ? (
@@ -634,7 +634,7 @@ export function EntryFeesModal<P>({
             Type how members pay you (cash, Zelle, etc.), then Save. <b>This step isn&apos;t done until you do.</b>
           </div>
         ) : (
-          <div style={{ fontSize: 12, color: '#6b7b88', marginTop: 4, lineHeight: 1.35 }}>
+          <div style={{ fontSize: 12, color: '#5f6f7c', marginTop: 4, lineHeight: 1.35 }}>
             Shown when members submit and in your tournament-week text.
           </div>
         )}
@@ -654,7 +654,7 @@ export function EntryFeesModal<P>({
                 </span>
               )}
               <span style={{ position: 'relative', width: 112, flexShrink: 0 }}>
-                <span style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#6b7b88', fontWeight: 700 }}>$</span>
+                <span style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#5f6f7c', fontWeight: 700 }}>$</span>
                 <input
                   id={`entry-fee-${t.id}`}
                   inputMode="decimal"
@@ -670,7 +670,7 @@ export function EntryFeesModal<P>({
             </label>
           ))}
         </div>
-        <div style={{ fontSize: 12, color: '#6b7b88', marginTop: 6, lineHeight: 1.35 }}>
+        <div style={{ fontSize: 12, color: '#5f6f7c', marginTop: 6, lineHeight: 1.35 }}>
           {firstTime ? <><b>$30 is recommended</b> and filled in for you. Change any of them, or clear one for no fee that tournament.</> : 'Leave one blank for no fee that tournament.'}
         </div>
       </div>
@@ -793,10 +793,10 @@ export function PayWinnersModal<P>({
                   </div>
                   <div style={{ textAlign: 'right' }}>
                     <div style={{ fontSize: 18, fontWeight: 900, color: '#0f7a3d', fontVariantNumeric: 'tabular-nums' }}>{formatMoney(row.amount)}</div>
-                    <div style={{ fontSize: 11, fontWeight: 800, color: '#6b7b88', textTransform: 'uppercase' }}>{placeLabel(row.place)} place</div>
+                    <div style={{ fontSize: 11, fontWeight: 800, color: '#5f6f7c', textTransform: 'uppercase' }}>{placeLabel(row.place)} place</div>
                   </div>
                 </div>
-                <div style={{ fontSize: 12.5, color: '#6b7b88' }}>
+                <div style={{ fontSize: 12.5, color: '#5f6f7c' }}>
                   For:{' '}
                   {founder ? (
                     <span style={{ color: '#0f1720', fontWeight: 700 }}>{payoutNote(tournamentId, row.place)}</span>

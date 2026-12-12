@@ -186,7 +186,7 @@ export function MemberEditModal({ p }: { p: PoolPage }) {
                         cursor: commissionerBusy ? 'wait' : 'pointer',
                       }}
                     >
-                      Save Display Name
+                      Save display name
                     </button>
                   </div>
                 </div>
@@ -275,7 +275,7 @@ export function MemberEditModal({ p }: { p: PoolPage }) {
                         cursor: commissionerBusy ? 'wait' : 'pointer',
                       }}
                     >
-                      Save Email
+                      Save email
                     </button>
                   </div>
                 </div>
@@ -295,7 +295,7 @@ export function MemberEditModal({ p }: { p: PoolPage }) {
                 ? deleteMessageFull
                 : `Their submitted roster for ${entriesTournamentDisplayName.replace(/ Championship$/, '')} is removed. They can make new picks until lock.`
           }
-          confirmLabel={confirm === 'handover' ? 'Make commissioner' : confirm === 'delete' ? (deleteLeagueToo ? 'Delete League' : 'Delete member') : 'Clear picks'}
+          confirmLabel={confirm === 'handover' ? 'Make commissioner' : confirm === 'delete' ? (deleteLeagueToo ? 'Delete league' : 'Delete member') : 'Clear picks'}
           extra={confirm === 'delete' && soleCommissioner ? (
             <label style={{ marginTop: 14, display: 'flex', alignItems: 'flex-start', gap: 8, textAlign: 'left', fontSize: 13.5, fontWeight: 700, color: '#b42318', cursor: 'pointer', lineHeight: 1.4, border: '1px solid #f4d4d0', background: '#fef6f5', borderRadius: 12, padding: '10px 12px' }}>
               <input type="checkbox" checked={deleteLeagueToo} disabled={commissionerBusy} onChange={(event) => setDeleteLeagueToo(event.target.checked)} style={{ marginTop: 2, width: 16, height: 16, flexShrink: 0 }} />
@@ -370,7 +370,7 @@ const TONES: Record<Tone, { bg: string; fg: string; title: string }> = {
 function Group({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <div style={{ padding: '0 4px 6px', fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#6b7b88' }}>{label}</div>
+      <div style={{ padding: '0 4px 6px', fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#5f6f7c' }}>{label}</div>
       <div style={{ border: '1px solid #e4ebf2', borderRadius: 16, overflow: 'hidden', background: '#fff', boxShadow: '0 1px 3px rgba(15,23,32,0.05)' }}>
         {children}
       </div>
@@ -398,7 +398,7 @@ function Row({ icon, title, sub, onClick, tone = 'navy', disabled }: {
       <span style={{ width: 34, height: 34, borderRadius: 10, flexShrink: 0, display: 'grid', placeItems: 'center', background: t.bg, color: t.fg }}>{icon}</span>
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{ display: 'flex', alignItems: 'center', fontSize: 14.5, fontWeight: 800, color: t.title }}>{title}</span>
-        <span style={{ display: 'block', marginTop: 1, fontSize: 12, color: '#6b7b88', lineHeight: 1.35, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sub}</span>
+        <span style={{ display: 'block', marginTop: 1, fontSize: 12, color: '#5f6f7c', lineHeight: 1.35, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sub}</span>
       </span>
       <ChevronRight size={16} style={{ flexShrink: 0, color: '#a3b1bf' }} />
     </button>

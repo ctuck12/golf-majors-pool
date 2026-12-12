@@ -63,7 +63,7 @@ function ActionRow({ icon, title, sub, open, onToggle, children, compact = false
         <span style={{ width: compact ? 30 : 34, height: compact ? 30 : 34, borderRadius: compact ? 9 : 10, background: '#edf3fa', color: navy, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{icon}</span>
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: 'block', fontSize: 14.5, fontWeight: 800, color: '#0f1720' }}>{title}</span>
-          <span style={{ display: 'block', fontSize: 12, color: '#6b7b88', marginTop: 1 }}>{sub}</span>
+          <span style={{ display: 'block', fontSize: 12, color: '#5f6f7c', marginTop: 1 }}>{sub}</span>
         </span>
         <ChevronDown size={17} color="#a3b1bf" style={{ flexShrink: 0, transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s ease' }} />
       </button>
@@ -87,7 +87,7 @@ const sectionLabel: CSSProperties = {
   fontSize: 11,
   textTransform: 'uppercase',
   fontWeight: 800,
-  color: '#7a8a99',
+  color: '#627280',
   letterSpacing: '0.08em',
   margin: '0 0 6px 4px',
 };
@@ -153,7 +153,7 @@ export function PhoneForm<T extends SessionLike>({ phone, onSession }: { phone: 
 function JoinForm<T extends SessionLike>({
   initialCode,
   onSession,
-  submitLabel = 'Join League',
+  submitLabel = 'Join league',
 }: {
   initialCode?: string;
   onSession: (payload: T) => void;
@@ -249,11 +249,11 @@ function CreateForm<T extends SessionLike>({ onSession }: { onSession: (payload:
             </button>
           );
         })}
-        <div style={{ fontSize: 11.5, color: '#7a8896' }}>You can change this any time in Commish → Entry Fees.</div>
+        <div style={{ fontSize: 11.5, color: '#627280' }}>You can change this any time in Commish → Entry Fees.</div>
       </div>
       {error ? <div style={{ fontSize: 13, color: '#a61b1b' }}>{error}</div> : null}
       <button type="submit" disabled={busy || name.trim().length < 3 || venmo === null} style={primaryButton(busy, name.trim().length < 3 || venmo === null)}>
-        {busy ? 'Creating…' : 'Create League'}
+        {busy ? 'Creating…' : 'Create league'}
       </button>
     </form>
   );
@@ -406,7 +406,7 @@ function NewCodeCard<T extends SessionLike>({ currentCode, onSession, onCancel, 
         </span>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 14.5, fontWeight: 900, color: '#0f1720' }}>Change league code</div>
-          <div style={{ fontSize: 11.5, color: '#7a8a99', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Random, or pick your own</div>
+          <div style={{ fontSize: 11.5, color: '#627280', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Random, or pick your own</div>
         </div>
         <button type="button" aria-label="Close" onClick={onCancel} style={{ width: 28, height: 28, flexShrink: 0, borderRadius: '50%', border: '1px solid #e4ebf2', background: '#f7f9fc', color: '#5b6b79', display: 'grid', placeItems: 'center', cursor: 'pointer' }}>
           <X size={14} />
@@ -752,7 +752,7 @@ export function LeagueModal<T extends SessionLike>({
                       </span>
                       <span style={{ flex: 1, minWidth: 0 }}>
                         <span style={{ display: 'block', fontSize: 14.5, fontWeight: 800, color: '#0f1720', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{league.name}</span>
-                        <span style={{ display: 'block', fontSize: 12, color: '#6b7b88', marginTop: 1 }}>
+                        <span style={{ display: 'block', fontSize: 12, color: '#5f6f7c', marginTop: 1 }}>
                           {league.adminView ? 'Admin view (not a member)' : league.role === 'commissioner' ? 'Commissioner' : 'Member'}
                         </span>
                       </span>
@@ -806,7 +806,7 @@ export function LeagueModal<T extends SessionLike>({
                   >
                     <span style={{ width: 30, height: 30, borderRadius: 9, background: '#edf3fa', color: navy, display: 'grid', placeItems: 'center' }}>{tile.icon}</span>
                     <span style={{ fontSize: 12.5, fontWeight: 800, color: '#0f1720', lineHeight: 1.2 }}>{tile.title}</span>
-                    <span style={{ fontSize: 11, color: '#6b7b88', lineHeight: 1.2, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tile.sub}</span>
+                    <span style={{ fontSize: 11, color: '#5f6f7c', lineHeight: 1.2, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tile.sub}</span>
                   </button>
                 );
               })}
@@ -831,7 +831,7 @@ export function LeagueModal<T extends SessionLike>({
                 }}
                 style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, border: '1px solid #f1d0cc', borderRadius: 14, padding: '10px 14px', background: '#fef6f5', color: '#b42318', fontSize: 14.5, fontWeight: 800, cursor: 'pointer' }}
               >
-                {canDelete ? <><Trash2 size={16} /> Delete League</> : <><LogOut size={16} /> Leave League</>}
+                {canDelete ? <><Trash2 size={16} /> Delete league</> : <><LogOut size={16} /> Leave league</>}
               </button>
             </div>
           ) : null}
@@ -845,7 +845,7 @@ export function LeagueModal<T extends SessionLike>({
           title={`Leave ${activeLeague.name}?`}
           icon={<LogOut size={18} />}
           message="Your picks in this league are removed. You can rejoin later with its code."
-          confirmLabel="Leave League"
+          confirmLabel="Leave league"
           busyLabel="Leaving…"
           busy={leaveBusy}
           danger
@@ -879,7 +879,7 @@ export function LeagueModal<T extends SessionLike>({
                   <Trophy size={17} />
                 </span>
                 <span style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{ display: 'block', fontSize: 11, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#7a8a99' }}>You&apos;re viewing</span>
+                  <span style={{ display: 'block', fontSize: 11, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#627280' }}>You&apos;re viewing</span>
                   <span style={{ display: 'block', fontSize: 15, fontWeight: 900, color: '#0f1720', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{activeLeague.name}</span>
                 </span>
                 <span style={{ fontSize: 12, fontWeight: 700, color: '#5b6b79', flexShrink: 0 }}>
@@ -895,7 +895,7 @@ export function LeagueModal<T extends SessionLike>({
               </div>
             </div>
           }
-          confirmLabel="Delete League"
+          confirmLabel="Delete league"
           busyLabel="Deleting…"
           busy={deleteBusy}
           danger

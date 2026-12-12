@@ -51,7 +51,7 @@ const TIPS: { id: TipId; text: ReactNode }[] = [
   { id: 'pick-info', text: <>Tap the <b>i</b> next to any golfer to scout them: bio, stats and how they&apos;ve played this course.</> },
   { id: 'pick-add', text: <>Tap <b>+</b> to add a golfer. Your 6 must fit under the <b>$50,000</b> cap.</> },
   { id: 'pick-tiebreak', text: <>Tiebreaker: guess the <b>winner&apos;s total strokes</b> (like 274), then submit.</> },
-  { id: 'standings-make-picks', text: <>Picks are open! Tap <b>Make Picks</b> to build your team.</> },
+  { id: 'standings-make-picks', text: <>Picks are open! Tap <b>Make picks</b> to build your team.</> },
   { id: 'live-member', text: <>Points update <b>live</b>, bonus points included. Tap any member to see their roster.</> },
   { id: 'live-bonus', text: <>Tap <b>Bonus Points</b> to see who&apos;s earned extra points.</> },
   { id: 'live-cut', text: <>That&apos;s the <b>projected cut line</b>. Golfers who miss the cut lose 10 points.</> },
@@ -484,7 +484,7 @@ function WelcomeCard({ onVideo, onTips, onNoThanks }: { onVideo: () => void; onT
           <button type="button" onClick={onTips} style={{ border: '1px solid #cfdbe7', borderRadius: 14, padding: '12px 16px', background: '#fff', color: '#173b63', fontWeight: 800, fontSize: 15, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
             <Sparkles size={17} /> Show me quick tips as I go
           </button>
-          <div style={{ fontSize: 12.5, color: '#6b7b88', textAlign: 'center', lineHeight: 1.4 }}>
+          <div style={{ fontSize: 12.5, color: '#5f6f7c', textAlign: 'center', lineHeight: 1.4 }}>
             Tips are small pop-ups the first time you see each feature.{' '}
             <button type="button" onClick={onNoThanks} style={{ background: 'none', border: 'none', padding: 0, color: '#2f5f96', fontWeight: 800, fontSize: 12.5, cursor: 'pointer' }}>
               No thanks

@@ -44,7 +44,7 @@ export function PickedByPopup({ p }: { p: PoolPage }) {
                     <div style={{ padding: '20px', textAlign: 'center', color: '#5b6b79', fontSize: 14, lineHeight: 1.5 }}>Picks are hidden until the tournament begins.</div>
                   ) : (
                     <>
-                      <div style={{ padding: '0 18px 8px', fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#94a3b8' }}>
+                      <div style={{ padding: '0 18px 8px', fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#627280' }}>
                         {entriesPicked.length} {entriesPicked.length === 1 ? 'entry' : 'entries'}
                       </div>
                       {entriesPicked.length === 0 ? (

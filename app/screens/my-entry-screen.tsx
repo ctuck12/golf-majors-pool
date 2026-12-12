@@ -194,7 +194,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                           }}
                         >
                           <Pencil size={15} />
-                          <span>{hasSubmittedRoster ? 'Edit Picks' : 'Make Picks'}</span>
+                          <span>{hasSubmittedRoster ? 'Edit picks' : 'Make picks'}</span>
                         </button>
                         <button
                           onClick={() => {
@@ -216,7 +216,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                           }}
                         >
                           <History size={15} />
-                          <span>View Pick History</span>
+                          <span>View pick history</span>
                         </button>
                         <button
                           onClick={() => {
@@ -239,7 +239,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                           }}
                         >
                           <CircleUserRound size={15} />
-                          <span>Rename Entry</span>
+                          <span>Rename entry</span>
                         </button>
                       </div>
                     ) : null}
@@ -431,7 +431,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                           }}
                         >
                           <Pencil size={isMobile ? 13 : 14} />
-                          Edit Picks
+                          Edit picks
                         </button>
                           {optionsBesideEdit ? (
                             <div style={{ position: 'relative', textAlign: 'right' }}>
@@ -466,7 +466,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                         }}
                       >
                         <Pencil size={12} />
-                        Make Picks
+                        Make picks
                       </button>
                     )}
                   </div>
@@ -595,7 +595,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                                 })}
                               </div>
                             ) : (
-                              <div style={{ color: '#6b7b88', fontSize: 14 }}>No submitted roster saved for this event yet.</div>
+                              <div style={{ color: '#5f6f7c', fontSize: 14 }}>No submitted roster saved for this event yet.</div>
                             )}
                           </div>
                         );
@@ -645,7 +645,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                           cursor: accountBusy ? 'wait' : 'pointer',
                         }}
                       >
-                        Save Entry Name
+                        Save entry name
                       </button>
                     </div>
                   </div>
@@ -843,7 +843,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                         cursor: 'not-allowed',
                       }}
                     >
-                      Submit Roster
+                      Submit roster
                     </button>
                     <div style={{ color: entriesTournamentId === 'open' ? '#000000' : '#5b6b79', fontSize: 13, lineHeight: 1.65 }}>
                       * - The tiebreak value is your predicted total score for the winning golfer of this tournament.
@@ -1166,7 +1166,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                           gap: 8,
                         }}
                       >
-                        Submit Roster
+                        Submit roster
                       </button>
                       <div style={{ color: entriesTournamentId === 'open' ? '#000000' : '#5b6b79', fontSize: 13, lineHeight: 1.65 }}>
                         * - The tiebreak value is your predicted total score for the winning golfer of this tournament.

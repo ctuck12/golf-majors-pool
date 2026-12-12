@@ -25,7 +25,7 @@ export function WinsListPopup({ p }: { p: PoolPage }) {
               <div style={{ background: 'linear-gradient(135deg, #0f1720, #1f2d3a)', padding: '14px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div>
                   <div style={{ fontSize: 15, fontWeight: 900, color: '#fff', lineHeight: 1.2 }}>{winsListPopup.title}</div>
-                  <div style={{ fontSize: 11, fontWeight: 500, color: '#8fa3b1', marginTop: 2 }}>{winsListPopup.playerName} · {winsListPopup.wins.length} {winsListPopup.wins.length === 1 ? 'win' : 'wins'}</div>
+                  <div style={{ fontSize: 11, fontWeight: 500, color: '#627280', marginTop: 2 }}>{winsListPopup.playerName} · {winsListPopup.wins.length} {winsListPopup.wins.length === 1 ? 'win' : 'wins'}</div>
                 </div>
                 <button
                   onClick={() => setWinsListPopup(null)}

@@ -410,7 +410,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                           }}
                         >
                           <Pencil size={isMobile ? 13 : 14} />
-                          {hasSubmittedRoster ? 'Edit Picks' : 'Make Picks'}
+                          {hasSubmittedRoster ? 'Edit picks' : 'Make picks'}
                         </button>
                         <div style={{ color: selectedTournament === 'open' ? '#000000' : '#5b6b79', fontSize: isMobile ? 14 : 19, fontWeight: 600 }}>
                           Members with submitted picks:{' '}
@@ -817,7 +817,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                         {leaderboardViewMode === 'full'
                           ? (() => {
                               if (currentFullLeaderboardRows === null) {
-                                return <tr><td colSpan={6} style={{ padding: '28px 16px', textAlign: 'center', color: '#6b7b88', fontSize: isMobile ? 12 : 13 }}>Loading leaderboard…</td></tr>;
+                                return <tr><td colSpan={6} style={{ padding: '28px 16px', textAlign: 'center', color: '#5f6f7c', fontSize: isMobile ? 12 : 13 }}>Loading leaderboard…</td></tr>;
                               }
                               const filteredFullRaw = currentFullLeaderboardRows.filter((player) => player.name.toLowerCase().includes(leaderboardSearch.toLowerCase()));
                               const CUT_SCORE_SET_FL = new Set(['CUT', 'WD', 'DQ', 'MDF', 'MC']);
@@ -1124,7 +1124,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                       My entry
                     </div>
                     <h3 style={{ margin: '6px 0 0', fontSize: 24 }}>{userLabel}</h3>
-                    <div style={{ marginTop: 4, color: '#6b7b88', fontSize: 13 }}>
+                    <div style={{ marginTop: 4, color: '#5f6f7c', fontSize: 13 }}>
                       {sessionUser ? 'Saved to your account' : 'Guest mode until you sign in'}
                     </div>
                   </div>
@@ -1201,7 +1201,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                     gap: 8,
                   }}
                 >
-                  {sessionUser ? 'Submit Roster' : 'Sign in to save'}
+                  {sessionUser ? 'Submit roster' : 'Sign in to save'}
                 </button>
               </section>
               ) : null}

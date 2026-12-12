@@ -54,7 +54,7 @@ export function StatLeaderboardPopup({ p }: { p: PoolPage }) {
                     <div style={{ fontSize: 9, fontWeight: 700, color: '#607282', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sgName ? 'Strokes Gained' : statLeaderboardModal.subtitle}</div>
                     <div style={{ fontSize: 15, fontWeight: 900, color: '#fff', lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sgName ?? statLeaderboardModal.label}</div>
                     {sgName ? <div style={{ fontSize: 9, fontWeight: 700, color: '#607282', textTransform: 'uppercase', letterSpacing: '0.08em', marginTop: 3, whiteSpace: 'nowrap' }}>{statLeaderboardModal.subtitle}</div> : null}
-                    {statLeaderboardModal.tourAvg && <div style={{ fontSize: 11, fontWeight: 500, color: '#8fa3b1', marginTop: 2 }}>{statLeaderboardModal.avgLabel ?? 'Tour Avg'}: <span style={{ fontWeight: 700, color: '#b8cad6' }}>{statLeaderboardModal.tourAvg}</span></div>}
+                    {statLeaderboardModal.tourAvg && <div style={{ fontSize: 11, fontWeight: 500, color: '#627280', marginTop: 2 }}>{statLeaderboardModal.avgLabel ?? 'Tour Avg'}: <span style={{ fontWeight: 700, color: '#b8cad6' }}>{statLeaderboardModal.tourAvg}</span></div>}
                   </div>
                   {/* Negative margins: the logo may overhang into the header padding but never makes the header taller. */}
                   <GmpBadge height={40} style={{ margin: '-5px 0 -5px 10px' }} />
@@ -75,9 +75,9 @@ export function StatLeaderboardPopup({ p }: { p: PoolPage }) {
               </div>
               <div style={{ overflowY: 'auto', maxHeight: `${listMaxH}px`, padding: '6px 0 12px' }}>
                 {statLeaderboardModal.entries === null ? (
-                  <div style={{ padding: '24px 0', textAlign: 'center', color: '#9ca3af', fontSize: 13 }}>Loading…</div>
+                  <div style={{ padding: '24px 0', textAlign: 'center', color: '#627280', fontSize: 13 }}>Loading…</div>
                 ) : statLeaderboardModal.entries.length === 0 ? (
-                  <div style={{ padding: '24px 0', textAlign: 'center', color: '#9ca3af', fontSize: 13 }}>No data available</div>
+                  <div style={{ padding: '24px 0', textAlign: 'center', color: '#627280', fontSize: 13 }}>No data available</div>
                 ) : (() => {
                   const allEntries = statLeaderboardModal.entries!;
                   const searchQ = statLbSearch.trim().toLowerCase();

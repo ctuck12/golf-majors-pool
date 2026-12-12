@@ -31,7 +31,7 @@ function Section({ title, subtitle, open, onToggle, children }: { title: string;
       >
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 15, fontWeight: 900, color: '#0f1720' }}>{title}</div>
-          <div style={{ fontSize: 12.5, color: '#6b7b88', marginTop: 2 }}>{subtitle}</div>
+          <div style={{ fontSize: 12.5, color: '#5f6f7c', marginTop: 2 }}>{subtitle}</div>
         </div>
         <ChevronDown size={18} color="#5b6b79" style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s', flexShrink: 0 }} />
       </button>
@@ -101,7 +101,7 @@ export function CommissionerGuide<P>({
         <Section title="2. Tournament week" subtitle="Picks open Monday, lock Thursday" open={openSection === 'week'} onToggle={() => toggle('week')}>
           {[
             ['Monday', <>Picks open for every league automatically once the field and salaries are set. Send the <b>Message Your Pool</b> text to your group.</>],
-            ['Mon – Wed', <>Members pick 6 golfers under the $50,000 cap{venmo ? <> and tap <b>Submit &amp; Pay</b>; <VenmoMark tone="blue" /> opens with the fee filled in</> : <> and pay you the way your payment note says</>}. See who&apos;s in and who&apos;s paid in the <b>Entry Fee Tracker</b>; nudge late pickers with the <b>Last call</b> text in <b>Message Your Pool</b>.</>],
+            ['Mon – Wed', <>Members pick 6 golfers under the $50,000 cap{venmo ? <> and tap <b>Submit &amp; pay</b>; <VenmoMark tone="blue" /> opens with the fee filled in</> : <> and pay you the way your payment note says</>}. See who&apos;s in and who&apos;s paid in the <b>Entry Fee Tracker</b>; nudge late pickers with the <b>Last call</b> text in <b>Message Your Pool</b>.</>],
             ['Thursday', <>Picks lock at the first tee time. Late or wrong picks? <b>Member Management</b> → the member → <b>Manage or submit picks</b> (works after the lock too).</>],
             ['Thu – Sun', <>Scoring, bonuses, withdrawals and round leaders update on their own.</>],
             ['Sunday night', <>Results go final and the tiebreaker settles itself. Pay your winners (next section).</>],
@@ -113,7 +113,7 @@ export function CommissionerGuide<P>({
           ))}
           <div style={{ padding: '10px 0 8px' }}>
             <button type="button" onClick={openMessage} style={linkButton}>Open Message Your Pool →</button>
-            <span style={{ fontSize: 12.5, color: '#6b7b88' }}> · {status.nextTournamentLabel} picks are {status.nextPicksOpen ? 'open' : 'not open yet'}</span>
+            <span style={{ fontSize: 12.5, color: '#5f6f7c' }}> · {status.nextTournamentLabel} picks are {status.nextPicksOpen ? 'open' : 'not open yet'}</span>
           </div>
         </Section>
 

@@ -1870,13 +1870,15 @@ export function usePoolPage() {
           backNineStart: live?.backNineStart ?? false,
           teeTime: live?.teeTime ?? null,
           points: scoreBreakdown.totalPoints,
-          holesRemaining: (score === 'CUT' || score === 'MDF') ? 0 : scoreBreakdown.holesRemaining,
+          // Nobody has holes left once the event is final (a withdrawn golfer, or one missing from
+          // the final feed, would otherwise still count 18).
+          holesRemaining: (score === 'CUT' || score === 'MDF' || feed?.tournamentComplete === true) ? 0 : scoreBreakdown.holesRemaining,
           scoreBreakdown,
           lowRoundIds: live?.lowRoundIds ?? [],
           originalScore: live?.originalScore,
         };
       }),
-    [feedMap, liveOddsMap, salaryOverrides, worldRankOverrides, dynamicPlayers],
+    [feedMap, feed?.tournamentComplete, liveOddsMap, salaryOverrides, worldRankOverrides, dynamicPlayers],
   );
 
   const playersById = Object.fromEntries(players.map((player) => [player.id, player]));
@@ -2931,7 +2933,7 @@ export function usePoolPage() {
             />
             <div>
               <div style={{ fontWeight: 700, fontSize: isMobile ? 17 : 20 }}>{player.name}</div>
-              <div style={{ marginTop: 4, fontSize: isMobile ? 13 : 14, color: '#6b7b88' }}>
+              <div style={{ marginTop: 4, fontSize: isMobile ? 13 : 14, color: '#5f6f7c' }}>
                 OWGR {player.worldRank} | {player.odds} | <span style={{ fontWeight: 800, fontSize: isMobile ? 14 : 16, color: '#3f73ad' }}>${player.salary.toLocaleString()}</span>
               </div>
             </div>
@@ -2998,7 +3000,7 @@ export function usePoolPage() {
           Avg/player left
         </div>
         <div style={{ marginTop: 6, fontSize: 22, fontWeight: 900 }}>${averageRemainingPerPlayer.toLocaleString()}</div>
-        <div style={{ marginTop: 4, fontSize: 12, color: '#6b7b88' }}>
+        <div style={{ marginTop: 4, fontSize: 12, color: '#5f6f7c' }}>
           {playersNeeded === 0 ? 'Roster complete' : `${playersNeeded} spot${playersNeeded === 1 ? '' : 's'} left`}
         </div>
       </div>
