@@ -313,6 +313,15 @@ Golf Majors Pool for every league at once, not by commissioners.
 - A one-time purchase per league per season, bought in the iPhone app (Apple In-App Purchase).
   **Nothing renews automatically.** It can't be bought on the website (the website says "New league
   passes are bought in the Golf Majors Pool iPhone app").
+- **Creating a league (iPhone app) is two steps** in the "Create a league" pop-up:
+  1. **How it works** — "The money side, handled": set an entry fee, payouts worked out for you (the
+     recommended plan), see who has paid (Entry Fee Tracker), your pass pays for itself; then "Why use
+     Venmo" and the question "How will members pay entry fees?" ("Use Venmo" or "Another way"). They
+     must pick one, then tap **Continue**. The choice sets the league's Venmo switch (changeable any time
+     in Commish → Entry Fees).
+  2. **Your pass** — "League name", "League size" (each size shows its price and about how much that is
+     per member), the green "You get it back" note, then **Pay and create league · $price**. A back
+     arrow in the header returns to step 1. "Have a promo code?" and unused passes are on this step.
 - Prices by league size: up to 6 members $8.99 · 12 $24.99 · 25 $49.99 · 50 $79.99 · 100 $99.99.
   Upgrading to a bigger size costs only the difference.
 - **The commissioner gets the pass cost back** (leagues with entry fees): it comes out of the
