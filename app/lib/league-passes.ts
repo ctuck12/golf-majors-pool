@@ -5,11 +5,11 @@
 // league mid-season buys an "upgrade" product priced at the difference between the two tiers.
 // The App Store Connect products must use exactly these IDs.
 
-export type LeagueTier = 10 | 20 | 30 | 50 | 100;
+export type LeagueTier = 8 | 15 | 30 | 50 | 100;
 
 export const LEAGUE_TIERS: { tier: LeagueTier; plan: string; label: string; priceUsd: number }[] = [
-  { tier: 10, plan: 'ten', label: 'Up to 10 members', priceUsd: 9.99 },
-  { tier: 20, plan: 'twenty', label: 'Up to 20 members', priceUsd: 24.99 },
+  { tier: 8, plan: 'eight', label: 'Up to 8 members', priceUsd: 9.99 },
+  { tier: 15, plan: 'fifteen', label: 'Up to 15 members', priceUsd: 24.99 },
   { tier: 30, plan: 'thirty', label: 'Up to 30 members', priceUsd: 44.99 },
   { tier: 50, plan: 'large', label: 'Up to 50 members', priceUsd: 79.99 },
   { tier: 100, plan: 'xl', label: 'Up to 100 members', priceUsd: 99.99 },
@@ -19,8 +19,8 @@ export const LEAGUE_TIERS: { tier: LeagueTier; plan: string; label: string; pric
 // were moved up to the next new size for free (see db-schema.ts), and a pass bought at one of them
 // but not yet used gives that new size. Their prices still count when paying a pass back.
 const LEGACY_TIERS: { tier: number; becomes: LeagueTier; priceUsd: number }[] = [
-  { tier: 6, becomes: 10, priceUsd: 8.99 },
-  { tier: 12, becomes: 20, priceUsd: 24.99 },
+  { tier: 6, becomes: 8, priceUsd: 8.99 },
+  { tier: 12, becomes: 15, priceUsd: 24.99 },
   { tier: 25, becomes: 30, priceUsd: 49.99 },
 ];
 

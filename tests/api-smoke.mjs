@@ -647,7 +647,7 @@ if (SUPPORT_TOKEN) {
       const [admin] = await sql`select id from users where email = ${ADMIN_EMAIL}`;
       const now = new Date();
       const passSeason = now.getUTCMonth() >= 8 ? now.getUTCFullYear() + 1 : now.getUTCFullYear();
-      await sql`update leagues set plan = 'twenty', member_limit = 20, paid_season = ${passSeason} where id = ${league.id}`;
+      await sql`update leagues set plan = 'fifteen', member_limit = 15, paid_season = ${passSeason} where id = ${league.id}`;
       await sql`insert into league_purchases (id, user_id, product_id, store, league_id, action, season, redeemed_at)
         values (${`smoke-payback-${unique}`}, ${admin.id}, 'gmp.season.30', 'app_store', ${league.id}, 'renew', ${passSeason}, now())`;
       let r = await call('admin', '/api/auth/session');
@@ -687,12 +687,12 @@ if (SUPPORT_TOKEN) {
         const b = await leagueFor(`Pass B ${unique}`);
         await joinLeague('jo', b.code);
         await handTo(joId);
-        await sql`update leagues set plan = 'ten', member_limit = 10, paid_season = null where id in ${sql([a.id, b.id])}`;
+        await sql`update leagues set plan = 'eight', member_limit = 8, paid_season = null where id in ${sql([a.id, b.id])}`;
 
         let r = await support('/actions/request-apply-pass', { email: email('jo') });
         assert.equal(r.json.outcome, 'no_unused_pass', JSON.stringify(r.json));
-        revenueCat.set(joId, { 'gmp.season.10': [{ id: `smoke-pur-${unique}`, store: 'app_store', purchase_date: new Date().toISOString() }] });
-        revenueCat.set(jar.bobId, { 'gmp.season.10': [{ id: `smoke-pur-bob-${unique}`, store: 'app_store', purchase_date: new Date().toISOString() }] });
+        revenueCat.set(joId, { 'gmp.season.8': [{ id: `smoke-pur-${unique}`, store: 'app_store', purchase_date: new Date().toISOString() }] });
+        revenueCat.set(jar.bobId, { 'gmp.season.8': [{ id: `smoke-pur-bob-${unique}`, store: 'app_store', purchase_date: new Date().toISOString() }] });
 
         r = await support('/actions/request-apply-pass', { email: email('bob') });
         assert.equal(r.json.outcome, 'not_commissioner', JSON.stringify(r.json));
