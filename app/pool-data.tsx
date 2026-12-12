@@ -451,8 +451,11 @@ export function PickSheetArt({ tid, isLandscapePhone, gap, padRight }: { tid: st
   const a = PICK_ART[tid];
   if (!src || !a) return null;
   const k = isLandscapePhone ? 0.9 : 1;
+  // The art's lowest point (a scale grows it around its center), so its row is always tall enough
+  // to hold it and the search box below never sits under it.
+  const bottom = (a.top + (a.h * (1 + (a.scale ?? 1))) / 2) * k;
   return (
-    <div style={{ flex: 1, alignSelf: 'stretch', position: 'relative', minWidth: 0, marginLeft: -gap, marginRight: -padRight }}>
+    <div style={{ flex: 1, alignSelf: 'stretch', position: 'relative', minWidth: 0, minHeight: Math.ceil(bottom), marginLeft: -gap, marginRight: -padRight }}>
       <img
         src={src}
         alt=""
