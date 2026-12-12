@@ -77,9 +77,9 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
   const historyTip = useTip<HTMLButtonElement>('entry-history', p.hasSubmittedRoster);
   // The entry fee card shows until the commissioner confirms the payment, then goes away.
   const feeCardShown = p.hasSubmittedRoster && p.showMyPaymentStatus && p.myPaymentStatus !== 'confirmed';
-  // On a phone, while the card shows, the Options button sits beside Edit Picks so the roster box
-  // can be as wide as the card. Otherwise it's in the Options column, centered on the roster box.
-  const optionsBesideEdit = p.isMobile && feeCardShown;
+  // On a phone, once picks are in, the Options button sits beside Edit Picks so the roster box is
+  // full width (as wide as the entry fee card). On a computer it stays in the Options column.
+  const optionsBesideEdit = p.isMobile && p.hasSubmittedRoster;
   const rosterRef = useRef<HTMLDivElement>(null);
   const picksCellRef = useRef<HTMLDivElement>(null);
   // How far the roster box's middle is below the top of its grid row (the picks cell's top).
@@ -301,7 +301,9 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                       (() => {
                         // Tournament logo in place of the "<Tournament> Picks" text; negative margins
                         // keep the row at the text line's height so the box never grows.
-                        const lh = isMobile ? 12 : 17;
+                        // Non-founder leagues: the lettered name a bit bigger, with a taller row to match.
+                        const nameScale = pool?.id === FOUNDER_POOL_ID ? 1 : entriesTournamentId === 'open' ? (isMobile ? 1.3 : 1.15) : isMobile ? 1.6 : 1.35;
+                        const lh = pool?.id === FOUNDER_POOL_ID ? (isMobile ? 12 : 17) : isMobile ? 20 : 24;
                         const hgt = (PICKS_HEADER_LOGO_H[entriesTournamentId] ?? [26, 32])[isMobile ? 0 : 1];
                         if (pool?.id === FOUNDER_POOL_ID) {
                           // Founder league only: the full tournament logo (golfer, seal, trophy, jug).
@@ -311,7 +313,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                         // text line's height (it can overhang a little without growing the row).
                         return (
                           <div style={{ height: lh, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'visible' }}>
-                            <TournamentTabName id={entriesTournamentId} isMobile={isMobile} />
+                            <TournamentTabName id={entriesTournamentId} isMobile={isMobile} scale={nameScale} />
                           </div>
                         );
                       })()

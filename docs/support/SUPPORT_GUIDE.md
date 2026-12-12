@@ -308,9 +308,10 @@ Golf Majors Pool for every league at once, not by commissioners.
     commissioner") with **Undo** on the right.
   - Once the commissioner confirms the payment, the card goes away.
   - Its buttons, selected choice and Pending pill use the tournament's color (Venmo button stays Venmo blue).
-  - On a phone, while the card shows, the entry's ⋮ options button sits to the right of **Edit Picks**
-    (the picks box is as wide as the card). Without the card, it's back under "Options", centered on
-    the picks box.
+  - On a phone, once picks are submitted, the entry's ⋮ options button always sits to the right of
+    **Edit Picks**, and the picks box runs the full width (as wide as the card). On a computer it's in
+    the "Options" column, centered on the picks box.
+  - The tournament name above the picks (in its tab lettering) is larger in every league but the founder league.
 - The Details tab shows each tournament's entry fee, how the pot is paid, and how to pay ("How to pay:
   <the commissioner's note>" in non-Venmo leagues).
 - Entry fee labels a commissioner sees in the tracker: "Paid", "Sent on Venmo", "Says paid · <method>",
