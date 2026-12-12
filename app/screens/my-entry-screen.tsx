@@ -36,6 +36,8 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
     entriesTournamentId,
     entriesTournament,
     entriesPreFieldView,
+    salaryListFailed,
+    retrySalaryList,
     entriesLocked,
     entriesTournamentCourseName,
     entriesTournamentPar,
@@ -70,6 +72,9 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
     reportMyPayment,
     pool,
   } = p;
+  // Saved picks can't be edited before this week's field and salaries are set (the editor would
+  // open empty). The roster stays on screen, and a note says when editing opens.
+  const editBlocked = entriesLocked || (entriesPreFieldView && hasSubmittedRoster);
   // First-time tips (see app/tips.tsx).
   const pickInfoTip = useTip<HTMLButtonElement>('pick-info');
   const pickAddTip = useTip<HTMLButtonElement>('pick-add');
@@ -168,11 +173,11 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                         }}
                       >
                         <button
-                          onClick={entriesLocked ? undefined : () => {
+                          onClick={editBlocked ? undefined : () => {
                             setMyEntriesMenuOpen(false);
                             openMyEntriesEditor();
                           }}
-                          disabled={entriesLocked}
+                          disabled={editBlocked}
                           style={{
                             border: 'none',
                             borderRadius: 12,
@@ -182,10 +187,10 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                             display: 'flex',
                             alignItems: 'center',
                             gap: 10,
-                            color: entriesLocked ? '#9ba8b4' : '#0f1720',
+                            color: editBlocked ? '#9ba8b4' : '#0f1720',
                             fontSize: 15,
-                            cursor: entriesLocked ? 'not-allowed' : 'pointer',
-                            opacity: entriesLocked ? 0.6 : 1,
+                            cursor: editBlocked ? 'not-allowed' : 'pointer',
+                            opacity: editBlocked ? 0.6 : 1,
                           }}
                         >
                           <Pencil size={15} />
@@ -302,7 +307,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                       ? '1fr auto'
                       : isMobile
                         ? 'auto 1fr auto'
-                        : 'minmax(220px, 1fr) minmax(320px, 420px) minmax(220px, 1fr)',
+                        : p.stackColumns ? 'minmax(120px, 1fr) minmax(320px, 420px) minmax(120px, 1fr)' : 'minmax(220px, 1fr) minmax(320px, 420px) minmax(220px, 1fr)',
                     gap: isMobile ? '6px 8px' : 20,
                     alignItems: 'center',
                   }}
@@ -406,23 +411,23 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                         </div>
                         <div style={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 10 }}>
                         <button
-                          onClick={entriesLocked ? undefined : openMyEntriesEditor}
-                          disabled={entriesLocked}
+                          onClick={editBlocked ? undefined : openMyEntriesEditor}
+                          disabled={editBlocked}
                           style={{
                             border: 'none',
                             borderRadius: 16,
                             padding: isMobile ? '10px 16px' : '11px 18px',
-                            background: entriesLocked ? '#b0bec5' : entriesTournamentSolid,
+                            background: editBlocked ? '#b0bec5' : entriesTournamentSolid,
                             color: '#fff',
                             fontSize: isMobile ? 14 : 14,
                             fontWeight: 900,
-                            cursor: entriesLocked ? 'not-allowed' : 'pointer',
-                            boxShadow: entriesLocked ? 'none' : '0 14px 28px rgba(9, 34, 51, 0.22)',
+                            cursor: editBlocked ? 'not-allowed' : 'pointer',
+                            boxShadow: editBlocked ? 'none' : '0 14px 28px rgba(9, 34, 51, 0.22)',
                             display: 'inline-flex',
                             alignItems: 'center',
                             gap: 8,
                             whiteSpace: 'nowrap',
-                            opacity: entriesLocked ? 0.7 : 1,
+                            opacity: editBlocked ? 0.7 : 1,
                           }}
                         >
                           <Pencil size={isMobile ? 13 : 14} />
@@ -434,6 +439,11 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                             </div>
                           ) : null}
                         </div>
+                        {entriesPreFieldView && !entriesLocked ? (
+                          <div style={{ marginTop: 8, fontSize: 12.5, fontWeight: 700, color: '#5b6b78', textAlign: 'center', lineHeight: 1.4 }}>
+                            You can change these once this week’s field and salaries are set, usually by late Monday morning.
+                          </div>
+                        ) : null}
                       </div>
                     ) : (
                       <button
@@ -667,7 +677,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                   style={{
                     marginTop: 18,
                     display: 'grid',
-                    gridTemplateColumns: isMobile ? 'minmax(0, 1fr)' : 'minmax(0, 1.55fr) minmax(320px, 0.85fr)',
+                    gridTemplateColumns: isMobile || p.stackColumns ? 'minmax(0, 1fr)' : 'minmax(0, 1.55fr) minmax(320px, 0.85fr)',
                     gap: 28,
                     alignItems: 'start',
                   }}
@@ -868,7 +878,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                   style={{
                     marginTop: 18,
                     display: 'grid',
-                    gridTemplateColumns: isMobile ? 'minmax(0, 1fr)' : 'minmax(0, 1.45fr) minmax(320px, 0.8fr)',
+                    gridTemplateColumns: isMobile || p.stackColumns ? 'minmax(0, 1fr)' : 'minmax(0, 1.45fr) minmax(320px, 0.8fr)',
                     gap: 22,
                     alignItems: 'start',
                   }}
@@ -965,7 +975,12 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                         {salaryListMissing && (
                           <div style={{ padding: isMobile ? '20px 16px' : '32px 24px' }}>
                             <div style={{ background: entriesWarningPalette.bg, borderRadius: 14, padding: isMobile ? '16px 16px' : '22px 24px', textAlign: 'left', color: entriesWarningPalette.text, fontSize: isMobile ? 13.5 : 15, fontWeight: 700, lineHeight: 1.6 }}>
-                              *Picks cannot be entered until the tournament field has been finalized and world golf rankings/player odds have been updated for the week (usually by late Monday morning, the week of the tournament).
+                              {salaryListFailed ? (
+                              <>
+                                We couldn’t load this week’s field. Check your connection and try again.{' '}
+                                <button type="button" onClick={retrySalaryList} style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', color: 'inherit', textDecoration: 'underline', cursor: 'pointer' }}>Retry</button>
+                              </>
+                            ) : '*Picks cannot be entered until the tournament field has been finalized and world golf rankings/player odds have been updated for the week (usually by late Monday morning, the week of the tournament).'}
                             </div>
                           </div>
                         )}

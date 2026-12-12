@@ -3,7 +3,7 @@
 // screen components in app/screens/ read it. Moved out of app/page.tsx unchanged.
 
 import { isNativeApp, settleViewAfterKeyboard } from './native-bridge';
-import { startTransition, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { type PaywallMode } from './paywall';
 import { openVenmoPayment } from './venmo-ui';
 import { ENTRY_FEE_NOTE } from '@/app/lib/venmo';
@@ -389,6 +389,14 @@ export function usePoolPage() {
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [accountPreferencesView, setAccountPreferencesView] = useState<'root' | 'preferences' | 'password' | 'displayName' | 'phone' | 'delete'>('root');
   const [accountPassword, setAccountPassword] = useState('');
+  // When the server last answered, and whether it's failing now (offline banner / Retry screen).
+  const lastSyncedAtRef = useRef<number | null>(null);
+  const [offlineSince, setOfflineSince] = useState<number | null>(null);
+  const [serverUnreachable, setServerUnreachable] = useState(false);
+  const retrySessionRef = useRef<() => void>(() => {});
+  const retrySyncRef = useRef<() => void>(() => {});
+  const retrySession = useCallback(() => retrySessionRef.current(), []);
+  const retrySync = useCallback(() => retrySyncRef.current(), []);
   const [accountCurrentPassword, setAccountCurrentPassword] = useState('');
   const [showAccountPassword, setShowAccountPassword] = useState(false);
   const [showAuthPassword, setShowAuthPassword] = useState(false);
@@ -425,6 +433,8 @@ export function usePoolPage() {
   });
 
   const [isMobile, setIsMobile] = useState(false);
+  // iPad portrait and narrow windows (640–1023px): two-column screens stack into one column.
+  const [stackColumns, setStackColumns] = useState(false);
   const [isSmallMobile, setIsSmallMobile] = useState(false);
   const [landscapeZoom, setLandscapeZoom] = useState(1);
   const [isLandscapePhone, setIsLandscapePhone] = useState(false);
@@ -432,7 +442,7 @@ export function usePoolPage() {
   useLayoutEffect(() => {
     const right = leaderboardColRef.current;
     if (!right) return;
-    if (isMobile) {
+    if (isMobile || stackColumns) {
       right.style.height = '';
       right.style.maxHeight = '';
       return;
@@ -606,6 +616,7 @@ export function usePoolPage() {
       // The iPhone app is portrait-only (iPads aren't phones), so this website scaling never applies there.
       const isLandscapePhone = !isNativeApp && h < 500 && w < 1100 && navigator.maxTouchPoints > 0;
       setIsLandscapePhone(isLandscapePhone);
+      setStackColumns(w >= 640 && w < 1024 && !isLandscapePhone);
       setLandscapeZoom(isLandscapePhone ? Math.max(0.72, Math.min(1, w / 1100)) : 1);
     };
     checkMobile();
@@ -702,13 +713,26 @@ export function usePoolPage() {
           setPoolEntries([]);
           clearStoredSession();
         }
+        lastSyncedAtRef.current = Date.now();
+        setOfflineSince(null);
+        setServerUnreachable(false);
       } catch {
-        // No answer (offline, a dead zone on the course): keep showing what this device last
-        // knew, if anything. The next refresh will settle it.
-        if (!storedSnapshot?.user) {
+        // No answer (offline, a dead zone on the course, or a server error): keep showing what
+        // this device last knew, however old, with an offline banner. With nothing saved, show
+        // "Can't reach the server" with Retry rather than the Sign in screen.
+        const stale = storedSnapshot?.user ? storedSnapshot : readStoredSession({ allowStale: true });
+        if (stale?.user) {
+          setSessionUser(stale.user);
+          setPool(stale.pool);
+          setPoolEntries(stale.entries);
+          applySessionFlags(stale);
+          lastSyncedAtRef.current = stale.cachedAt;
+          setOfflineSince(stale.cachedAt);
+        } else {
           setSessionUser(null);
           setPool(null);
           setPoolEntries([]);
+          setServerUnreachable(true);
         }
       } finally {
         setSessionLoading(false);
@@ -719,6 +743,8 @@ export function usePoolPage() {
       if (pickSheetOpenRef.current) return;
       try {
         const payload = await readJson<SessionPayload>('/api/auth/session', { cache: 'no-store' });
+        lastSyncedAtRef.current = Date.now();
+        setOfflineSince(null);
         if (payload.user) {
           setSessionUser(payload.user);
           setPool(payload.pool);
@@ -737,9 +763,17 @@ export function usePoolPage() {
           scrollTopAfterPopups();
         }
       } catch {
-        // silent — don't disrupt the UI on background refresh
+        // Don't disrupt the screen; just show the offline banner with when the data is from.
+        if (lastSyncedAtRef.current) setOfflineSince(lastSyncedAtRef.current);
       }
     };
+
+    retrySessionRef.current = () => {
+      setServerUnreachable(false);
+      setSessionLoading(true);
+      void loadSession();
+    };
+    retrySyncRef.current = () => void silentRefresh();
 
     void loadSession();
 
@@ -750,10 +784,13 @@ export function usePoolPage() {
     };
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
+    // Back online: refresh right away instead of waiting for the next minute.
+    window.addEventListener('online', handleVisibilityChange);
     const refreshTimer = window.setInterval(() => void silentRefresh(), 60000);
 
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('online', handleVisibilityChange);
       window.clearInterval(refreshTimer);
     };
   }, []);
@@ -1742,14 +1779,20 @@ export function usePoolPage() {
   // Players the commissioner's salary upload auto-added because they weren't in the static pool.
   const [dynamicPlayers, setDynamicPlayers] = useState<Array<{ id: number; name: string; pgaTourId: number; worldRank: number; defaultOdds: string }>>([]);
   const [salaryListLoaded, setSalaryListLoaded] = useState(false); // false until the fetch resolves
+  // The last fetch failed (offline / server error) — the pick list says so instead of "not set yet".
+  const [salaryListFailed, setSalaryListFailed] = useState(false);
   // Re-fetchable so a fresh commissioner upload shows up without a hard reload (mobile back/bfcache
   // otherwise restores the pre-upload page without re-running the mount fetch).
   // Only calls state setters (which never change), so the function is created once.
   const loadSalaryOverrides = useRef<() => void>(() => {
     fetch('/api/salary-overrides', { cache: 'no-store' })
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error(String(r.status));
+        return r.json();
+      })
       .then((d: { byTournament?: Record<string, { salaries?: Record<string, number>; worldRanks?: Record<string, number> }>; bySeason?: Record<string, Record<string, { salaries?: Record<string, number>; worldRanks?: Record<string, number> }>>; dynamicPlayers?: Array<{ id: number; name: string; pgaTourId: number; worldRank: number; defaultOdds: string }> }) => {
         if (!d) return;
+        setSalaryListFailed(false);
         const toMaps = (lists: Record<string, { salaries?: Record<string, number>; worldRanks?: Record<string, number> }>) => {
           const byT: Record<string, SalaryMaps> = {};
           for (const [tid, m] of Object.entries(lists)) {
@@ -1765,7 +1808,7 @@ export function usePoolPage() {
         setSalaryBySeason(Object.fromEntries(Object.entries(d.bySeason ?? {}).map(([season, lists]) => [Number(season), toMaps(lists)])));
         if (Array.isArray(d.dynamicPlayers) && d.dynamicPlayers.length > 0) setDynamicPlayers(d.dynamicPlayers);
       })
-      .catch(() => { /* keep built-in values */ })
+      .catch(() => { setSalaryListFailed(true); /* keep what's already loaded */ })
       .finally(() => { setSalaryListLoaded(true); });
   });
   useEffect(() => {
@@ -1787,6 +1830,7 @@ export function usePoolPage() {
   const worldRankOverrides = salaryByTournament[entriesTournamentId]?.worldRanks ?? NO_OVERRIDES;
   // No salary list has been uploaded for this tournament yet (salaries come only from the upload).
   const salaryListMissing = salaryListLoaded && Object.keys(salaryOverrides).length === 0;
+  const retrySalaryList = useCallback(() => loadSalaryOverrides.current(), []);
 
   // Amateur / club-pro flags detected from the commissioner's field & salary uploads (canonical name
   // keys). Amateurs show a red "AMATEUR" in the bio's Turned Pro field; club pros get the PGA seal.
@@ -3344,6 +3388,10 @@ export function usePoolPage() {
     setAccountPreferencesView,
     accountPassword,
     setAccountPassword,
+    offlineSince,
+    serverUnreachable,
+    retrySession,
+    retrySync,
     accountCurrentPassword,
     setAccountCurrentPassword,
     showAccountPassword,
@@ -3375,6 +3423,7 @@ export function usePoolPage() {
     setMemberEditForm,
     isMobile,
     setIsMobile,
+    stackColumns,
     isSmallMobile,
     setIsSmallMobile,
     landscapeZoom,
@@ -3412,6 +3461,8 @@ export function usePoolPage() {
     entriesTournamentStatus,
     entriesPicksOpenForTournament,
     entriesPreFieldView,
+    salaryListFailed,
+    retrySalaryList,
     entriesLockAtIso,
     entriesLocked,
     selectedTournamentPayouts,

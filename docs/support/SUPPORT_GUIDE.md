@@ -100,7 +100,10 @@ have signed up with a different email ("try another address"). The agent can sen
 the account's own address (§16).
 
 **Changing details (signed in):** tap the person icon in the header to open the account menu.
-- "Settings" → "Change password" (new password, 8+ characters, "Save password"), "Display name"
+- "Settings" → "Change password" ("Current password", then the new one, 8+ characters, "Save password").
+  Saving signs them out on their other devices ("Password updated. Other devices were signed out.").
+  Wrong current password: "Your current password is incorrect." Don't know it: sign out and use
+  "Forgot Password?" on the sign-in screen. "Display name"
   ("Save name", 2+ characters), "Mobile number" or "Delete account".
 - "Venmo" → their Venmo username (only shown when their league uses Venmo).
 - "Leagues" → switch, join, invite, leave (or, for commissioners, "Delete League").
@@ -220,13 +223,24 @@ The agent can also send a new code to the account's own address (§16).
   (only Golf Majors Pool can, e.g. for a weather delay). Don't tell customers to ask their commissioner
   about the lock time. For dates and times, read `app/lib/tournament-config.ts` (lockAtUtc) and
   convert to Eastern time.
-- Picks can be changed as often as you like until they lock.
+- Picks can be changed as often as you like until they lock. Before the week's field and salaries are
+  set, saved picks stay on screen but "Edit Picks" is greyed out, with "You can change these once this
+  week's field and salaries are set, usually by late Monday morning."
+- The cap is checked when picks are saved, too: "Those picks add up to $X, over the $50,000 cap." or
+  "One of those golfers isn't in this week's field. Refresh and pick again." (the field changed since
+  they opened the pick sheet; reopen it and pick again).
+- "We couldn't load this week's field. Check your connection and try again. Retry" in the pick sheet
+  means the app couldn't reach us (not that the field isn't set). Tap Retry or check their connection.
 - Other members can't see your picks until the tournament starts ("Picks are hidden until this
   tournament begins.").
 - **Missed the deadline:** the app can't accept picks after the lock ("Picks are locked for this
   tournament."), but the commissioner can enter them for you (Member Management → the member →
   "Manage or submit picks", works after the lock too). Point them to their commissioner. The agent
-  never enters or changes picks.
+  never enters or changes picks. Picks a commissioner changes after the lock show a note in that
+  member's entry popup on the standings: "Picks changed after the lock by <name> · <date>", so the
+  league can see it. A commissioner can't change their **own** picks after the lock ("Your own picks are
+  locked like everyone else's. Another commissioner (or support) can fix them."): another commissioner
+  in the league can, or escalate.
 - **Which tournaments a league plays:** every league plays all five unless:
   - **Started mid-season:** a league created after a tournament's picks locked doesn't play that
     tournament that season (or anything in an earlier season). Its tab keeps its normal colors (only
@@ -392,6 +406,12 @@ Golf Majors Pool for every league at once, not by commissioners.
 
 - iPhone app plus the website golfmajorspool.com (works the same in any browser, including Android).
 - **No Android app yet** — Android users should use golfmajorspool.com in their browser.
+- **No connection:** the app keeps showing what it last loaded, with a dark bar at the top: "Offline ·
+  showing data from <time> · Retry". It refreshes by itself when the connection comes back. If it has
+  nothing saved yet it shows "Can't reach Golf Majors Pool" with a "Retry" button instead of the
+  sign-in screen. Neither means they were signed out or lost picks.
+- On an iPad (or a narrow browser window) the Standings, My Entry and Commish screens show one column
+  (the standings, then the leaderboard below) instead of two side by side.
 - Tabs: "Standings", "My Entry", "Details", "Reports", and for commissioners "Commish" (the
   Commissioner Hub; called "Admin" in the founder league).
 - Tournament names (the tournament tabs, the "[Tournament] Leaderboard" heading in Standings, the name
@@ -458,7 +478,8 @@ Golf Majors Pool for every league at once, not by commissioners.
 
 Point commissioners to the "Commissioner Guide" tile at the top of the Commish tab. The tiles:
 - "Member Management" — everyone in the league. Tap a member's pencil: under Profile, "Display name"
-  and Venmo; under Picks, "Manage or submit picks" (works after the lock) and "Clear picks"; under
+  and Venmo (a commissioner can add a Venmo for a member who has none, but can't change one the member
+  added themselves: "<Name> added their own Venmo, so only they can change it…"); under Picks, "Manage or submit picks" (works after the lock) and "Clear picks"; under
   Membership, "Make commissioner" and "Delete member" (removes them from the league; an account in no
   other league is deleted). Make commissioner, Delete member and Clear picks each ask "Are you sure?"
   in a popup first.
@@ -574,6 +595,7 @@ Customers often paste the exact message. Find it here; the section in brackets h
 |---|---|
 | A code was just sent. Wait a minute before asking for another. | Codes go out once a minute. Wait, then "Resend code". [§5] |
 | A league with that name already exists. Please choose a different name. | League names are unique. [§12] |
+| <Name> added their own Venmo, so only they can change it… | Commissioners can't overwrite a member's own Venmo; the member changes it in their account menu. [§12] |
 | An account with that email already exists. | They already signed up: sign in, or "Forgot Password?". [§5] |
 | Confirm your email first. Enter the code we emailed you. | Verify the email before saving picks. [§5, §16] |
 | Creating new leagues opens soon. | League creation isn't open to everyone yet. [§12] |
@@ -584,6 +606,7 @@ Customers often paste the exact message. Find it here; the section in brackets h
 | Enter the 6-digit code from the email. | They typed fewer than 6 digits. |
 | Enter your first and last name. / Enter your name (at least 2 characters). | Both names are required at sign-up. |
 | Every league has one commissioner. Hand the role to another member instead. | [§12] |
+| One of those golfers isn't in this week's field. Refresh and pick again. | The field changed; reopen the pick sheet. [§7] |
 | Password must be at least 8 characters. | Choose a longer password. |
 | Picks are locked for this tournament. | Past the lock. [§7] |
 | Picks open and lock for every league at once, so only Golf Majors Pool can change them. | [§12] |
@@ -598,12 +621,19 @@ Customers often paste the exact message. Find it here; the section in brackets h
 | This reset link is invalid or has expired. Request a new one. | Links work once, for 1 hour. "Forgot Password?" again. [§5, §16] |
 | Too many sign-in attempts. Wait 15 minutes, or use "Forgot password" to reset it. | Sign-in pause. [§5, §16] |
 | Too many tries. Resend the code below for a new one. / Too many tries. Tap Resend email for a new code. | 5 wrong codes used it up; get a new one. |
+| That's 5 notifications in the last day. Try again tomorrow, or send a text instead. | Commissioner app-notification limit. [§12] |
+| Those picks add up to $X, over the $50,000 cap. | Swap a golfer for a cheaper one. [§7] |
+| Too many new accounts from this network. Wait an hour and try again. | Sign-up limit per network (e.g. a shared Wi-Fi). Wait an hour, or try on mobile data. |
+| Too many tries. Wait 15 minutes and try again. | Too many password-reset code guesses from one network. Wait, then "Forgot Password?" again. [§5] |
+| Too many tries. Wait an hour, or ask your commissioner to check the code. | Too many league-code tries. Get the exact code (or invite link) from the commissioner. [§6] |
 | Type DELETE to confirm. | Account deletion needs the word DELETE. [§5] |
 | We couldn't send the email right now. Please try again shortly. | Email provider hiccup. Try again in a few minutes. |
 | You can send 3 announcements a week. Try again in a few days. | [§12] |
 | You do not have access to commissioner tools. | Only the league's commissioner can do that. |
 | You're not in that league. | They left or were removed; ask the commissioner for the code. |
 | You're the commissioner of <league>. Make another member commissioner first / before leaving. | [§5, §6] |
+| Your current password is incorrect. | Changing the password needs the current one; if forgotten, sign out and use "Forgot Password?". [§5] |
+| Your own picks are locked like everyone else's. Another commissioner (or support) can fix them. | Commissioners can't edit their own picks after the lock. [§7] |
 | Season pass messages | See §10 "Pass errors, explained". |
 
 ## 16. Fixes the agent can make itself
