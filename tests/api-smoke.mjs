@@ -348,10 +348,28 @@ await check('a before-start event saves no results and stays out of league histo
   assert.ok(!r.json.years.includes(2026));
 });
 
+// Past Results: the server only saves a posted table that matches the real final scores, which a
+// test league with no picks can't produce, so these tests save their tables straight to the database.
+let archiveSql = null;
+async function seedArchive(userId, tournamentId, season, standings) {
+  if (!DATABASE_URL) return false;
+  if (!archiveSql) {
+    const { default: postgres } = await import('postgres');
+    archiveSql = postgres(DATABASE_URL, { max: 1, onnotice: () => {} });
+  }
+  await archiveSql`
+    insert into league_standings_archive (league_id, tournament_id, season, standings)
+    select active_league_id, ${tournamentId}, ${season}, ${archiveSql.json(standings)} from users where id = ${userId}
+    on conflict (league_id, tournament_id, season) do update set standings = excluded.standings`;
+  return true;
+}
+
 await check('Past Results are kept per league', async () => {
   const standings = [{ place: 1, name: 'Bob Birdie', points: 100, holesRemaining: 0, tieBreak: 280, golfers: [] }];
   let r = await call('bob', '/api/standings-archive', 'POST', { tournamentId: 'masters', year: 2026, standings });
-  assert.equal(r.status, 200, JSON.stringify(r.json));
+  // Made-up results are never saved (refused, or skipped while the scores can't be checked).
+  assert.ok(r.status === 400 || r.json?.skipped, JSON.stringify(r.json));
+  if (!(await seedArchive(jar.bobId, 'masters', 2026, standings))) return;
   r = await call('bob', '/api/standings-archive?tournamentId=masters&year=2026');
   assert.equal(r.json.available, true);
   r = await call('carl', '/api/auth/register', 'POST', { firstName: 'Carl', lastName: 'Chip', email: email('carl'), phone: '+1 555 000 0003', password: 'password123' });
@@ -367,8 +385,7 @@ await check('season championship and league history', async () => {
   assert.equal(r.json.pool.seasonFee, 20);
   assert.deepEqual(r.json.pool.seasonPayoutPlan, plan);
   assert.equal((await call('bob', '/api/commissioner/season', 'PATCH', { enabled: false, fee: null, plan: null })).status, 403);
-  r = await call('bob', '/api/standings-archive', 'POST', { tournamentId: 'pga', year: 2026, standings: [{ id: jar.bobId, place: 1, name: 'Bob Birdie', points: 90, holesRemaining: 0, tieBreak: 280, golfers: [] }] });
-  assert.equal(r.status, 200, JSON.stringify(r.json));
+  if (!(await seedArchive(jar.bobId, 'pga', 2026, [{ id: jar.bobId, place: 1, name: 'Bob Birdie', points: 90, holesRemaining: 0, tieBreak: 280, golfers: [] }]))) return;
   r = await call('bob', '/api/league-history');
   assert.equal(r.status, 200, JSON.stringify(r.json));
   const pga = r.json.events.find((e) => e.tournamentId === 'pga' && e.season === 2026);
@@ -784,4 +801,5 @@ if (CRON_SECRET) {
 }
 
 revenueCatServer?.close();
+await archiveSql?.end();
 console.log(`\n${passed} checks passed`);
