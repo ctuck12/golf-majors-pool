@@ -526,7 +526,7 @@ export async function registerUser(input: {
         : [];
 
       if (joinCode && !league) {
-        throw new Error('That pool join code was not recognized.');
+        throw new Error('We couldn’t find a league with that code. Check it with your commissioner, or leave it blank and join later.');
       }
 
       if (league) {
@@ -799,7 +799,7 @@ export async function joinPoolForUser(userId: string, joinCode: string) {
       select id, name, join_code, plan, member_limit, paid_season from leagues where join_code = ${normalizedCode}
     `;
     if (!league) {
-      throw new Error('That pool join code was not recognized.');
+      throw new Error('We couldn’t find a league with that code. Check it with your commissioner.');
     }
 
     const [membership] = await sql`

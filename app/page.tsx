@@ -362,9 +362,9 @@ export default function Page() {
   return (
     <FounderLeagueContext.Provider value={isFounderPool}>
     <TipsProvider
-      // No welcome or tips until the email is confirmed (so nothing covers the code screen) and the
-      // notification question is answered.
-      userId={sessionUser && !needsEmailCode && !pushAskPending ? sessionUser.id : null}
+      // No welcome or tips until the sign-up steps are done (email code, mobile number, Venmo in a
+      // Venmo league), so nothing covers them, and the notification question is answered.
+      userId={sessionUser && !needsEmailCode && !needsPhone && !needsVenmo && !showVenmoSetup && !pushAskPending ? sessionUser.id : null}
       serverTips={sessionUser?.tips}
       onWatchVideo={() => {
         handleMainTabChange('Details');
@@ -801,6 +801,12 @@ export default function Page() {
                       : setRegisterForm({ ...registerForm, email: event.target.value })
                   }
                   placeholder="Email"
+                  type="email"
+                  inputMode="email"
+                  autoComplete={authMode === 'login' ? 'username' : 'email'}
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
                   style={fieldStyle()}
                 />
                 {authMode === 'register' ? (
@@ -823,12 +829,14 @@ export default function Page() {
                         ? setLoginForm({ ...loginForm, password: event.target.value })
                         : setRegisterForm({ ...registerForm, password: event.target.value })
                     }
-                    placeholder="Password"
+                    placeholder={authMode === 'login' ? 'Password' : 'Password (8+ characters)'}
+                    autoComplete={authMode === 'login' ? 'current-password' : 'new-password'}
                     style={{ flex: 1, border: 'none', outline: 'none', padding: '12px 14px', fontSize: 15, background: 'transparent', minWidth: 0 }}
                   />
                   <button
                     type="button"
                     onClick={() => setShowAuthPassword((v) => !v)}
+                    aria-label={showAuthPassword ? 'Hide password' : 'Show password'}
                     style={{ padding: '0 12px', background: 'none', border: 'none', cursor: 'pointer', color: '#6b7b88', display: 'flex', alignItems: 'center', flexShrink: 0 }}
                   >
                     {showAuthPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -836,7 +844,7 @@ export default function Page() {
                 </div>
                 {authMode === 'register' ? (
                   <label style={{ display: 'grid', gap: 6 }}>
-                  <span style={{ fontSize: 12, fontWeight: 800, color: '#5b6b79' }}>League code (from your commissioner&apos;s invite)</span>
+                  <span style={{ fontSize: 12, fontWeight: 800, color: '#5b6b79' }}>League code (optional, from your commissioner&apos;s invite)</span>
                   <input
                     value={registerForm.joinCode}
                     onChange={(event) => setRegisterForm({ ...registerForm, joinCode: event.target.value.toUpperCase() })}
@@ -861,7 +869,7 @@ export default function Page() {
                   }}
                   disabled={authBusy}
                 >
-                  {authMode === 'login' ? 'Sign in' : 'Create account'}
+                  {authBusy ? (authMode === 'login' ? 'Signing in…' : 'Creating your account…') : authMode === 'login' ? 'Sign in' : 'Create account'}
                 </button>
                 {authMode === 'register' ? (
                   <div style={{ fontSize: 12, color: '#6b7b88', lineHeight: 1.45, textAlign: 'center' }}>
@@ -1071,14 +1079,15 @@ export default function Page() {
           </div>
         ) : null}
 
-        {/* New accounts confirm their email first, then add their Venmo (once). */}
+        {/* New accounts confirm their email first; in a Venmo league they then add their Venmo. */}
         {sessionUser && needsEmailCode ? (
           <VerifyEmailGate<SessionPayload>
             email={sessionUser.email}
             onSession={(payload) => {
               applySession(payload);
               settleViewAfterKeyboard();
-              if (!payload.user?.venmo && !payload.user?.venmoDeclined) setShowVenmoSetup(true);
+              // No extra Venmo step here: it's asked for only in a league that uses Venmo (needsVenmo),
+              // so members of other leagues, or of no league yet, go straight in.
             }}
             onSignOut={() => void handleLogout()}
           />

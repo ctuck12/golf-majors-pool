@@ -68,7 +68,7 @@ everything in §4 to Clayton.
 ## 5. Account
 
 **Signing up:** "Create account" (on the sign-in screen tap "or sign up"): first and last name, email,
-a password of 8+ characters, and a mobile number (optional: "Mobile number (optional)"). The league code ("League code (optional)")
+a password of 8+ characters ("Password (8+ characters)"; iPhone can suggest a strong one), and a mobile number (optional: "Mobile number (optional)"). The league code ("League code (optional)"; an invite link fills it in)
 can be entered here or later. We email a 6-digit verification code; a new code can be requested once a
 minute. Email must be verified before saving picks or creating a league. By signing up they accept the
 Terms and Privacy Policy and confirm they're 18 or older.
@@ -153,7 +153,7 @@ The agent can also send a new code to the account's own address (§16).
 - Join by entering the code under account menu → "Leagues" → "Join a league" (a tile under "More
   leagues", "Have a code?") → "Join League", or by opening the invite link the commissioner sent
   (`golfmajorspool.com/?join=CODE`). New users can enter the code while creating their account.
-- **"That pool join code was not recognized."** — the code is wrong or the commissioner made a new
+- **"We couldn’t find a league with that code. Check it with your commissioner."** (on sign-up it adds ", or leave it blank and join later"; older app versions said "That pool join code was not recognized.") — the code is wrong or the commissioner made a new
   one (old codes stop working). Ask the commissioner for the current code or link.
 - **"Enter a pool join code."** — the box was empty.
 - **"This league is full. Ask your commissioner to upgrade their plan."** — the commissioner needs to
@@ -299,6 +299,9 @@ Golf Majors Pool for every league at once, not by commissioners.
   typed how members pay and tapped Save. The popup shows a yellow reminder until then.
 - With Venmo on, "Submit & Pay" opens Venmo with the fee filled in. The commissioner confirms it came
   through in the "Entry Fee Tracker".
+- **Sign-up Venmo step:** only members of a league that uses Venmo are asked for their Venmo after
+  confirming their email ("Add your Venmo", with "Open my Venmo to find it"). Members of other leagues,
+  or of no league yet, aren't asked; they're asked later if they join a Venmo league.
 - No Venmo? Tap "I don't use Venmo" — they won't be asked again, and can tap "I paid" once
   they've paid the commissioner another way (it asks "How did you pay?"). "Undo" takes it back.
 - **Entry fee card** (My Entry, under the picks and Edit Picks, centered): one compact row, e.g.
@@ -401,7 +404,8 @@ Golf Majors Pool for every league at once, not by commissioners.
 - The Standings card for each tournament shows that major's trophy (from the Golf Majors Pool logo; the
   Masters' is the silver clubhouse, The Players' is the gold golfer) in every league except the founder
   league, which shows the original tournament emblems.
-- The first time someone opens the app (after confirming their email) they see a "Welcome to GMP!" popup
+- The first time someone opens the app (after confirming their email, and in a Venmo league after the
+  Venmo step) they see a "Welcome to GMP!" popup
   offering the video and the tips.
 - **Tips** are small pop-ups pointing at a feature the first time it's on screen, one at a time ("Got
   it" or "Turn off tips"; tapping the button the tip points at also counts as "Got it", so it won't
@@ -588,7 +592,7 @@ Customers often paste the exact message. Find it here; the section in brackets h
 | That code has expired. Tap Resend email for a new one. | Reset code older than 1 hour. "Resend email". [§5] |
 | That code isn't right. Check the email and try again. | Wrong digits, or an older code (only the newest works). |
 | That doesn't look like a Venmo username… | [§9] |
-| That pool join code was not recognized. | [§6] |
+| We couldn’t find a league with that code. Check it with your commissioner. (older: "That pool join code was not recognized.") | [§6] |
 | This league is full. Ask your commissioner to upgrade their plan. | [§6, §10] |
 | This league's season pass has expired. … | [§6, §10] |
 | This reset link is invalid or has expired. Request a new one. | Links work once, for 1 hour. "Forgot Password?" again. [§5, §16] |
