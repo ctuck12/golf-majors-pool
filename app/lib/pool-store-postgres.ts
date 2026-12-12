@@ -1681,7 +1681,7 @@ export async function regenerateJoinCode(requestingUserId: string, customCode?: 
 // redemption didn't go through (lost signal, app closed) stays as an unused credit.
 
 type PassPlan =
-  | { kind: 'create'; name: string; tier: LeagueTier; season: number }
+  | { kind: 'create'; name: string; tier: LeagueTier; season: number; venmoEnabled: boolean }
   | { kind: 'upgrade'; leagueId: string; tier: LeagueTier }
   | { kind: 'renew'; leagueId: string; tier: LeagueTier; season: number };
 
@@ -1699,7 +1699,7 @@ async function validatePassAction(sql: AnySql, userId: string, productId: string
     }
     const name = validLeagueName(action.name ?? '');
     await assertLeagueNameFree(sql, name);
-    return { kind: 'create', name, tier: product.tier, season };
+    return { kind: 'create', name, tier: product.tier, season, venmoEnabled: action.venmoEnabled !== false };
   }
 
   const [league] = await sql<(LeagueRow & { members: number })[]>`
@@ -1801,6 +1801,7 @@ export async function redeemPass(userId: string, productId: string, action: Pass
         plan: tierInfo(plan.tier).plan,
         memberLimit: plan.tier,
         paidSeason: plan.season,
+        venmoEnabled: plan.venmoEnabled,
       });
       leagueId = league.id;
       season = plan.season;

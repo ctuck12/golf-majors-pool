@@ -86,6 +86,6 @@ export function currentSeason(now = new Date()) {
 
 // What a pass is being used for.
 export type PassAction =
-  | { type: 'create'; name: string }
+  | { type: 'create'; name: string; venmoEnabled?: boolean }
   | { type: 'upgrade'; leagueId: string }
   | { type: 'renew'; leagueId: string };
