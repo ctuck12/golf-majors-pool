@@ -1,5 +1,6 @@
 'use client';
 
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useTip } from '../tips';
 import { latestStartedSeason, picksSeason } from '@/app/lib/tournament-config';
 import { ArrowLeft, CircleUserRound, CheckCircle2, History, MoreVertical, Pencil, Search } from 'lucide-react';
@@ -74,215 +75,32 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
   const pickAddTip = useTip<HTMLButtonElement>('pick-add');
   const tiebreakTip = useTip<HTMLInputElement>('pick-tiebreak', p.selectedRoster.length >= REQUIRED_GOLFERS);
   const historyTip = useTip<HTMLButtonElement>('entry-history', p.hasSubmittedRoster);
-  // The league isn't playing this event: no pick sheet, just the card saying why.
-  if (sessionUser && p.entriesExclusion) {
-    return <ExcludedEventCard p={p} tournamentId={entriesTournamentId} season={p.entriesSeason} status={p.entriesExclusion} />;
-  }
-  return (
-    <main style={{ marginTop: isMobile ? 14 : 24, display: 'grid', gap: isMobile ? 12 : 20 }}>
-            {!sessionUser ? (
-              <div
-                style={{
-                  borderRadius: 18,
-                  background: '#fff8e7',
-                  color: '#9a6700',
-                  border: '1px solid #f0d28a',
-                  padding: isMobile ? '12px 14px' : '16px 18px',
-                  fontSize: isMobile ? 13 : 15,
-                }}
-              >
-                This tab is ready for saved entries, but you need to sign in first so the lineup belongs to your account.
-              </div>
-            ) : sessionUser && !myEntriesEditorOpen ? (
-              <section
-                style={{
-                  background: entriesTournamentId === 'open' ? '#F4BC41' : '#fff',
-                  borderRadius: 20,
-                  padding: isMobile ? 14 : 22,
-                  boxShadow: '0 18px 40px rgba(9, 34, 51, 0.08)',
-                }}
-              >
-                <h2 style={{ margin: 0, fontSize: isMobile ? 15 : 26, color: '#0f1720' }}>Manage Entry</h2>
-                <div style={{ marginTop: isMobile ? 6 : 18, color: '#0f1720', fontSize: isMobile ? 11 : 15, lineHeight: 1.45 }}>
-                  {TOURNAMENT_ENTRIES_INTRO[entriesTournamentId] ?? `Make or edit your picks for ${entriesTournament.name} below.`} You can submit or modify your picks up until the first tee time of Round 1.
-                </div>
-
-                {saveMessage ? (
-                  <div
-                    style={{
-                      marginTop: isMobile ? 10 : 18,
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 8,
-                      borderRadius: 14,
-                      background: '#eef4ff',
-                      color: '#2f5f96',
-                      padding: isMobile ? '8px 10px' : '12px 14px',
-                      fontSize: isMobile ? 12 : 14,
-                    }}
-                  >
-                    <CheckCircle2 size={14} />
-                    <span>{saveMessage}</span>
-                  </div>
-                ) : null}
-
-                <div
-                  style={{
-                    marginTop: isMobile ? 17 : 31,
-                    display: 'grid',
-                    gridTemplateColumns: (isMobile && hasSubmittedRoster)
-                      ? '1fr auto'
-                      : isMobile
-                        ? 'auto 1fr auto'
-                        : 'minmax(220px, 1fr) minmax(320px, 420px) minmax(220px, 1fr)',
-                    gap: isMobile ? '6px 8px' : 20,
-                    alignItems: 'center',
-                  }}
-                >
-                  {!(isMobile && hasSubmittedRoster) && (
-                    <div style={{ fontSize: isMobile ? 10 : 14, fontWeight: 900, color: '#0f1720' }}>Entry</div>
-                  )}
-                  <div
-                    style={{ fontSize: isMobile ? 10 : 14, fontWeight: 900, color: '#0f1720', textAlign: 'center', justifySelf: 'center' }}
-                  >
-                    {TOURNAMENT_TAB_LOGOS[entriesTournamentId] ? (
-                      (() => {
-                        // Tournament logo in place of the "<Tournament> Picks" text; negative margins
-                        // keep the row at the text line's height so the box never grows.
-                        const lh = isMobile ? 12 : 17;
-                        const hgt = (PICKS_HEADER_LOGO_H[entriesTournamentId] ?? [26, 32])[isMobile ? 0 : 1];
-                        if (pool?.id === FOUNDER_POOL_ID) {
-                          // Founder league only: the full tournament logo (golfer, seal, trophy, jug).
-                          return <img src={TOURNAMENT_TAB_LOGOS[entriesTournamentId]} alt={TOURNAMENT_PICKS_HEADER[entriesTournamentId] ?? `${entriesTournament.name} Picks`} style={{ height: hgt, margin: `${-(hgt - lh) / 2}px auto`, width: 'auto', maxWidth: 120, objectFit: 'contain', display: 'block' }} />;
-                        }
-                        // Other leagues: the name exactly as on its Standings tournament tab, held to the
-                        // text line's height (it can overhang a little without growing the row).
-                        return (
-                          <div style={{ height: lh, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'visible' }}>
-                            <TournamentTabName id={entriesTournamentId} isMobile={isMobile} />
-                          </div>
-                        );
-                      })()
-                    ) : (
-                      TOURNAMENT_PICKS_HEADER[entriesTournamentId] ?? `${entriesTournament.name} Picks`
-                    )}
-                  </div>
-                  <div style={{ fontSize: isMobile ? 10 : 14, fontWeight: 900, color: '#0f1720', textAlign: 'right' }}>Options</div>
-
-                  {!(isMobile && hasSubmittedRoster) && (
-                    <div style={{ fontSize: isMobile ? 12 : 18, color: '#0f1720', fontWeight: isMobile ? 600 : 400 }}>{userLabel}</div>
-                  )}
-                  <div style={{ display: 'grid', justifyItems: (isMobile && hasSubmittedRoster) ? 'stretch' : 'center' }}>
-                    {hasSubmittedRoster ? (
-                      // Small top margin keeps the (oversized, negative-margin) header logo from touching the box.
-                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, width: '100%', marginTop: isMobile ? 5 : 7 }}>
-                        <div
-                          style={{
-                            borderRadius: 12,
-                            // For The Open the box blends with the section's yellow (bubbles keep their colors).
-                            border: entriesTournamentId === 'open' ? '1px solid #e0a92e' : '1px solid #dce6ee',
-                            background: entriesTournamentId === 'open' ? '#F4BC41' : '#f8fbfd',
-                            padding: isMobile ? '8px 10px' : '12px 14px',
-                            display: 'grid',
-                            gap: isMobile ? 6 : 10,
-                            width: '100%',
-                          }}
-                        >
-                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: isMobile ? 6 : 10 }}>
-                            {savedRosterPlayers.map((player) => {
-                              const entryBubblePalette: Record<string, { bg: string; text: string }> = {
-                                players:  { bg: '#dce6f5', text: '#173b63' },
-                                masters:  { bg: '#d5eade', text: '#2c6449' },
-                                'us-open':{ bg: '#fde8e8', text: '#BE3436' },
-                                pga:      { bg: '#f5edd8', text: '#7a6a3e' },
-                                open:     { bg: '#dce6f5', text: '#173b63' },
-                              };
-                              const { bg: entryBg, text: entryText } = entryBubblePalette[entriesTournamentId] ?? { bg: '#e8f3ff', text: '#2f5f96' };
-                              return (
-                              <span
-                                key={player.id}
-                                onClick={() => openPlayerPopup({ id: player.id, name: player.name, pgaTourId: player.pgaTourId, photoUrl: player.photoUrl, worldRank: player.worldRank })}
-                                style={{
-                                  borderRadius: 999,
-                                  background: entryBg,
-                                  color: entryText,
-                                  padding: isMobile ? '4px 14px 4px 4px' : '6px 18px 6px 6px',
-                                  fontSize: isMobile ? 15 : 17,
-                                  fontWeight: 800,
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  gap: isMobile ? 8 : 10,
-                                  cursor: 'pointer',
-                                }}
-                              >
-                                <img
-                                  src={playerPhotoSrc(player.name, player.pgaTourId, player.photoUrl)} data-fb={player.photoUrl ?? pgaPhoto(player.pgaTourId)} onError={photoOnError}
-                                  alt={player.name}
-                                  style={{
-                                    width: isMobile ? 40 : 44,
-                                    height: isMobile ? 40 : 44,
-                                    borderRadius: '50%',
-                                    objectFit: 'cover',
-                                    background: '#fff',
-                                    flexShrink: 0,
-                                  }}
-                                />
-                                {player.name.split(' ').slice(-1)[0]}
-                              </span>
-                              );
-                            })}
-                          </div>
-                        </div>
-                        <button
-                          onClick={entriesLocked ? undefined : openMyEntriesEditor}
-                          disabled={entriesLocked}
-                          style={{
-                            border: 'none',
-                            borderRadius: 16,
-                            padding: isMobile ? '10px 16px' : '11px 18px',
-                            background: entriesLocked ? '#b0bec5' : entriesTournamentSolid,
-                            color: '#fff',
-                            fontSize: isMobile ? 14 : 14,
-                            fontWeight: 900,
-                            cursor: entriesLocked ? 'not-allowed' : 'pointer',
-                            boxShadow: entriesLocked ? 'none' : '0 14px 28px rgba(9, 34, 51, 0.22)',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: 8,
-                            whiteSpace: 'nowrap',
-                            opacity: entriesLocked ? 0.7 : 1,
-                          }}
-                        >
-                          <Pencil size={isMobile ? 13 : 14} />
-                          Edit Picks
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        onClick={entriesLocked ? undefined : openMyEntriesEditor}
-                        disabled={entriesLocked}
-                        style={{
-                          border: 'none',
-                          borderRadius: 12,
-                          padding: isMobile ? '6px 10px' : '11px 18px',
-                          background: entriesLocked ? '#b0bec5' : entriesTournamentSolid,
-                          color: '#fff',
-                          fontSize: isMobile ? 12 : 14,
-                          fontWeight: 900,
-                          cursor: entriesLocked ? 'not-allowed' : 'pointer',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 6,
-                          whiteSpace: 'nowrap',
-                          opacity: entriesLocked ? 0.7 : 1,
-                        }}
-                      >
-                        <Pencil size={12} />
-                        Make Picks
-                      </button>
-                    )}
-                  </div>
-                  <div style={{ textAlign: 'right', position: 'relative', alignSelf: hasSubmittedRoster ? 'start' : undefined, marginTop: hasSubmittedRoster ? (isMobile ? 5 : 7) : undefined }}>
+  // The entry fee card shows until the commissioner confirms the payment, then goes away.
+  const feeCardShown = p.hasSubmittedRoster && p.showMyPaymentStatus && p.myPaymentStatus !== 'confirmed';
+  // On a phone, while the card shows, the Options button sits beside Edit Picks so the roster box
+  // can be as wide as the card. Otherwise it's in the Options column, centered on the roster box.
+  const optionsBesideEdit = p.isMobile && feeCardShown;
+  const rosterRef = useRef<HTMLDivElement>(null);
+  const picksCellRef = useRef<HTMLDivElement>(null);
+  // How far the roster box's middle is below the top of its grid row (the picks cell's top).
+  const [rosterMid, setRosterMid] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const el = rosterRef.current;
+    const cell = picksCellRef.current;
+    if (!el || !cell) return;
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      const mid = Math.round(r.top - cell.getBoundingClientRect().top + r.height / 2);
+      setRosterMid((old) => (old === mid ? old : mid));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  });
+  // The ⋮ button and its menu (placed in the Options column, or beside Edit Picks).
+  const optionsMenu = (
+    <>
                     {myEntriesMenuOpen ? (
                       <button
                         type="button"
@@ -382,7 +200,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                         <button
                           onClick={() => {
                             setMyEntriesMenuOpen(false);
-                            setAccountDisplayName(sessionUser.displayName);
+                            setAccountDisplayName(sessionUser?.displayName ?? "");
                             setMyEntriesDetailView('rename');
                           }}
                           style={{
@@ -404,11 +222,235 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                         </button>
                       </div>
                     ) : null}
+    </>
+  );
+  // The league isn't playing this event: no pick sheet, just the card saying why.
+  if (sessionUser && p.entriesExclusion) {
+    return <ExcludedEventCard p={p} tournamentId={entriesTournamentId} season={p.entriesSeason} status={p.entriesExclusion} />;
+  }
+  return (
+    <main style={{ marginTop: isMobile ? 14 : 24, display: 'grid', gap: isMobile ? 12 : 20 }}>
+            {!sessionUser ? (
+              <div
+                style={{
+                  borderRadius: 18,
+                  background: '#fff8e7',
+                  color: '#9a6700',
+                  border: '1px solid #f0d28a',
+                  padding: isMobile ? '12px 14px' : '16px 18px',
+                  fontSize: isMobile ? 13 : 15,
+                }}
+              >
+                This tab is ready for saved entries, but you need to sign in first so the lineup belongs to your account.
+              </div>
+            ) : sessionUser && !myEntriesEditorOpen ? (
+              <section
+                style={{
+                  background: entriesTournamentId === 'open' ? '#F4BC41' : '#fff',
+                  borderRadius: 20,
+                  padding: isMobile ? 14 : 22,
+                  boxShadow: '0 18px 40px rgba(9, 34, 51, 0.08)',
+                }}
+              >
+                <h2 style={{ margin: 0, fontSize: isMobile ? 15 : 26, color: '#0f1720' }}>Manage Entry</h2>
+                <div style={{ marginTop: isMobile ? 6 : 18, color: '#0f1720', fontSize: isMobile ? 11 : 15, lineHeight: 1.45 }}>
+                  {TOURNAMENT_ENTRIES_INTRO[entriesTournamentId] ?? `Make or edit your picks for ${entriesTournament.name} below.`} You can submit or modify your picks up until the first tee time of Round 1.
+                </div>
+
+                {saveMessage ? (
+                  <div
+                    style={{
+                      marginTop: isMobile ? 10 : 18,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 8,
+                      borderRadius: 14,
+                      background: '#eef4ff',
+                      color: '#2f5f96',
+                      padding: isMobile ? '8px 10px' : '12px 14px',
+                      fontSize: isMobile ? 12 : 14,
+                    }}
+                  >
+                    <CheckCircle2 size={14} />
+                    <span>{saveMessage}</span>
                   </div>
+                ) : null}
+
+                <div
+                  style={{
+                    marginTop: isMobile ? 17 : 31,
+                    display: 'grid',
+                    gridTemplateColumns: optionsBesideEdit
+                      ? '1fr'
+                      : (isMobile && hasSubmittedRoster)
+                      ? '1fr auto'
+                      : isMobile
+                        ? 'auto 1fr auto'
+                        : 'minmax(220px, 1fr) minmax(320px, 420px) minmax(220px, 1fr)',
+                    gap: isMobile ? '6px 8px' : 20,
+                    alignItems: 'center',
+                  }}
+                >
+                  {!(isMobile && hasSubmittedRoster) && (
+                    <div style={{ fontSize: isMobile ? 10 : 14, fontWeight: 900, color: '#0f1720' }}>Entry</div>
+                  )}
+                  <div
+                    style={{ fontSize: isMobile ? 10 : 14, fontWeight: 900, color: '#0f1720', textAlign: 'center', justifySelf: 'center' }}
+                  >
+                    {TOURNAMENT_TAB_LOGOS[entriesTournamentId] ? (
+                      (() => {
+                        // Tournament logo in place of the "<Tournament> Picks" text; negative margins
+                        // keep the row at the text line's height so the box never grows.
+                        const lh = isMobile ? 12 : 17;
+                        const hgt = (PICKS_HEADER_LOGO_H[entriesTournamentId] ?? [26, 32])[isMobile ? 0 : 1];
+                        if (pool?.id === FOUNDER_POOL_ID) {
+                          // Founder league only: the full tournament logo (golfer, seal, trophy, jug).
+                          return <img src={TOURNAMENT_TAB_LOGOS[entriesTournamentId]} alt={TOURNAMENT_PICKS_HEADER[entriesTournamentId] ?? `${entriesTournament.name} Picks`} style={{ height: hgt, margin: `${-(hgt - lh) / 2}px auto`, width: 'auto', maxWidth: 120, objectFit: 'contain', display: 'block' }} />;
+                        }
+                        // Other leagues: the name exactly as on its Standings tournament tab, held to the
+                        // text line's height (it can overhang a little without growing the row).
+                        return (
+                          <div style={{ height: lh, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'visible' }}>
+                            <TournamentTabName id={entriesTournamentId} isMobile={isMobile} />
+                          </div>
+                        );
+                      })()
+                    ) : (
+                      TOURNAMENT_PICKS_HEADER[entriesTournamentId] ?? `${entriesTournament.name} Picks`
+                    )}
+                  </div>
+                  {optionsBesideEdit ? null : <div style={{ fontSize: isMobile ? 10 : 14, fontWeight: 900, color: '#0f1720', textAlign: 'right' }}>Options</div>}
+
+                  {!(isMobile && hasSubmittedRoster) && (
+                    <div style={{ fontSize: isMobile ? 12 : 18, color: '#0f1720', fontWeight: isMobile ? 600 : 400 }}>{userLabel}</div>
+                  )}
+                  <div ref={picksCellRef} style={{ display: 'grid', justifyItems: (isMobile && hasSubmittedRoster) ? 'stretch' : 'center' }}>
+                    {hasSubmittedRoster ? (
+                      // Small top margin keeps the (oversized, negative-margin) header logo from touching the box.
+                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, width: '100%', marginTop: isMobile ? 5 : 7 }}>
+                        <div
+                          ref={rosterRef}
+                          style={{
+                            borderRadius: 12,
+                            // For The Open the box blends with the section's yellow (bubbles keep their colors).
+                            border: entriesTournamentId === 'open' ? '1px solid #e0a92e' : '1px solid #dce6ee',
+                            background: entriesTournamentId === 'open' ? '#F4BC41' : '#f8fbfd',
+                            padding: isMobile ? '8px 10px' : '12px 14px',
+                            display: 'grid',
+                            gap: isMobile ? 6 : 10,
+                            width: '100%',
+                          }}
+                        >
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: isMobile ? 6 : 10 }}>
+                            {savedRosterPlayers.map((player) => {
+                              const entryBubblePalette: Record<string, { bg: string; text: string }> = {
+                                players:  { bg: '#dce6f5', text: '#173b63' },
+                                masters:  { bg: '#d5eade', text: '#2c6449' },
+                                'us-open':{ bg: '#fde8e8', text: '#BE3436' },
+                                pga:      { bg: '#f5edd8', text: '#7a6a3e' },
+                                open:     { bg: '#dce6f5', text: '#173b63' },
+                              };
+                              const { bg: entryBg, text: entryText } = entryBubblePalette[entriesTournamentId] ?? { bg: '#e8f3ff', text: '#2f5f96' };
+                              return (
+                              <span
+                                key={player.id}
+                                onClick={() => openPlayerPopup({ id: player.id, name: player.name, pgaTourId: player.pgaTourId, photoUrl: player.photoUrl, worldRank: player.worldRank })}
+                                style={{
+                                  borderRadius: 999,
+                                  background: entryBg,
+                                  color: entryText,
+                                  padding: isMobile ? '4px 14px 4px 4px' : '6px 18px 6px 6px',
+                                  fontSize: isMobile ? 15 : 17,
+                                  fontWeight: 800,
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  gap: isMobile ? 8 : 10,
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                <img
+                                  src={playerPhotoSrc(player.name, player.pgaTourId, player.photoUrl)} data-fb={player.photoUrl ?? pgaPhoto(player.pgaTourId)} onError={photoOnError}
+                                  alt={player.name}
+                                  style={{
+                                    width: isMobile ? 40 : 44,
+                                    height: isMobile ? 40 : 44,
+                                    borderRadius: '50%',
+                                    objectFit: 'cover',
+                                    background: '#fff',
+                                    flexShrink: 0,
+                                  }}
+                                />
+                                {player.name.split(' ').slice(-1)[0]}
+                              </span>
+                              );
+                            })}
+                          </div>
+                        </div>
+                        <div style={{ position: 'relative', width: '100%', display: 'flex', justifyContent: 'center' }}>
+                        <button
+                          onClick={entriesLocked ? undefined : openMyEntriesEditor}
+                          disabled={entriesLocked}
+                          style={{
+                            border: 'none',
+                            borderRadius: 16,
+                            padding: isMobile ? '10px 16px' : '11px 18px',
+                            background: entriesLocked ? '#b0bec5' : entriesTournamentSolid,
+                            color: '#fff',
+                            fontSize: isMobile ? 14 : 14,
+                            fontWeight: 900,
+                            cursor: entriesLocked ? 'not-allowed' : 'pointer',
+                            boxShadow: entriesLocked ? 'none' : '0 14px 28px rgba(9, 34, 51, 0.22)',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 8,
+                            whiteSpace: 'nowrap',
+                            opacity: entriesLocked ? 0.7 : 1,
+                          }}
+                        >
+                          <Pencil size={isMobile ? 13 : 14} />
+                          Edit Picks
+                        </button>
+                          {optionsBesideEdit ? (
+                            <div style={{ position: 'absolute', right: 0, top: 'calc(50% - 17px)', textAlign: 'right' }}>
+                              {optionsMenu}
+                            </div>
+                          ) : null}
+                        </div>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={entriesLocked ? undefined : openMyEntriesEditor}
+                        disabled={entriesLocked}
+                        style={{
+                          border: 'none',
+                          borderRadius: 12,
+                          padding: isMobile ? '6px 10px' : '11px 18px',
+                          background: entriesLocked ? '#b0bec5' : entriesTournamentSolid,
+                          color: '#fff',
+                          fontSize: isMobile ? 12 : 14,
+                          fontWeight: 900,
+                          cursor: entriesLocked ? 'not-allowed' : 'pointer',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 6,
+                          whiteSpace: 'nowrap',
+                          opacity: entriesLocked ? 0.7 : 1,
+                        }}
+                      >
+                        <Pencil size={12} />
+                        Make Picks
+                      </button>
+                    )}
+                  </div>
+                  {optionsBesideEdit ? null : (
+                    <div style={{ textAlign: 'right', position: 'relative', alignSelf: hasSubmittedRoster ? 'start' : undefined, marginTop: hasSubmittedRoster && rosterMid !== null ? Math.max(0, rosterMid - (isMobile ? 17 : 24)) : undefined }}>
+                      {optionsMenu}
+                    </div>
+                  )}
                 </div>
 
                 {/* Entry fee: one compact row, centered under the picks. */}
-                {hasSubmittedRoster && showMyPaymentStatus ? (
+                {feeCardShown ? (
                   <div style={{ display: 'flex', justifyContent: 'center', marginTop: isMobile ? 14 : 18 }}>
                     <div style={{ width: '100%', maxWidth: 440 }}>
                           <EntryFeeStatus
@@ -421,6 +463,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                             onPay={openEntryFeePayment}
                             onReport={reportMyPayment}
                             compact={isMobile}
+                            accent={entriesTournamentSolid}
                           />
                     </div>
                   </div>

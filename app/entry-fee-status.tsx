@@ -20,6 +20,7 @@ export function EntryFeeStatus({
   onPay,
   onReport,
   compact,
+  accent = '#173b63',
 }: {
   fee: number;
   status: 'reported' | 'confirmed' | null;
@@ -30,6 +31,8 @@ export function EntryFeeStatus({
   onPay: () => void;
   onReport: (paid: boolean, method?: string | null) => Promise<void>;
   compact: boolean;
+  // The tournament's color, for everything but the Venmo button.
+  accent?: string;
 }) {
   const [busy, setBusy] = useState(false);
   const [picking, setPicking] = useState(false);
@@ -46,7 +49,7 @@ export function EntryFeeStatus({
   const pill = status === 'confirmed'
     ? { label: 'Paid', bg: '#e3f6ea', fg: '#1f7a46' }
     : status === 'reported'
-      ? { label: 'Pending', bg: '#e6eefb', fg: '#2f5f96' }
+      ? { label: 'Pending', bg: `color-mix(in srgb, ${accent} 12%, #fff)`, fg: accent }
       : { label: 'Unpaid', bg: '#fdecd2', fg: '#9a5a07' };
   const fs = compact ? 13 : 14;
   const btn = {
@@ -54,7 +57,7 @@ export function EntryFeeStatus({
     fontWeight: 800, fontSize: fs, cursor: busy ? 'wait' : 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6,
     whiteSpace: 'nowrap', flexShrink: 0,
   } as const;
-  const link = { border: 'none', background: 'none', padding: 0, color: '#2f5f96', fontFamily: 'inherit', fontWeight: 800, fontSize: compact ? 12 : 13, cursor: 'pointer' } as const;
+  const link = { border: 'none', background: 'none', padding: 0, color: accent, fontFamily: 'inherit', fontWeight: 800, fontSize: compact ? 12 : 13, cursor: 'pointer' } as const;
   const sub = status === 'confirmed'
     ? `Paid${method ? ` with ${method}` : ''} · confirmed`
     : status === 'reported'
@@ -65,7 +68,7 @@ export function EntryFeeStatus({
     <div style={{ width: '100%', boxSizing: 'border-box', borderRadius: 14, border: '1px solid #dce6ee', background: '#fff', boxShadow: '0 4px 14px rgba(9,34,51,0.06)', padding: compact ? '10px 12px' : '12px 14px', display: 'grid', gap: 8, textAlign: 'left' }}>
       {/* One row: amount and status on the left, the one thing to do on the right. */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <span style={{ width: compact ? 34 : 38, height: compact ? 34 : 38, borderRadius: 10, background: status === 'confirmed' ? '#e3f6ea' : '#edf3fa', color: status === 'confirmed' ? '#1f7a46' : '#173b63', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+        <span style={{ width: compact ? 34 : 38, height: compact ? 34 : 38, borderRadius: 10, background: status === 'confirmed' ? '#e3f6ea' : `color-mix(in srgb, ${accent} 12%, #fff)`, color: status === 'confirmed' ? '#1f7a46' : accent, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
           {status === 'confirmed' ? <Check size={18} strokeWidth={3} /> : status === 'reported' ? <Clock size={17} /> : <Receipt size={17} />}
         </span>
         <span style={{ flex: 1, minWidth: 0 }}>
@@ -83,7 +86,7 @@ export function EntryFeeStatus({
               <span>Pay on <VenmoMark height="0.85em" /></span>
             </button>
           ) : (
-            <button ref={paidTip} type="button" disabled={busy} onClick={() => setPicking(true)} style={{ ...btn, background: '#173b63' }}>
+            <button ref={paidTip} type="button" disabled={busy} onClick={() => setPicking(true)} style={{ ...btn, background: accent }}>
               <CheckCircle2 size={15} /> I paid
             </button>
           )
@@ -110,14 +113,14 @@ export function EntryFeeStatus({
               const on = choice === m;
               return (
                 <button key={m} type="button" onClick={() => setChoice(m)}
-                  style={{ borderRadius: 999, padding: compact ? '6px 11px' : '7px 13px', fontSize: compact ? 12 : 13, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit', border: on ? '1.5px solid #173b63' : '1px solid #d5e0eb', background: on ? '#173b63' : '#f6f9fc', color: on ? '#fff' : '#173b63' }}>
+                  style={{ borderRadius: 999, padding: compact ? '6px 11px' : '7px 13px', fontSize: compact ? 12 : 13, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit', border: on ? `1.5px solid ${accent}` : '1px solid #d5e0eb', background: on ? accent : '#f6f9fc', color: on ? '#fff' : accent }}>
                   {m}
                 </button>
               );
             })}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <button type="button" disabled={!choice || busy} onClick={() => void report(true, choice)} style={{ ...btn, background: '#173b63', flex: 1, opacity: choice ? 1 : 0.5, cursor: choice ? (busy ? 'wait' : 'pointer') : 'not-allowed' }}>
+            <button type="button" disabled={!choice || busy} onClick={() => void report(true, choice)} style={{ ...btn, background: accent, flex: 1, opacity: choice ? 1 : 0.5, cursor: choice ? (busy ? 'wait' : 'pointer') : 'not-allowed' }}>
               <CheckCircle2 size={15} /> Confirm payment
             </button>
             <button type="button" onClick={() => { setPicking(false); setChoice(null); }} style={{ ...link, color: '#6b7b88' }}>Cancel</button>
