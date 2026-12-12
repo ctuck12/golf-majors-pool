@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { AlertTriangle, Check, ChevronDown, ChevronRight, Copy, KeyRound, Layers, LogOut, Pencil, Plus, RefreshCw, Shuffle, Trash2, Trophy, Users, X } from 'lucide-react';
+import { AlertTriangle, Check, ChevronDown, ChevronRight, Copy, KeyRound, Layers, LogOut, Pencil, Plus, RefreshCw, Share, Shuffle, Trash2, Trophy, Users, X } from 'lucide-react';
 import { formatPhone, formatPhoneInput, normalizePhone } from './lib/phone';
 import { DOWNLOAD_LINK } from './lib/pool-message';
 import { tierForLimit, type LeagueTier } from './lib/league-passes';
@@ -249,7 +249,7 @@ function CreateForm<T extends SessionLike>({ onSession }: { onSession: (payload:
             </button>
           );
         })}
-        <div style={{ fontSize: 11.5, color: '#7a8896' }}>You can change this any time in Admin → Entry Fees.</div>
+        <div style={{ fontSize: 11.5, color: '#7a8896' }}>You can change this any time in Commish → Entry Fees.</div>
       </div>
       {error ? <div style={{ fontSize: 13, color: '#a61b1b' }}>{error}</div> : null}
       <button type="submit" disabled={busy || name.trim().length < 3 || venmo === null} style={primaryButton(busy, name.trim().length < 3 || venmo === null)}>
@@ -259,9 +259,11 @@ function CreateForm<T extends SessionLike>({ onSession }: { onSession: (payload:
   );
 }
 
-// The text "Copy invite link" copies: everything a friend needs, one item per line.
+// The text "Share invite" / "Copy invite link" sends: everything a friend needs, one item per line.
+// The link carries the code (?join=), so on the website it opens straight to joining; the code line
+// stays for anyone who installs the app from the store first.
 export function inviteTextFor(joinCode: string, leagueName: string) {
-  return ['Golf Majors Pool', DOWNLOAD_LINK, `League Code: ${joinCode}`, `League Name: ${leagueName}`].join('\n');
+  return ['Golf Majors Pool', `${DOWNLOAD_LINK}?join=${encodeURIComponent(joinCode)}`, `League Code: ${joinCode}`, `League Name: ${leagueName}`].join('\n');
 }
 
 // A random league code: 6 characters, leaving out ones that are easy to misread (0/O, 1/I/L).
@@ -282,7 +284,17 @@ function InviteBox<T extends SessionLike>({ joinCode, leagueName, onSession }: {
     const timer = window.setTimeout(() => setNewDone(false), 5000);
     return () => window.clearTimeout(timer);
   }, [newDone]);
+  // Phones (and the app) get the share sheet: Messages, WhatsApp, email… Elsewhere it copies.
+  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function' && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
   const copy = async () => {
+    if (canShare) {
+      try {
+        await navigator.share({ text: inviteTextFor(joinCode, leagueName) });
+        return;
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') return; // they closed the sheet
+      }
+    }
     try {
       await navigator.clipboard.writeText(inviteTextFor(joinCode, leagueName));
       setCopied(true);
@@ -300,8 +312,8 @@ function InviteBox<T extends SessionLike>({ joinCode, leagueName, onSession }: {
       </div>
       <div style={{ display: 'flex', gap: 8 }}>
         <button type="button" onClick={() => void copy()} style={{ ...primaryButton(false), flex: 1.4, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, padding: '9px 12px', whiteSpace: 'nowrap' }}>
-          {copied ? <Check size={16} /> : <Copy size={16} />}
-          {copied ? 'Invite copied' : 'Copy invite link'}
+          {copied ? <Check size={16} /> : canShare ? <Share size={16} /> : <Copy size={16} />}
+          {copied ? 'Invite copied' : canShare ? 'Share invite' : 'Copy invite link'}
         </button>
         <button
           type="button"

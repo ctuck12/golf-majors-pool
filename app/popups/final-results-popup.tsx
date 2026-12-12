@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { FOUNDER_POOL_ID, formatPointValue, TOURNAMENTS } from '../pool-data';
+import { formatPointValue, TOURNAMENTS } from '../pool-data';
 import { GmpBadge } from '../gmp-badge';
 import { FounderPopupLogo } from '../founder-popup-logo';
 import type { PoolPage } from '../pool-page-state';
@@ -71,7 +71,7 @@ export function FinalResultsPopup({ p }: { p: PoolPage }) {
         <div style={{ background: headerBg, color: '#fff', padding: isMobile ? '16px 16px 14px' : '20px 22px 18px', display: 'flex', alignItems: 'center', gap: 12 }}>
           <div style={{ flex: 1, minWidth: 0, display: 'grid', gap: 6, justifyItems: 'start' }}>
             <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.85)' }}>Final results</div>
-            {pool.id === FOUNDER_POOL_ID
+            {p.isFounderPool
               ? <FounderPopupLogo id={selectedTournament} isMobile={isMobile} align="left" />
               : <HeaderName id={selectedTournament} fallback={name} size={isMobile ? (selectedTournament === 'open' ? 22 : 19) : 22} />}
           </div>

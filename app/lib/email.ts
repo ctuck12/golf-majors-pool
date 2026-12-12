@@ -132,7 +132,7 @@ export async function sendReminderEmail(input: {
         ]
       : [
           `Hi ${first},`,
-          `Your ${input.tournamentName} picks are in for ${input.leagueName}, but your ${fee}entry fee hasn't been marked as paid yet. Open the app and pay from your entry, or tap "I already paid" if you have.`,
+          `Your ${input.tournamentName} picks are in for ${input.leagueName}, but your ${fee}entry fee hasn't been marked as paid yet. Open the app and pay from your entry, or tap "I paid" if you have.`,
         ];
   const footer = `Sent by ${input.commissionerName}, your commissioner.`;
   const link = appBaseUrl();
@@ -171,8 +171,8 @@ export async function sendRenewalReminderEmail(input: {
     `Hi ${first},`,
     `${input.leagueName} needs its ${input.season} season pass. Until you renew it, your members can't make picks or join the league.`,
     input.nextEventName && input.nextLockText
-      ? `${input.nextEventName} picks lock ${input.nextLockText}. Renewing takes a minute in the app: open the Admin tab and tap Renew.`
-      : 'Renewing takes a minute in the app: open the Admin tab and tap Renew.',
+      ? `${input.nextEventName} picks lock ${input.nextLockText}. Renewing takes a minute in the app: open the Commish tab and tap Renew.`
+      : 'Renewing takes a minute in the app: open the Commish tab and tap Renew.',
     'One season pass covers every major left this season. Nothing renews automatically.',
   ];
   const link = appBaseUrl();

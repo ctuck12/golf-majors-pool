@@ -24,7 +24,7 @@ import { EntryFeesModal, ModalHeaderContext, PayWinnersModal, VenmoFallbackNotic
 import { formatVenmo } from '@/app/lib/venmo';
 import { AlertCircle, CircleUserRound, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Eye, EyeOff, KeyRound, Layers, LogIn, LogOut, Mail, Settings, Smartphone, Trash2, Trophy, UserPlus, UserRound, Wallet } from 'lucide-react';
 import { FounderLeagueContext, TournamentTabName } from './tournament-wordmark';
-import { FOUNDER_POOL_ID, REGISTRATION_OPEN, SALARY_CAP, REQUIRED_GOLFERS, TOURNAMENTS, TOURNAMENT_TAB_LOGOS, TOURNAMENT_TAB_WORDMARKS, KNOCKOUT_TAB_LOGOS, TOURNAMENT_TAB_LOGO_HEIGHTS, TOURNAMENT_CARD_WIDTH, TOURNAMENT_CARD_HEIGHT, MAIN_TABS, REPORT_OPTIONS, REPORT_TOURNAMENT_SOLID, fieldStyle, type TournamentId, type ReportType, type PoolInfo, type SessionPayload } from './pool-data';
+import { REGISTRATION_OPEN, SALARY_CAP, REQUIRED_GOLFERS, TOURNAMENTS, TOURNAMENT_TAB_LOGOS, TOURNAMENT_TAB_WORDMARKS, KNOCKOUT_TAB_LOGOS, TOURNAMENT_TAB_LOGO_HEIGHTS, TOURNAMENT_CARD_WIDTH, TOURNAMENT_CARD_HEIGHT, MAIN_TABS, REPORT_OPTIONS, REPORT_TOURNAMENT_SOLID, fieldStyle, type TournamentId, type ReportType, type PoolInfo, type SessionPayload } from './pool-data';
 import { usePoolPage } from './pool-page-state';
 import { usePopupScrollLock } from './popup-scroll-lock';
 import { OPEN_HOW_TO_EVENT, TipSpot, TipsProvider } from './tips';
@@ -360,7 +360,7 @@ export default function Page() {
   }
 
   return (
-    <FounderLeagueContext.Provider value={pool?.id === FOUNDER_POOL_ID}>
+    <FounderLeagueContext.Provider value={isFounderPool}>
     <TipsProvider
       // No welcome or tips until the email is confirmed (so nothing covers the code screen) and the
       // notification question is answered.
@@ -1093,6 +1093,7 @@ export default function Page() {
           <VenmoSetupStep<SessionPayload>
             required={needsVenmo}
             leagueName={pool?.name}
+            isCommissioner={pool?.role === 'commissioner'}
             onSignOut={() => void handleLogout()}
             onSession={applySession}
             onDone={() => { setShowVenmoSetup(false); settleViewAfterKeyboard(); }}
@@ -1116,7 +1117,7 @@ export default function Page() {
           mode={paywallMode}
           userId={sessionUser?.id ?? ''}
           onClose={() => setPaywallMode(null)}
-          onSession={(payload) => { applySession(payload); setPendingJoinCode(''); setMainTab('Standings'); }}
+          onSession={(payload) => { applySession(payload); setPendingJoinCode(''); setMainTab(paywallMode?.kind === 'create' ? 'Commissioner Hub' : 'Standings'); }}
         />
 
         {venmoModalOpen && sessionUser ? (
@@ -1126,6 +1127,7 @@ export default function Page() {
             isCommissioner={pool?.role === 'commissioner'}
             onClose={() => setVenmoModalOpen(false)}
             onSession={applySession}
+            zIndex={entryFeesOpen ? 1100 : undefined}
           />
         ) : null}
 
@@ -1139,7 +1141,7 @@ export default function Page() {
             paymentNote={pool.paymentNote ?? null}
             onClose={() => setEntryFeesOpen(false)}
             onPool={(next) => setPool((current) => (current ? { ...current, ...next } : next))}
-            onAddVenmo={() => { setEntryFeesOpen(false); setVenmoModalOpen(true); }}
+            onAddVenmo={() => setVenmoModalOpen(true)}
             venmoEnabled={pool.venmoEnabled !== false}
             passPayback={pool.passPayback ?? null}
             leagueName={pool.name}
@@ -1178,7 +1180,7 @@ export default function Page() {
             sent={pool.payoutsSent?.[selectedTournament] ?? []}
             currentUserId={sessionUser?.id ?? ''}
             venmoEnabled={pool.venmoEnabled !== false}
-            founder={pool.id === FOUNDER_POOL_ID}
+            founder={isFounderPool}
             headerBg={headerBg}
             isMobile={isMobile}
             onClose={() => setPayWinnersOpen(false)}
@@ -1423,7 +1425,7 @@ export default function Page() {
                       zIndex: active ? 1 : 0,
                     }}
                   >
-                    {pool?.id !== FOUNDER_POOL_ID ? (
+                    {!isFounderPool ? (
                       <TournamentTabName id={item.id} isMobile={isMobile} style={exclusion ? { opacity: 0.4, filter: 'grayscale(1)' } : undefined} />
                     ) : TOURNAMENT_TAB_WORDMARKS[item.id] ?? TOURNAMENT_TAB_LOGOS[item.id] ? (
                       <img

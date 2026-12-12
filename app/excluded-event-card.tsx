@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { CalendarX2, SkipForward } from 'lucide-react';
 import { excludedEventMessage, type SeasonEventStatus } from './lib/season-events';
-import { FOUNDER_POOL_ID, TOURNAMENT_CARD_LOGOS, TOURNAMENTS, type TournamentId } from './pool-data';
+import { TOURNAMENT_CARD_LOGOS, TOURNAMENTS, type TournamentId } from './pool-data';
 import type { PoolPage } from './pool-page-state';
 import { TournamentWordmark } from './tournament-wordmark';
 
@@ -19,7 +19,7 @@ export function ExcludedEventCard({ p, tournamentId, season, status }: { p: Pool
   const isCommissioner = pool?.role === 'commissioner';
   const locked = eventLocked(tournamentId, season);
   const busy = seasonEventBusy === `${tournamentId}:${season}`;
-  const isFounder = pool?.id === FOUNDER_POOL_ID;
+  const isFounder = p.isFounderPool;
   // Same event art as the tab's "begins on…" card (founder-only art swapped the same way).
   const cardArt = !isFounder && tournamentId === 'masters' ? '/azalea-card.png' : !isFounder && tournamentId === 'open' ? '/open-card-plain.png' : TOURNAMENT_CARD_LOGOS[tournamentId];
   const artH = isMobile ? 220 : 260;

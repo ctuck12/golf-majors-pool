@@ -460,7 +460,22 @@ export function usePoolPage() {
   // In a league that pays through Venmo, every member needs their Venmo username.
   const needsVenmo = !needsEmailCode && !needsPhone && !!sessionUser && !sessionUser.venmo && !sessionUser.venmoDeclined && !!pool && pool.venmoEnabled !== false;
   const canManagePool = isAppAdmin || pool?.role === 'commissioner';
-  const isFounderPool = pool?.id === FOUNDER_POOL_ID;
+  // App admins can switch the founder league to the look every other league has, and back, any
+  // time (Commish tab → App admin tools). Saved on this device only; it changes nothing but looks.
+  const [standardLook, setStandardLook] = useState(false);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    try { setStandardLook(localStorage.getItem('gmp-standard-look') === '1'); } catch {}
+  }, []);
+  const toggleStandardLook = () => {
+    setStandardLook((on) => {
+      try { localStorage.setItem('gmp-standard-look', on ? '0' : '1'); } catch {}
+      return !on;
+    });
+  };
+  const inFounderLeague = pool?.id === FOUNDER_POOL_ID;
+  // Every founder-league styling check reads this, so the switch flips all of them at once.
+  const isFounderPool = inFounderLeague && !(isAppAdmin && standardLook);
 
   useEffect(() => {
     if (sessionUser && pool && pendingJoinCode) {
@@ -2042,7 +2057,7 @@ export function usePoolPage() {
   // pay in the app only when both are set (and the collector doesn't pay themselves).
   const entryFee = pool?.entryFees?.[entriesTournamentId] ?? 0;
   const entryFeeVenmo = pool?.venmo ?? null;
-  // Members who said they don't use Venmo pay another way and tap "I already paid".
+  // Members who said they don't use Venmo pay another way and tap "I paid".
   const paysEntryFeeInApp = entryFee > 0 && !!entryFeeVenmo && entryFeeVenmo.userId !== sessionUser?.id && !sessionUser?.venmoDeclined;
   // The member's entry fee status for this event: null (not paid), 'reported' or 'confirmed'.
   const myPaymentStatus = sessionUser ? (pool?.entryPayments?.[entriesTournamentId]?.[sessionUser.id] ?? null) : null;
@@ -2054,7 +2069,7 @@ export function usePoolPage() {
       const payload = (await res.json().catch(() => ({}))) as { pool?: PoolInfo };
       if (res.ok && payload.pool) setPool((current) => (current ? { ...current, ...payload.pool } : payload.pool!));
     } catch {
-      // Offline: the member can tap "I already paid" later.
+      // Offline: the member can tap "I paid" later.
     }
   };
   const openEntryFeePayment = () => {
@@ -2342,8 +2357,8 @@ export function usePoolPage() {
   const standings: StandingEntry[] = liveStandingEntries
     .map((entry) => {
       // Founder-pool history: on The Players only the commissioner's entry counted that season.
-      const isPlayersTab = isFounderPool && selectedTournament === 'players';
-      const isCommissioner = isFounderPool && entry.name === COMMISSIONER_DISPLAY_NAME;
+      const isPlayersTab = inFounderLeague && selectedTournament === 'players';
+      const isCommissioner = inFounderLeague && entry.name === COMMISSIONER_DISPLAY_NAME;
 
       // For The Players tab: zero out everyone except Clayton Tucker
       if (isPlayersTab && !isCommissioner) {
@@ -3368,6 +3383,9 @@ export function usePoolPage() {
     needsVenmo,
     canManagePool,
     isFounderPool,
+    inFounderLeague,
+    standardLook,
+    toggleStandardLook,
     tournamentCardStatuses,
     picksRevealed,
     picksRevealedForYear,

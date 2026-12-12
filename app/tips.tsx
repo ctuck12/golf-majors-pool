@@ -57,8 +57,8 @@ const TIPS: { id: TipId; text: ReactNode }[] = [
   { id: 'live-cut', text: <>That&apos;s the <b>projected cut line</b>. Golfers who miss the cut lose 10 points.</> },
   { id: 'lb-picked', text: <>Tap <b>Picked Only</b> to see just the golfers someone in your pool picked.</> },
   { id: 'lb-total', text: <>Hidden tip: tap <b>Total</b> to sort by today&apos;s round and see who&apos;s going low.</> },
-  { id: 'entry-history', text: <>Tap <b>⋮</b> to see your picks for every event this season.</> },
-  { id: 'entry-paid', text: <>Already paid your commissioner? Tap <b>I already paid</b> so they know.</> },
+  { id: 'entry-history', text: <>Tap <b>Options</b> (<b>⋮</b>) to see your pick history or rename your entry.</> },
+  { id: 'entry-paid', text: <>Already paid your commissioner? Tap <b>I paid</b> (or <b>Already paid another way?</b>) so they know.</> },
   { id: 'details-intro', text: <>Everything about your pool lives here: the entry fee, payouts and how scoring works.</> },
   { id: 'reports-menu', text: <><b>Reports</b> has season standings, everyone&apos;s pick history and the Hall of Champions.</> },
   // Commissioners, the first time they open their hub: their most important tools, one after another.
