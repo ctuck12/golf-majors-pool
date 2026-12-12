@@ -76,7 +76,7 @@ export function tierForLimit(memberLimit: number | null): LeagueTier | null {
 // What an upgrade between today's sizes costs in the App Store: the difference between the two
 // sizes, one cent under (Apple has no whole-dollar prices here), except where Apple's price points
 // forced another amount. Keep these equal to App Store Connect: the payback uses them.
-const UPGRADE_PRICE_OVERRIDES: Record<string, number> = { '15.50': 49.99, '15.100': 69.99 };
+const UPGRADE_PRICE_OVERRIDES: Record<string, number> = { '15.50': 49.99, '15.100': 69.99, '30.100': 49.99 };
 
 export function upgradePriceUsd(from: LeagueTier, to: LeagueTier) {
   const override = UPGRADE_PRICE_OVERRIDES[`${from}.${to}`];
