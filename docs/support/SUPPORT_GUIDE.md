@@ -223,6 +223,8 @@ The agent can also send a new code to the account's own address (§16).
   (only Golf Majors Pool can, e.g. for a weather delay). Don't tell customers to ask their commissioner
   about the lock time. For dates and times, read `app/lib/tournament-config.ts` (lockAtUtc) and
   convert to Eastern time.
+- While picks are open, the Standings card adds the time left after the deadline, e.g. "(1d 21h left)",
+  in red in the last 24 hours. Their own entry in the standings has a small "YOU" tag after the name.
 - Picks can be changed as often as you like until they lock. Before the week's field and salaries are
   set, saved picks stay on screen but "Edit Picks" is greyed out, with "You can change these once this
   week's field and salaries are set, usually by late Monday morning."

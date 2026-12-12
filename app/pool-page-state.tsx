@@ -2266,6 +2266,16 @@ export function usePoolPage() {
     const day = d.toLocaleDateString('en-US', { timeZone: 'America/Chicago', weekday: 'long' });
     return `${time} CST on ${day}`;
   })();
+  // Time left before picks lock, for the pre-tournament card ("2d 4h left"); null once locked.
+  const lineupTimeLeft = (() => {
+    const lockAt = effectiveLockTime(lockTimeOverrides[selectedTournament], currentTournamentMeta(selectedTournament, new Date(nowTick))?.lockAtUtc);
+    if (!lockAt) return null;
+    const mins = Math.floor((new Date(lockAt).getTime() - nowTick) / 60000);
+    if (mins <= 0) return null;
+    const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
+    const label = d > 0 ? `${d}d ${h}h left` : h > 0 ? `${h}h ${m}m left` : `${m} min left`;
+    return { label, urgent: mins < 24 * 60 };
+  })();
 
   const userLabel = sessionUser?.displayName ?? 'Guest lineup';
 
@@ -3587,6 +3597,7 @@ export function usePoolPage() {
     tournamentStartLabel,
     tournamentFieldMondayLabel,
     lineupDeadlineLabel,
+    lineupTimeLeft,
     userLabel,
     openPlayerPopup,
     tournamentChampion,
