@@ -73,10 +73,15 @@ export function tierForLimit(memberLimit: number | null): LeagueTier | null {
   return LEAGUE_TIERS.find((item) => item.tier === memberLimit)?.tier ?? null;
 }
 
-// Difference between two tiers, which is what an upgrade costs. App Store prices come from App
-// Store Connect; these are the planned amounts, used as a fallback label.
+// What an upgrade between today's sizes costs in the App Store: the difference between the two
+// sizes, one cent under (Apple has no whole-dollar prices here), except where Apple's price points
+// forced another amount. Keep these equal to App Store Connect: the payback uses them.
+const UPGRADE_PRICE_OVERRIDES: Record<string, number> = { '15.50': 49.99 };
+
 export function upgradePriceUsd(from: LeagueTier, to: LeagueTier) {
-  return Math.round((tierInfo(to).priceUsd - tierInfo(from).priceUsd) * 100) / 100;
+  const override = UPGRADE_PRICE_OVERRIDES[`${from}.${to}`];
+  if (override !== undefined) return override;
+  return Math.round((tierInfo(to).priceUsd - tierInfo(from).priceUsd - 0.01) * 100) / 100;
 }
 
 // What a pass or upgrade cost, by product id (0 if it isn't one), at the price its size was sold
@@ -86,6 +91,10 @@ export function passPriceUsd(productId: string) {
   if (season) return priceAt(season[1]) ?? 0;
   const upgrade = productId.match(/^gmp\.upgrade\.(\d+)\.(\d+)$/);
   if (upgrade) {
+    const product = parsePassProduct(productId);
+    const current = (n: string) => LEAGUE_TIERS.some((item) => item.tier === Number(n));
+    if (product?.kind === 'upgrade' && current(upgrade[1]) && current(upgrade[2])) return upgradePriceUsd(product.from, product.to);
+    // A legacy upgrade: the difference between the old prices.
     const from = priceAt(upgrade[1]);
     const to = priceAt(upgrade[2]);
     return from !== null && to !== null && to > from ? Math.round((to - from) * 100) / 100 : 0;
