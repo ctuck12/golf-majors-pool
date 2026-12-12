@@ -256,19 +256,6 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                           <Pencil size={isMobile ? 13 : 14} />
                           Edit Picks
                         </button>
-                        {showMyPaymentStatus ? (
-                          <EntryFeeStatus
-                            fee={entryFee}
-                            status={myPaymentStatus}
-                            method={myPaymentMethod}
-                            tournamentName={entriesTournament.fullName}
-                            canPayInApp={paysEntryFeeInApp}
-                            paymentNote={pool?.paymentNote ?? null}
-                            onPay={openEntryFeePayment}
-                            onReport={reportMyPayment}
-                            compact={isMobile}
-                          />
-                        ) : null}
                       </div>
                     ) : (
                       <button
@@ -295,7 +282,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                       </button>
                     )}
                   </div>
-                  <div style={{ textAlign: 'right', position: 'relative' }}>
+                  <div style={{ textAlign: 'right', position: 'relative', alignSelf: hasSubmittedRoster ? 'start' : undefined, marginTop: hasSubmittedRoster ? (isMobile ? 5 : 7) : undefined }}>
                     {myEntriesMenuOpen ? (
                       <button
                         type="button"
@@ -419,6 +406,25 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                     ) : null}
                   </div>
                 </div>
+
+                {/* Entry fee: one compact row, centered under the picks. */}
+                {hasSubmittedRoster && showMyPaymentStatus ? (
+                  <div style={{ display: 'flex', justifyContent: 'center', marginTop: isMobile ? 14 : 18 }}>
+                    <div style={{ width: '100%', maxWidth: 440 }}>
+                          <EntryFeeStatus
+                            fee={entryFee}
+                            status={myPaymentStatus}
+                            method={myPaymentMethod}
+                            tournamentName={entriesTournament.fullName}
+                            canPayInApp={paysEntryFeeInApp}
+                            paymentNote={pool?.paymentNote ?? null}
+                            onPay={openEntryFeePayment}
+                            onReport={reportMyPayment}
+                            compact={isMobile}
+                          />
+                    </div>
+                  </div>
+                ) : null}
 
                 {myEntriesDetailView === 'history' ? (
                   <div

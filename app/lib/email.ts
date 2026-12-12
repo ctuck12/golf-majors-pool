@@ -132,7 +132,7 @@ export async function sendReminderEmail(input: {
         ]
       : [
           `Hi ${first},`,
-          `Your ${input.tournamentName} picks are in for ${input.leagueName}, but your ${fee}entry fee hasn't been marked as paid yet. Open the app and pay from your entry, or tap "I already paid" if you have.`,
+          `Your ${input.tournamentName} picks are in for ${input.leagueName}, but your ${fee}entry fee hasn't been marked as paid yet. Open the app and pay from your entry, or tap "I paid" if you have.`,
         ];
   const footer = `Sent by ${input.commissionerName}, your commissioner.`;
   const link = appBaseUrl();

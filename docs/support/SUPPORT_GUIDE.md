@@ -296,13 +296,21 @@ Golf Majors Pool for every league at once, not by commissioners.
   typed how members pay and tapped Save. The popup shows a yellow reminder until then.
 - With Venmo on, "Submit & Pay" opens Venmo with the fee filled in. The commissioner confirms it came
   through in the "Entry Fee Tracker".
-- No Venmo? Tap "I don't use Venmo" — they won't be asked again, and can tap "I already paid" once
+- No Venmo? Tap "I don't use Venmo" — they won't be asked again, and can tap "I paid" once
   they've paid the commissioner another way (it asks "How did you pay?"). "Undo" takes it back.
+- **Entry fee card** (My Entry, under the picks and Edit Picks, centered): one compact row, e.g.
+  "$30 entry" with a pill (Unpaid / Pending / Paid) and the tournament name under it. On the right:
+  - Venmo league: **Pay on Venmo**, with a small "Already paid another way?" link under the row.
+  - Non-Venmo league (or a member who doesn't use Venmo): **I paid**, with "How to pay: <note>" under
+    the row when the commissioner wrote one.
+  - Either one that reports a payment opens "How did you pay?" (Venmo, Zelle, Cash App, Cash, Other)
+    → **Confirm payment** or Cancel. Then the pill reads Pending ("<method> · waiting for your
+    commissioner") with **Undo** on the right. Once confirmed: "Paid with <method> · confirmed".
 - The Details tab shows each tournament's entry fee, how the pot is paid, and how to pay ("How to pay:
   <the commissioner's note>" in non-Venmo leagues).
 - Entry fee labels a commissioner sees in the tracker: "Paid", "Sent on Venmo", "Says paid · <method>",
   "No Venmo · collect", "Not paid yet". Only the commissioner can confirm a payment; a member's "I
-  already paid" can't undo a confirmation.
+  paid" can't undo a confirmation.
 - Venmo username errors: "That doesn't look like a Venmo username. It's the @name on your Venmo profile,
   like @Jane-Smith-12." → in Venmo tap "Me"; the @name is under their photo.
 - Winnings: the commissioner pays from "Pay Winners" on the Standings tab (Venmo leagues) or marks

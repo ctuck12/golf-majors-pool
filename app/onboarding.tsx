@@ -297,7 +297,7 @@ function openVenmoApp() {
 // Shown once, right after the email is confirmed. Skipping asks them to think again, since Venmo
 // is how winnings get paid; "I don't have Venmo" stops the app asking.
 // `required`: the league pays through Venmo, so there's no "Skip for now", but a member who doesn't
-// use Venmo can say so: they pay their commissioner another way and tap "I already paid".
+// use Venmo can say so: they pay their commissioner another way and tap "I paid".
 export function VenmoSetupStep<T>({
   onSession,
   onDone,
@@ -355,7 +355,7 @@ export function VenmoSetupStep<T>({
         </div>
         <div style={{ fontSize: 22, fontWeight: 900, color: '#0f1720' }}>No Venmo? No problem.</div>
         <div style={{ fontSize: 15, color: '#3d4b58', lineHeight: 1.55, maxWidth: 340 }}>
-          Pay your entry fee to your commissioner another way (cash, Zelle, Cash App…). After you submit your picks, tap <b>I already paid</b>{' '}so they know. If you win, they&apos;ll pay you directly.
+          Pay your entry fee to your commissioner another way (cash, Zelle, Cash App…). After you submit your picks, tap <b>I paid</b>{' '}on your entry fee so they know. If you win, they&apos;ll pay you directly.
         </div>
         <button type="button" disabled={busy} onClick={() => void noVenmo()} style={{ ...primary(busy, '#173b63'), width: '100%' }}>
           {busy ? 'Saving…' : 'Continue without Venmo'}

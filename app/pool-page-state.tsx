@@ -2042,7 +2042,7 @@ export function usePoolPage() {
   // pay in the app only when both are set (and the collector doesn't pay themselves).
   const entryFee = pool?.entryFees?.[entriesTournamentId] ?? 0;
   const entryFeeVenmo = pool?.venmo ?? null;
-  // Members who said they don't use Venmo pay another way and tap "I already paid".
+  // Members who said they don't use Venmo pay another way and tap "I paid".
   const paysEntryFeeInApp = entryFee > 0 && !!entryFeeVenmo && entryFeeVenmo.userId !== sessionUser?.id && !sessionUser?.venmoDeclined;
   // The member's entry fee status for this event: null (not paid), 'reported' or 'confirmed'.
   const myPaymentStatus = sessionUser ? (pool?.entryPayments?.[entriesTournamentId]?.[sessionUser.id] ?? null) : null;
@@ -2054,7 +2054,7 @@ export function usePoolPage() {
       const payload = (await res.json().catch(() => ({}))) as { pool?: PoolInfo };
       if (res.ok && payload.pool) setPool((current) => (current ? { ...current, ...payload.pool } : payload.pool!));
     } catch {
-      // Offline: the member can tap "I already paid" later.
+      // Offline: the member can tap "I paid" later.
     }
   };
   const openEntryFeePayment = () => {
