@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { isEmailConfigured, sendPasswordResetEmail } from '../../../lib/email';
+import { clientIp, overLimit } from '../../../lib/rate-limit';
 import {
   clearPasswordResetThrottle,
   createPasswordResetToken,
@@ -22,6 +23,10 @@ export async function POST(request: Request) {
     const body = (await request.json()) as { email?: string; code?: string; token?: string; newPassword?: string };
 
     if (body.code !== undefined && !body.token) {
+      // Code guesses from one network are limited too (each code also allows only 5 tries).
+      if (await overLimit(`reset-code-ip:${clientIp(request)}`, 30, 15 * 60)) {
+        return NextResponse.json({ error: 'Too many tries. Wait 15 minutes and try again.' }, { status: 429 });
+      }
       const token = await exchangePasswordResetCode(body.email ?? '', String(body.code));
       return NextResponse.json({ token });
     }

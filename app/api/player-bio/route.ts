@@ -1,5 +1,8 @@
 export const dynamic = 'force-dynamic';
+import { cookies } from 'next/headers';
 import redis from '@/app/lib/redis';
+import { getSessionContext, SESSION_COOKIE_NAME } from '@/app/lib/pool-store';
+import { isAppAdmin } from '@/app/lib/pool-store-shared';
 import { getEspnId } from '@/app/lib/espn-player-season';
 import { PLAYER_BIO_OVERRIDES, type BioOverride } from '@/app/lib/player-bio-overrides';
 import { PLAYER_POOL_WITH_PGA_IDS, PLAYER_ARCHIVE } from '@/app/lib/player-pool';
@@ -850,9 +853,11 @@ function resolvePgaTourId(name: string, provided: string): string {
   // 01226), so the correct string id must always take priority for these players.
   const legend = LEGEND_PGA_IDS[normBioName(name)] ?? LEGEND_PGA_IDS[firstLastKey(name)];
   if (legend) return legend;
-  if (provided && provided !== '0') return provided;
+  // The pool's own id beats a caller-supplied one, so a request can't attach another player's
+  // PGA data to a pool golfer's name (the bio is cached and shared by every member).
   const hit = POOL_PGA_BY_NORM[normBioName(name)] ?? POOL_PGA_BY_FL[firstLastKey(name)];
   if (hit) return String(hit);
+  if (provided && provided !== '0') return provided;
   return NON_POOL_PGA_IDS[normBioName(name)] ?? NON_POOL_PGA_IDS[firstLastKey(name)] ?? provided;
 }
 
@@ -971,10 +976,17 @@ export async function GET(req: Request) {
   }
   if (!name) return Response.json({ bio: null });
 
-  const cacheKey = `player-bio:v49:${name}`;
+  // The id is part of the key: a name the pool doesn't know can't overwrite another request's bio.
+  const cacheKey = `player-bio:v49:${name}:${pgaTourId || '0'}`;
   // ?refresh=1 skips the cached bio and rebuilds it — for pulling in a data fix (e.g. a newly
   // resolved pgaTourId) without waiting out the 24h TTL. The rebuilt bio re-caches as usual.
-  const forceRefresh = url.searchParams.get('refresh') === '1';
+  // App admins only — otherwise anyone could force a full PGA Tour rebuild on every request.
+  let forceRefresh = false;
+  if (url.searchParams.get('refresh') === '1') {
+    const cookieStore = await cookies();
+    const session = await getSessionContext(cookieStore.get(SESSION_COOKIE_NAME)?.value).catch(() => null);
+    forceRefresh = isAppAdmin(session?.user);
+  }
   try {
     const cached = forceRefresh ? null : await redis.get(cacheKey);
     if (cached) {

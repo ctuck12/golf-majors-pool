@@ -1037,6 +1037,8 @@ export type PoolEntry = {
   rosters: Partial<Record<TournamentId, number[]>>;
   tieBreaks: Partial<Record<TournamentId, number>>;
   rosterSubmittedAt?: Partial<Record<TournamentId, string>>;
+  // Picks a commissioner changed after they locked (shown to everyone).
+  commishEdits?: Partial<Record<TournamentId, { at: string; by: string }>>;
   // Shown to commissioners only, for paying winners.
   venmo?: string | null;
   // Commissioners only: mobile number, for texting the pool.
@@ -1177,7 +1179,9 @@ export function clearStoredMainTab() {
 // (roster edits, stat overrides) are visible within one TTL window.
 export const SESSION_SNAPSHOT_TTL_MS = 5 * 60 * 1000; // 5 minutes
 
-export function readStoredSession() {
+// allowStale: the last snapshot however old, for showing something when the server can't be
+// reached (offline on the course) instead of the Sign in screen.
+export function readStoredSession(options?: { allowStale?: boolean }) {
   if (typeof window === 'undefined') {
     return null;
   }
@@ -1190,10 +1194,10 @@ export function readStoredSession() {
 
     const parsed = JSON.parse(raw) as SessionPayload & { cachedAt?: number };
     // Treat missing or stale snapshots as absent — forces a fresh API fetch
-    if (!parsed.cachedAt || Date.now() - parsed.cachedAt > SESSION_SNAPSHOT_TTL_MS) {
+    if (!parsed.cachedAt || (!options?.allowStale && Date.now() - parsed.cachedAt > SESSION_SNAPSHOT_TTL_MS)) {
       return null;
     }
-    return parsed as SessionPayload;
+    return parsed as SessionPayload & { cachedAt: number };
   } catch {
     return null;
   }

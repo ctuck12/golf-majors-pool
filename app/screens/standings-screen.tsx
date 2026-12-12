@@ -162,7 +162,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
             style={{
               marginTop: isMobile ? 8 : 24,
               display: 'grid',
-              gridTemplateColumns: (isMobile || showFutureTournamentView)
+              gridTemplateColumns: (isMobile || p.stackColumns || showFutureTournamentView)
                 ? 'minmax(0, 1fr)'
                 : showFinalTournamentView
                 ? isLandscapePhone ? 'minmax(0, 1.4fr) minmax(300px, 1fr)' : 'minmax(0, 1.7fr) minmax(360px, 0.9fr)'
@@ -299,7 +299,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                   {showProjectedCut && feed?.projectedCut ? (
                     <div ref={cutTip} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                       <span style={{ position: 'relative', display: 'inline-flex', verticalAlign: 'middle' }}>
-                        <button onClick={() => setShowCutInfo((v) => !v)} style={{ background: 'none', border: 'none', padding: '0 2px', cursor: 'pointer', fontSize: isMobile ? 14 : 16, color: '#607282', lineHeight: 1, touchAction: 'manipulation' }}>ⓘ</button>
+                        <button className="tap-target" aria-label="Projected cut info" onClick={() => setShowCutInfo((v) => !v)} style={{ background: 'none', border: 'none', padding: '0 2px', cursor: 'pointer', fontSize: isMobile ? 14 : 16, color: '#607282', lineHeight: 1, touchAction: 'manipulation' }}>ⓘ</button>
                         {showCutInfo && (
                           <>
                             <div onClick={() => setShowCutInfo(false)} style={{ position: 'fixed', inset: 0, zIndex: 9 }} />
@@ -581,7 +581,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                         <span style={{ fontSize: isMobile ? 24 : 25, fontWeight: 900, color: '#173b63', lineHeight: 1, position: 'relative' }}>
                           Leaderboard
                           <span style={{ position: 'absolute', left: '100%', top: '50%', transform: 'translateY(-50%)', display: 'inline-flex', alignItems: 'center', paddingLeft: 3 }}>
-                            <button onClick={() => setShowHeaderCutInfo((v) => !v)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: isMobile ? 14 : 15, color: '#607282', lineHeight: 1, touchAction: 'manipulation' }} aria-label="Cut line info" data-lb-info="true">ⓘ</button>
+                            <button className="tap-target" onClick={() => setShowHeaderCutInfo((v) => !v)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: isMobile ? 14 : 15, color: '#607282', lineHeight: 1, touchAction: 'manipulation' }} aria-label="Cut line info" data-lb-info="true">ⓘ</button>
                             {showHeaderCutInfo && (<><div style={{ position: 'absolute', bottom: '100%', right: 0, marginBottom: 6, background: '#fff', border: '1px solid #d1dae3', borderRadius: 8, padding: '6px 12px', fontSize: 12, fontWeight: 600, color: '#374151', whiteSpace: 'nowrap', boxShadow: '0 2px 10px rgba(0,0,0,0.13)', zIndex: 10 }}>Cut Line: Top 60 & ties</div></>)}
                           </span>
                         </span>
@@ -597,7 +597,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                         <span style={{ fontSize: founderLb ? (isMobile ? 21 : 25) : (isMobile ? 25 : 29), fontWeight: 900, color: '#173b63', lineHeight: 1, position: 'relative' }}>
                           Leaderboard
                           <span style={{ position: 'absolute', left: '100%', top: '50%', transform: 'translateY(-50%)', display: 'inline-flex', alignItems: 'center', paddingLeft: 3 }}>
-                            <button onClick={() => setShowHeaderCutInfo((v) => !v)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: isMobile ? 14 : 15, color: '#607282', lineHeight: 1, touchAction: 'manipulation' }} aria-label="Cut line info" data-lb-info="true">ⓘ</button>
+                            <button className="tap-target" onClick={() => setShowHeaderCutInfo((v) => !v)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: isMobile ? 14 : 15, color: '#607282', lineHeight: 1, touchAction: 'manipulation' }} aria-label="Cut line info" data-lb-info="true">ⓘ</button>
                             {showHeaderCutInfo && (<><div style={{ position: 'absolute', bottom: '100%', right: 0, marginBottom: 6, background: '#fff', border: '1px solid #d1dae3', borderRadius: 8, padding: '6px 12px', fontSize: 12, fontWeight: 600, color: '#374151', whiteSpace: 'nowrap', boxShadow: '0 2px 10px rgba(0,0,0,0.13)', zIndex: 10 }}>Cut Line: Top 70 & ties</div></>)}
                           </span>
                         </span>
@@ -614,7 +614,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                         <span style={{ fontSize: founderLb ? (isMobile ? 21 : 25) : (isMobile ? 25 : 29), fontWeight: 900, color: '#2c6449', lineHeight: 1, position: 'relative' }}>
                           Leaderboard
                           <span style={{ position: 'absolute', left: '100%', top: '50%', transform: 'translateY(-50%)', display: 'inline-flex', alignItems: 'center', paddingLeft: 3 }}>
-                            <button onClick={() => setShowHeaderCutInfo((v) => !v)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: isMobile ? 14 : 15, color: '#607282', lineHeight: 1, touchAction: 'manipulation' }} aria-label="Cut line info" data-lb-info="true">ⓘ</button>
+                            <button className="tap-target" onClick={() => setShowHeaderCutInfo((v) => !v)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: isMobile ? 14 : 15, color: '#607282', lineHeight: 1, touchAction: 'manipulation' }} aria-label="Cut line info" data-lb-info="true">ⓘ</button>
                             {showHeaderCutInfo && (<><div style={{ position: 'absolute', bottom: '100%', right: 0, marginBottom: 6, background: '#fff', border: '1px solid #d1dae3', borderRadius: 8, padding: '6px 12px', fontSize: 12, fontWeight: 600, color: '#374151', whiteSpace: 'nowrap', boxShadow: '0 2px 10px rgba(0,0,0,0.13)', zIndex: 10 }}>Cut Line: Top 50 & ties</div></>)}
                           </span>
                         </span>
@@ -630,7 +630,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                         <span style={{ fontSize: founderLb ? (isMobile ? 21 : 25) : (isMobile ? 23 : 28), fontWeight: 900, color: '#0c1f3a', lineHeight: 1, position: 'relative' }}>
                           Leaderboard
                           <span style={{ position: 'absolute', left: '100%', top: '50%', transform: 'translateY(-50%)', display: 'inline-flex', alignItems: 'center', paddingLeft: 3 }}>
-                            <button onClick={() => setShowHeaderCutInfo((v) => !v)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: isMobile ? 14 : 15, color: '#000000', lineHeight: 1, touchAction: 'manipulation' }} aria-label="Cut line info" data-lb-info="true">ⓘ</button>
+                            <button className="tap-target" onClick={() => setShowHeaderCutInfo((v) => !v)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: isMobile ? 14 : 15, color: '#000000', lineHeight: 1, touchAction: 'manipulation' }} aria-label="Cut line info" data-lb-info="true">ⓘ</button>
                             {showHeaderCutInfo && (<><div style={{ position: 'absolute', bottom: '100%', right: 0, marginBottom: 6, background: '#173b63', border: '1px solid #0c1f3a', borderRadius: 8, padding: '6px 12px', fontSize: 12, fontWeight: 600, color: '#ffffff', whiteSpace: 'nowrap', boxShadow: '0 2px 10px rgba(0,0,0,0.13)', zIndex: 10 }}>Cut Line: Top 70 & ties</div></>)}
                           </span>
                         </span>
@@ -647,7 +647,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                         <span style={{ fontSize: founderLb ? (isMobile ? 21 : 25) : (isMobile ? 19 : 23), fontWeight: 900, color: '#173b63', lineHeight: 1, position: 'relative' }}>
                           Leaderboard
                           <span style={{ position: 'absolute', left: '100%', top: '50%', transform: 'translateY(-50%)', display: 'inline-flex', alignItems: 'center', paddingLeft: 3 }}>
-                            <button onClick={() => setShowHeaderCutInfo((v) => !v)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: isMobile ? 14 : 15, color: '#607282', lineHeight: 1, touchAction: 'manipulation' }} aria-label="Cut line info" data-lb-info="true">ⓘ</button>
+                            <button className="tap-target" onClick={() => setShowHeaderCutInfo((v) => !v)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: isMobile ? 14 : 15, color: '#607282', lineHeight: 1, touchAction: 'manipulation' }} aria-label="Cut line info" data-lb-info="true">ⓘ</button>
                             {showHeaderCutInfo && (<><div style={{ position: 'absolute', bottom: '100%', right: 0, marginBottom: 6, background: '#fff', border: '1px solid #d1dae3', borderRadius: 8, padding: '6px 12px', fontSize: 12, fontWeight: 600, color: '#374151', whiteSpace: 'nowrap', boxShadow: '0 2px 10px rgba(0,0,0,0.13)', zIndex: 10 }}>Cut Line: Top 65 & ties</div></>)}
                           </span>
                         </span>
@@ -725,6 +725,8 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                           return (
                             <button
                               key={mode}
+                              className="tap-target-y"
+                              aria-pressed={isActive}
                               ref={mode === 'picked' ? pickedOnlyTip : undefined}
                               onClick={async (e) => {
                                 (e.currentTarget as HTMLButtonElement).blur();
@@ -912,7 +914,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                                         return thruDisplay;
                                       })()}</td>
                                       <td style={{ padding: isMobile ? '6px 4px' : '7px 8px', textAlign: 'center', color: selectedTournament === 'open' ? '#000000' : (timesPicked > 0 ? '#374151' : '#b0bec5') }}>{timesPicked > 0 ? timesPicked : '–'}</td>
-                                      <td style={{ padding: isMobile ? '6px 2px' : '7px 6px', textAlign: 'center' }}><button onClick={(e) => { e.stopPropagation(); const poolPlayer = player.poolPlayerId !== null ? playersById[player.poolPlayerId] : undefined; openPlayerPopup({ id: player.poolPlayerId ?? 0, name: player.name, pgaTourId: poolPlayer?.pgaTourId ?? 0, photoUrl: poolPlayer?.photoUrl, worldRank: poolPlayer?.worldRank }); }} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: isMobile ? 14 : 15, color: selectedTournament === 'open' ? '#000000' : '#607282', lineHeight: 1, touchAction: 'manipulation' }}>ⓘ</button></td>
+                                      <td style={{ padding: isMobile ? '6px 2px' : '7px 6px', textAlign: 'center' }}><button className="tap-target" aria-label={`Player info: ${player.name}`} onClick={(e) => { e.stopPropagation(); const poolPlayer = player.poolPlayerId !== null ? playersById[player.poolPlayerId] : undefined; openPlayerPopup({ id: player.poolPlayerId ?? 0, name: player.name, pgaTourId: poolPlayer?.pgaTourId ?? 0, photoUrl: poolPlayer?.photoUrl, worldRank: poolPlayer?.worldRank }); }} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: isMobile ? 14 : 15, color: selectedTournament === 'open' ? '#000000' : '#607282', lineHeight: 1, touchAction: 'manipulation' }}>ⓘ</button></td>
                                     </tr>
                                     {rowIndex === cutLineIdx && (
                                       <tr style={{ background: 'transparent', borderBottom: 'none' }}>
@@ -1058,7 +1060,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                                       <td style={{ padding: isMobile ? '6px 4px' : '7px 8px', textAlign: 'center', color: selectedTournament === 'open' ? '#000000' : '#374151' }}>
                                         {timesPicked}
                                       </td>
-                                      <td style={{ padding: isMobile ? '6px 2px' : '7px 6px', textAlign: 'center' }}><button onClick={(e) => { e.stopPropagation(); openPlayerPopup({ id: player.id, name: player.name, pgaTourId: player.pgaTourId, photoUrl: player.photoUrl, worldRank: player.worldRank }); }} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: isMobile ? 14 : 15, color: selectedTournament === 'open' ? '#000000' : '#607282', lineHeight: 1, touchAction: 'manipulation' }}>ⓘ</button></td>
+                                      <td style={{ padding: isMobile ? '6px 2px' : '7px 6px', textAlign: 'center' }}><button className="tap-target" aria-label={`Player info: ${player.name}`} onClick={(e) => { e.stopPropagation(); openPlayerPopup({ id: player.id, name: player.name, pgaTourId: player.pgaTourId, photoUrl: player.photoUrl, worldRank: player.worldRank }); }} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: isMobile ? 14 : 15, color: selectedTournament === 'open' ? '#000000' : '#607282', lineHeight: 1, touchAction: 'manipulation' }}>ⓘ</button></td>
                                     </tr>
                                     {rowIndex === cutLineIdx && (
                                       <tr style={{ background: 'transparent', borderBottom: 'none' }}>

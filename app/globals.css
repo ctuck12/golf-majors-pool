@@ -94,16 +94,16 @@ body {
 /* iPhone 14 Pro / 15 Pro / 16 Pro / 17 Pro and similar (≤ 430px) → scale to ~Pro Max proportions */
 @media (max-width: 430px) {
   .app-root {
-    zoom: 0.915;
-    --app-zoom: 0.915;
+    zoom: 0.94;
+    --app-zoom: 0.94;
   }
 }
 
 /* iPhone SE / Mini (≤ 375px) → scale down a bit more */
 @media (max-width: 375px) {
   .app-root {
-    zoom: 0.872;
-    --app-zoom: 0.872;
+    zoom: 0.9;
+    --app-zoom: 0.9;
   }
 }
 
@@ -219,4 +219,24 @@ html.no-page-scroll,
 html.no-page-scroll body {
   overflow: hidden;
   height: 100%;
+}
+
+/* Small icon buttons (ⓘ and similar): an invisible ring makes them easier to tap (about 40px)
+   without changing how they look or moving anything. */
+.tap-target {
+  position: relative;
+}
+.tap-target::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
+}
+/* Same idea for short buttons that sit side by side: taller tap area only, so neighbors don't overlap. */
+.tap-target-y {
+  position: relative;
+}
+.tap-target-y::after {
+  content: '';
+  position: absolute;
+  inset: -9px 0;
 }

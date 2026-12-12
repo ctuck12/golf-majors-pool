@@ -354,7 +354,7 @@ function NewCodeCard<T extends SessionLike>({ currentCode, onSession, onCancel, 
   const [custom, setCustom] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const customOk = /^[A-Z0-9]{4,12}$/.test(custom);
+  const customOk = /^[A-Z0-9]{6,12}$/.test(custom);
   const code = mode === 'random' ? random : custom;
   const canSave = !busy && (mode === 'random' || customOk);
 
@@ -448,7 +448,7 @@ function NewCodeCard<T extends SessionLike>({ currentCode, onSession, onCancel, 
             <span style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', fontSize: 12, fontWeight: 700, color: customOk ? '#1f8d4e' : '#9aa9b6' }}>{custom.length}/12</span>
           </div>
           <div style={{ fontSize: 12, color: custom && !customOk ? '#a06000' : '#7a8a99' }}>
-            {custom && custom.length < 4 ? 'At least 4 characters' : '4 to 12 letters or numbers'}
+            {custom && custom.length < 6 ? 'At least 6 characters' : '6 to 12 letters or numbers'}
           </div>
         </div>
       )}

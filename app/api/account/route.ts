@@ -23,9 +23,11 @@ export async function PATCH(request: Request) {
   }
 
   try {
-    const body = (await request.json()) as { password?: string; displayName?: string };
+    const body = (await request.json()) as { password?: string; currentPassword?: string; displayName?: string };
     const user = await updateUserAccount(session.user.id, {
       password: body.password,
+      currentPassword: body.currentPassword,
+      keepSessionToken: token,
       displayName: body.displayName,
     });
     return NextResponse.json({ user });

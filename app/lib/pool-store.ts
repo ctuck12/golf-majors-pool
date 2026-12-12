@@ -61,7 +61,7 @@ export const saveRosterForUser = async (userId: string, tournamentId: Tournament
   (await store()).saveRosterForUser(userId, tournamentId, roster);
 export const saveTieBreakForUser = async (userId: string, tournamentId: TournamentId, tieBreak: number) =>
   (await store()).saveTieBreakForUser(userId, tournamentId, tieBreak);
-export const updateUserAccount = async (userId: string, updates: { password?: string; displayName?: string }) =>
+export const updateUserAccount = async (userId: string, updates: { password?: string; currentPassword?: string; displayName?: string; keepSessionToken?: string }) =>
   (await store()).updateUserAccount(userId, updates);
 export const listPoolMembers = async (userId: string) =>
   (await store()).listPoolMembers(userId);
@@ -226,6 +226,8 @@ export const archiveSeasonsFor = async (leagueId: string, tournamentId: string) 
   (await postgresOnly()).archiveSeasonsFor(leagueId, tournamentId);
 export const readStandingsArchive = async (leagueId: string, tournamentId: string, season: number) =>
   (await postgresOnly()).readStandingsArchive(leagueId, tournamentId, season);
+export const leagueEntriesFor = async (leagueId: string, tournamentId: string, season: number) =>
+  (await postgresOnly()).leagueEntriesFor(leagueId, tournamentId, season);
 export const saveStandingsArchive = async (leagueId: string, tournamentId: string, season: number, standings: unknown[], payouts: unknown) =>
   (await postgresOnly()).saveStandingsArchive(leagueId, tournamentId, season, standings, payouts);
 export const leaveLeague = async (userId: string, leagueId: string) =>
@@ -259,12 +261,22 @@ function hashEmailCode(userId: string, code: string) {
   return createHash('sha256').update(`${userId}:${code}`).digest('hex');
 }
 
+// Counts a guess at an emailed code. The count is its own key and goes up before the code is
+// compared, so guesses sent all at once can't share one "attempt" (a JSON counter read and
+// written back could be raced).
+async function codeTry(key: string, ttlSeconds: number) {
+  const tries = await redis.incr(`${key}:tries`);
+  if (tries === 1) await redis.expire(`${key}:tries`, ttlSeconds);
+  return tries;
+}
+
 // Returns a new code to email, or null if one was sent less than a minute ago.
 export async function createEmailVerificationCode(userId: string): Promise<string | null> {
   const throttled = await redis.set(`email-verify-throttle:${userId}`, '1', 'EX', EMAIL_CODE_RESEND_SECONDS, 'NX');
   if (throttled !== 'OK') return null;
   const code = String(randomBytes(4).readUInt32BE(0) % 1_000_000).padStart(6, '0');
   await redis.set(emailCodeKey(userId), JSON.stringify({ hash: hashEmailCode(userId, code), attempts: 0 }), 'EX', EMAIL_CODE_TTL_SECONDS);
+  await redis.del(`${emailCodeKey(userId)}:tries`);
   return code;
 }
 
@@ -275,15 +287,13 @@ export async function confirmEmailWithCode(userId: string, code: string) {
     throw new Error('That code has expired. Resend the code below for a new one.');
   }
   const stored = JSON.parse(raw) as { hash: string; attempts: number };
-  if (stored.attempts >= EMAIL_CODE_MAX_ATTEMPTS) {
+  if ((await codeTry(emailCodeKey(userId), EMAIL_CODE_TTL_SECONDS)) > EMAIL_CODE_MAX_ATTEMPTS) {
     throw new Error('Too many tries. Resend the code below for a new one.');
   }
   if (stored.hash !== hashEmailCode(userId, code.trim())) {
-    const ttl = await redis.ttl(emailCodeKey(userId));
-    await redis.set(emailCodeKey(userId), JSON.stringify({ ...stored, attempts: stored.attempts + 1 }), 'EX', Math.max(ttl, 1));
     throw new Error("That code isn't right. Check the email and try again.");
   }
-  await redis.del(emailCodeKey(userId));
+  await redis.del(emailCodeKey(userId), `${emailCodeKey(userId)}:tries`);
   await (await postgresOnly()).markEmailVerified(userId);
 }
 
@@ -314,6 +324,7 @@ export async function createPasswordResetToken(email: string) {
   // A newer request replaces the older code. Only its hash is stored; 5 wrong tries uses it up.
   const code = String(randomBytes(4).readUInt32BE(0) % 1_000_000).padStart(6, '0');
   await redis.set(passwordResetCodeKey(normalized), JSON.stringify({ userId: user.id, hash: hashEmailCode(user.id, code), attempts: 0 }), 'EX', PASSWORD_RESET_TTL_SECONDS);
+  await redis.del(`${passwordResetCodeKey(normalized)}:tries`);
   return { token, code, email: user.email, displayName: user.displayName };
 }
 
@@ -327,13 +338,11 @@ export async function exchangePasswordResetCode(email: string, code: string) {
   const raw = await redis.get(key);
   if (!raw) throw new Error('That code has expired. Tap Resend email for a new one.');
   const stored = JSON.parse(raw) as { userId: string; hash: string; attempts: number };
-  if (stored.attempts >= EMAIL_CODE_MAX_ATTEMPTS) throw new Error('Too many tries. Tap Resend email for a new code.');
+  if ((await codeTry(key, PASSWORD_RESET_TTL_SECONDS)) > EMAIL_CODE_MAX_ATTEMPTS) throw new Error('Too many tries. Tap Resend email for a new code.');
   if (stored.hash !== hashEmailCode(stored.userId, code.trim())) {
-    const ttl = await redis.ttl(key);
-    await redis.set(key, JSON.stringify({ ...stored, attempts: stored.attempts + 1 }), 'EX', Math.max(ttl, 1));
     throw new Error("That code isn't right. Check the email and try again.");
   }
-  await redis.del(key);
+  await redis.del(key, `${key}:tries`);
   const token = randomBytes(32).toString('hex');
   await redis.setex(passwordResetKey(token), PASSWORD_RESET_TTL_SECONDS, stored.userId);
   return token;

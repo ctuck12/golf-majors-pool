@@ -80,6 +80,7 @@ type RosterData = {
   rosters: Partial<Record<TournamentId, number[]>>;
   tieBreaks: Partial<Record<TournamentId, number>>;
   rosterSubmittedAt: Partial<Record<TournamentId, string>>;
+  commishEdits: Partial<Record<TournamentId, { at: string; by: string }>>;
   pastSeasons: PastSeasonPicks;
 };
 
@@ -95,7 +96,7 @@ function isTournamentId(value: string): value is TournamentId {
 }
 
 function emptyRosterData(): RosterData {
-  return { rosters: {}, tieBreaks: {}, rosterSubmittedAt: {}, pastSeasons: {} };
+  return { rosters: {}, tieBreaks: {}, rosterSubmittedAt: {}, commishEdits: {}, pastSeasons: {} };
 }
 
 // App tips ("hints"): which ones this member has seen, and whether they're turned off. Accounts made
@@ -384,10 +385,12 @@ async function loadRosterData(sql: AnySql, leagueId: string, userIds: string[]) 
     golfer_ids: number[] | null;
     tie_break: number | null;
     submitted_at: Date | null;
+    commish_edited_at: Date | null;
+    commish_edited_by: string | null;
   }[]>`
-    select user_id, tournament_id, season, golfer_ids, tie_break, submitted_at
-    from rosters
-    where league_id = ${leagueId} and user_id in ${sql(userIds)}
+    select r.user_id, r.tournament_id, r.season, r.golfer_ids, r.tie_break, r.submitted_at, r.commish_edited_at, u.display_name as commish_edited_by
+    from rosters r left join users u on u.id = r.commish_edited_by
+    where r.league_id = ${leagueId} and r.user_id in ${sql(userIds)}
   `;
 
   const now = new Date();
@@ -407,6 +410,7 @@ async function loadRosterData(sql: AnySql, leagueId: string, userIds: string[]) 
     if (row.golfer_ids !== null) data.rosters[tid] = row.golfer_ids;
     if (row.tie_break !== null) data.tieBreaks[tid] = row.tie_break;
     if (row.submitted_at !== null) data.rosterSubmittedAt[tid] = row.submitted_at.toISOString();
+    if (row.commish_edited_at !== null) data.commishEdits[tid] = { at: row.commish_edited_at.toISOString(), by: row.commish_edited_by ?? 'The commissioner' };
   }
 
   return byUser;
@@ -707,6 +711,7 @@ export async function getSessionContext(token: string | undefined): Promise<Sess
       name: member.display_name,
       rosters: maskRosters(data.rosters, member.id === user.id),
       tieBreaks: data.tieBreaks,
+      ...(Object.keys(data.commishEdits).length ? { commishEdits: data.commishEdits } : {}),
       ...(Object.keys(data.pastSeasons).length ? { pastSeasons: data.pastSeasons } : {}),
       ...(isCommissioner ? { venmo: member.venmo ?? null, phone: member.phone ?? member.league_phone ?? null } : {}),
       // When they joined this league: events that locked before then show "Joined after this event".
@@ -895,11 +900,16 @@ export async function updateUserAccount(
   userId: string,
   updates: {
     password?: string;
+    currentPassword?: string;
     displayName?: string;
+    // The session that made the change stays signed in; every other device is signed out.
+    keepSessionToken?: string;
   },
 ) {
   return db().begin(async (sql) => {
-    const [existing] = await sql`select id from users where id = ${userId}`;
+    const [existing] = await sql<{ id: string; password_hash: string; password_salt: string }[]>`
+      select id, password_hash, password_salt from users where id = ${userId}
+    `;
     if (!existing) {
       throw new Error('User account was not found.');
     }
@@ -916,8 +926,15 @@ export async function updateUserAccount(
       if (updates.password.length < 8) {
         throw new Error('Password must be at least 8 characters.');
       }
+      const expected = Buffer.from(existing.password_hash, 'hex');
+      const given = Buffer.from(hashPassword(updates.currentPassword ?? '', existing.password_salt), 'hex');
+      if (expected.length !== given.length || !timingSafeEqual(expected, given)) {
+        throw new Error('Your current password is incorrect.');
+      }
       const { password_hash, password_salt } = setPasswordFields(updates.password);
       await sql`update users set password_hash = ${password_hash}, password_salt = ${password_salt} where id = ${userId}`;
+      const keep = updates.keepSessionToken ? hashSessionToken(updates.keepSessionToken) : '';
+      await sql`delete from sessions where user_id = ${userId} and token_hash <> ${keep}`;
     }
 
     const [user] = await sql<UserRow[]>`
@@ -990,6 +1007,10 @@ export async function updatePoolMember(requestingUserId: string, memberId: strin
 
       if (updates.venmo !== undefined) {
         const venmo = normalizeVenmoUsername(updates.venmo);
+        const [current] = await sql<{ venmo: string | null; display_name: string }[]>`select venmo, display_name from users where id = ${memberId}`;
+        if (!updates.venmoAnyway && memberId !== requestingUserId && current?.venmo && current.venmo !== venmo) {
+          throw new Error(`${current.display_name.split(' ')[0]} added their own Venmo, so only they can change it (in their account menu). It's used in every league they're in.`);
+        }
         await sql`
           update users set venmo = ${venmo}, venmo_declined = case when ${venmo}::text is null then venmo_declined else false end
           where id = ${memberId}
@@ -1011,12 +1032,15 @@ export async function updatePoolMember(requestingUserId: string, memberId: strin
           const roster = sanitizeRoster(updates.rosters[tournamentId]);
           // Only a complete roster gets a submission stamp; an existing stamp is kept either way.
           const stamp = roster.length === 6 ? new Date() : null;
+          const afterLock = updates.editedAfterLock?.includes(tournamentId) ?? false;
           await sql`
-            insert into rosters (league_id, user_id, tournament_id, season, golfer_ids, submitted_at)
-            values (${league.id}, ${memberId}, ${tournamentId}, ${picksSeason(tournamentId)}, ${sql.array(roster, 23)}, ${stamp})
+            insert into rosters (league_id, user_id, tournament_id, season, golfer_ids, submitted_at, commish_edited_at, commish_edited_by)
+            values (${league.id}, ${memberId}, ${tournamentId}, ${picksSeason(tournamentId)}, ${sql.array(roster, 23)}, ${stamp}, ${afterLock ? new Date() : null}, ${afterLock ? requestingUserId : null})
             on conflict (league_id, user_id, tournament_id, season) do update set
               golfer_ids = excluded.golfer_ids,
               submitted_at = coalesce(rosters.submitted_at, excluded.submitted_at),
+              commish_edited_at = coalesce(excluded.commish_edited_at, rosters.commish_edited_at),
+              commish_edited_by = coalesce(excluded.commish_edited_by, rosters.commish_edited_by),
               updated_at = now()
           `;
         }
@@ -1638,7 +1662,7 @@ export async function clearLeagueDeletedNotice(userId: string) {
   await db()`update users set league_deleted_notice = null where id = ${userId}`;
 }
 
-// Gives the requester's active league a fresh join code: one they typed (`customCode`, 4–12 letters
+// Gives the requester's active league a fresh join code: one they typed (`customCode`, 6–12 letters
 // and numbers) or a random one. No two leagues ever share a code (also enforced by the database).
 // The old code and any invite links built from it stop working; people already in the league are unaffected.
 export async function regenerateJoinCode(requestingUserId: string, customCode?: string) {
@@ -1646,8 +1670,8 @@ export async function regenerateJoinCode(requestingUserId: string, customCode?: 
     const league = await requireActiveLeague(sql, requestingUserId);
     if (customCode !== undefined) {
       const joinCode = normalizeJoinCode(customCode);
-      if (!/^[A-Z0-9]{4,12}$/.test(joinCode)) {
-        throw new Error('Use 4 to 12 letters and numbers, with no spaces.');
+      if (!/^[A-Z0-9]{6,12}$/.test(joinCode)) {
+        throw new Error('Use 6 to 12 letters and numbers, with no spaces.');
       }
       if (joinCode === normalizeJoinCode(league.join_code)) {
         throw new Error("That's already your league's code.");
@@ -2352,6 +2376,18 @@ export async function archiveSeasonsFor(leagueId: string, tournamentId: string):
     order by season desc
   `;
   return rows.map((row) => row.season);
+}
+
+// Every member of a league and their picks for one event (the server's own copy, to check the
+// standings a member's app posts to Past Results).
+export async function leagueEntriesFor(leagueId: string, tournamentId: string, season: number) {
+  return db()<{ user_id: string; display_name: string; golfer_ids: number[] | null }[]>`
+    select m.user_id, u.display_name, r.golfer_ids
+    from league_members m
+    join users u on u.id = m.user_id
+    left join rosters r on r.league_id = m.league_id and r.user_id = m.user_id and r.tournament_id = ${tournamentId} and r.season = ${season}
+    where m.league_id = ${leagueId}
+  `;
 }
 
 export async function readStandingsArchive(leagueId: string, tournamentId: string, season: number) {

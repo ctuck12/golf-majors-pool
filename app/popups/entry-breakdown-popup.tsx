@@ -94,6 +94,17 @@ export function EntryBreakdownPopup({ p }: { p: PoolPage }) {
                 );
               })()}
               <div style={{ padding: isMobile ? '14px 14px 16px' : '16px 18px 16px', display: 'flex', flexDirection: 'column', gap: 8, overflowY: 'auto', flex: 1, minHeight: 0 }}>
+                {(() => {
+                  // Picks a commissioner changed after the lock: everyone in the league can see it.
+                  const edit = activeStandingEntry.commishEdits?.[selectedTournament];
+                  if (!edit) return null;
+                  const when = new Date(edit.at).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+                  return (
+                    <div style={{ fontSize: 12.5, color: '#7a4a00', background: '#fff6e5', border: '1px solid #f1d39a', borderRadius: 10, padding: '7px 10px', lineHeight: 1.4 }}>
+                      Picks changed after the lock by {edit.by} · {when}
+                    </div>
+                  );
+                })()}
                 {activeStandingEntry.golfers.length > 0 ? (
                   activeStandingGolfers.map((golfer, index) => {
                     const isActiveGolfer = activeStandingGolferId === golfer.id;

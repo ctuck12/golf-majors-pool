@@ -2,6 +2,7 @@ import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { createEmailVerificationCode, createSession, getSessionContext, markEmailVerified, registerUser, SESSION_COOKIE_NAME, userDataBackend } from '../../../lib/pool-store';
 import { isEmailConfigured, sendVerificationCodeEmail } from '../../../lib/email';
+import { clientIp, overLimit } from '../../../lib/rate-limit';
 
 export async function POST(request: Request) {
   try {
@@ -14,6 +15,11 @@ export async function POST(request: Request) {
       joinCode?: string;
       phone?: string;
     };
+
+    // New accounts (and league codes tried with them) from one network are limited.
+    if (await overLimit(`register-ip:${clientIp(request)}`, 20, 60 * 60)) {
+      return NextResponse.json({ error: 'Too many new accounts from this network. Wait an hour and try again.' }, { status: 429 });
+    }
 
     const user = await registerUser({
       displayName: body.displayName,

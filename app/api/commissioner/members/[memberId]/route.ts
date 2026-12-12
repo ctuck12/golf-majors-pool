@@ -11,6 +11,9 @@ import {
   type TournamentId,
   updatePoolMember,
 } from '../../../../lib/pool-store';
+import { sanitizeRoster } from '../../../../lib/pool-store-shared';
+import { picksLocked } from '../../../../lib/picks-lock';
+import { rosterSalaryError } from '../../../../lib/roster-salary';
 
 function parseTieBreaks(input: unknown) {
   if (!input || typeof input !== 'object') {
@@ -78,12 +81,27 @@ export async function PATCH(request: Request, context: { params: Promise<{ membe
     // A member's sign-in details belong to them: only the app admin can change another person's
     // email or password (everyone else uses the emailed reset link).
     const adminOnly = isAppAdmin(session.user);
+    // Picks: the salary cap and field always apply. After the lock a commissioner can still fix a
+    // member's picks (stamped "edited by the commissioner" for the league to see), but not their own.
+    const rosters = parseRosters(body.rosters);
+    const editedAfterLock: TournamentId[] = [];
+    for (const tid of Object.keys(rosters ?? {}) as TournamentId[]) {
+      const locked = await picksLocked(session.pool, tid);
+      if (locked && memberId === session.user.id && !adminOnly) {
+        return NextResponse.json({ error: 'Your own picks are locked like everyone else’s. Another commissioner (or support) can fix them.' }, { status: 403 });
+      }
+      const capError = await rosterSalaryError(tid, sanitizeRoster(rosters![tid]));
+      if (capError) return NextResponse.json({ error: capError }, { status: 400 });
+      if (locked) editedAfterLock.push(tid);
+    }
     const member = await updatePoolMember(session.user.id, memberId, {
       displayName: body.displayName,
       email: adminOnly ? body.email : undefined,
       password: adminOnly ? body.password : undefined,
       venmo: body.venmo,
-      rosters: parseRosters(body.rosters),
+      venmoAnyway: adminOnly,
+      editedAfterLock,
+      rosters,
       tieBreaks: parseTieBreaks(body.tieBreaks),
     });
 

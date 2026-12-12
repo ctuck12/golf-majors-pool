@@ -4,6 +4,7 @@ import { getAllManualSalaries } from '@/app/lib/salary-overrides-store';
 import { getDynamicPlayers } from '@/app/lib/dynamic-pool-store';
 import { PLAYER_POOL_WITH_PGA_IDS } from '@/app/lib/player-pool';
 import { canonicalNameKey } from '@/app/lib/name-match';
+import { dynamicIdRemap, salaryMaps } from '@/app/lib/roster-salary';
 import { applyNameAlias } from '@/app/lib/name-aliases';
 import { ALL_TOURNAMENT_IDS, getHeaderTournament } from '@/app/lib/tournament-logo';
 import { POOL_SEASONS } from '@/app/lib/tournament-config';
@@ -24,36 +25,15 @@ export async function GET() {
     ...POOL_SEASONS.map((season) => getAllManualSalaries(ALL_TOURNAMENT_IDS, () => season)),
   ]);
 
-  // Repair map: a prior upload (before name aliases existed) may have saved salaries under a DYNAMIC
-  // duplicate id (e.g. "Benjamin James") instead of the real pool player ("Ben James"). Remap those
-  // salaries to the pool id on read, so existing lists show correctly without a re-upload.
-  const poolIdByCanon = new Map(PLAYER_POOL_WITH_PGA_IDS.map((p) => [canonicalNameKey(p.name), p.id]));
-  const idRemap = new Map<number, number>(); // dynamic id -> pool id
-  for (const dp of dynamicRaw) {
-    const poolId = poolIdByCanon.get(canonicalNameKey(applyNameAlias(dp.name)));
-    if (poolId != null && poolId !== dp.id) idRemap.set(dp.id, poolId);
-  }
+  const idRemap = dynamicIdRemap(dynamicRaw);
 
   type SalaryMaps = { salaries: Record<number, number>; worldRanks: Record<number, number>; updatedAt: string | null };
   const toMaps = (lists: typeof byTid) => {
-  const byTournament: Record<string, SalaryMaps> = {};
-  for (const [tid, list] of Object.entries(lists)) {
-    const salaries: Record<number, number> = {};
-    const worldRanks: Record<number, number> = {};
-    for (const [id, entry] of Object.entries(list.map)) {
-      const numId = Number(id);
-      let realId = numId;
-      if (idRemap.has(numId)) {
-        const poolId = idRemap.get(numId)!;
-        if (String(poolId) in list.map) continue; // pool id already has its own entry — keep that, skip the dup
-        realId = poolId;
-      }
-      salaries[realId] = entry.salary;
-      if (typeof entry.worldRank === 'number' && entry.worldRank > 0) worldRanks[realId] = entry.worldRank;
+    const byTournament: Record<string, SalaryMaps> = {};
+    for (const [tid, list] of Object.entries(lists)) {
+      byTournament[tid] = { ...salaryMaps(list, idRemap), updatedAt: list.updatedAt };
     }
-    byTournament[tid] = { salaries, worldRanks, updatedAt: list.updatedAt };
-  }
-  return byTournament;
+    return byTournament;
   };
   const byTournament = toMaps(byTid);
   const bySeason = Object.fromEntries(POOL_SEASONS.map((season, i) => [season, toMaps(seasonLists[i])]));

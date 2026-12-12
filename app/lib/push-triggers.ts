@@ -67,9 +67,9 @@ export async function pushPicksSubmitted(input: { leagueId: string; userId: stri
 }
 
 // A commissioner paid a winner (through Venmo, or marked as paid another way).
-export async function pushYouWerePaid(input: { userId: string; commissionerName: string; tournamentId: TournamentId; place: number; amount: number; season: number }) {
+export async function pushYouWerePaid(input: { userId: string; leagueId?: string; commissionerName: string; tournamentId: TournamentId; place: number; amount: number; season: number }) {
   if (!isPushConfigured()) return;
-  await sendPushOnce(`paid:${input.userId}:${input.tournamentId}:${input.season}:${input.place}`, 60 * DAY, [input.userId], {
+  await sendPushOnce(`paid:${input.leagueId ?? ''}:${input.userId}:${input.tournamentId}:${input.season}:${input.place}`, 60 * DAY, [input.userId], {
     title: "You've been paid 💸",
     body: `${input.commissionerName} sent your ${TITLE[input.tournamentId]} ${placeLabel(input.place)} place winnings: ${formatMoney(input.amount)}.`,
   });

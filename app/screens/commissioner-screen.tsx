@@ -1255,7 +1255,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: isMobile ? 'minmax(0, 1fr)' : 'minmax(0, 1.45fr) minmax(320px, 0.8fr)',
+                  gridTemplateColumns: isMobile || p.stackColumns ? 'minmax(0, 1fr)' : 'minmax(0, 1.45fr) minmax(320px, 0.8fr)',
                   gap: 22,
                   alignItems: 'start',
                 }}

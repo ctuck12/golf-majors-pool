@@ -10,6 +10,7 @@ import {
   SESSION_COOKIE_NAME,
   TOURNAMENT_IDS,
 } from '../../../lib/pool-store';
+import { overLimit } from '../../../lib/rate-limit';
 
 // Message Your Pool: the commissioner's app notification and text progress for one tournament.
 //   GET  ?tournament=masters[&kind=last-call]        → status
@@ -58,6 +59,10 @@ export async function POST(request: Request) {
       const title = typeof body.title === 'string' ? body.title.trim() : '';
       const text = typeof body.body === 'string' ? body.body.trim() : '';
       if (!title || !text) throw new Error('The notification is empty.');
+      if (title.length > 100 || text.length > 400) throw new Error('Keep the notification shorter: 100 characters for the title, 400 for the message.');
+      if (await overLimit(`outreach-push:${user.id}`, 5, 24 * 60 * 60)) {
+        throw new Error('That’s 5 notifications in the last day. Try again tomorrow, or send a text instead.');
+      }
       await sendOutreachPush(user.id, tournamentId, { title, body: text });
     } else if (body.action === 'text') {
       const ids = Array.isArray(body.memberIds) ? body.memberIds.filter((id): id is string | null => id === null || typeof id === 'string').slice(0, 200) : [];

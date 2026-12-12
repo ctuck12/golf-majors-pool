@@ -170,6 +170,9 @@ begin
   end if;
 end $$;
 alter table rosters alter column season drop default;
+-- A commissioner changed these picks after they locked (shown to the league as "Edited by the commissioner").
+alter table rosters add column if not exists commish_edited_at timestamptz;
+alter table rosters add column if not exists commish_edited_by text;
 alter table league_tournaments add column if not exists state_season integer;
 
 -- One commissioner per league. Leagues that had several keep one (the creator, else the app

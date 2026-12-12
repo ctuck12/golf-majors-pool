@@ -44,7 +44,7 @@ export async function POST(request: Request) {
     await setPayoutSent(session.user.id, input);
     // Tell the winner (not the commissioner paying themselves).
     if (input.sent && input.userId && input.userId !== session.user.id) {
-      const paid = { userId: input.userId, commissionerName: session.user.displayName, tournamentId: input.tournamentId, place: input.place, amount: input.amount, season: latestStartedSeason(input.tournamentId) ?? picksSeason(input.tournamentId) };
+      const paid = { userId: input.userId, leagueId: session.pool?.id, commissionerName: session.user.displayName, tournamentId: input.tournamentId, place: input.place, amount: input.amount, season: latestStartedSeason(input.tournamentId) ?? picksSeason(input.tournamentId) };
       after(() => pushYouWerePaid(paid).catch(() => {}));
     }
     const fresh = await getSessionContext(token);

@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { getSessionContext, joinPoolForUser, SESSION_COOKIE_NAME } from '../../../lib/pool-store';
+import { clientIp, overLimit } from '../../../lib/rate-limit';
 
 export async function POST(request: Request) {
   const cookieStore = await cookies();
@@ -12,6 +13,11 @@ export async function POST(request: Request) {
   }
   if (session.user.emailVerified === false) {
     return NextResponse.json({ error: 'Confirm your email first. Enter the code we emailed you.' }, { status: 403 });
+  }
+
+  // League codes can't be guessed by trying lots of them.
+  if (await overLimit(`join-user:${session.user.id}`, 15, 60 * 60) || await overLimit(`join-ip:${clientIp(request)}`, 40, 60 * 60)) {
+    return NextResponse.json({ error: 'Too many tries. Wait an hour, or ask your commissioner to check the code.' }, { status: 429 });
   }
 
   try {
