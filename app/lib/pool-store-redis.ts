@@ -219,7 +219,7 @@ export async function registerUser(input: {
     : database.pools.find((item) => item.id === DEFAULT_POOL_ID);
 
   if (!poolToJoin) {
-    throw new Error(joinCode ? 'That pool join code was not recognized.' : 'Default pool was not found.');
+    throw new Error(joinCode ? 'We couldn’t find a league with that code. Check it with your commissioner.' : 'Default pool was not found.');
   }
 
   if (!poolToJoin.memberUserIds.includes(user.id)) {
@@ -367,7 +367,7 @@ export async function joinPoolForUser(userId: string, joinCode: string) {
   const pool = database.pools.find((item) => item.joinCode === normalizedCode);
 
   if (!pool) {
-    throw new Error('That pool join code was not recognized.');
+    throw new Error('We couldn’t find a league with that code. Check it with your commissioner.');
   }
 
   if (!user.poolIds.includes(pool.id)) {
