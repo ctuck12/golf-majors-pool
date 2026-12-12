@@ -460,7 +460,22 @@ export function usePoolPage() {
   // In a league that pays through Venmo, every member needs their Venmo username.
   const needsVenmo = !needsEmailCode && !needsPhone && !!sessionUser && !sessionUser.venmo && !sessionUser.venmoDeclined && !!pool && pool.venmoEnabled !== false;
   const canManagePool = isAppAdmin || pool?.role === 'commissioner';
-  const isFounderPool = pool?.id === FOUNDER_POOL_ID;
+  // App admins can switch the founder league to the look every other league has, and back, any
+  // time (Commish tab → App admin tools). Saved on this device only; it changes nothing but looks.
+  const [standardLook, setStandardLook] = useState(false);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    try { setStandardLook(localStorage.getItem('gmp-standard-look') === '1'); } catch {}
+  }, []);
+  const toggleStandardLook = () => {
+    setStandardLook((on) => {
+      try { localStorage.setItem('gmp-standard-look', on ? '0' : '1'); } catch {}
+      return !on;
+    });
+  };
+  const inFounderLeague = pool?.id === FOUNDER_POOL_ID;
+  // Every founder-league styling check reads this, so the switch flips all of them at once.
+  const isFounderPool = inFounderLeague && !(isAppAdmin && standardLook);
 
   useEffect(() => {
     if (sessionUser && pool && pendingJoinCode) {
@@ -2342,8 +2357,8 @@ export function usePoolPage() {
   const standings: StandingEntry[] = liveStandingEntries
     .map((entry) => {
       // Founder-pool history: on The Players only the commissioner's entry counted that season.
-      const isPlayersTab = isFounderPool && selectedTournament === 'players';
-      const isCommissioner = isFounderPool && entry.name === COMMISSIONER_DISPLAY_NAME;
+      const isPlayersTab = inFounderLeague && selectedTournament === 'players';
+      const isCommissioner = inFounderLeague && entry.name === COMMISSIONER_DISPLAY_NAME;
 
       // For The Players tab: zero out everyone except Clayton Tucker
       if (isPlayersTab && !isCommissioner) {
@@ -3368,6 +3383,9 @@ export function usePoolPage() {
     needsVenmo,
     canManagePool,
     isFounderPool,
+    inFounderLeague,
+    standardLook,
+    toggleStandardLook,
     tournamentCardStatuses,
     picksRevealed,
     picksRevealedForYear,

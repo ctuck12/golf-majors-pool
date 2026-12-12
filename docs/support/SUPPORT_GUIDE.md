@@ -193,6 +193,9 @@ The agent can also send a new code to the account's own address (§16).
   The admin can also delete a league they've opened from the Leagues panel, like a commissioner. In
   whatever league the admin is viewing, they get every commissioner tool, even in a league they've
   joined as a regular member (so they also see members' picks before the lock there, as a commissioner does).
+- **App admin only — "See it as other leagues do"** (top of the founder league's Commish/Admin tab): a switch
+  that shows the founder league with the look every other league has (lettered tournament names, tournament-colored
+  pop-ups, "Commish" tab), and back. Saved on that device only; it changes no league data. Customers never see it.
 - Can't find their league after signing in: they may have used a different email for it, or they
   were removed by the commissioner. Look them up (AGENT.md) before answering.
 

@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { useTip } from '../tips';
 import { latestStartedSeason, picksSeason } from '@/app/lib/tournament-config';
 import { ArrowLeft, CircleUserRound, CheckCircle2, History, MoreHorizontal, MoreVertical, Pencil, Search } from 'lucide-react';
-import { SALARY_CAP, REQUIRED_GOLFERS, totalParFor, TOURNAMENTS, TOURNAMENT_PICKS_HEADER, PICKS_HEADER_LOGO_H, TOURNAMENT_ENTRIES_INTRO, TOURNAMENT_TAB_LOGOS, TOURNAMENT_EVENT_LOGOS, eventLogoStyle, pickSheetTrophyStyle, PickSheetArt, cardArtSrc, PICK_HISTORY_NAMES, pgaPhoto, playerPhotoSrc, photoOnError, MOBILE_TWO_LINE_NAMES, MOBILE_CUSTOM_SPLITS, rosterInSeason, fieldStyle, FOUNDER_POOL_ID } from '../pool-data';
+import { SALARY_CAP, REQUIRED_GOLFERS, totalParFor, TOURNAMENTS, TOURNAMENT_PICKS_HEADER, PICKS_HEADER_LOGO_H, TOURNAMENT_ENTRIES_INTRO, TOURNAMENT_TAB_LOGOS, TOURNAMENT_EVENT_LOGOS, eventLogoStyle, pickSheetTrophyStyle, PickSheetArt, cardArtSrc, PICK_HISTORY_NAMES, pgaPhoto, playerPhotoSrc, photoOnError, MOBILE_TWO_LINE_NAMES, MOBILE_CUSTOM_SPLITS, rosterInSeason, fieldStyle } from '../pool-data';
 import { EntryFeeStatus } from '../entry-fee-status';
 import type { PoolPage } from '../pool-page-state';
 import { TournamentTabName } from '../tournament-wordmark';
@@ -318,10 +318,10 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                         // Tournament logo in place of the "<Tournament> Picks" text; negative margins
                         // keep the row at the text line's height so the box never grows.
                         // Non-founder leagues: the lettered name a bit bigger, with a taller row to match.
-                        const nameScale = pool?.id === FOUNDER_POOL_ID ? 1 : entriesTournamentId === 'open' ? (isMobile ? 1.3 : 1.15) : isMobile ? 1.6 : 1.35;
-                        const lh = pool?.id === FOUNDER_POOL_ID ? (isMobile ? 12 : 17) : isMobile ? 20 : 24;
+                        const nameScale = p.isFounderPool ? 1 : entriesTournamentId === 'open' ? (isMobile ? 1.3 : 1.15) : isMobile ? 1.6 : 1.35;
+                        const lh = p.isFounderPool ? (isMobile ? 12 : 17) : isMobile ? 20 : 24;
                         const hgt = (PICKS_HEADER_LOGO_H[entriesTournamentId] ?? [26, 32])[isMobile ? 0 : 1];
-                        if (pool?.id === FOUNDER_POOL_ID) {
+                        if (p.isFounderPool) {
                           // Founder league only: the full tournament logo (golfer, seal, trophy, jug).
                           return <img src={TOURNAMENT_TAB_LOGOS[entriesTournamentId]} alt={TOURNAMENT_PICKS_HEADER[entriesTournamentId] ?? `${entriesTournament.name} Picks`} style={{ height: hgt, margin: `${-(hgt - lh) / 2}px auto`, width: 'auto', maxWidth: 120, objectFit: 'contain', display: 'block' }} />;
                         }
@@ -531,7 +531,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                               return (
                                 <div style={{ height: 22, display: 'flex', alignItems: 'center', gap: 10 }}>
                                   <div style={{ fontSize: 16, fontWeight: 900, color: '#0f1720' }}>{PICK_HISTORY_NAMES[event.id] ?? event.name}</div>
-                                  {pool?.id === FOUNDER_POOL_ID && TOURNAMENT_TAB_LOGOS[event.id] ? (() => {
+                                  {p.isFounderPool && TOURNAMENT_TAB_LOGOS[event.id] ? (() => {
                                     // Founder league only: the tournament's logo after its name. Per-logo heights even out
                                     // the very different shapes; the logo overdraws into the card's padding so the 22px row
                                     // (and the card) doesn't grow.
@@ -687,13 +687,13 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                           borderBottom: entriesTournamentId === 'open' ? `1px solid ${headerSolid}` : '1px solid #d7e0e8',
                         }}
                       >
-                        <div style={{ flexBasis: isLandscapePhone || (isMobile && pool?.id !== FOUNDER_POOL_ID) ? '100%' : undefined }}>
+                        <div style={{ flexBasis: isLandscapePhone || (isMobile && !p.isFounderPool) ? '100%' : undefined }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 12 : 18 }}>
                             <div>
-                              <div style={{ fontSize: isMobile ? 20 : 28, fontWeight: 900, color: '#0f1720' }}>{pool?.id === FOUNDER_POOL_ID ? entriesTournamentDisplayName : entriesTournamentId === 'us-open' ? 'The U.S. Open' : entriesTournamentDisplayName.replace(/^The /, '')}</div>
+                              <div style={{ fontSize: isMobile ? 20 : 28, fontWeight: 900, color: '#0f1720' }}>{p.isFounderPool ? entriesTournamentDisplayName : entriesTournamentId === 'us-open' ? 'The U.S. Open' : entriesTournamentDisplayName.replace(/^The /, '')}</div>
                               <div style={{ fontSize: isMobile ? 20 : 28, fontWeight: 900, color: '#0f1720' }}>Tournament Field</div>
                             </div>
-                            {pool?.id !== FOUNDER_POOL_ID && (isMobile || isLandscapePhone) && <PickSheetArt tid={entriesTournamentId} isLandscapePhone={isLandscapePhone} gap={isMobile ? 12 : 18} padRight={isMobile ? 12 : 22} />}
+                            {!p.isFounderPool && (isMobile || isLandscapePhone) && <PickSheetArt tid={entriesTournamentId} isLandscapePhone={isLandscapePhone} gap={isMobile ? 12 : 18} padRight={isMobile ? 12 : 22} />}
                           </div>
                           <div
                             style={{
@@ -705,14 +705,14 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                               color: entriesTournamentId === 'open' ? '#000000' : '#5b6b79',
                             }}
                           >
-                            <span style={{ fontSize: isMobile ? 13 : 16, fontWeight: 500 }}>{pool?.id !== FOUNDER_POOL_ID && entriesTournamentId === 'pga' ? 'PGA Frisco' : entriesTournamentCourseName}</span>
+                            <span style={{ fontSize: isMobile ? 13 : 16, fontWeight: 500 }}>{!p.isFounderPool && entriesTournamentId === 'pga' ? 'PGA Frisco' : entriesTournamentCourseName}</span>
                             <span style={{ fontSize: isMobile ? 12 : 14, fontStyle: 'italic' }}>Par: {entriesTournamentPar}</span>
                           </div>
                         </div>
-                        {pool?.id === FOUNDER_POOL_ID && TOURNAMENT_EVENT_LOGOS[entriesTournamentId] && (
+                        {p.isFounderPool && TOURNAMENT_EVENT_LOGOS[entriesTournamentId] && (
                           <img src={TOURNAMENT_EVENT_LOGOS[entriesTournamentId]} alt={entriesTournament.name} style={eventLogoStyle(entriesTournamentId, isMobile, isLandscapePhone)} />
                         )}
-                        {pool?.id !== FOUNDER_POOL_ID && !isMobile && !isLandscapePhone && cardArtSrc(entriesTournamentId, false) && (
+                        {!p.isFounderPool && !isMobile && !isLandscapePhone && cardArtSrc(entriesTournamentId, false) && (
                           <img src={cardArtSrc(entriesTournamentId, false)} alt="" style={pickSheetTrophyStyle(entriesTournamentId)} />
                         )}
                         <label
@@ -888,13 +888,13 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                           borderBottom: entriesTournamentId === 'open' ? `1px solid ${headerSolid}` : '1px solid #d7e0e8',
                         }}
                       >
-                        <div style={{ flexBasis: isLandscapePhone || (isMobile && pool?.id !== FOUNDER_POOL_ID) ? '100%' : undefined }}>
+                        <div style={{ flexBasis: isLandscapePhone || (isMobile && !p.isFounderPool) ? '100%' : undefined }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 12 : 18 }}>
                             <div>
-                              <div style={{ fontSize: isMobile ? 20 : 28, fontWeight: 900, color: '#0f1720' }}>{pool?.id === FOUNDER_POOL_ID ? entriesTournamentDisplayName : entriesTournamentId === 'us-open' ? 'The U.S. Open' : entriesTournamentDisplayName.replace(/^The /, '')}</div>
+                              <div style={{ fontSize: isMobile ? 20 : 28, fontWeight: 900, color: '#0f1720' }}>{p.isFounderPool ? entriesTournamentDisplayName : entriesTournamentId === 'us-open' ? 'The U.S. Open' : entriesTournamentDisplayName.replace(/^The /, '')}</div>
                               <div style={{ fontSize: isMobile ? 20 : 28, fontWeight: 900, color: '#0f1720' }}>Tournament Field</div>
                             </div>
-                            {pool?.id !== FOUNDER_POOL_ID && (isMobile || isLandscapePhone) && <PickSheetArt tid={entriesTournamentId} isLandscapePhone={isLandscapePhone} gap={isMobile ? 12 : 18} padRight={isMobile ? 12 : 22} />}
+                            {!p.isFounderPool && (isMobile || isLandscapePhone) && <PickSheetArt tid={entriesTournamentId} isLandscapePhone={isLandscapePhone} gap={isMobile ? 12 : 18} padRight={isMobile ? 12 : 22} />}
                           </div>
                           <div
                             style={{
@@ -906,14 +906,14 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                               color: entriesTournamentId === 'open' ? '#000000' : '#5b6b79',
                             }}
                           >
-                            <span style={{ fontSize: isMobile ? 13 : 16, fontWeight: 500 }}>{pool?.id !== FOUNDER_POOL_ID && entriesTournamentId === 'pga' ? 'PGA Frisco' : entriesTournamentCourseName}</span>
+                            <span style={{ fontSize: isMobile ? 13 : 16, fontWeight: 500 }}>{!p.isFounderPool && entriesTournamentId === 'pga' ? 'PGA Frisco' : entriesTournamentCourseName}</span>
                             <span style={{ fontSize: isMobile ? 12 : 14, fontStyle: 'italic' }}>Par: {entriesTournamentPar}</span>
                           </div>
                         </div>
-                        {pool?.id === FOUNDER_POOL_ID && TOURNAMENT_EVENT_LOGOS[entriesTournamentId] && (
+                        {p.isFounderPool && TOURNAMENT_EVENT_LOGOS[entriesTournamentId] && (
                           <img src={TOURNAMENT_EVENT_LOGOS[entriesTournamentId]} alt={entriesTournament.name} style={eventLogoStyle(entriesTournamentId, isMobile, isLandscapePhone)} />
                         )}
-                        {pool?.id !== FOUNDER_POOL_ID && !isMobile && !isLandscapePhone && cardArtSrc(entriesTournamentId, false) && (
+                        {!p.isFounderPool && !isMobile && !isLandscapePhone && cardArtSrc(entriesTournamentId, false) && (
                           <img src={cardArtSrc(entriesTournamentId, false)} alt="" style={pickSheetTrophyStyle(entriesTournamentId)} />
                         )}
                         <label

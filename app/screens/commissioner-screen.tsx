@@ -4,8 +4,8 @@ import { useState, type CSSProperties, type ReactNode } from 'react';
 import { VenmoMark } from '../venmo-mark';
 import { formatVenmo } from '@/app/lib/venmo';
 import { currentTournamentMeta, effectiveLockTime } from '@/app/lib/tournament-config';
-import { AlertCircle, ArrowLeft, ArrowUpDown, Award, Layers, BookOpen, ChevronDown, ChevronRight, Calendar, CircleUserRound, CheckCircle2, DollarSign, Lock, LogOut, Mail, Megaphone, MessageSquareText, Pencil, RefreshCw, Save, Search, Send, ShieldCheck, Trophy, Users, Flag } from 'lucide-react';
-import { SALARY_CAP, REQUIRED_GOLFERS, totalParFor, TOURNAMENTS, getFlagSrc, getCountryLabel, TOURNAMENT_TAB_LOGOS, TOURNAMENT_EVENT_LOGOS, eventLogoStyle, pickSheetTrophyStyle, PickSheetArt, cardArtSrc, pgaPhoto, playerPhotoSrc, photoOnError, MOBILE_TWO_LINE_NAMES, MOBILE_CUSTOM_SPLITS, utcToCentralInput, shouldShowPreTournamentView, fieldStyle, FOUNDER_POOL_ID } from '../pool-data';
+import { AlertCircle, ArrowLeft, ArrowUpDown, Award, Layers, BookOpen, ChevronDown, ChevronRight, Calendar, CircleUserRound, CheckCircle2, DollarSign, Eye, Lock, LogOut, Mail, Megaphone, MessageSquareText, Pencil, RefreshCw, Save, Search, Send, ShieldCheck, Trophy, Users, Flag } from 'lucide-react';
+import { SALARY_CAP, REQUIRED_GOLFERS, totalParFor, TOURNAMENTS, getFlagSrc, getCountryLabel, TOURNAMENT_TAB_LOGOS, TOURNAMENT_EVENT_LOGOS, eventLogoStyle, pickSheetTrophyStyle, PickSheetArt, cardArtSrc, pgaPhoto, playerPhotoSrc, photoOnError, MOBILE_TWO_LINE_NAMES, MOBILE_CUSTOM_SPLITS, utcToCentralInput, shouldShowPreTournamentView, fieldStyle } from '../pool-data';
 import type { PoolPage } from '../pool-page-state';
 import { TournamentNameText, TournamentWordmark } from '../tournament-wordmark';
 import { GmpBadge } from '../gmp-badge';
@@ -133,7 +133,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
   } = p;
   const supportRef = useSupportRef(p.sessionUser?.id);
   // Contact us / Sign out: black words, icon in the tournament's header color (founder league keeps navy).
-  const footerFounder = pool?.id === FOUNDER_POOL_ID;
+  const footerFounder = p.isFounderPool;
   const footerInk = footerFounder ? '#173b63' : '#111111';
   const footerChip = footerFounder ? 'linear-gradient(135deg, #173b63 0%, #2f5f96 100%)' : entriesTournamentBg;
   const footerShadow = footerFounder ? '0 8px 20px rgba(23, 59, 99, 0.14), inset 0 1px 0 #fff' : '0 8px 20px rgba(15, 23, 42, 0.12), inset 0 1px 0 #fff';
@@ -227,6 +227,28 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
               <>
               {/* App admin: everything for their own league sits in a light-blue panel under its own
                   banner, like the navy "App admin" panel below. Commissioners see no panel. */}
+              {/* App admin only: switch the founder league between its own look and the one every
+                  other league sees. This device only; nothing about the league changes. */}
+              {isAppAdmin && p.inFounderLeague ? (
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={p.standardLook}
+                  onClick={p.toggleStandardLook}
+                  style={{ width: '100%', boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 12, padding: isMobile ? '10px 12px' : '12px 16px', marginBottom: isMobile ? 10 : 16, borderRadius: 18, border: '1px solid #d7e0e8', background: '#fff', boxShadow: '0 8px 20px rgba(9,34,51,0.06)', cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit' }}
+                >
+                  <span style={{ width: 34, height: 34, borderRadius: 10, background: p.standardLook ? entriesTournamentBg : 'linear-gradient(135deg, #173b63 0%, #2f5f96 100%)', color: '#fff', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+                    <Eye size={17} />
+                  </span>
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <span style={{ display: 'block', fontSize: 14.5, fontWeight: 800, color: '#0f1720' }}>See it as other leagues do</span>
+                    <span style={{ display: 'block', fontSize: 12, color: '#6b7b88', marginTop: 1 }}>{p.standardLook ? 'On: the look every other league has' : 'Off: the founder league look'}</span>
+                  </span>
+                  <span style={{ width: 46, height: 28, borderRadius: 999, background: p.standardLook ? '#2c9a5a' : '#cfd8e2', position: 'relative', flexShrink: 0, transition: 'background 0.15s' }}>
+                    <span style={{ position: 'absolute', top: 3, left: p.standardLook ? 21 : 3, width: 22, height: 22, borderRadius: 999, background: '#fff', boxShadow: '0 1px 3px rgba(0,0,0,0.25)', transition: 'left 0.15s' }} />
+                  </span>
+                </button>
+              ) : null}
               <div style={isAppAdmin ? { background: '#e7f4fe', border: '1.5px solid #9fd0f5', borderRadius: 24, padding: isMobile ? 8 : 12, display: 'grid', gap: isMobile ? 10 : 16 } : { display: 'contents' }}>
               {isAppAdmin ? partBanner('league') : null}
               {pool ? (
@@ -511,7 +533,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                 <div style={sectionHeading}>
                   Pick Submissions
                 </div>
-                {TOURNAMENT_TAB_LOGOS[tournament.id] && (pool?.id === FOUNDER_POOL_ID ? (
+                {TOURNAMENT_TAB_LOGOS[tournament.id] && (p.isFounderPool ? (
                   <TournamentWordmark id={tournament.id} alt={tournament.name} width={isMobile ? 172 : 240} height={isMobile ? 40 : 52} />
                 ) : (
                   <TournamentNameText id={tournament.id} size={isMobile ? 21 : 25} />
@@ -1252,13 +1274,13 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                         borderBottom: entriesTournamentId === 'open' ? `1px solid ${headerSolid}` : '1px solid #d7e0e8',
                       }}
                     >
-                      <div style={{ flexBasis: isLandscapePhone || (isMobile && pool?.id !== FOUNDER_POOL_ID) ? '100%' : undefined }}>
+                      <div style={{ flexBasis: isLandscapePhone || (isMobile && !p.isFounderPool) ? '100%' : undefined }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 12 : 18 }}>
                           <div>
-                            <div style={{ fontSize: isMobile ? 20 : 28, fontWeight: 900, color: '#0f1720' }}>{pool?.id === FOUNDER_POOL_ID ? entriesTournamentDisplayName : entriesTournamentId === 'us-open' ? 'The U.S. Open' : entriesTournamentDisplayName.replace(/^The /, '')}</div>
+                            <div style={{ fontSize: isMobile ? 20 : 28, fontWeight: 900, color: '#0f1720' }}>{p.isFounderPool ? entriesTournamentDisplayName : entriesTournamentId === 'us-open' ? 'The U.S. Open' : entriesTournamentDisplayName.replace(/^The /, '')}</div>
                             <div style={{ fontSize: isMobile ? 20 : 28, fontWeight: 900, color: '#0f1720' }}>Tournament Field</div>
                           </div>
-                          {pool?.id !== FOUNDER_POOL_ID && (isMobile || isLandscapePhone) && <PickSheetArt tid={entriesTournamentId} isLandscapePhone={isLandscapePhone} gap={isMobile ? 12 : 18} padRight={isMobile ? 12 : 22} />}
+                          {!p.isFounderPool && (isMobile || isLandscapePhone) && <PickSheetArt tid={entriesTournamentId} isLandscapePhone={isLandscapePhone} gap={isMobile ? 12 : 18} padRight={isMobile ? 12 : 22} />}
                         </div>
                         <div
                           style={{
@@ -1270,14 +1292,14 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                             color: entriesTournamentId === 'open' ? '#000000' : '#5b6b79',
                           }}
                         >
-                          <span style={{ fontSize: isMobile ? 13 : 16, fontWeight: 500 }}>{pool?.id !== FOUNDER_POOL_ID && entriesTournamentId === 'pga' ? 'PGA Frisco' : entriesTournamentCourseName}</span>
+                          <span style={{ fontSize: isMobile ? 13 : 16, fontWeight: 500 }}>{!p.isFounderPool && entriesTournamentId === 'pga' ? 'PGA Frisco' : entriesTournamentCourseName}</span>
                           <span style={{ fontSize: isMobile ? 12 : 14, fontStyle: 'italic' }}>Par: {entriesTournamentPar}</span>
                         </div>
                       </div>
-                      {pool?.id === FOUNDER_POOL_ID && TOURNAMENT_EVENT_LOGOS[entriesTournamentId] && (
+                      {p.isFounderPool && TOURNAMENT_EVENT_LOGOS[entriesTournamentId] && (
                         <img src={TOURNAMENT_EVENT_LOGOS[entriesTournamentId]} alt={entriesTournament.name} style={eventLogoStyle(entriesTournamentId, isMobile, isLandscapePhone)} />
                       )}
-                      {pool?.id !== FOUNDER_POOL_ID && !isMobile && !isLandscapePhone && cardArtSrc(entriesTournamentId, false) && (
+                      {!p.isFounderPool && !isMobile && !isLandscapePhone && cardArtSrc(entriesTournamentId, false) && (
                         <img src={cardArtSrc(entriesTournamentId, false)} alt="" style={pickSheetTrophyStyle(entriesTournamentId)} />
                       )}
                       <label

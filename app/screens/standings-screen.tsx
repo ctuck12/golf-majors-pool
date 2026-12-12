@@ -3,7 +3,7 @@
 import { useTip } from '../tips';
 import { Fragment, useLayoutEffect, useState, type CSSProperties } from 'react';
 import { CheckCircle2, Lock, Pencil, RefreshCw, Trophy } from 'lucide-react';
-import { FOUNDER_POOL_ID, REQUIRED_GOLFERS, TOURNAMENT_LEADERBOARD_HEADER, TOURNAMENT_CARD_LOGOS, cardArtSrc, TOURNAMENT_HEADING_LOGOS, FitOneLineText, formatRefresh, readJson, formatLeaderboardPosition, formatTeeTime, teeTimeIsPast, type FeedResponse } from '../pool-data';
+import { REQUIRED_GOLFERS, TOURNAMENT_LEADERBOARD_HEADER, TOURNAMENT_CARD_LOGOS, cardArtSrc, TOURNAMENT_HEADING_LOGOS, FitOneLineText, formatRefresh, readJson, formatLeaderboardPosition, formatTeeTime, teeTimeIsPast, type FeedResponse } from '../pool-data';
 import type { PoolPage } from '../pool-page-state';
 import { TournamentNameText, TournamentWordmark } from '../tournament-wordmark';
 import { PoweredBy } from '../powered-by';
@@ -103,7 +103,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
   const payoutByPlace = [selectedTournamentPayouts?.first ?? 0, selectedTournamentPayouts?.second ?? 0, selectedTournamentPayouts?.third ?? 0];
   const medalPlace = (place: number) => !payoutByPlace.some((amount) => amount > 0) || payoutByPlace[place - 1] > 0;
   // Founder league only: the leaderboard headings show each major's full mark (trophy, seal, golfer, jug).
-  const founderLb = pool?.id === FOUNDER_POOL_ID;
+  const founderLb = p.isFounderPool;
   // Founder league: each tournament's "<Event> Leaderboard ⓘ" heading is centered over the search bar as a whole:
   // from the first thing in it (azalea or the event lettering) to the right edge of the ⓘ, which
   // hangs off the end of "Leaderboard". Measured, so it holds for every event's lettering width.
@@ -272,11 +272,11 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                 {/* Every other league: each major's trophy from the Golf Majors Pool logo (the Masters' is the silver
                     clubhouse; The Players' is the polished gold golfer). Same box and bottom line for all five; on
                     phones the four tall trophies sit a few px lower so their tops stay clear of the payout chips. */}
-                {pool?.id !== FOUNDER_POOL_ID && (selectedTournament === 'open' || selectedTournament === 'us-open' || selectedTournament === 'pga' || selectedTournament === 'masters' || selectedTournament === 'players') && showLivePayoutStrip && (
+                {!p.isFounderPool && (selectedTournament === 'open' || selectedTournament === 'us-open' || selectedTournament === 'pga' || selectedTournament === 'masters' || selectedTournament === 'players') && showLivePayoutStrip && (
                   <img src={`/trophies/${selectedTournament}.png`} alt="" style={{ position: 'absolute', left: '54%', top: (isTournamentFinal && !showFutureTournamentView) ? (isMobile ? '78%' : '70%') : (isMobile ? '108%' : '75%'), transform: `translate(-50%, calc(-50% + ${isMobile && selectedTournament !== 'masters' ? 5 : 0}px))`, width: isMobile ? 70 : 96, height: isMobile ? 54 : 76, objectFit: 'contain', objectPosition: 'center bottom', pointerEvents: 'none' }} />
                 )}
                 {/* The founder league keeps the original tournament emblems. */}
-                {pool?.id === FOUNDER_POOL_ID && (selectedTournament === 'open' || selectedTournament === 'us-open' || selectedTournament === 'pga' || selectedTournament === 'masters' || selectedTournament === 'players') && showLivePayoutStrip && (
+                {p.isFounderPool && (selectedTournament === 'open' || selectedTournament === 'us-open' || selectedTournament === 'pga' || selectedTournament === 'masters' || selectedTournament === 'players') && showLivePayoutStrip && (
                   <img src={selectedTournament === 'open' ? '/open-o-logo.png' : selectedTournament === 'us-open' ? '/us-open-trophy-logo.png' : selectedTournament === 'masters' ? '/masters-map-logo.png' : selectedTournament === 'players' ? '/players-golfer-logo.png' : '/pga-seal-gold.png'} alt="" style={{ position: 'absolute', left: selectedTournament === 'us-open' ? '54.5%' : '54%', top: (isTournamentFinal && !showFutureTournamentView) ? (selectedTournament === 'us-open' ? (isMobile ? '83%' : '72%') : selectedTournament === 'players' ? (isMobile ? '85%' : '75%') : (isMobile ? '80%' : '70%')) : (isMobile ? '108%' : '75%'), transform: 'translate(-50%, -50%)', height: selectedTournament === 'us-open' ? (isMobile ? 57 : 85) : selectedTournament === 'pga' ? (isMobile ? 46 : 60) : selectedTournament === 'masters' ? (isMobile ? 46 : 60) : selectedTournament === 'players' ? (isMobile ? 63 : 86) : (isMobile ? 40 : 54), width: 'auto', objectFit: 'contain', pointerEvents: 'none' }} />
                 )}
               </div>
@@ -329,7 +329,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                   style={{
                     marginTop: isMobile ? 14 : 28,
                     display: 'grid',
-                    gridTemplateColumns: isMobile ? 'minmax(0, 1fr)' : selectedTournament === 'players' && pool?.id !== FOUNDER_POOL_ID ? 'minmax(260px, 430px) minmax(0, 1fr)' : 'minmax(240px, 320px) minmax(0, 1fr)',
+                    gridTemplateColumns: isMobile ? 'minmax(0, 1fr)' : selectedTournament === 'players' && !p.isFounderPool ? 'minmax(260px, 430px) minmax(0, 1fr)' : 'minmax(240px, 320px) minmax(0, 1fr)',
                     gap: isMobile ? 14 : 28,
                     alignItems: 'start',
                   }}
@@ -345,7 +345,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                     {TOURNAMENT_CARD_LOGOS[selectedTournament] ? (
                       <img
                         // Official event art only in the founder league (see cardArtSrc).
-                        src={cardArtSrc(selectedTournament, pool?.id === FOUNDER_POOL_ID)}
+                        src={cardArtSrc(selectedTournament, p.isFounderPool)}
                         alt={tournament.name}
                         style={{
                           maxWidth: '100%',
@@ -353,7 +353,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                           height: artH * (selectedTournament === 'pga' ? 0.86 : selectedTournament === 'us-open' ? 0.9 : 1),
                           objectFit: 'contain',
                           display: 'block',
-                          transform: selectedTournament === 'players' && pool?.id === FOUNDER_POOL_ID ? 'translateY(10px) scale(1.12)' : selectedTournament === 'open' ? 'scale(1.18)' : selectedTournament === 'masters' && pool?.id !== FOUNDER_POOL_ID ? 'scale(0.7)' : undefined,
+                          transform: selectedTournament === 'players' && p.isFounderPool ? 'translateY(10px) scale(1.12)' : selectedTournament === 'open' ? 'scale(1.18)' : selectedTournament === 'masters' && !p.isFounderPool ? 'scale(0.7)' : undefined,
                         }}
                       />
                     ) : null}
@@ -604,7 +604,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                       </div>
                     ) : tournament.id === 'masters' ? (
                       <div data-lb-title="true" style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: isMobile ? 6 : 10, width: '100%' }}>
-                        {pool?.id === FOUNDER_POOL_ID ? (
+                        {p.isFounderPool ? (
                           // Founder league only: an azalea just left of "Masters". It takes up room in the row, so the
                           // azalea + "Masters Leaderboard" group is centered over the search bar; negative top/bottom
                           // margins keep the heading from getting taller.
