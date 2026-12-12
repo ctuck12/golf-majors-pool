@@ -2958,7 +2958,7 @@ export function usePoolPage() {
             <div>
               <div style={{ fontWeight: 700, fontSize: isMobile ? 17 : 20 }}>{player.name}</div>
               <div style={{ marginTop: 4, fontSize: isMobile ? 13 : 14, color: '#5f6f7c' }}>
-                OWGR {player.worldRank} | {player.odds} | <span style={{ fontWeight: 800, fontSize: isMobile ? 14 : 16, color: '#3f73ad' }}>${player.salary.toLocaleString()}</span>
+                OWGR {player.worldRank} | <span style={{ fontWeight: 800, fontSize: isMobile ? 14 : 16, color: '#3f73ad' }}>${player.salary.toLocaleString()}</span>
               </div>
             </div>
           </div>

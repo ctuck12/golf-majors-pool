@@ -2,23 +2,18 @@
 
 // Inside the iPhone app, sends this page's /api calls to the live site (no-op on the web).
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { settleViewAfterKeyboard } from './native-bridge';
 import { DeleteAccountForm, LeagueGate, LeagueModal, PhoneForm } from './league-panel';
 import { PaywallModal } from './paywall';
 import { formatPhone, formatPhoneInput } from './lib/phone';
 import { PhoneStep, VenmoSetupStep, VerifyEmailGate } from './onboarding';
-import { AdminLeaguesModal } from './admin-leagues';
 import { VenmoMark } from './venmo-mark';
-import { PoolMessageModal } from './pool-message';
 import { ResetCodeStep } from './reset-code';
 import { MESSAGE_TOURNAMENT_NAMES } from './lib/pool-message';
 import { AnnouncementPopup, PoolAnnouncementModal } from './pool-announcement';
 import { FounderPopupLogo } from './founder-popup-logo';
-import { PayoutPlanModal } from './payout-plan-ui';
-import { CommissionerGuide } from './commissioner-guide';
 import { PushAskSheet, PushPrompt, usePushAskPending } from './push-client';
-import { EntryFeeTracker } from './entry-fee-tracker';
-import { SeasonSettingsModal } from './season-settings';
 import { currentTournamentMeta, effectiveLockTime } from '@/app/lib/tournament-config';
 import { EntryFeesModal, ModalHeaderContext, PayWinnersModal, VenmoFallbackNotice, VenmoModal, VenmoPrompt } from './venmo-ui';
 import { formatVenmo } from '@/app/lib/venmo';
@@ -32,11 +27,8 @@ import { OPEN_HOW_TO_EVENT, TipSpot, TipsProvider } from './tips';
 import { DetailsScreen } from './screens/details-screen';
 import { ReportsScreen } from './screens/reports-screen';
 import { MyEntryScreen } from './screens/my-entry-screen';
-import { CommissionerScreen } from './screens/commissioner-screen';
 import { StandingsScreen } from './screens/standings-screen';
 import { PlayerInfoPopup } from './popups/player-info-popup';
-import { MemberEditModal } from './popups/member-edit-modal';
-import { AddMemberModal } from './popups/add-member-modal';
 import { BonusPointsPopup } from './popups/bonus-points-popup';
 import { EntryBreakdownPopup } from './popups/entry-breakdown-popup';
 import { ScorecardPopup } from './popups/scorecard-popup';
@@ -55,6 +47,29 @@ import { GmpBadge } from './gmp-badge';
 import { ConfirmPopup } from './confirm-popup';
 import { PoweredBy } from './powered-by';
 import { primeSupportInfo, reportSupportTap, SUPPORT_EMAIL, supportMailto, useSupportRef } from './contact-us';
+
+// Commissioner and admin screens load only for people who can open them (members never download
+// them). They're fetched in the background right after the app starts (see the effect in Page),
+// so they're ready before anyone taps into them.
+const AdminLeaguesModal = dynamic(() => import('./admin-leagues').then((m) => m.AdminLeaguesModal)) as typeof import('./admin-leagues').AdminLeaguesModal;
+const PoolMessageModal = dynamic(() => import('./pool-message').then((m) => m.PoolMessageModal)) as typeof import('./pool-message').PoolMessageModal;
+const PayoutPlanModal = dynamic(() => import('./payout-plan-ui').then((m) => m.PayoutPlanModal)) as typeof import('./payout-plan-ui').PayoutPlanModal;
+const CommissionerGuide = dynamic(() => import('./commissioner-guide').then((m) => m.CommissionerGuide)) as typeof import('./commissioner-guide').CommissionerGuide;
+const EntryFeeTracker = dynamic(() => import('./entry-fee-tracker').then((m) => m.EntryFeeTracker)) as typeof import('./entry-fee-tracker').EntryFeeTracker;
+const SeasonSettingsModal = dynamic(() => import('./season-settings').then((m) => m.SeasonSettingsModal)) as typeof import('./season-settings').SeasonSettingsModal;
+const CommissionerScreen = dynamic(() => import('./screens/commissioner-screen').then((m) => m.CommissionerScreen)) as typeof import('./screens/commissioner-screen').CommissionerScreen;
+const MemberEditModal = dynamic(() => import('./popups/member-edit-modal').then((m) => m.MemberEditModal)) as typeof import('./popups/member-edit-modal').MemberEditModal;
+const AddMemberModal = dynamic(() => import('./popups/add-member-modal').then((m) => m.AddMemberModal)) as typeof import('./popups/add-member-modal').AddMemberModal;
+const COMMISSIONER_CHUNKS = [
+  () => import('./screens/commissioner-screen'),
+  () => import('./popups/member-edit-modal'),
+  () => import('./popups/add-member-modal'),
+  () => import('./entry-fee-tracker'),
+  () => import('./payout-plan-ui'),
+  () => import('./commissioner-guide'),
+  () => import('./season-settings'),
+  () => import('./pool-message'),
+];
 
 // How each event reads in "It's ___ week!".
 const WEEK_NAMES: Record<TournamentId, string> = {
@@ -235,6 +250,15 @@ export default function Page() {
     entriesTournamentBg,
     headerTabActiveColor,
   } = p;
+  // Commissioners: fetch the commissioner screens in the background once the app has settled, so the
+  // Commish tab and its tools open instantly.
+  useEffect(() => {
+    if (!canManagePool) return;
+    const run = () => COMMISSIONER_CHUNKS.forEach((load) => void load().catch(() => {}));
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: 3000 });
+    else window.setTimeout(run, 1500);
+  }, [canManagePool]);
   // First time in the app (email confirmed): Apple's notification prompt comes before the welcome card.
   const pushAskPending = usePushAskPending(sessionUser && !needsEmailCode ? sessionUser.id : null);
 
@@ -1552,7 +1576,7 @@ export default function Page() {
         ) : null}
 
         {commissionerMemberModalOpen && selectedCommissionerMember ? <MemberEditModal p={p} /> : null}
-        <AddMemberModal p={p} />
+        {canManagePool ? <AddMemberModal p={p} /> : null}
 
         {activeStandingEntry ? <EntryBreakdownPopup p={p} /> : null}
 

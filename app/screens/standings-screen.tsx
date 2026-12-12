@@ -1246,7 +1246,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                           <div>
                             <div style={{ fontWeight: 800, color: disabled ? '#748391' : '#0f1720' }}>{player.name}</div>
                             <div style={{ marginTop: 4, color: disabled ? '#8a97a3' : '#6b7b88', fontSize: 13 }}>
-                              OWGR {player.worldRank} | {player.odds}
+                              OWGR {player.worldRank}
                             </div>
                           </div>
                           <div style={{ textAlign: 'right' }}>
