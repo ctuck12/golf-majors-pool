@@ -92,6 +92,9 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
     showPayWinnersPrompt,
     pool,
   } = p;
+  // Your own entry: bold name and rank plus a thin bar on the row's left edge, in the tournament's
+  // color (a whole-row highlight already means "picked the selected golfer").
+  const youBarColor = selectedTournament === 'masters' ? '#2c6449' : selectedTournament === 'pga' ? '#B09963' : selectedTournament === 'us-open' ? '#BE3436' : '#173b63';
   // First-time tips (see app/tips.tsx).
   const makePicksTip = useTip<HTMLButtonElement>('standings-make-picks', !p.hasSubmittedRoster);
   const liveMemberTip = useTip<HTMLTableRowElement>('live-member');
@@ -461,7 +464,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                             cursor: 'pointer',
                           }}
                         >
-                          <td style={{ padding: isMobile ? '10px 8px 10px 4px' : '10px 12px 10px 8px', fontSize: isMobile ? 12 : 13, textAlign: 'center' }}>{entry.place}</td>
+                          <td style={{ padding: isMobile ? '10px 8px 10px 4px' : '10px 12px 10px 8px', fontSize: isMobile ? 12 : 13, textAlign: 'center', fontWeight: sessionUser && entry.id === sessionUser.id ? 800 : undefined, boxShadow: sessionUser && entry.id === sessionUser.id ? `inset 4px 0 0 ${youBarColor}` : undefined }}>{entry.place}</td>
                           <td style={{ padding: isMobile ? '10px 8px' : '10px 12px' }}>
                             <div
                               style={{
@@ -473,11 +476,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                                 gap: 4,
                               }}
                             >
-                              {entry.name}
-                              {sessionUser && entry.id === sessionUser.id ? (
-                                // Your own entry: a small tag, not a row highlight (row highlights mean "picked the selected golfer").
-                                <span style={{ marginLeft: 2, padding: '1px 5px', borderRadius: 999, border: '1px solid currentColor', color: selectedTournament === 'open' ? '#000000' : '#5b6b79', fontSize: 9.5, fontWeight: 800, letterSpacing: 0.4, lineHeight: 1.3 }}>YOU</span>
-                              ) : null}
+                              {sessionUser && entry.id === sessionUser.id ? <span style={{ fontWeight: 800 }}>{entry.name}</span> : entry.name}
                               {isTournamentFinal && entry.place === 1 && medalPlace(1) && <span style={{ fontSize: isMobile ? 18 : 20, lineHeight: 1 }}>🥇</span>}
                               {isTournamentFinal && entry.place === 2 && medalPlace(2) && <span style={{ fontSize: isMobile ? 18 : 20, lineHeight: 1 }}>🥈</span>}
                               {isTournamentFinal && entry.place === 3 && medalPlace(3) && <span style={{ fontSize: isMobile ? 18 : 20, lineHeight: 1 }}>🥉</span>}
@@ -535,14 +534,10 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                             cursor: 'pointer',
                           }}
                         >
-                          <td style={{ padding: isMobile ? '10px 8px 10px 4px' : '10px 12px 10px 8px', fontSize: isMobile ? 12 : 13, textAlign: 'center' }}>{entry.place}</td>
+                          <td style={{ padding: isMobile ? '10px 8px 10px 4px' : '10px 12px 10px 8px', fontSize: isMobile ? 12 : 13, textAlign: 'center', fontWeight: sessionUser && entry.id === sessionUser.id ? 800 : undefined, boxShadow: sessionUser && entry.id === sessionUser.id ? `inset 4px 0 0 ${youBarColor}` : undefined }}>{entry.place}</td>
                           <td style={{ padding: isMobile ? '10px 8px' : '10px 12px' }}>
                             <div style={{ fontSize: isMobile ? 13 : 14, color: '#0f1720', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 4 }}>
-                              {entry.name}
-                              {sessionUser && entry.id === sessionUser.id ? (
-                                // Your own entry: a small tag, not a row highlight (row highlights mean "picked the selected golfer").
-                                <span style={{ marginLeft: 2, padding: '1px 5px', borderRadius: 999, border: '1px solid currentColor', color: selectedTournament === 'open' ? '#000000' : '#5b6b79', fontSize: 9.5, fontWeight: 800, letterSpacing: 0.4, lineHeight: 1.3 }}>YOU</span>
-                              ) : null}
+                              {sessionUser && entry.id === sessionUser.id ? <span style={{ fontWeight: 800 }}>{entry.name}</span> : entry.name}
                               {isTournamentFinal && entry.place === 1 && medalPlace(1) && <span style={{ fontSize: isMobile ? 18 : 20, lineHeight: 1 }}>🥇</span>}
                               {isTournamentFinal && entry.place === 2 && medalPlace(2) && <span style={{ fontSize: isMobile ? 18 : 20, lineHeight: 1 }}>🥈</span>}
                               {isTournamentFinal && entry.place === 3 && medalPlace(3) && <span style={{ fontSize: isMobile ? 18 : 20, lineHeight: 1 }}>🥉</span>}
