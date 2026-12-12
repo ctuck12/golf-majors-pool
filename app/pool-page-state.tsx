@@ -14,7 +14,7 @@ import { buildPlaceholderScoreBreakdown } from './lib/scoring';
 import { unregisterPushToken, usePushRegistration } from './push-client';
 import { savePendingOpen, takePendingOpen, useAppLinks, type PendingOpen } from './app-links';
 import { scrollTopAfterPopups } from './popup-scroll-lock';
-import { MAIN_TABS, SALARY_CAP, REQUIRED_GOLFERS, espnEventIdFor, COMMISSIONER_DISPLAY_NAME, FOUNDER_POOL_ID, TOURNAMENTS, PLAYER_FLAGS, canonicalName, cutShowAt, cutHideAt, pgaPhoto, playerPhotoSrc, photoOnError, PLAYER_POOL, ORIGINAL_WORLD_RANK_BY_ID, DEFAULT_ROSTERS, REPORT_TOURNAMENTS, POOL_SEASONS, rosterInSeason, tieBreakInSeason, withSeasonPicks, STATIC_ENTRIES, NO_SESSION_FLAGS, buildPricedPlayers, normalizeName, formatRosterField, parseRosterField, clearStoredMainTab, readStoredSession, writeStoredSession, clearStoredSession, purgeStoredAccounts, readRoster, saveGuestRoster, readFeedCache, writeFeedCache, getCurrentRoundLabel, centralInputToUtc, getTournamentEventWindow, getDisplayTournamentWindow, getTournamentCardStatuses, getDefaultTournamentId, formatTournamentStartDate, readJson, resetViewAfterMainTabChange, formatTeeTime, teeTimeIsPast, type TournamentId, type MainTab, type ReportType, type FeedRow, type FullFieldPlayer, type ScorecardData, type ArchivedStandingRow, type ArchivedStandingsData, type FeedResponse, type AuthUser, type PoolInfo, type PoolEntry, type CommissionerMember, type AuthMode, type StandingEntry, type SessionPayload, type SessionFlags, setCommissionerPreTournamentView, setLockTimeOverrides, registerLearnedFlags } from './pool-data';
+import { MAIN_TABS, SALARY_CAP, REQUIRED_GOLFERS, espnEventIdFor, COMMISSIONER_DISPLAY_NAME, FOUNDER_POOL_ID, TOURNAMENTS, PLAYER_FLAGS, canonicalName, cutShowAt, cutHideAt, pgaPhoto, playerPhotoSrc, photoOnError, PLAYER_POOL, ORIGINAL_WORLD_RANK_BY_ID, DEFAULT_ROSTERS, REPORT_TOURNAMENTS, POOL_SEASONS, rosterInSeason, tieBreakInSeason, withSeasonPicks, STATIC_ENTRIES, NO_SESSION_FLAGS, buildPricedPlayers, normalizeName, formatRosterField, parseRosterField, clearStoredMainTab, readStoredSession, writeStoredSession, clearStoredSession, purgeStoredAccounts, readRoster, saveGuestRoster, readFeedCache, writeFeedCache, getCurrentRoundLabel, centralInputToUtc, getTournamentEventWindow, getDisplayTournamentWindow, tournamentMayBeLive, anyTournamentMayBeLive, getTournamentCardStatuses, getDefaultTournamentId, formatTournamentStartDate, readJson, resetViewAfterMainTabChange, formatTeeTime, teeTimeIsPast, type TournamentId, type MainTab, type ReportType, type FeedRow, type FullFieldPlayer, type ScorecardData, type ArchivedStandingRow, type ArchivedStandingsData, type FeedResponse, type AuthUser, type PoolInfo, type PoolEntry, type CommissionerMember, type AuthMode, type StandingEntry, type SessionPayload, type SessionFlags, setCommissionerPreTournamentView, setLockTimeOverrides, registerLearnedFlags } from './pool-data';
 
 export type SalaryMaps = { salaries: Record<number, number>; worldRanks: Record<number, number> };
 
@@ -185,6 +185,8 @@ export function usePoolPage() {
   const [error, setError] = useState('');
   const [feedRefreshNonce, setFeedRefreshNonce] = useState(0);
   const feed = feeds[selectedTournament] ?? null;
+  // Whether the selected tournament's last feed said it's final (slows score refreshes).
+  const lastFeedCompleteRef = useRef(false);
   const currentFullLeaderboardRows = fullLeaderboardRows[selectedTournament] ?? null;
   const [commissionerMembersRefreshNonce, setCommissionerMembersRefreshNonce] = useState(0);
   const [saveMessage, setSaveMessage] = useState('');
@@ -786,12 +788,21 @@ export function usePoolPage() {
     document.addEventListener('visibilitychange', handleVisibilityChange);
     // Back online: refresh right away instead of waiting for the next minute.
     window.addEventListener('online', handleVisibilityChange);
-    const refreshTimer = window.setInterval(() => void silentRefresh(), 60000);
+    // Every minute during a tournament week's rounds, every 5 minutes otherwise; skipped while the
+    // app is in the background (coming back refreshes right away, above).
+    let refreshTimer = 0;
+    const scheduleRefresh = () => {
+      refreshTimer = window.setTimeout(() => {
+        if (document.visibilityState === 'visible') void silentRefresh();
+        scheduleRefresh();
+      }, anyTournamentMayBeLive() ? 60_000 : 5 * 60_000);
+    };
+    scheduleRefresh();
 
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('online', handleVisibilityChange);
-      window.clearInterval(refreshTimer);
+      window.clearTimeout(refreshTimer);
     };
   }, []);
 
@@ -929,12 +940,15 @@ export function usePoolPage() {
       setError('');
 
       try {
-        const payload = await readJson<FeedResponse>(`/api/leaderboard?tournamentId=${selectedTournament}`, {
+        // One request carries both the pool's golfers and the full field (the Full Leaderboard view).
+        const payload = await readJson<FeedResponse>(`/api/leaderboard?tournamentId=${selectedTournament}&fullField=true`, {
           cache: 'no-store',
         });
 
         if (active) {
           setFeeds(prev => ({ ...prev, [selectedTournament]: payload }));
+          setFullLeaderboardRows(prev => ({ ...prev, [selectedTournament]: payload.fullLeaderboard ?? [] }));
+          lastFeedCompleteRef.current = payload.tournamentComplete === true;
           writeFeedCache(selectedTournament, payload);
         }
       } catch (err) {
@@ -948,21 +962,40 @@ export function usePoolPage() {
       }
     };
 
-    void loadFeed();
-    const timer = window.setInterval(() => {
+    // Every minute while the event can be live; every 15 minutes otherwise (a commissioner's score
+    // fix still shows up). Nothing while the app is in the background; coming back refreshes at once.
+    let timer = 0;
+    const schedule = () => {
+      const live = tournamentMayBeLive(selectedTournament) && !lastFeedCompleteRef.current;
+      timer = window.setTimeout(tick, live ? 60_000 : 15 * 60_000);
+    };
+    const tick = () => {
+      if (document.visibilityState === 'visible') void loadFeed();
+      schedule();
+    };
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return;
+      window.clearTimeout(timer);
       void loadFeed();
-    }, 60000);
+      schedule();
+    };
+    lastFeedCompleteRef.current = readFeedCache(selectedTournament)?.tournamentComplete === true;
+    void loadFeed();
+    schedule();
+    document.addEventListener('visibilitychange', onVisible);
 
     return () => {
       active = false;
-      window.clearInterval(timer);
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
     };
   }, [feedRefreshNonce, selectedTournament]);
 
   // Silently prefetch all other tournament feeds on mount so tab switches are instant
   useEffect(() => {
     for (const t of TOURNAMENTS) {
-      if (readFeedCache(t.id)) continue;
+      // The selected tournament is already loading (with its full field) in the effect above.
+      if (t.id === selectedTournament || readFeedCache(t.id)) continue;
       readJson<FeedResponse>(`/api/leaderboard?tournamentId=${t.id}`, { cache: 'no-store' })
         .then((payload) => {
           setFeeds(prev => ({ ...prev, [t.id]: payload }));
@@ -970,6 +1003,7 @@ export function usePoolPage() {
         })
         .catch(() => { /* non-critical */ });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -980,16 +1014,6 @@ export function usePoolPage() {
     expandedCutTimersRef.current.clear();
   }, [selectedTournament, mainTab]);
 
-  useEffect(() => {
-    const fetchFull = () => {
-      readJson<FeedResponse>(`/api/leaderboard?tournamentId=${selectedTournament}&fullField=true`, { cache: 'no-store' })
-        .then((data) => setFullLeaderboardRows(prev => ({ ...prev, [selectedTournament]: data.fullLeaderboard ?? [] })))
-        .catch(() => { /* non-critical */ });
-    };
-    fetchFull();
-    const timer = window.setInterval(fetchFull, 60000);
-    return () => window.clearInterval(timer);
-  }, [selectedTournament]);
 
   // Switching tournaments starts that tournament's leaderboard back at the top (the table scrolls in
   // its own box, so it would otherwise keep where you left the last one).

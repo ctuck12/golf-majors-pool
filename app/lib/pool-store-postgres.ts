@@ -210,52 +210,55 @@ async function assertLeaguePlays(sql: AnySql, league: { id: string; name: string
 }
 
 async function loadPool(sql: AnySql, league: { id: string; name: string; join_code: string }): Promise<PublicPool> {
-  const rows = await sql<{
-    tournament_id: string;
-    picks_open: boolean | null;
-    lineup_locked: boolean | null;
-    payout_first: number | null;
-    payout_second: number | null;
-    payout_third: number | null;
-    winner_score: number | null;
-    entry_fee: number | null;
-    state_season: number | null;
-    payouts_season: number | null;
-  }[]>`
-    select tournament_id, picks_open, lineup_locked, payout_first, payout_second, payout_third, winner_score, entry_fee, state_season, payouts_season
-    from league_tournaments where league_id = ${league.id}
-  `;
-  const [planRow] = await sql<{ payout_plan: PayoutPlan | null; payment_note: string | null; plan: string | null }[]>`select payout_plan, payment_note, plan from leagues where id = ${league.id}`;
-  const seasonRows = await sql<{ season: number; enabled: boolean; fee: number | null; plan: PayoutPlan | null }[]>`
-    select season, enabled, fee, plan from league_season_pools where league_id = ${league.id}
-  `;
+  // Every lookup below depends only on the league, so they run together (this is on the path of
+  // every session refresh).
+  const [rows, [planRow], seasonRows, seasonEvents, entrantRows, paymentRows, allPassRows] = await Promise.all([
+    sql<{
+      tournament_id: string;
+      picks_open: boolean | null;
+      lineup_locked: boolean | null;
+      payout_first: number | null;
+      payout_second: number | null;
+      payout_third: number | null;
+      winner_score: number | null;
+      entry_fee: number | null;
+      state_season: number | null;
+      payouts_season: number | null;
+    }[]>`
+      select tournament_id, picks_open, lineup_locked, payout_first, payout_second, payout_third, winner_score, entry_fee, state_season, payouts_season
+      from league_tournaments where league_id = ${league.id}
+    `,
+    sql<{ payout_plan: PayoutPlan | null; payment_note: string | null; plan: string | null }[]>`select payout_plan, payment_note, plan from leagues where id = ${league.id}`,
+    sql<{ season: number; enabled: boolean; fee: number | null; plan: PayoutPlan | null }[]>`
+      select season, enabled, fee, plan from league_season_pools where league_id = ${league.id}
+    `,
+    loadSeasonEvents(sql, league.id),
+    // Members who have picks in, per tournament and season.
+    sql<{ tournament_id: string; season: number; user_id: string }[]>`
+      select r.tournament_id, r.season, r.user_id
+      from rosters r
+      join league_members m on m.league_id = r.league_id and m.user_id = r.user_id
+      where r.league_id = ${league.id} and r.golfer_ids is not null and cardinality(r.golfer_ids) > 0
+    `,
+    sql<{ tournament_id: string; season: number; user_id: string; status: PaymentStatus; method: string | null }[]>`
+      select tournament_id, season, user_id, status, method from league_entry_payments where league_id = ${league.id}
+    `,
+    sql<{ product_id: string; season: number | null; redeemed_at: Date }[]>`
+      select product_id, season, redeemed_at from league_purchases
+      where league_id = ${league.id} and redeemed_at is not null
+    `,
+  ]);
   const seasonPools: Record<number, SeasonPool> = {};
   for (const r of seasonRows) seasonPools[r.season] = { enabled: r.enabled, fee: r.fee, plan: r.plan };
   const poolSeason = currentSeason();
   const thisSeason = seasonPools[poolSeason];
   const payoutPlan = planRow?.payout_plan ?? null;
-  // Entries per tournament and season: members who have picks in.
-  const counts = await sql<{ tournament_id: string; season: number; entries: number }[]>`
-    select r.tournament_id, r.season, count(*)::int as entries
-    from rosters r
-    join league_members m on m.league_id = r.league_id and m.user_id = r.user_id
-    where r.league_id = ${league.id} and r.golfer_ids is not null and cardinality(r.golfer_ids) > 0
-    group by r.tournament_id, r.season
-  `;
-  const seasonEvents = await loadSeasonEvents(sql, league.id);
+  // Entries per tournament and season.
+  const countMap = new Map<string, number>();
+  for (const r of entrantRows) countMap.set(`${r.tournament_id}:${r.season}`, (countMap.get(`${r.tournament_id}:${r.season}`) ?? 0) + 1);
   // Picks saved for an event the league later skipped are set aside (kept, in case it's un-skipped).
   const entriesFor = (tid: string, season: number) =>
-    isExcluded(seasonEvents, tid, season) ? 0 : counts.find((row) => row.tournament_id === tid && row.season === season)?.entries ?? 0;
-  const entrantRows = await sql<{ tournament_id: string; season: number; user_id: string }[]>`
-    select r.tournament_id, r.season, r.user_id
-    from rosters r
-    join league_members m on m.league_id = r.league_id and m.user_id = r.user_id
-    where r.league_id = ${league.id} and r.golfer_ids is not null and cardinality(r.golfer_ids) > 0
-  `;
-  const paymentRows = await sql<{ tournament_id: string; season: number; user_id: string; status: PaymentStatus; method: string | null }[]>`
-    select tournament_id, season, user_id, status, method from league_entry_payments where league_id = ${league.id}
-  `;
-
+    isExcluded(seasonEvents, tid, season) ? 0 : countMap.get(`${tid}:${season}`) ?? 0;
   const pool: PublicPool = {
     id: league.id,
     name: league.name,
@@ -290,10 +293,7 @@ async function loadPool(sql: AnySql, league: { id: string; name: string; join_co
 
   // The season pass the commissioner paid for comes back out of the pots (see seasonPassShares).
   // Founder leagues are free, so nothing comes out of theirs.
-  const passRows = planRow?.plan === 'founder' ? [] : await sql<{ product_id: string; season: number | null; redeemed_at: Date }[]>`
-    select product_id, season, redeemed_at from league_purchases
-    where league_id = ${league.id} and redeemed_at is not null
-  `;
+  const passRows = planRow?.plan === 'founder' ? [] : allPassRows;
   // Only the tournaments the league plays that season share the cost (skip The Players and the
   // pass is split over the other four), so the commissioner is always paid back in full.
   const playedIds = (season: number) => TOURNAMENT_IDS.filter((id) => !isExcluded(seasonEvents, id, season));
@@ -378,7 +378,7 @@ async function loadRosterData(sql: AnySql, leagueId: string, userIds: string[]) 
   const byUser = new Map<string, RosterData>(userIds.map((id) => [id, emptyRosterData()]));
   if (userIds.length === 0) return byUser;
 
-  const rows = await sql<{
+  const [rows, seasonEvents] = await Promise.all([sql<{
     user_id: string;
     tournament_id: string;
     season: number;
@@ -391,10 +391,9 @@ async function loadRosterData(sql: AnySql, leagueId: string, userIds: string[]) 
     select r.user_id, r.tournament_id, r.season, r.golfer_ids, r.tie_break, r.submitted_at, r.commish_edited_at, u.display_name as commish_edited_by
     from rosters r left join users u on u.id = r.commish_edited_by
     where r.league_id = ${leagueId} and r.user_id in ${sql(userIds)}
-  `;
+  `, loadSeasonEvents(sql, leagueId)]);
 
   const now = new Date();
-  const seasonEvents = await loadSeasonEvents(sql, leagueId);
   for (const row of rows) {
     const data = byUser.get(row.user_id);
     if (!data || !isTournamentId(row.tournament_id)) continue;
@@ -675,7 +674,7 @@ export async function getSessionContext(token: string | undefined): Promise<Sess
     return EMPTY_SESSION;
   }
 
-  const [league, leagues] = await Promise.all([findActiveLeague(sql, user.id), loadLeagueSummaries(sql, user.id)]);
+  const [league, leagues, poolIds] = await Promise.all([findActiveLeague(sql, user.id), loadLeagueSummaries(sql, user.id), loadPoolIds(sql, [user.id])]);
   // The app admin viewing a league they aren't in: list it so it shows as the one being viewed.
   if (league && !leagues.some((l) => l.id === league.id)) {
     leagues.push({ id: league.id, name: league.name, role: 'commissioner', adminView: true });
@@ -698,10 +697,7 @@ export async function getSessionContext(token: string | undefined): Promise<Sess
     loadUnseenAnnouncement(sql, league.id, user.id),
   ]);
   const memberIds = members.map((member) => member.id);
-  const [rosterData, poolIds] = await Promise.all([
-    loadRosterData(sql, league.id, memberIds),
-    loadPoolIds(sql, [user.id]),
-  ]);
+  const rosterData = await loadRosterData(sql, league.id, memberIds);
 
   const maskRosters = maskRostersFor(pool, isCommissioner);
   const entries: PublicPoolEntry[] = members.map((member) => {

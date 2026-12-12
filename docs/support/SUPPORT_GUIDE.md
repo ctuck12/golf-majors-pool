@@ -408,6 +408,11 @@ Golf Majors Pool for every league at once, not by commissioners.
 
 - iPhone app plus the website golfmajorspool.com (works the same in any browser, including Android).
 - **No Android app yet** — Android users should use golfmajorspool.com in their browser.
+- **How often it updates:** scores and standings refresh every minute while a tournament's rounds are
+  under way, and every 15 minutes (league info every 5) the rest of the time. Reopening the app or
+  switching back to it always refreshes right away. "My score is behind" on a live day: close and
+  reopen the app.
+- Pop-ups close with the Escape key on a computer (or a tap outside them).
 - **No connection:** the app keeps showing what it last loaded, with a dark bar at the top: "Offline ·
   showing data from <time> · Retry". It refreshes by itself when the connection comes back. If it has
   nothing saved yet it shows "Can't reach Golf Majors Pool" with a "Retry" button instead of the
@@ -682,11 +687,11 @@ and is made by `scripts/help-shots.mjs`.
 | `make-picks` | 1 My Entry tab, 2 Make picks / Edit picks | "How do I make / change my picks?" |
 | `standings-tabs` | the tournament tabs on Standings | "How do I see another tournament's results?" |
 | `reports-menu` | 1 Reports, 2 Season Standings in its menu | season standings, Hall of Champions, pick history, past results |
-| `account-button` *(out of date: the account button's look changed)* | the person icon, top right | first step for anything in the member's menu (not for commissioners: they use the Commish tab) |
-| `account-menu` *(out of date: no not-affiliated line under the links)* | the menu: 1 Leagues, 2 Settings | switching/joining leagues; display name, password, delete account |
-| `member-venmo` *(out of date: the account button's look changed)* | Venmo in that menu | "How do I add/change my Venmo?" (only in leagues that use Venmo) |
-| `switch-league` *(out of date: the Leagues panel was made compact)* | Leagues panel, "Your leagues" list | "How do I switch to my other league?" |
-| `join-league` *(out of date: "Join a league" is now a tile)* | Leagues panel, "Join a league" | "Where do I enter the code?" |
+| `account-button` | the person icon, top right | first step for anything in the member's menu (not for commissioners: they use the Commish tab) |
+| `account-menu` | the menu: 1 Leagues, 2 Settings | switching/joining leagues; display name, password, delete account |
+| `member-venmo` | Venmo in that menu | "How do I add/change my Venmo?" (only in leagues that use Venmo) |
+| `switch-league` | Leagues panel, "Your leagues" list | "How do I switch to my other league?" |
+| `join-league` | Leagues panel, "Join a league" | "Where do I enter the code?" |
 
 Members reach the Leagues panel from the person icon → Leagues; commissioners also from the "Leagues"
 button on the Commish tab's "Viewing league" card (the Invite & Leagues tool is gone). Pair `account-button` with `account-menu`, `member-venmo`, `switch-league` or `join-league`
