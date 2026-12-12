@@ -294,7 +294,7 @@ export function PaywallModal<T extends SessionLike>({
                   </button>
                 );
               })}
-              <div style={{ fontSize: 11.5, color: '#7a8896' }}>You can change this any time in the Commish tab → Entry Fees. The app never holds or sends prize money; members pay you directly.</div>
+              <div style={{ fontSize: 11.5, color: '#627280' }}>You can change this any time in the Commish tab → Entry Fees. The app never holds or sends prize money; members pay you directly.</div>
             </div>
 
             <button type="button" disabled={venmo === null} onClick={() => goTo('pay')}
@@ -353,7 +353,7 @@ export function PaywallModal<T extends SessionLike>({
                         <span style={{ flex: 1, minWidth: 0 }}>
                           <span style={{ display: 'block', fontWeight: 800, fontSize: 14.5, color: '#0f1720' }}>{option.label}</span>
                           {mode.kind !== 'upgrade' ? (
-                            <span style={{ display: 'block', fontSize: 12, color: '#6b7b88', marginTop: 1 }}>About ${perMember.toFixed(2)} a member</span>
+                            <span style={{ display: 'block', fontSize: 12, color: '#5f6f7c', marginTop: 1 }}>About ${perMember.toFixed(2)} a member</span>
                           ) : null}
                         </span>
                         <span style={{ fontWeight: 900, fontSize: 15.5, color: navy }}>{priceOf(option)}</span>
@@ -383,7 +383,7 @@ export function PaywallModal<T extends SessionLike>({
                   Have a promo code?
                 </button>
                 {promoNote ? <div style={{ fontSize: 13, color: '#1f8d4e', lineHeight: 1.5 }}>{promoNote}</div> : null}
-                <div style={{ fontSize: 11.5, color: '#7a8896', lineHeight: 1.5, textAlign: 'center' }}>
+                <div style={{ fontSize: 11.5, color: '#627280', lineHeight: 1.5, textAlign: 'center' }}>
                   One-time purchase through Apple, for this league and season only. Nothing renews automatically. The app never collects or pays out prize money.
                 </div>
               </>

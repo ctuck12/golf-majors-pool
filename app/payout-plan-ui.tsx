@@ -186,10 +186,10 @@ export function PlanEditor({
                 ))}
               </select>
               {rule.mode === 'rest' ? (
-                <div style={{ fontSize: 13, color: '#6b7b88', textAlign: 'center' }}>what&apos;s left</div>
+                <div style={{ fontSize: 13, color: '#5f6f7c', textAlign: 'center' }}>what&apos;s left</div>
               ) : (
                 <span style={{ position: 'relative' }}>
-                  {rule.mode === 'fixed' ? <span style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: '#6b7b88', fontWeight: 700 }}>$</span> : null}
+                  {rule.mode === 'fixed' ? <span style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: '#5f6f7c', fontWeight: 700 }}>$</span> : null}
                   <input
                     inputMode="decimal"
                     aria-label={`${ordinal(i + 1)} place ${MODE_LABELS[rule.mode]}`}
@@ -197,14 +197,14 @@ export function PlanEditor({
                     onChange={(e) => { setValues((v) => v.map((x, j) => (j === i ? e.target.value.replace(/[^0-9.]/g, '') : x))); setSaved(''); }}
                     style={{ ...input, paddingTop: 8, paddingBottom: 8, paddingLeft: rule.mode === 'fixed' ? 22 : 12, paddingRight: rule.mode === 'fixed' ? 12 : 28, textAlign: 'right' }}
                   />
-                  {rule.mode !== 'fixed' ? <span style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', color: '#6b7b88', fontWeight: 700 }}>{rule.mode === 'percent' ? '%' : '×'}</span> : null}
+                  {rule.mode !== 'fixed' ? <span style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', color: '#5f6f7c', fontWeight: 700 }}>{rule.mode === 'percent' ? '%' : '×'}</span> : null}
                 </span>
               )}
             </div>
           ))}
         </div>
 
-        <div style={{ fontSize: 12, color: '#6b7b88', lineHeight: 1.4 }}>
+        <div style={{ fontSize: 12, color: '#5f6f7c', lineHeight: 1.4 }}>
           <b>× {feeWord}</b>: 2× doubles their money.{' '}{hasFixed ? <><b>%</b> splits what&apos;s left after those.{' '}</> : null}<b>The rest</b>: what&apos;s left. A small pot always pays 1st the most.
         </div>
 
@@ -227,11 +227,11 @@ export function PlanEditor({
           </div>
           {fee > 0 ? (
             <>
-              {passShare > 0 ? <div style={{ fontSize: 12.5, color: '#6b7b88' }}>{formatMoney(passShare)} of the pot goes back to you for the season pass first.</div> : null}
+              {passShare > 0 ? <div style={{ fontSize: 12.5, color: '#5f6f7c' }}>{formatMoney(passShare)} of the pot goes back to you for the season pass first.</div> : null}
               {problem ? null : <AmountsRow amounts={computePayouts(draft, previewPot - passShare, fee)} places={paidPlaces} />}
             </>
           ) : (
-            <div style={{ fontSize: 13, color: '#6b7b88' }}>Set {feeWord === 'buy-in' ? 'a buy-in' : 'an entry fee'} to see amounts.</div>
+            <div style={{ fontSize: 13, color: '#5f6f7c' }}>Set {feeWord === 'buy-in' ? 'a buy-in' : 'an entry fee'} to see amounts.</div>
           )}
         </div>
 
@@ -351,9 +351,9 @@ export function PayoutPlanModal<P>({
         {payouts ? (
           <AmountsRow amounts={payouts} places={payouts.third ? 3 : payouts.second ? 2 : 1} />
         ) : (
-          <div style={{ fontSize: 13, color: '#6b7b88' }}>Amounts show here once picks are in.</div>
+          <div style={{ fontSize: 13, color: '#5f6f7c' }}>Amounts show here once picks are in.</div>
         )}
-        <div style={{ fontSize: 12.5, color: '#6b7b88', lineHeight: 1.4 }}>
+        <div style={{ fontSize: 12.5, color: '#5f6f7c', lineHeight: 1.4 }}>
           {current?.manual
             ? 'You typed these amounts in for this tournament.'
             : plan
@@ -380,7 +380,7 @@ export function PayoutPlanModal<P>({
                 </label>
               ))}
             </div>
-            <div style={{ fontSize: 12.5, color: '#6b7b88', lineHeight: 1.4 }}>
+            <div style={{ fontSize: 12.5, color: '#5f6f7c', lineHeight: 1.4 }}>
               For this tournament only; they stay as typed even if more picks come in. Leave a place at 0 if it doesn&apos;t pay.
             </div>
             <button type="button" disabled={busy} onClick={() => void saveManual().catch(() => {})} style={secondaryButton}>Save exact amounts</button>

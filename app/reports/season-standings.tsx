@@ -155,7 +155,7 @@ export function SeasonStandingsReport({ p }: { p: PoolPage }) {
                     <span style={{ fontSize: 14, fontWeight: 900, color: '#173b63' }}>{ranks[i] <= 3 ? ['🥇', '🥈', '🥉'][ranks[i] - 1] : ranks[i]}</span>
                     <span style={{ minWidth: 0 }}>
                       <span style={{ display: 'block', fontSize: 14.5, fontWeight: 800, color: '#0f1720', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.name}</span>
-                      <span style={{ fontSize: 12, color: '#6b7b88' }}>
+                      <span style={{ fontSize: 12, color: '#5f6f7c' }}>
                         {row.events} {row.events === 1 ? 'major' : 'majors'}{row.wins ? ` · ${row.wins} ${row.wins === 1 ? 'win' : 'wins'}` : ''}{row.podiums - row.wins > 0 ? ` · ${row.podiums - row.wins} top-3` : ''}
                       </span>
                     </span>
@@ -191,7 +191,7 @@ export function SeasonStandingsReport({ p }: { p: PoolPage }) {
           </div>
           {skippedNames.length || beforeNames.length || anyJoinedLate ? (
             // One short line: what each "—" means (not counted), only for the reasons that appear.
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2px 14px', fontSize: 12, color: '#6b7b88', lineHeight: 1.5 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2px 14px', fontSize: 12, color: '#5f6f7c', lineHeight: 1.5 }}>
               {[
                 skippedNames.length ? 'Skipped by the league' : null,
                 beforeNames.length ? 'Before the league started' : null,

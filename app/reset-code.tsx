@@ -177,7 +177,7 @@ export function ResetCodeStep({ email, onBack, onVerified }: { email: string; on
           {resendIn > 0 ? `Resend email in ${resendIn}s` : 'Resend email'}
         </button>
 
-        <div style={{ marginTop: 16, fontSize: 13.5, color: '#6b7b88', lineHeight: 1.5 }}>
+        <div style={{ marginTop: 16, fontSize: 13.5, color: '#5f6f7c', lineHeight: 1.5 }}>
           Didn’t get it? Check your spam or <button type="button" onClick={onBack} style={link}>try another address</button>.
         </div>
       </div>

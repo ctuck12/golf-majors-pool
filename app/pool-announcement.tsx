@@ -121,7 +121,7 @@ export function PoolAnnouncementModal({ showLogo, headerBg, logo, onClose }: { l
                 <div style={{ fontSize: 12, color: '#1f7a4a', fontWeight: 700, flexShrink: 0 }}>{`Seen by ${a.seen} of ${a.recipients}`}</div>
               </div>
               <div style={{ fontSize: 13, color: '#3d4b58', lineHeight: 1.4, whiteSpace: 'pre-wrap' }}>{a.body}</div>
-              <div style={{ fontSize: 11.5, color: '#8a99a6' }}>{when(a.sentAt)}</div>
+              <div style={{ fontSize: 11.5, color: '#627280' }}>{when(a.sentAt)}</div>
             </div>
           ))}
         </div>

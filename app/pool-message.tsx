@@ -199,7 +199,7 @@ export function PoolMessageModal<S = unknown>({
             {copied ? 'Copied' : 'Copy'}
           </button>
           {edited !== null ? (
-            <button type="button" onClick={() => setEdited(null)} style={{ ...linkButton, fontSize: 14, color: '#6b7b88', fontWeight: 700 }}>
+            <button type="button" onClick={() => setEdited(null)} style={{ ...linkButton, fontSize: 14, color: '#5f6f7c', fontWeight: 700 }}>
               Reset
             </button>
           ) : null}
@@ -256,7 +256,7 @@ export function PoolMessageModal<S = unknown>({
           </div>
           <div style={{ display: 'flex', gap: 14 }}>
             {edited !== null ? (
-              <button type="button" onClick={() => setEdited(null)} style={{ ...linkButton, color: '#6b7b88', fontWeight: 700 }}>
+              <button type="button" onClick={() => setEdited(null)} style={{ ...linkButton, color: '#5f6f7c', fontWeight: 700 }}>
                 Reset
               </button>
             ) : null}

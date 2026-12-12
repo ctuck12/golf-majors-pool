@@ -130,15 +130,15 @@ const clearMarks = (p) => p.evaluate(() => document.getElementById('help-marks')
 // ---- the shots -------------------------------------------------------------------------------
 
 const MEMBER_SHOTS = {
-  // My Entry tab → Make Picks / Edit Picks.
+  // My Entry tab → Make picks / Edit picks.
   'make-picks': async (p) => {
     await home(p);
     const myEntry = tab(p, 'My Entry');
     await tap(myEntry);
-    const btn = p.locator('button', { hasText: /^(Make Picks|Edit Picks)$/ }).first();
+    const btn = p.locator('button', { hasText: /^(Make picks|Edit picks)$/i }).first();
     await btn.scrollIntoViewIfNeeded();
     await p.evaluate(() => window.scrollTo(0, 0));
-    await shot(p, 'make-picks', [{ el: myEntry, label: 'Tap My Entry' }, { el: btn, label: 'Then Make Picks (or Edit Picks)' }]);
+    await shot(p, 'make-picks', [{ el: myEntry, label: 'Tap My Entry' }, { el: btn, label: 'Then Make picks (or Edit picks)' }]);
   },
   // Tournament tabs on Standings.
   'standings-tabs': async (p) => {

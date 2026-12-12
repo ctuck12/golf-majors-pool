@@ -2,28 +2,24 @@
 
 // Inside the iPhone app, sends this page's /api calls to the live site (no-op on the web).
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { settleViewAfterKeyboard } from './native-bridge';
 import { DeleteAccountForm, LeagueGate, LeagueModal, PhoneForm } from './league-panel';
 import { PaywallModal } from './paywall';
 import { formatPhone, formatPhoneInput } from './lib/phone';
 import { PhoneStep, VenmoSetupStep, VerifyEmailGate } from './onboarding';
-import { AdminLeaguesModal } from './admin-leagues';
 import { VenmoMark } from './venmo-mark';
-import { PoolMessageModal } from './pool-message';
 import { ResetCodeStep } from './reset-code';
 import { MESSAGE_TOURNAMENT_NAMES } from './lib/pool-message';
 import { AnnouncementPopup, PoolAnnouncementModal } from './pool-announcement';
 import { FounderPopupLogo } from './founder-popup-logo';
-import { PayoutPlanModal } from './payout-plan-ui';
-import { CommissionerGuide } from './commissioner-guide';
 import { PushAskSheet, PushPrompt, usePushAskPending } from './push-client';
-import { EntryFeeTracker } from './entry-fee-tracker';
-import { SeasonSettingsModal } from './season-settings';
 import { currentTournamentMeta, effectiveLockTime } from '@/app/lib/tournament-config';
 import { EntryFeesModal, ModalHeaderContext, PayWinnersModal, VenmoFallbackNotice, VenmoModal, VenmoPrompt } from './venmo-ui';
 import { formatVenmo } from '@/app/lib/venmo';
 import { AlertCircle, CircleUserRound, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Eye, EyeOff, KeyRound, Layers, LogIn, LogOut, Mail, Settings, Smartphone, Trash2, Trophy, UserPlus, UserRound, Wallet } from 'lucide-react';
 import { FounderLeagueContext, TournamentTabName } from './tournament-wordmark';
+import { useEscapeClosesPopups } from './escape-close';
 import { REGISTRATION_OPEN, SALARY_CAP, REQUIRED_GOLFERS, TOURNAMENTS, TOURNAMENT_TAB_LOGOS, TOURNAMENT_TAB_WORDMARKS, KNOCKOUT_TAB_LOGOS, TOURNAMENT_TAB_LOGO_HEIGHTS, TOURNAMENT_CARD_WIDTH, TOURNAMENT_CARD_HEIGHT, MAIN_TABS, REPORT_OPTIONS, REPORT_TOURNAMENT_SOLID, fieldStyle, type TournamentId, type ReportType, type PoolInfo, type SessionPayload } from './pool-data';
 import { usePoolPage } from './pool-page-state';
 import { usePopupScrollLock } from './popup-scroll-lock';
@@ -31,11 +27,8 @@ import { OPEN_HOW_TO_EVENT, TipSpot, TipsProvider } from './tips';
 import { DetailsScreen } from './screens/details-screen';
 import { ReportsScreen } from './screens/reports-screen';
 import { MyEntryScreen } from './screens/my-entry-screen';
-import { CommissionerScreen } from './screens/commissioner-screen';
 import { StandingsScreen } from './screens/standings-screen';
 import { PlayerInfoPopup } from './popups/player-info-popup';
-import { MemberEditModal } from './popups/member-edit-modal';
-import { AddMemberModal } from './popups/add-member-modal';
 import { BonusPointsPopup } from './popups/bonus-points-popup';
 import { EntryBreakdownPopup } from './popups/entry-breakdown-popup';
 import { ScorecardPopup } from './popups/scorecard-popup';
@@ -55,6 +48,29 @@ import { ConfirmPopup } from './confirm-popup';
 import { PoweredBy } from './powered-by';
 import { primeSupportInfo, reportSupportTap, SUPPORT_EMAIL, supportMailto, useSupportRef } from './contact-us';
 
+// Commissioner and admin screens load only for people who can open them (members never download
+// them). They're fetched in the background right after the app starts (see the effect in Page),
+// so they're ready before anyone taps into them.
+const AdminLeaguesModal = dynamic(() => import('./admin-leagues').then((m) => m.AdminLeaguesModal)) as typeof import('./admin-leagues').AdminLeaguesModal;
+const PoolMessageModal = dynamic(() => import('./pool-message').then((m) => m.PoolMessageModal)) as typeof import('./pool-message').PoolMessageModal;
+const PayoutPlanModal = dynamic(() => import('./payout-plan-ui').then((m) => m.PayoutPlanModal)) as typeof import('./payout-plan-ui').PayoutPlanModal;
+const CommissionerGuide = dynamic(() => import('./commissioner-guide').then((m) => m.CommissionerGuide)) as typeof import('./commissioner-guide').CommissionerGuide;
+const EntryFeeTracker = dynamic(() => import('./entry-fee-tracker').then((m) => m.EntryFeeTracker)) as typeof import('./entry-fee-tracker').EntryFeeTracker;
+const SeasonSettingsModal = dynamic(() => import('./season-settings').then((m) => m.SeasonSettingsModal)) as typeof import('./season-settings').SeasonSettingsModal;
+const CommissionerScreen = dynamic(() => import('./screens/commissioner-screen').then((m) => m.CommissionerScreen)) as typeof import('./screens/commissioner-screen').CommissionerScreen;
+const MemberEditModal = dynamic(() => import('./popups/member-edit-modal').then((m) => m.MemberEditModal)) as typeof import('./popups/member-edit-modal').MemberEditModal;
+const AddMemberModal = dynamic(() => import('./popups/add-member-modal').then((m) => m.AddMemberModal)) as typeof import('./popups/add-member-modal').AddMemberModal;
+const COMMISSIONER_CHUNKS = [
+  () => import('./screens/commissioner-screen'),
+  () => import('./popups/member-edit-modal'),
+  () => import('./popups/add-member-modal'),
+  () => import('./entry-fee-tracker'),
+  () => import('./payout-plan-ui'),
+  () => import('./commissioner-guide'),
+  () => import('./season-settings'),
+  () => import('./pool-message'),
+];
+
 // How each event reads in "It's ___ week!".
 const WEEK_NAMES: Record<TournamentId, string> = {
   players: 'Players Championship',
@@ -67,6 +83,7 @@ const WEEK_NAMES: Record<TournamentId, string> = {
 // The app's one page. Its state and logic live in usePoolPage() (app/pool-page-state.tsx).
 export default function Page() {
   const p = usePoolPage();
+  useEscapeClosesPopups();
   usePopupScrollLock();
   const {
     mainTab,
@@ -233,6 +250,15 @@ export default function Page() {
     entriesTournamentBg,
     headerTabActiveColor,
   } = p;
+  // Commissioners: fetch the commissioner screens in the background once the app has settled, so the
+  // Commish tab and its tools open instantly.
+  useEffect(() => {
+    if (!canManagePool) return;
+    const run = () => COMMISSIONER_CHUNKS.forEach((load) => void load().catch(() => {}));
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: 3000 });
+    else window.setTimeout(run, 1500);
+  }, [canManagePool]);
   // First time in the app (email confirmed): Apple's notification prompt comes before the welcome card.
   const pushAskPending = usePushAskPending(sessionUser && !needsEmailCode ? sessionUser.id : null);
 
@@ -658,7 +684,7 @@ export default function Page() {
                               </span>
                               <span style={{ flex: 1, minWidth: 0 }}>
                                 <span style={{ display: 'block', fontSize: 14.5, fontWeight: 800, color: row.key === 'delete' ? '#b42318' : '#0f1720' }}>{row.title}</span>
-                                <span style={{ display: 'block', marginTop: 1, fontSize: 12, color: '#6b7b88', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.sub}</span>
+                                <span style={{ display: 'block', marginTop: 1, fontSize: 12, color: '#5f6f7c', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.sub}</span>
                               </span>
                               <ChevronRight size={16} style={{ flexShrink: 0, color: '#a3b1bf' }} />
                             </>
@@ -694,12 +720,12 @@ export default function Page() {
                           <button
                             type="button"
                             onClick={() => setShowAccountPassword((v) => !v)}
-                            style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: '#6b7b88', display: 'flex', alignItems: 'center' }}
+                            style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: '#5f6f7c', display: 'flex', alignItems: 'center' }}
                           >
                             {showAccountPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                           </button>
                         </div>
-                        <div style={{ marginTop: 8, fontSize: 12, color: '#6b7b88', lineHeight: 1.4 }}>
+                        <div style={{ marginTop: 8, fontSize: 12, color: '#5f6f7c', lineHeight: 1.4 }}>
                           Saving signs you out on your other devices. Forgot your current one? Sign out and tap “Forgot password?” on the sign-in screen.
                         </div>
                       </>
@@ -777,7 +803,7 @@ export default function Page() {
                       </div>
                     ) : null}
                     {accountPreferencesView === 'root' ? (
-                      <div style={{ marginTop: 8, textAlign: 'center', fontSize: 11, lineHeight: 1.4, color: '#8794a1' }}>
+                      <div style={{ marginTop: 8, textAlign: 'center', fontSize: 11, lineHeight: 1.4, color: '#627280' }}>
                         Golf Majors Pool is not affiliated with or endorsed by the PGA TOUR, the Masters, the PGA of America, the USGA or The R&amp;A.
                       </div>
                     ) : null}
@@ -889,7 +915,7 @@ export default function Page() {
                     type="button"
                     onClick={() => setShowAuthPassword((v) => !v)}
                     aria-label={showAuthPassword ? 'Hide password' : 'Show password'}
-                    style={{ padding: '0 12px', background: 'none', border: 'none', cursor: 'pointer', color: '#6b7b88', display: 'flex', alignItems: 'center', flexShrink: 0 }}
+                    style={{ padding: '0 12px', background: 'none', border: 'none', cursor: 'pointer', color: '#5f6f7c', display: 'flex', alignItems: 'center', flexShrink: 0 }}
                   >
                     {showAuthPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
@@ -924,7 +950,7 @@ export default function Page() {
                   {authBusy ? (authMode === 'login' ? 'Signing in…' : 'Creating your account…') : authMode === 'login' ? 'Sign in' : 'Create account'}
                 </button>
                 {authMode === 'register' ? (
-                  <div style={{ fontSize: 12, color: '#6b7b88', lineHeight: 1.45, textAlign: 'center' }}>
+                  <div style={{ fontSize: 12, color: '#5f6f7c', lineHeight: 1.45, textAlign: 'center' }}>
                     By creating an account you agree to the{' '}
                     <a href="https://golfmajorspool.com/terms.html" target="_blank" rel="noreferrer" style={{ color: '#2f5f96' }}>Terms of Use</a>
                     {' '}and{' '}
@@ -938,7 +964,7 @@ export default function Page() {
                   onClick={() => { setAuthMode('login'); setAuthError(''); }}
                   style={{ marginTop: 14, border: 'none', background: 'transparent', color: '#2f5f96', fontSize: 13, fontWeight: 700, cursor: 'pointer', padding: 0 }}
                 >
-                  Already have an account? Click here to sign in
+                  Already have an account? Tap here to sign in
                 </button>
               )}
 
@@ -958,7 +984,7 @@ export default function Page() {
                     }}
                     style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: '#2f5f96', fontSize: 13, fontWeight: 700, textDecoration: 'underline' }}
                   >
-                    Forgot Password?
+                    Forgot password?
                   </button>
                   {REGISTRATION_OPEN && (
                     <>
@@ -1051,7 +1077,7 @@ export default function Page() {
                           <button
                             type="button"
                             onClick={() => setShowForgotNewPassword((v) => !v)}
-                            style={{ padding: '0 12px', background: 'none', border: 'none', cursor: 'pointer', color: '#6b7b88', display: 'flex', alignItems: 'center', flexShrink: 0 }}
+                            style={{ padding: '0 12px', background: 'none', border: 'none', cursor: 'pointer', color: '#5f6f7c', display: 'flex', alignItems: 'center', flexShrink: 0 }}
                           >
                             {showForgotNewPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                           </button>
@@ -1087,7 +1113,7 @@ export default function Page() {
                           }}
                           style={{ marginTop: 14, width: '100%', border: 'none', borderRadius: 14, padding: '13px 16px', background: 'linear-gradient(135deg, #315f95 0%, #284f7d 100%)', color: '#fff', fontSize: 15, fontWeight: 900, cursor: forgotBusy ? 'wait' : 'pointer' }}
                         >
-                          {forgotBusy ? 'Updating…' : 'Update Password'}
+                          {forgotBusy ? 'Updating…' : 'Update password'}
                         </button>
                       </>
                     )}
@@ -1550,7 +1576,7 @@ export default function Page() {
         ) : null}
 
         {commissionerMemberModalOpen && selectedCommissionerMember ? <MemberEditModal p={p} /> : null}
-        <AddMemberModal p={p} />
+        {canManagePool ? <AddMemberModal p={p} /> : null}
 
         {activeStandingEntry ? <EntryBreakdownPopup p={p} /> : null}
 

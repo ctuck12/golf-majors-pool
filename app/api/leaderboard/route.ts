@@ -21,11 +21,8 @@ import {
 } from '@/app/lib/scoring';
 import {
   getStatOverrides,
-  TOURNAMENT_IDS,
-  type TournamentId,
   type StatOverrideEntry,
 } from '@/app/lib/pool-store';
-import redis from '@/app/lib/redis';
 
 // ── Field parsing ─────────────────────────────────────────────────────────
 
@@ -71,148 +68,8 @@ function computeOriginalScore(row: SlashGolfLeaderboardRow): string | undefined 
   return total === 0 ? 'E' : total > 0 ? `+${total}` : String(total);
 }
 
-// ── Odds ──────────────────────────────────────────────────────────────────
-
-// Odds lock at 8 AM Central on the Monday of tournament week.
-function oddsLockAt(meta: TournamentMeta) {
-  return Date.parse(`${meta.startDate}T13:00:00Z`) - 3 * 24 * 60 * 60 * 1000;
-}
-
-const TOURNAMENT_ODDS_PAGES: Record<string, string> = {
-  players: 'https://www.oddschecker.com/us/golf/the-players-championship/winner',
-  masters: 'https://www.oddschecker.com/us/golf/the-masters/winner',
-  pga: 'https://www.oddschecker.com/us/golf/pga-championship/winner',
-  'us-open': 'https://www.oddschecker.com/us/golf/us-open/winner',
-  open: 'https://www.oddschecker.com/us/golf/the-open-championship/winner',
-};
-
-const LOCKED_ODDS_KEY = 'locked-odds';
-
-type OddsRow = { canonicalName: string; odds: string };
-type LockedOddsSnapshot = { fetchedAt: string; lockedAt: string; players: OddsRow[] };
-
-function decodeHtml(value: string) {
-  return value
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;/gi, "'")
-    .replace(/&apos;/gi, "'")
-    .replace(/&ndash;/gi, '-')
-    .replace(/&mdash;/gi, '-')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>');
-}
-
-function htmlToLines(html: string) {
-  const withoutScripts = html
-    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style[\s\S]*?<\/style>/gi, ' ');
-  const blockBreaks = withoutScripts.replace(
-    /<\/(tr|table|thead|tbody|p|div|li|ul|ol|section|article|header|footer|h1|h2|h3|h4|h5|br)>/gi,
-    '\n',
-  );
-  return decodeHtml(blockBreaks)
-    .replace(/<[^>]+>/g, ' ')
-    .split('\n')
-    .map((line) => line.replace(/\s+/g, ' ').trim())
-    .filter(Boolean);
-}
-
-function extractWinnerSection(lines: string[]) {
-  const winnerIndex = lines.findIndex((line) => line === 'Winner');
-  if (winnerIndex < 0) return lines;
-  const endIndex = lines.findIndex(
-    (line, index) =>
-      index > winnerIndex &&
-      (line === 'Top 10 Finish' ||
-        line === 'Top 5 Finish' ||
-        line === 'Top 20 Finish' ||
-        line === '1st Round Leader' ||
-        line === 'Compare All Odds' ||
-        line === 'Picks' ||
-        line === 'More Insights'),
-  );
-  return lines.slice(winnerIndex, endIndex > winnerIndex ? endIndex : undefined);
-}
-
-function extractOddsFromSection(lines: string[], watchedPlayers: string[]): OddsRow[] {
-  const americanOddsPattern = /^[+-]\d{2,5}$/;
-  const section = extractWinnerSection(lines);
-  const players: OddsRow[] = [];
-  for (const watchedPlayer of watchedPlayers) {
-    const normalized = normName(watchedPlayer);
-    const playerIndex = section.findIndex((line) => normName(line) === normalized);
-    if (playerIndex < 0) continue;
-    let foundOdds: string | null = null;
-    for (let i = playerIndex + 1; i <= Math.min(playerIndex + 4, section.length - 1); i++) {
-      if (americanOddsPattern.test(section[i])) { foundOdds = section[i]; break; }
-    }
-    if (!foundOdds) continue;
-    players.push({ canonicalName: watchedPlayer, odds: foundOdds });
-  }
-  return players;
-}
-
-async function readLockedOddsStore(): Promise<Record<string, LockedOddsSnapshot>> {
-  const raw = await redis.get(LOCKED_ODDS_KEY);
-  return raw ? (JSON.parse(raw) as Record<string, LockedOddsSnapshot>) : {};
-}
-
-async function saveLockedOddsSnapshot(tournamentId: string, snapshot: LockedOddsSnapshot) {
-  const store = await readLockedOddsStore();
-  store[tournamentId] = snapshot;
-  await redis.set(LOCKED_ODDS_KEY, JSON.stringify(store));
-}
-
-async function getOdds(
-  tournamentId: string,
-  watchedPlayers: string[],
-  meta: TournamentMeta,
-): Promise<{ source: string; players: OddsRow[] }> {
-  const lockedAt = new Date(oddsLockAt(meta)).toISOString();
-  const shouldLock = Date.now() >= oddsLockAt(meta);
-
-  if (shouldLock) {
-    const store = await readLockedOddsStore();
-    const snap = store[tournamentId];
-    if (snap) return { source: `Locked Monday odds (${snap.lockedAt})`, players: snap.players };
-  }
-
-  const oddsPageUrl = TOURNAMENT_ODDS_PAGES[tournamentId];
-  let live: { source: string; players: OddsRow[] } = { source: 'no odds page configured', players: [] };
-
-  if (oddsPageUrl) {
-    try {
-      const res = await fetch(oddsPageUrl, {
-        cache: 'no-store',
-        headers: {
-          'user-agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-        },
-      });
-      if (res.ok) {
-        const ps = extractOddsFromSection(htmlToLines(await res.text()), watchedPlayers);
-        live = { source: ps.length ? 'Oddschecker scrape' : 'odds fallback (no matches)', players: ps };
-      } else {
-        live = { source: `odds fallback (${res.status})`, players: [] };
-      }
-    } catch {
-      live = { source: 'odds fallback (fetch error)', players: [] };
-    }
-  }
-
-  if (shouldLock && live.players.length) {
-    await saveLockedOddsSnapshot(tournamentId, {
-      fetchedAt: new Date().toISOString(),
-      lockedAt,
-      players: live.players,
-    });
-    return { source: `Locked Monday odds (${lockedAt})`, players: live.players };
-  }
-
-  return live;
-}
+// Betting odds are no longer fetched: salaries come only from the commissioner's uploaded list, so
+// nothing in the app uses them. The response keeps empty `odds` fields for older app versions.
 
 // ── Synthetic round builder ───────────────────────────────────────────────
 
@@ -387,7 +244,6 @@ export async function GET(request: Request) {
     ...dynamicPool.filter((d) => d?.name && !staticNames.has(normName(d.name))),
   ];
   const poolByName = new Map(combinedPool.map((p) => [normName(p.name), p]));
-  const watchedPlayerNames = combinedPool.map((p) => p.name);
 
   // Accent-insensitive index of this tournament's WD/DQ/MDF overrides: normName strips accents/case
   // (and periods), so a commissioner entry of "Ludvig Aberg" matches the pool's "Ludvig Åberg" etc.
@@ -518,8 +374,8 @@ export async function GET(request: Request) {
     }
   }
 
-  // ── 4. Odds ───────────────────────────────────────────────────────────
-  const odds = await getOdds(tournamentId, watchedPlayerNames, meta);
+  // ── 4. Odds (no longer used) ──────────────────────────────────────────
+  const odds = { source: 'not used', players: [] as { canonicalName: string; odds: string }[] };
 
   // ── 5. Full field (all players in the cached leaderboard, not just pool) ──
   const fullField = searchParams.get('fullField') === 'true';

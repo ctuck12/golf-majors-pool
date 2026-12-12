@@ -1428,6 +1428,21 @@ export function getTournamentEventWindow(tournament: (typeof TOURNAMENTS)[number
   };
 }
 
+// Whether a tournament's rounds may be under way right now: from 2 hours before the first tee time
+// until a day and a half after the scheduled finish (rain delays, Monday finishes). Used to refresh
+// scores every minute only while they can change.
+export function tournamentMayBeLive(id: TournamentId, now = new Date()) {
+  const t = TOURNAMENTS.find((item) => item.id === id);
+  if (!t) return false;
+  const w = getTournamentEventWindow(t, now.getFullYear());
+  const ms = now.getTime();
+  return ms >= w.inProgressAt.getTime() - 2 * 3600_000 && ms <= w.concludeAt.getTime() + 36 * 3600_000;
+}
+
+export function anyTournamentMayBeLive(now = new Date()) {
+  return TOURNAMENTS.some((t) => tournamentMayBeLive(t.id, now));
+}
+
 export function getDisplayTournamentWindow(tournament: (typeof TOURNAMENTS)[number], now = new Date()) {
   const currentWindow = getTournamentEventWindow(tournament, now.getFullYear());
   if (now < currentWindow.concludeAt) {

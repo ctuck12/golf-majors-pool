@@ -88,7 +88,7 @@ export function RosterConfirmPopup({ p }: { p: PoolPage }) {
                 {/* Explanation for the Submit & Pay flow */}
                 {!hasSubmittedRoster && paysEntryFeeInApp && (
                   <div style={{ fontSize: 11.5, color: entriesTournamentId === 'open' ? entriesTournamentBg : '#5b6b79', lineHeight: 1.5, marginBottom: 10 }}>
-                    *Hitting <b>Submit &amp; Pay</b>{' '}submits your roster and automatically opens <VenmoMark tone="blue" /> to {formatVenmo(entryFeeVenmo!.handle)} to pay the pool entry fee. The {formatMoney(entryFee)}{' '}amount and what it&apos;s for are auto-populated for you.
+                    *Hitting <b>Submit &amp; pay</b>{' '}submits your roster and automatically opens <VenmoMark tone="blue" /> to {formatVenmo(entryFeeVenmo!.handle)} to pay the pool entry fee. The {formatMoney(entryFee)}{' '}amount and what it&apos;s for are auto-populated for you.
                   </div>
                 )}
                 {!hasSubmittedRoster && entryFee > 0 && !entryFeeVenmo && (
@@ -118,7 +118,7 @@ export function RosterConfirmPopup({ p }: { p: PoolPage }) {
                         }}
                         style={{ flex: 1, border: 'none', borderRadius: 12, padding: '13px 0', background: entriesTournamentBg, color: '#fff', fontSize: 15, fontWeight: 900, cursor: 'pointer' }}
                       >
-                        {paysEntryFeeInApp ? <>Submit &amp; Pay</> : 'Submit'}
+                        {paysEntryFeeInApp ? <>Submit &amp; pay</> : 'Submit'}
                       </button>
                       <button
                         onClick={() => setShowRosterConfirm(false)}

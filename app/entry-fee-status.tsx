@@ -76,10 +76,10 @@ export function EntryFeeStatus({
             <span style={{ fontSize: compact ? 15 : 16, fontWeight: 900, color: '#0f2a4a' }}>{formatMoney(fee)} entry</span>
             <span style={{ fontSize: 10.5, fontWeight: 800, padding: '2px 8px', borderRadius: 999, background: pill.bg, color: pill.fg }}>{pill.label}</span>
           </span>
-          <span style={{ display: 'block', fontSize: compact ? 11.5 : 12.5, color: '#6b7b88', marginTop: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub}</span>
+          <span style={{ display: 'block', fontSize: compact ? 11.5 : 12.5, color: '#5f6f7c', marginTop: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub}</span>
         </span>
         {status === 'reported' ? (
-          <button type="button" disabled={busy} onClick={() => void report(false)} style={{ ...link, color: '#6b7b88' }}>Undo</button>
+          <button type="button" disabled={busy} onClick={() => void report(false)} style={{ ...link, color: '#5f6f7c' }}>Undo</button>
         ) : status === null && !picking ? (
           canPayInApp ? (
             <button type="button" onClick={onPay} style={{ ...btn, background: '#008CFF' }}>
@@ -123,7 +123,7 @@ export function EntryFeeStatus({
             <button type="button" disabled={!choice || busy} onClick={() => void report(true, choice)} style={{ ...btn, background: accent, flex: 1, opacity: choice ? 1 : 0.5, cursor: choice ? (busy ? 'wait' : 'pointer') : 'not-allowed' }}>
               <CheckCircle2 size={15} /> Confirm payment
             </button>
-            <button type="button" onClick={() => { setPicking(false); setChoice(null); }} style={{ ...link, color: '#6b7b88' }}>Cancel</button>
+            <button type="button" onClick={() => { setPicking(false); setChoice(null); }} style={{ ...link, color: '#5f6f7c' }}>Cancel</button>
           </div>
         </div>
       ) : null}

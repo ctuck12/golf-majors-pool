@@ -41,7 +41,7 @@ export function SeasonEventsModal({ p, onClose }: { p: PoolPage; onClose: () => 
               <span style={{ flex: 1 }} />
               {status === 'before_start' ? (
                 <span style={{ display: 'grid', justifyItems: 'end', gap: 3 }}>
-                  <span style={{ fontSize: 13, fontWeight: 700, color: '#6b7b88' }}>Before start</span>
+                  <span style={{ fontSize: 13, fontWeight: 700, color: '#5f6f7c' }}>Before start</span>
                   {canChange ? (
                     <button type="button" disabled={busy} onClick={async () => setError(await setTournamentSkipped(tid, season, false))} style={{ border: 'none', background: 'none', padding: 0, fontSize: 12, fontWeight: 700, color: '#315f95', cursor: 'pointer', fontFamily: 'inherit' }}>
                       {busy ? 'Saving…' : 'Add it (app admin)'}
@@ -56,7 +56,7 @@ export function SeasonEventsModal({ p, onClose }: { p: PoolPage; onClose: () => 
                     label={t.name}
                     onChange={async (skipped) => setError(await setTournamentSkipped(tid, season, skipped))}
                   />
-                  {locked ? <span style={{ fontSize: 11.5, color: '#8a99a6' }}>Picks locked</span> : null}
+                  {locked ? <span style={{ fontSize: 11.5, color: '#627280' }}>Picks locked</span> : null}
                 </span>
               )}
             </div>
@@ -64,7 +64,7 @@ export function SeasonEventsModal({ p, onClose }: { p: PoolPage; onClose: () => 
         })}
       </div>
       {start ? (
-        <div style={{ fontSize: 12.5, color: '#6b7b88', lineHeight: 1.45 }}>
+        <div style={{ fontSize: 12.5, color: '#5f6f7c', lineHeight: 1.45 }}>
           Your league started with {eventName(start, true)}. Majors that teed off before then aren&apos;t part of your {season} season.
         </div>
       ) : null}

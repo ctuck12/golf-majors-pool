@@ -57,10 +57,10 @@ export function SeasonSettingsModal<P>({
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <label htmlFor="season-fee" style={{ flex: 1, minWidth: 0 }}>
             <span style={{ display: 'block', fontSize: 14.5, fontWeight: 900, color: '#0f1720' }}>Season buy-in</span>
-            <span style={{ display: 'block', fontSize: 12, color: '#6b7b88', lineHeight: 1.35 }}>Collected by you, like entry fees</span>
+            <span style={{ display: 'block', fontSize: 12, color: '#5f6f7c', lineHeight: 1.35 }}>Collected by you, like entry fees</span>
           </label>
           <span style={{ position: 'relative', width: 120, flexShrink: 0 }}>
-            <span style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#6b7b88', fontWeight: 700 }}>$</span>
+            <span style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#5f6f7c', fontWeight: 700 }}>$</span>
             <input
               id="season-fee"
               inputMode="decimal"
@@ -115,7 +115,7 @@ export function SeasonSettingsModal<P>({
           No, tournaments only
         </button>
       </div>
-      <div style={{ fontSize: 12.5, color: '#6b7b88', lineHeight: 1.45, marginTop: -6 }}>
+      <div style={{ fontSize: 12.5, color: '#5f6f7c', lineHeight: 1.45, marginTop: -6 }}>
         Either way, everyone&apos;s points still add up in <b>Season Standings</b>{' '}under Reports. You&apos;ll be asked again next season.
       </div>
 

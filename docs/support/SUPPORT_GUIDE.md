@@ -37,7 +37,7 @@ everything in §4 to Clayton.
 
 - Friendly, short, plain English. Golf buddies, not a bank. 3–6 sentences is usually right.
 - Answer the actual question first, then any steps as a short numbered list.
-- Use the app's real button names in quotes ("Join a league", "Forgot Password?").
+- Use the app's real button names in quotes ("Join a league", "Forgot password?").
 - Thank people for bug reports and feature ideas; never promise a date for a fix or feature.
 - Write as "we" — the Golf Majors Pool team. End with a short closing line ("Hope that helps!") and
   no name; the signature is added automatically.
@@ -83,17 +83,17 @@ email is confirmed.
 **Can't sign in:**
 - Check the email address for typos. Passwords are at least 8 characters.
 - "Email or password is incorrect." covers both a wrong password and an email with no account. If
-  they're sure of the address, it's the password: use "Forgot Password?". If they may have signed up
+  they're sure of the address, it's the password: use "Forgot password?". If they may have signed up
   with another address, ask them to try it.
 - After 10 failed attempts in 15 minutes for one email (or 30 from one network), sign-in is paused:
   "Too many sign-in attempts. Wait 15 minutes, or use "Forgot password" to reset it." Waiting 15
   minutes always works. The agent can also lift the pause (§16) if the sender owns the account.
 - Sessions last 30 days and renew while you use the app.
 
-**Forgot password:** on the sign-in screen tap "Forgot Password?", enter the email, tap "Continue".
+**Forgot password:** on the sign-in screen tap "Forgot password?", enter the email, tap "Continue".
 We email a 6-digit code and a link, both good for 1 hour. On the "Check your inbox" screen they type
 the code and tap "Continue" (or tap the link in the email), then enter a new password (8+ characters)
-and tap "Update Password"; they're signed in and signed out everywhere else. "Resend email" (after a
+and tap "Update password"; they're signed in and signed out everywhere else. "Resend email" (after a
 short countdown) sends a fresh code — only the newest code works. Check spam/promotions if it doesn't
 arrive. We send the same message whether or not the account exists, so if nothing arrives they may
 have signed up with a different email ("try another address"). The agent can send the reset email to
@@ -103,10 +103,10 @@ the account's own address (§16).
 - "Settings" → "Change password" ("Current password", then the new one, 8+ characters, "Save password").
   Saving signs them out on their other devices ("Password updated. Other devices were signed out.").
   Wrong current password: "Your current password is incorrect." Don't know it: sign out and use
-  "Forgot Password?" on the sign-in screen. "Display name"
+  "Forgot password?" on the sign-in screen. "Display name"
   ("Save name", 2+ characters), "Mobile number" or "Delete account".
 - "Venmo" → their Venmo username (only shown when their league uses Venmo).
-- "Leagues" → switch, join, invite, leave (or, for commissioners, "Delete League").
+- "Leagues" → switch, join, invite, leave (or, for commissioners, "Delete league").
 - "Contact us" → opens an email to support with their support reference.
 - "Privacy Policy" and "Terms of Use" links sit under "Sign out", with a small line below them saying the app is not affiliated with or endorsed by the PGA TOUR, the Masters, the PGA of America, the USGA or The R&A (the Terms of Use say the same under "Scores and data"). If someone asks whether we're official or connected to a tour or tournament: no, it's an independent app.
 - Mobile number: optional. Entered at sign-up, or later in account menu → "Settings" → "Mobile number"
@@ -154,7 +154,7 @@ The agent can also send a new code to the account's own address (§16).
 ## 6. Joining a league
 
 - Join by entering the code under account menu → "Leagues" → "Join a league" (a tile under "More
-  leagues", "Have a code?") → "Join League", or by opening the invite link the commissioner sent
+  leagues", "Have a code?") → "Join league", or by opening the invite link the commissioner sent
   (`golfmajorspool.com/?join=CODE`). New users can enter the code while creating their account.
 - **"We couldn’t find a league with that code. Check it with your commissioner."** (on sign-up it adds ", or leave it blank and join later"; older app versions said "That pool join code was not recognized.") — the code is wrong or the commissioner made a new
   one (old codes stop working). Ask the commissioner for the current code or link.
@@ -165,13 +165,13 @@ The agent can also send a new code to the account's own address (§16).
   needs to renew it.
 - You can be in several leagues. Account menu → "Leagues" lists "Your leagues" with "Switch" next to
   each; the app shows one league at a time.
-- Leaving: account menu → "Leagues" → "Leave League" at the bottom → a "Leave <league>?" pop-up →
+- Leaving: account menu → "Leagues" → "Leave league" at the bottom → a "Leave <league>?" pop-up →
   "Leave league". Their picks in
   that league are removed; they can rejoin with the code. A commissioner must hand off the role
   first ("You're the commissioner of <league>. Make another member commissioner before leaving.").
 - **Deleting a league (commissioners):** account menu → "Leagues" (or the "Leagues" button on the Commish tab's "Viewing league" card)
-  → "Delete League", the red button at the bottom of the panel → a "Delete this league?" pop-up that
-  names the league being viewed → "Delete League". The pop-up has a checkbox, "Also delete my account"
+  → "Delete league", the red button at the bottom of the panel → a "Delete this league?" pop-up that
+  names the league being viewed → "Delete league". The pop-up has a checkbox, "Also delete my account"
   (not shown in the app admin's view of someone else's league): ticked, their account is deleted in the
   same step and they land on Sign in. It deletes the
   league for everyone: every pick, standing, payout and message in it. Members keep their accounts, but
@@ -183,7 +183,7 @@ The agent can also send a new code to the account's own address (§16).
 - **Deleting the only commissioner in Member Management** (themselves, or anyone when the app admin
   does it): the "Delete <name>?" (or "Remove yourself from <league>?") pop-up has a checkbox, "Also
   delete <league> for all N members" (ticked to start with when they're the only member). Ticked, the
-  red button says "Delete League" and the league is deleted as above. Not ticked, the league stays and
+  red button says "Delete league" and the league is deleted as above. Not ticked, the league stays and
   the member who's been in it longest becomes commissioner (a league with no one left in it stays
   empty). Either way, an account that's in no other league is deleted; someone who removes themselves
   that way is signed out.
@@ -207,24 +207,26 @@ The agent can also send a new code to the account's own address (§16).
 - Tournaments: The Players, the Masters, PGA Championship, U.S. Open and The Open.
 - Pick **6 golfers under a $50,000 salary cap**. Salaries are based on odds to win. All 6 count. You
   can pick the same golfer in more than one tournament.
-- **Where:** the "My Entry" tab → "Manage Entry" → "Make Picks" (or "Edit Picks" once submitted).
+- **Where:** the "My Entry" tab → "Manage Entry" → "Make picks" (or "Edit picks" once submitted).
   The pick sheet is headed "<tournament> Tournament Field" without a leading "The" outside the founder
   league (e.g. "Players Championship Tournament Field"; the U.S. Open says "The U.S. Open"), with the
   same art as that tournament's pre-tournament Standings card on the right. The PGA's course shows as
   "PGA Frisco" there.
   Tap the plus sign to add a golfer and the minus sign to remove one; "Remaining Salary" shows what's
   left. Enter the tiebreaker (a 3-digit number: the winner's 4-round total strokes, e.g. 278; the box
-  shows the course par as a hint), then "Submit Roster" → "Confirm Your Roster" → "Submit" (or
-  "Submit & Pay" in Venmo leagues with an entry fee, which then opens Venmo). "View Pick History"
-  shows earlier submissions; "Rename Entry" changes the name shown on the standings.
+  shows the course par as a hint), then "Submit roster" → "Confirm Your Roster" → "Submit" (or
+  "Submit & pay" in Venmo leagues with an entry fee, which then opens Venmo). "View pick history"
+  shows earlier submissions; "Rename entry" changes the name shown on the standings.
 - Picks open Monday of tournament week, once the field and salaries are set (before that the Standings
   card says picks can't be entered until the field is finalized). They lock at the **first Round 1
   tee time on Thursday**. The lock time is the same for every league; commissioners can't change it
   (only Golf Majors Pool can, e.g. for a weather delay). Don't tell customers to ask their commissioner
   about the lock time. For dates and times, read `app/lib/tournament-config.ts` (lockAtUtc) and
   convert to Eastern time.
+- While picks are open, the Standings card adds the time left after the deadline, e.g. "(1d 21h left)",
+  in red in the last 24 hours. Their own entry in the standings has a small "YOU" tag after the name.
 - Picks can be changed as often as you like until they lock. Before the week's field and salaries are
-  set, saved picks stay on screen but "Edit Picks" is greyed out, with "You can change these once this
+  set, saved picks stay on screen but "Edit picks" is greyed out, with "You can change these once this
   week's field and salaries are set, usually by late Monday morning."
 - The cap is checked when picks are saved, too: "Those picks add up to $X, over the $50,000 cap." or
   "One of those golfers isn't in this week's field. Refresh and pick again." (the field changed since
@@ -311,14 +313,14 @@ Golf Majors Pool for every league at once, not by commissioners.
   cleared and grayed out (turn Venmo off to type in it). The "Entry fees & how members pay" setup step
   counts as done only when: Venmo on → the commissioner has added their Venmo; Venmo off → they've
   typed how members pay and tapped Save. The popup shows a yellow reminder until then.
-- With Venmo on, "Submit & Pay" opens Venmo with the fee filled in. The commissioner confirms it came
+- With Venmo on, "Submit & pay" opens Venmo with the fee filled in. The commissioner confirms it came
   through in the "Entry Fee Tracker".
 - **Sign-up Venmo step:** only members of a league that uses Venmo are asked for their Venmo after
   confirming their email ("Add your Venmo", with "Open my Venmo to find it"). Members of other leagues,
   or of no league yet, aren't asked; they're asked later if they join a Venmo league.
 - No Venmo? Tap "I don't use Venmo" — they won't be asked again, and can tap "I paid" once
   they've paid the commissioner another way (it asks "How did you pay?"). "Undo" takes it back.
-- **Entry fee card** (My Entry, under the picks and Edit Picks, centered): one compact row, e.g.
+- **Entry fee card** (My Entry, under the picks and Edit picks, centered): one compact row, e.g.
   "$30 entry" with a pill (Unpaid / Pending / Paid) and the tournament name under it. On the right:
   - Venmo league: **Pay on Venmo**, with a small "Already paid another way?" link under the row.
   - Non-Venmo league (or a member who doesn't use Venmo): **I paid**, with "How to pay: <note>" under
@@ -329,7 +331,7 @@ Golf Majors Pool for every league at once, not by commissioners.
   - Once the commissioner confirms the payment, the card goes away.
   - Its buttons, selected choice and Pending pill use the tournament's color (Venmo button stays Venmo blue).
   - On a phone, once picks are submitted, the entry's options button, labeled **··· Options**, always sits
-    beside **Edit Picks** (View Pick History, Rename Entry are in it), and the picks box runs the full width (as wide as the card). On a computer it's in
+    beside **Edit picks** (View pick history, Rename entry are in it), and the picks box runs the full width (as wide as the card). On a computer it's in
     the "Options" column, centered on the picks box.
   - The tournament name above the picks (in its tab lettering) is larger in every league but the founder league.
 - The Details tab shows each tournament's entry fee, how the pot is paid, and how to pay ("How to pay:
@@ -406,6 +408,11 @@ Golf Majors Pool for every league at once, not by commissioners.
 
 - iPhone app plus the website golfmajorspool.com (works the same in any browser, including Android).
 - **No Android app yet** — Android users should use golfmajorspool.com in their browser.
+- **How often it updates:** scores and standings refresh every minute while a tournament's rounds are
+  under way, and every 15 minutes (league info every 5) the rest of the time. Reopening the app or
+  switching back to it always refreshes right away. "My score is behind" on a live day: close and
+  reopen the app.
+- Pop-ups close with the Escape key on a computer (or a tap outside them).
 - **No connection:** the app keeps showing what it last loaded, with a dark bar at the top: "Offline ·
   showing data from <time> · Retry". It refreshes by itself when the connection comes back. If it has
   nothing saved yet it shows "Can't reach Golf Majors Pool" with a "Retry" button instead of the
@@ -415,7 +422,7 @@ Golf Majors Pool for every league at once, not by commissioners.
 - Tabs: "Standings", "My Entry", "Details", "Reports", and for commissioners "Commish" (the
   Commissioner Hub; called "Admin" in the founder league).
 - Tournament names (the tournament tabs, the "[Tournament] Leaderboard" heading in Standings, the name
-  above Make/Edit Picks, Commish "Pick Submissions", the entry-fee line in Details, the tournament
+  above Make/Edit picks, Commish "Pick Submissions", the entry-fee line in Details, the tournament
   picked in a report's Tournament box and the event titles in Pool Member Pick History, Season Standings,
   Hall of Champions and the popups) all use the same lettering as the tournament tabs, in each major's
   colour (THE PLAYERS, USOPEN, THE OPEN; MASTERS and PGA as our own drawn lettering in green and gold;
@@ -483,7 +490,7 @@ Point commissioners to the "Commissioner Guide" tile at the top of the Commish t
   Membership, "Make commissioner" and "Delete member" (removes them from the league; an account in no
   other league is deleted). Make commissioner, Delete member and Clear picks each ask "Are you sure?"
   in a popup first.
-- "Add Member" (top right of Member Management) — opens an "Add a member" popup to make an account for
+- "Add member" (top right of Member Management) — opens an "Add a member" popup to make an account for
   someone who won't sign up themselves, so the commissioner can enter their picks. Name, email and
   password (8+ characters) are required; the commissioner shares the email and password with them.
   Mobile and Venmo are optional (Venmo only shows in leagues with Venmo on). Errors appear in red in
@@ -491,7 +498,7 @@ Point commissioners to the "Commissioner Guide" tile at the top of the Commish t
   asked for one the first time they open the app.
 - The "Leagues" button on the "Viewing league" card at the top (there's no separate Invite & Leagues
   tool any more) opens the Leagues panel: switch leagues, the league code with the invite button and
-  "New code" side by side, join or create a league, and "Delete League". On a phone (and in the iPhone
+  "New code" side by side, join or create a league, and "Delete league". On a phone (and in the iPhone
   app) the invite button is **"Share invite"** and opens the share sheet (Messages, WhatsApp, email…);
   on a computer it's **"Copy invite link"** and copies the text. Either way it's four lines: "Golf Majors
   Pool", the invite link (golfmajorspool.com/download?join=<code>), "League Code: <code>" and "League
@@ -596,7 +603,7 @@ Customers often paste the exact message. Find it here; the section in brackets h
 | A code was just sent. Wait a minute before asking for another. | Codes go out once a minute. Wait, then "Resend code". [§5] |
 | A league with that name already exists. Please choose a different name. | League names are unique. [§12] |
 | <Name> added their own Venmo, so only they can change it… | Commissioners can't overwrite a member's own Venmo; the member changes it in their account menu. [§12] |
-| An account with that email already exists. | They already signed up: sign in, or "Forgot Password?". [§5] |
+| An account with that email already exists. | They already signed up: sign in, or "Forgot password?". [§5] |
 | Confirm your email first. Enter the code we emailed you. | Verify the email before saving picks. [§5, §16] |
 | Creating new leagues opens soon. | League creation isn't open to everyone yet. [§12] |
 | Email isn't set up yet. | Server problem → escalate. |
@@ -618,13 +625,13 @@ Customers often paste the exact message. Find it here; the section in brackets h
 | We couldn’t find a league with that code. Check it with your commissioner. (older: "That pool join code was not recognized.") | [§6] |
 | This league is full. Ask your commissioner to upgrade their plan. | [§6, §10] |
 | This league's season pass has expired. … | [§6, §10] |
-| This reset link is invalid or has expired. Request a new one. | Links work once, for 1 hour. "Forgot Password?" again. [§5, §16] |
+| This reset link is invalid or has expired. Request a new one. | Links work once, for 1 hour. "Forgot password?" again. [§5, §16] |
 | Too many sign-in attempts. Wait 15 minutes, or use "Forgot password" to reset it. | Sign-in pause. [§5, §16] |
 | Too many tries. Resend the code below for a new one. / Too many tries. Tap Resend email for a new code. | 5 wrong codes used it up; get a new one. |
 | That's 5 notifications in the last day. Try again tomorrow, or send a text instead. | Commissioner app-notification limit. [§12] |
 | Those picks add up to $X, over the $50,000 cap. | Swap a golfer for a cheaper one. [§7] |
 | Too many new accounts from this network. Wait an hour and try again. | Sign-up limit per network (e.g. a shared Wi-Fi). Wait an hour, or try on mobile data. |
-| Too many tries. Wait 15 minutes and try again. | Too many password-reset code guesses from one network. Wait, then "Forgot Password?" again. [§5] |
+| Too many tries. Wait 15 minutes and try again. | Too many password-reset code guesses from one network. Wait, then "Forgot password?" again. [§5] |
 | Too many tries. Wait an hour, or ask your commissioner to check the code. | Too many league-code tries. Get the exact code (or invite link) from the commissioner. [§6] |
 | Type DELETE to confirm. | Account deletion needs the word DELETE. [§5] |
 | We couldn't send the email right now. Please try again shortly. | Email provider hiccup. Try again in a few minutes. |
@@ -632,7 +639,7 @@ Customers often paste the exact message. Find it here; the section in brackets h
 | You do not have access to commissioner tools. | Only the league's commissioner can do that. |
 | You're not in that league. | They left or were removed; ask the commissioner for the code. |
 | You're the commissioner of <league>. Make another member commissioner first / before leaving. | [§5, §6] |
-| Your current password is incorrect. | Changing the password needs the current one; if forgotten, sign out and use "Forgot Password?". [§5] |
+| Your current password is incorrect. | Changing the password needs the current one; if forgotten, sign out and use "Forgot password?". [§5] |
 | Your own picks are locked like everyone else's. Another commissioner (or support) can fix them. | Commissioners can't edit their own picks after the lock. [§7] |
 | Season pass messages | See §10 "Pass errors, explained". |
 
@@ -645,7 +652,7 @@ From address matches the account's sign-in email (AGENT.md "Verify the sender").
 
 | Problem | Action | Then tell them |
 |---|---|---|
-| Sign-in paused ("Too many sign-in attempts") | `clear-lockout` | They can sign in now; if unsure of the password, use "Forgot Password?". |
+| Sign-in paused ("Too many sign-in attempts") | `clear-lockout` | They can sign in now; if unsure of the password, use "Forgot password?". |
 | Forgot password / reset email never came / link expired | `send-password-reset` | We sent a fresh reset email to the address they sign in with (code + link, 1 hour). |
 | Verification code never came / expired | `resend-verification` | We sent a new code (30 minutes); enter it on "Check your email". |
 | "I paid for a pass but it didn't apply" | `check-purchases` | If there's an unused pass: open the purchase screen in the iPhone app and tap "Use" (or we can send a link, below). If none, escalate. |
@@ -677,14 +684,14 @@ and is made by `scripts/help-shots.mjs`.
 
 | Name | Shows | Use for |
 |---|---|---|
-| `make-picks` | 1 My Entry tab, 2 Make Picks / Edit Picks | "How do I make / change my picks?" |
+| `make-picks` | 1 My Entry tab, 2 Make picks / Edit picks | "How do I make / change my picks?" |
 | `standings-tabs` | the tournament tabs on Standings | "How do I see another tournament's results?" |
 | `reports-menu` | 1 Reports, 2 Season Standings in its menu | season standings, Hall of Champions, pick history, past results |
-| `account-button` *(out of date: the account button's look changed)* | the person icon, top right | first step for anything in the member's menu (not for commissioners: they use the Commish tab) |
-| `account-menu` *(out of date: no not-affiliated line under the links)* | the menu: 1 Leagues, 2 Settings | switching/joining leagues; display name, password, delete account |
-| `member-venmo` *(out of date: the account button's look changed)* | Venmo in that menu | "How do I add/change my Venmo?" (only in leagues that use Venmo) |
-| `switch-league` *(out of date: the Leagues panel was made compact)* | Leagues panel, "Your leagues" list | "How do I switch to my other league?" |
-| `join-league` *(out of date: "Join a league" is now a tile)* | Leagues panel, "Join a league" | "Where do I enter the code?" |
+| `account-button` | the person icon, top right | first step for anything in the member's menu (not for commissioners: they use the Commish tab) |
+| `account-menu` | the menu: 1 Leagues, 2 Settings | switching/joining leagues; display name, password, delete account |
+| `member-venmo` | Venmo in that menu | "How do I add/change my Venmo?" (only in leagues that use Venmo) |
+| `switch-league` | Leagues panel, "Your leagues" list | "How do I switch to my other league?" |
+| `join-league` | Leagues panel, "Join a league" | "Where do I enter the code?" |
 
 Members reach the Leagues panel from the person icon → Leagues; commissioners also from the "Leagues"
 button on the Commish tab's "Viewing league" card (the Invite & Leagues tool is gone). Pair `account-button` with `account-menu`, `member-venmo`, `switch-league` or `join-league`

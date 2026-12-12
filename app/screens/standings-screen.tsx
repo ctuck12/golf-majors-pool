@@ -73,6 +73,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
     tournamentStartLabel,
     tournamentFieldMondayLabel,
     lineupDeadlineLabel,
+    lineupTimeLeft,
     userLabel,
     openPlayerPopup,
     standings,
@@ -378,7 +379,12 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                     />
                     <div style={{ marginTop: 14 }}>
                       {picksOpenForTournament
-                        ? `The field has been finalized and picks are now open in the pool. Build your lineup before ${lineupDeadlineLabel}.`
+                        ? <>
+                            The field has been finalized and picks are now open in the pool. Build your lineup before {lineupDeadlineLabel}.
+                            {lineupTimeLeft ? (
+                              <span style={{ marginLeft: 6, whiteSpace: 'nowrap', fontWeight: 800, color: lineupTimeLeft.urgent ? '#b42318' : 'inherit' }}>({lineupTimeLeft.label})</span>
+                            ) : null}
+                          </>
                         : `Picks can not be entered until the tournament field has been finalized and entered in our system on ${tournamentFieldMondayLabel}.`}
                     </div>
 
@@ -404,7 +410,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                           }}
                         >
                           <Pencil size={isMobile ? 13 : 14} />
-                          {hasSubmittedRoster ? 'Edit Picks' : 'Make Picks'}
+                          {hasSubmittedRoster ? 'Edit picks' : 'Make picks'}
                         </button>
                         <div style={{ color: selectedTournament === 'open' ? '#000000' : '#5b6b79', fontSize: isMobile ? 14 : 19, fontWeight: 600 }}>
                           Members with submitted picks:{' '}
@@ -468,6 +474,10 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                               }}
                             >
                               {entry.name}
+                              {sessionUser && entry.id === sessionUser.id ? (
+                                // Your own entry: a small tag, not a row highlight (row highlights mean "picked the selected golfer").
+                                <span style={{ marginLeft: 2, padding: '1px 5px', borderRadius: 999, border: '1px solid currentColor', color: selectedTournament === 'open' ? '#000000' : '#5b6b79', fontSize: 9.5, fontWeight: 800, letterSpacing: 0.4, lineHeight: 1.3 }}>YOU</span>
+                              ) : null}
                               {isTournamentFinal && entry.place === 1 && medalPlace(1) && <span style={{ fontSize: isMobile ? 18 : 20, lineHeight: 1 }}>🥇</span>}
                               {isTournamentFinal && entry.place === 2 && medalPlace(2) && <span style={{ fontSize: isMobile ? 18 : 20, lineHeight: 1 }}>🥈</span>}
                               {isTournamentFinal && entry.place === 3 && medalPlace(3) && <span style={{ fontSize: isMobile ? 18 : 20, lineHeight: 1 }}>🥉</span>}
@@ -529,6 +539,10 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                           <td style={{ padding: isMobile ? '10px 8px' : '10px 12px' }}>
                             <div style={{ fontSize: isMobile ? 13 : 14, color: '#0f1720', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 4 }}>
                               {entry.name}
+                              {sessionUser && entry.id === sessionUser.id ? (
+                                // Your own entry: a small tag, not a row highlight (row highlights mean "picked the selected golfer").
+                                <span style={{ marginLeft: 2, padding: '1px 5px', borderRadius: 999, border: '1px solid currentColor', color: selectedTournament === 'open' ? '#000000' : '#5b6b79', fontSize: 9.5, fontWeight: 800, letterSpacing: 0.4, lineHeight: 1.3 }}>YOU</span>
+                              ) : null}
                               {isTournamentFinal && entry.place === 1 && medalPlace(1) && <span style={{ fontSize: isMobile ? 18 : 20, lineHeight: 1 }}>🥇</span>}
                               {isTournamentFinal && entry.place === 2 && medalPlace(2) && <span style={{ fontSize: isMobile ? 18 : 20, lineHeight: 1 }}>🥈</span>}
                               {isTournamentFinal && entry.place === 3 && medalPlace(3) && <span style={{ fontSize: isMobile ? 18 : 20, lineHeight: 1 }}>🥉</span>}
@@ -803,7 +817,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                         {leaderboardViewMode === 'full'
                           ? (() => {
                               if (currentFullLeaderboardRows === null) {
-                                return <tr><td colSpan={6} style={{ padding: '28px 16px', textAlign: 'center', color: '#6b7b88', fontSize: isMobile ? 12 : 13 }}>Loading leaderboard…</td></tr>;
+                                return <tr><td colSpan={6} style={{ padding: '28px 16px', textAlign: 'center', color: '#5f6f7c', fontSize: isMobile ? 12 : 13 }}>Loading leaderboard…</td></tr>;
                               }
                               const filteredFullRaw = currentFullLeaderboardRows.filter((player) => player.name.toLowerCase().includes(leaderboardSearch.toLowerCase()));
                               const CUT_SCORE_SET_FL = new Set(['CUT', 'WD', 'DQ', 'MDF', 'MC']);
@@ -1110,7 +1124,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                       My entry
                     </div>
                     <h3 style={{ margin: '6px 0 0', fontSize: 24 }}>{userLabel}</h3>
-                    <div style={{ marginTop: 4, color: '#6b7b88', fontSize: 13 }}>
+                    <div style={{ marginTop: 4, color: '#5f6f7c', fontSize: 13 }}>
                       {sessionUser ? 'Saved to your account' : 'Guest mode until you sign in'}
                     </div>
                   </div>
@@ -1187,7 +1201,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                     gap: 8,
                   }}
                 >
-                  {sessionUser ? 'Submit Roster' : 'Sign in to save'}
+                  {sessionUser ? 'Submit roster' : 'Sign in to save'}
                 </button>
               </section>
               ) : null}
@@ -1232,7 +1246,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                           <div>
                             <div style={{ fontWeight: 800, color: disabled ? '#748391' : '#0f1720' }}>{player.name}</div>
                             <div style={{ marginTop: 4, color: disabled ? '#8a97a3' : '#6b7b88', fontSize: 13 }}>
-                              OWGR {player.worldRank} | {player.odds}
+                              OWGR {player.worldRank}
                             </div>
                           </div>
                           <div style={{ textAlign: 'right' }}>
