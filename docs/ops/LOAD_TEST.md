@@ -36,6 +36,16 @@ more instances start.
   ESPN searches after 8s; a failed country-flag refresh waits 5 minutes before retrying instead of
   retrying on every request.
 
+## Score refresh and Postgres
+
+Live scores never touch Postgres: the cron reads ESPN once a minute and writes Redis, and the
+leaderboard reads Redis (behind the edge cache). The same cron also runs notification checks that do
+read Postgres across all leagues, so those are limited regardless of how often scores refresh:
+- lineup auto-lock: at the lock, then at most every 10 minutes (was every run, all season);
+- evening-before reminders: only in the 48 hours before a lock, at most every 5 minutes;
+- 2-hour warning, final results, new solo leader: skipped once already sent;
+- in/out-of-the-money alerts: at most every 2 minutes per tournament.
+
 ## Rough capacity
 
 Session refreshes are the main per-user cost: 10,000 people with the app open during a round is about

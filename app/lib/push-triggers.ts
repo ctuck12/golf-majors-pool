@@ -183,6 +183,14 @@ function validZone(zone: string) {
   }
 }
 
+// The score refresh runs every minute, but these checks read every league from Postgres, so each
+// one is skipped when it can't send anything (already sent, or outside its time window) and the
+// in/out-of-the-money check runs at most every 2 minutes. Keeps Postgres load flat however often
+// scores refresh.
+const alreadySent = async (key: string) => (await redis.exists(`push-sent:${key}`).catch(() => 0)) > 0;
+const throttle = async (key: string, seconds: number) =>
+  (await redis.set(`push-throttle:${key}`, '1', 'EX', seconds, 'NX').catch(() => 'OK')) === 'OK';
+
 // From the score refresh: the night-before reminder, the 2-hour warning, a new solo leader, and final results.
 export async function pushFromScoreRefresh(tournamentId: TournamentId, refreshResult: string) {
   if (!isPushConfigured()) return;
@@ -196,8 +204,12 @@ export async function pushFromScoreRefresh(tournamentId: TournamentId, refreshRe
   if (lockIso) {
     const untilLock = Date.parse(lockIso) - Date.now();
     // The evening before: 7 PM (members) and 8 PM (commissioners), each in their own time zone.
-    await pushEveningReminders(tournamentId, season, lockIso).catch(() => {});
-    if (untilLock > 0 && untilLock <= 2 * 60 * 60 * 1000) {
+    // The evening-before reminders all fall within two days of the lock.
+    // Their send window is 4 hours, so checking every 5 minutes is plenty.
+    if (untilLock > 0 && untilLock <= 48 * HOUR && (await throttle(`evening:${tournamentId}`, 290))) {
+      await pushEveningReminders(tournamentId, season, lockIso).catch(() => {});
+    }
+    if (untilLock > 0 && untilLock <= 2 * 60 * 60 * 1000 && !(await alreadySent(`lock-soon:${tournamentId}:${season}`))) {
       const missing = await membersMissingPicks(tournamentId, season);
       await sendPushOnce(`lock-soon:${tournamentId}:${season}`, 7 * DAY, missing, {
         title: `${TITLE[tournamentId]} picks lock soon ⏰`,
@@ -215,6 +227,7 @@ export async function pushFromScoreRefresh(tournamentId: TournamentId, refreshRe
 
   // Final results, the moment the event is marked complete.
   if (refreshResult === 'tournament-complete-marked') {
+    if (await alreadySent(`final:${tournamentId}:${season}`)) return;
     const players = await membersWithPicks(tournamentId, season);
     await sendPushOnce(`final:${tournamentId}:${season}`, 30 * DAY, players, {
       title: `${TITLE[tournamentId]} is final 🏆`,
@@ -228,7 +241,7 @@ export async function pushFromScoreRefresh(tournamentId: TournamentId, refreshRe
   if (cache.tournamentComplete) return;
 
   // Moving into, or out of, your league's paying places.
-  await pushPlacingChanges(tournamentId, season).catch(() => {});
+  if (await throttle(`placing:${tournamentId}`, 110)) await pushPlacingChanges(tournamentId, season).catch(() => {});
   const leaders = cache.leaderboard.filter((row) => String(row.position).trim() === '1');
   if (leaders.length !== 1) return;
   const leader = leaders[0];
@@ -237,6 +250,7 @@ export async function pushFromScoreRefresh(tournamentId: TournamentId, refreshRe
   const dynamic = await getDynamicPlayers().catch(() => []);
   const match = [...PLAYER_POOL_WITH_PGA_IDS, ...dynamic].find((p) => canonicalNameKey(p.name) === key);
   if (!match) return;
+  if (await alreadySent(`leader:${tournamentId}:${season}:${cache.currentRound}:${match.id}`)) return;
   const owners = await membersWhoPicked(tournamentId, season, match.id);
   const thru = leader.thru && leader.thru !== 'F' ? ` thru ${leader.thru}` : '';
   await sendPushOnce(`leader:${tournamentId}:${season}:${cache.currentRound}:${match.id}`, 7 * DAY, owners, {

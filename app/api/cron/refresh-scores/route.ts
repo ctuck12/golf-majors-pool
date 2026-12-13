@@ -467,7 +467,11 @@ async function refreshTournament(tournamentId: string): Promise<string> {
   const lockOverrides = await getLockTimeOverrides().catch((): Awaited<ReturnType<typeof getLockTimeOverrides>> => ({}));
   const lockIso = effectiveLockTime(lockOverrides[tournamentId as keyof typeof lockOverrides], meta.lockAtUtc);
   const pastLock = !!lockIso && Date.now() >= new Date(lockIso).getTime();
-  if (pastLock) await autoLockPoolLineup(tournamentId as TournamentId).catch(() => {});
+  // Locks every league's lineup (one statement over all leagues): right away at the lock, then at
+  // most every 10 minutes to catch leagues created since, not every minute all season.
+  if (pastLock && (await redis.set(`auto-lock:${tournamentId}`, '1', 'EX', 600, 'NX').catch(() => 'OK')) === 'OK') {
+    await autoLockPoolLineup(tournamentId as TournamentId).catch(() => {});
+  }
 
   const wasNotStarted = !!existing?.notStarted;
   if (wasNotStarted) {
