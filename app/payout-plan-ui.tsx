@@ -407,15 +407,15 @@ export function PayoutPlanModal<P>({
         {saved ? <div style={{ fontSize: 13, color: '#1f7a4a', fontWeight: 700 }}>{saved}</div> : null}
       </div>
 
-      <button type="button" onClick={() => setPlanOpen(true)} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', textAlign: 'left', padding: '12px 14px', background: '#fff', border: '1px solid #d6e0ea', borderRadius: 14, boxShadow: '0 4px 14px rgba(9,34,51,0.08)', cursor: 'pointer', font: 'inherit' }}>
-        <span aria-hidden="true" style={{ flex: '0 0 auto', width: 38, height: 38, borderRadius: 11, display: 'grid', placeItems: 'center', background: 'linear-gradient(135deg, #173b63 0%, #2f5f96 100%)', color: '#fff' }}>
-          <SlidersHorizontal size={18} />
+      <button type="button" onClick={() => setPlanOpen(true)} style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', minWidth: 0, textAlign: 'left', padding: '12px 12px', background: '#fff', border: '1px solid #d6e0ea', borderRadius: 14, boxShadow: '0 4px 14px rgba(9,34,51,0.08)', cursor: 'pointer', font: 'inherit' }}>
+        <span aria-hidden="true" style={{ flex: '0 0 auto', width: 34, height: 34, borderRadius: 10, display: 'grid', placeItems: 'center', background: 'linear-gradient(135deg, #173b63 0%, #2f5f96 100%)', color: '#fff' }}>
+          <SlidersHorizontal size={17} />
         </span>
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: 'block', fontSize: 15, fontWeight: 900, color: '#0f1720' }}>Payout Plan</span>
-          <span style={{ display: 'block', fontSize: 12.5, fontWeight: 600, color: '#5b6b79', marginTop: 1 }}>{plan ? 'How every pot is split. Tap to change' : 'Not set yet. Tap to set it for every tournament.'}</span>
+          <FitLine size={12.5} min={7} style={{ fontWeight: 600, color: '#5b6b79', marginTop: 1 }}>{plan ? 'How every pot is split. Tap to change' : 'Not set yet. Tap to set it for every tournament.'}</FitLine>
         </span>
-        <ChevronRight size={20} aria-hidden="true" style={{ flex: '0 0 auto', color: '#2f5f96' }} />
+        <ChevronRight size={18} aria-hidden="true" style={{ flex: '0 0 auto', color: '#2f5f96' }} />
       </button>
     </Modal>
   );

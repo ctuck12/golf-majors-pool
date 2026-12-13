@@ -650,7 +650,7 @@ where your account things are". The Commish tab's tools sit in groups ("Members"
   with no "the", THE OPEN stacked as on its tab (in the button, the words sit halfway between THE and OPEN); the button's label shrinks to stay on one line; entries × fee
   = pot, less the season-pass share), with outlined buttons "Set exact amounts for <tournament>" (and
   "Use the plan instead" when exact amounts are in use), and below it the **Payout Plan** card (sliders
-  icon, "How every pot is split. Tap to change", arrow) that opens the plan editor
+  icon, "How every pot is split. Tap to change" on one line, arrow) that opens the plan editor
   ("Payout Plan", with "← <tournament> payouts" to go back).
   - **The pot** is the entry fee × everyone who has picks in for that tournament, the commissioner
     included, **whether or not they've paid**. Amounts grow as picks come in.
