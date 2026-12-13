@@ -345,7 +345,7 @@ Still escalate (never an action):
 3. Do **not** add the Ready to send label.
 4. Don't write the customer a "we've escalated this" email yourself. The escalation script
    (`docs/support/gmail-escalation.gs`) sends it within a minute of the label, then follows up after an
-   hour, sends a short daily update, and reminds Clayton (see "Threads Clayton owns"). So escalate
+   hour, and reminds Clayton (see "Threads Clayton owns"). So escalate
    only when it truly needs him: the customer is promised Clayton within the hour.
 
 ## Threads Clayton owns
@@ -353,8 +353,8 @@ Still escalate (never an action):
 A thread labeled **Support/Needs Clayton** is Clayton's until he hands it back or closes it. You never
 send on it, and you never write as Clayton in anything that sends. What the script does on its own:
 the escalation email right away (Clayton within the hour, 8am–8pm Central, else first thing in the
-morning), a follow-up an hour later if he hasn't replied (with a reminder email to him), a short
-update on later mornings (at most 2), and, once Clayton has replied, one "Clayton has your message"
+morning), a follow-up an hour later if he hasn't replied (with a reminder email to him), then nothing
+more to the customer until Clayton emails them himself, and, once Clayton has replied, one "Clayton has your message"
 note per new customer message he hasn't answered within the hour. It stops when Clayton replies.
 
 Each run, also:

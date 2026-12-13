@@ -8,7 +8,7 @@
  *     signature), promising Clayton within the hour (8am–8pm Central) or first thing in the morning.
  *  2. One hour later, if Clayton still hasn't replied: "we're still on it, you'll hear back by the
  *     end of the day" (or "tomorrow morning" late in the day), and a reminder email to Clayton.
- *  3. Each later morning, if it's still waiting: a short "still working on it" note (up to 2).
+ *  3. After that, nothing more goes to the customer until Clayton emails them himself.
  *  4. After Clayton has replied once, the thread is his. If the customer writes again and Clayton
  *     hasn't answered within the hour, the customer gets one short "Clayton has your message" note
  *     per message, and Clayton gets a reminder. (The agent leaves Clayton a suggested reply.)
@@ -36,7 +36,6 @@ const OPEN_HOUR = 8; // "within the hour" is promised from 8:00am…
 const CLOSE_HOUR = 20; // …until 8:00pm Central; outside that it's "first thing in the morning"
 const FOLLOW_UP_MIN = 60; // follow-up and reminder this long after the customer was told
 const REMIND_HOUR = 17; // daily reminder to Clayton for anyone still waiting
-const MAX_DAILY_UPDATES = 2; // "still working on it" notes on later mornings
 const STALE_HOURS = 12; // older escalations (from before this script) get nothing
 const DEV_NAME = 'Clayton';
 const APPS = {
@@ -76,7 +75,6 @@ function checkEscalations() {
       const st = JSON.parse(props.getProperty(key) || '{}');
       st.auto = st.auto || [];
       st.held = st.held || [];
-      st.updates = st.updates || 0;
       const save_ = () => props.setProperty(key, JSON.stringify(st));
 
       const real = thread.getMessages().filter((m) => !m.isDraft());
@@ -113,10 +111,8 @@ function checkEscalations() {
           send(followUpHtml_(name, now), 'Follow-up email');
           st.followedAt = now.getTime();
           remind_(thread, lastCustomer, 'has waited an hour since we told them you would reply');
-        } else if (st.followedAt && st.updates < MAX_DAILY_UPDATES && morningUpdateDue_(now, st.lastAutoAt)) {
-          send(dailyHtml_(name), 'Daily update email');
-          st.updates += 1;
         }
+        // After the follow-up, the customer hears nothing more from this script until Clayton emails them.
       } else {
         // Clayton has replied before and the customer wrote again: one "Clayton has it" note per message.
         const id = lastCustomer.getId();
@@ -184,13 +180,6 @@ function followUpHtml_(name, now) {
     '<p>Thank you again so much for your patience as we work to resolve this.</p>';
 }
 
-function dailyHtml_(name) {
-  return '<p>Hi ' + name + ',</p>' +
-    '<p>A quick update: we\'re still working on your issue and haven\'t forgotten about you. ' + DEV_NAME +
-    ' will be in touch today with a fix or the next steps.</p>' +
-    '<p>We really appreciate your patience.</p>';
-}
-
 function holdingHtml_(name, now) {
   return '<p>Hi ' + name + ',</p>' +
     '<p>Thanks for your reply. ' + DEV_NAME + ' has your message and is looking into it. You\'ll hear back from him no later than ' +
@@ -213,12 +202,6 @@ function followDue_(told) {
   if (inHours_(t)) return t;
   while (!inHours_(t)) t = new Date(t.getTime() + 5 * 60 * 1000); // next 8:00am
   return new Date(t.getTime() + FOLLOW_UP_MIN * 60 * 1000);
-}
-
-// A later morning (9–11am Central), at least 18 hours after the last email we sent them.
-function morningUpdateDue_(now, lastAutoAt) {
-  const h = Number(Utilities.formatDate(now, ESC_TZ, 'H'));
-  return h >= 9 && h < 11 && now.getTime() - Number(lastAutoAt || 0) >= 18 * 3600 * 1000;
 }
 
 function appFor_(alias) {

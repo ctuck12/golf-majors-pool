@@ -73,7 +73,8 @@ from the address they wrote to; the agent doesn't write these):
   resolved, and with next steps if it isn't.
 - **An hour later**, if Clayton hasn't replied: we're still on it, they'll hear back **by the end of the
   day** (late in the day: by tomorrow morning).
-- **Later mornings**, still nothing: a short "still working on it" note (at most 2).
+- **After that, nothing more** goes to the customer until Clayton emails them himself (Clayton keeps
+  getting reminders).
 - **After Clayton has replied**, if they write again and he hasn't answered within the hour: one
   "Clayton has your message" note, with "by the end of the day".
 - Clayton gets a reminder email at each of those points and at 5pm for anyone still waiting.
@@ -82,7 +83,7 @@ from the address they wrote to; the agent doesn't write these):
 
 **Q:** I got an email saying my issue was escalated. When will I hear back? **A:** Clayton, the app's
 designer and lead developer, has it and replies within the hour during the day (8am–8pm Central), or
-first thing the next morning. If it takes longer, you'll get an update with the next steps.
+first thing the next morning. If it takes longer, you'll get an update an hour later saying when to expect him.
 **Q:** I replied to Clayton and haven't heard back. **A:** Your reply is with him; you'll hear back by
 the end of the day. (Agent: the thread is Clayton's; don't answer it, see AGENT.md "Threads Clayton
 owns".)
