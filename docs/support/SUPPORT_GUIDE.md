@@ -879,7 +879,7 @@ if `app/lib/league-passes.ts` says otherwise, work the example again with the re
   - **No split money:** each paid place goes to one entry (the one the tiebreakers put there). Two
     entries identical on every step is practically impossible; if it happens, escalate.
   - **The asterisk.** Only on **final results**, and only when the tie decides a place that **pays**
-    (e.g. tied for 3rd when 3 places pay). The entry the tiebreaker put ahead gets an orange **\*** just
+    for that league's tournament, read from its payout plan (a pool that pays 1st only shows it only for a tie for 1st; one paying 3 places shows it for ties at 1st, 2nd or 3rd). The entry the tiebreaker put ahead gets an orange **\*** just
     to the right of its points. A tie lower down (no money at stake) or during play gets no asterisk,
     and neither does an unbreakable co-tie. Tapping it opens "Tiebreaker Rules": a one-line box with
     the numbers ("Megan Price over Sarah Kim at 374 pts: guessed 276 vs 278, champion shot 276."), then
