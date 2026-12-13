@@ -62,6 +62,8 @@ const NAME_IMG_ASPECT: Record<string, number> = { masters: 5.822, pga: 3.422 };
 const HEADING_SCALE = 0.0513;
 // The stacked THE / OPEN is two lines tall, so it keeps its tab proportions, a little smaller.
 const OPEN_HEADING_ADJ = 0.8;
+// In a line of text sized in ems (pop-up labels) it's drawn larger so THE stays readable.
+const OPEN_INLINE_ADJ = 1.3;
 // Rows of the lettering images that hold letters (top, bottom), as a share of the image height.
 const IMG_INK: Record<string, [number, number]> = { masters: [3 / 180, 176 / 180], pga: [2 / 180, 178 / 180] };
 const capCache = new Map<string, number>();
@@ -77,7 +79,11 @@ function capRatio(font: string, ch: string): number | null {
   capCache.set(key, r);
   return r;
 }
-export function TournamentNameText({ id, size, style }: { id: string; size: number; style?: CSSProperties }) {
+// `size` 'em': sized in ems of the surrounding text instead of pixels, so it follows that text's
+// size (for a label that shrinks to fit, like the Payouts buttons).
+// `middle`: the stacked THE / OPEN is centered on the line (the text sits halfway between THE and
+// OPEN) instead of OPEN standing on the baseline. Other names are one line and stay on the baseline.
+export function TournamentNameText({ id, size, style, middle = false }: { id: string; size: number | 'em'; style?: CSSProperties; middle?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
   // Cap height per unit of font size: the heading font (weight 900) and the serif THE PLAYERS uses.
   const [caps, setCaps] = useState<{ text: number; serif: number }>({ text: 0.72, serif: 0.69 });
@@ -97,21 +103,27 @@ export function TournamentNameText({ id, size, style }: { id: string; size: numb
   }, []);
   const tab = TAB_SIZE[id];
   if (!tab) return null;
-  const cap = size * caps.text;
-  const wrap: CSSProperties = { display: 'inline-block', lineHeight: 1, verticalAlign: 'baseline', flexShrink: 0, whiteSpace: 'nowrap', ...style };
+  const em = size === 'em';
+  const px = em ? 1 : size;
+  const r2 = (n: number) => (em ? Math.round(n * 1000) / 1000 : Math.round(n * 100) / 100);
+  const cap = px * caps.text;
+  const wrap: CSSProperties = { display: 'inline-block', lineHeight: 1, verticalAlign: middle && id === 'open' ? 'middle' : 'baseline', flexShrink: 0, whiteSpace: 'nowrap', ...style };
   const inner: CSSProperties = { display: 'inline-block', margin: 0, verticalAlign: 'baseline' };
   let name;
   if (IMG_INK[id]) {
     const [top, bottom] = IMG_INK[id];
-    const h = Math.round((cap / (bottom - top)) * 100) / 100;
-    name = <img src={`/tab-names/${id}.png`} alt={id === 'pga' ? 'PGA' : 'Masters'} width={Math.round(h * NAME_IMG_ASPECT[id])} height={h} style={{ display: 'inline-block', verticalAlign: 'baseline', width: 'auto', height: h, marginBottom: -Math.round((1 - bottom) * h * 100) / 100 }} />;
+    const h = r2(cap / (bottom - top));
+    const drop = r2((1 - bottom) * h);
+    name = em
+      ? <img src={`/tab-names/${id}.png`} alt={id === 'pga' ? 'PGA' : 'Masters'} style={{ display: 'inline-block', verticalAlign: 'baseline', width: 'auto', height: `${h}em`, marginBottom: `-${drop}em` }} />
+      : <img src={`/tab-names/${id}.png`} alt={id === 'pga' ? 'PGA' : 'Masters'} width={Math.round(h * NAME_IMG_ASPECT[id])} height={h} style={{ display: 'inline-block', verticalAlign: 'baseline', width: 'auto', height: h, marginBottom: -drop }} />;
   } else if (id === 'players') {
-    name = <NameText id={id} f={Math.round((cap / caps.serif) * 100) / 100} style={{ ...inner, letterSpacing: '0.02em' }} />;
+    name = <NameText id={id} em={em} f={r2(cap / caps.serif)} style={{ ...inner, letterSpacing: '0.02em' }} />;
   } else if (id === 'us-open') {
     // Same font and weight as the heading, so the same font size gives the same capitals.
-    name = <NameText id={id} f={size} style={inner} />;
+    name = <NameText id={id} em={em} f={px} style={inner} />;
   } else {
-    name = <NameText id={id} f={Math.round(tab[1] * size * HEADING_SCALE * OPEN_HEADING_ADJ * 10) / 10} style={inner} />;
+    name = <NameText id={id} em={em} f={em ? r2(tab[1] * HEADING_SCALE * OPEN_HEADING_ADJ * OPEN_INLINE_ADJ) : Math.round(tab[1] * px * HEADING_SCALE * OPEN_HEADING_ADJ * 10) / 10} style={inner} />;
   }
   return <span ref={ref} style={wrap}>{name}</span>;
 }
