@@ -5,7 +5,7 @@ import { normalizePhone } from './phone';
 import { computePayouts, describeRule, ordinal, seasonPassShares, type PayoutPlan } from './payout-plan';
 import type { PaymentStatus } from './pool-store-shared';
 import { getTournamentMeta, latestStartedSeason, picksSeason, POOL_SEASONS } from './tournament-config';
-import { eventName, eventsLockedAt, isExcluded, isSeasonEventStatus, type SeasonEvents, type SeasonEventStatus } from './season-events';
+import { eventName, eventStatus, eventsLockedAt, isExcluded, isSeasonEventStatus, type SeasonEvents, type SeasonEventStatus } from './season-events';
 import { currentSeason, parsePassProduct, passPriceUsd, tierForLimit, tierInfo, type LeagueTier, type PassAction } from './league-passes';
 import { fetchPassPurchases } from './revenuecat';
 import {
@@ -333,6 +333,12 @@ async function loadPool(sql: AnySql, league: { id: string; name: string; join_co
         season,
         paid: Math.round(passes.reduce((sum, p) => sum + p.usd, 0) * 100) / 100,
         shares: Object.fromEntries(ids.map((id, i) => [id, planned[i]])),
+        excluded: Object.fromEntries(
+          TOURNAMENT_IDS.flatMap((id) => {
+            const status = eventStatus(seasonEvents, id, season);
+            return status ? [[id, status === 'skipped' ? 'skipped' : 'missed']] : [];
+          }),
+        ),
       };
     }
   }

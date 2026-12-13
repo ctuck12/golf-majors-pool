@@ -2,7 +2,7 @@
 
 import type { CSSProperties as ReactCSS } from 'react';
 import { RotateCcw } from 'lucide-react';
-import { TournamentNameFit, TournamentNameText } from './tournament-wordmark';
+import { TournamentNameFit } from './tournament-wordmark';
 import type { PassPayback, TournamentId } from './lib/pool-store-shared';
 import { formatMoney } from './lib/venmo';
 import { FitLine } from './fit-title';
@@ -93,6 +93,11 @@ export function PassPaybackNote({
   );
 }
 
+// Name sizes for the Season Pass rows: each lettering has a different shape (THE PLAYERS is long and
+// thin, PGA short and heavy, THE/OPEN stacked), so each is tuned to read at about the same size.
+const DETAIL_NAME_W = 140;
+const DETAIL_NAME: Partial<Record<TournamentId, number>> = { players: 1, masters: 0.72, pga: 0.74, 'us-open': 0.68, open: 1.02 };
+
 // The full story behind the one-line note in Payouts: what the pass cost, that it comes out of the
 // pots automatically before winners are paid, and exactly how much from each tournament this
 // league plays (names in their tab lettering).
@@ -108,7 +113,6 @@ export function PassPaybackDetails({
   current?: TournamentId;
 }) {
   const played = tournaments.filter((t) => payback.shares[t.id] !== undefined);
-  const notPlayed = tournaments.filter((t) => payback.shares[t.id] === undefined);
   const total = played.reduce((sum, t) => sum + (payback.shares[t.id] ?? 0), 0);
   const roundedUp = total > payback.paid + 0.001;
   const amounts = played.map((t) => payback.shares[t.id] ?? 0);
@@ -121,21 +125,27 @@ export function PassPaybackDetails({
         automatically from {even ? <>each pot your league plays</> : <>the pots your league plays</>}, before winners are paid{roundedUp ? <> (rounded up to whole dollars)</> : null}:
       </div>
       <div style={{ border: '1px solid #e2e9ef', borderRadius: 12, overflow: 'hidden' }}>
-        {played.map((t, i) => (
-          <div key={t.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, height: 42, padding: '0 12px', boxSizing: 'border-box', background: t.id === current ? '#dbeafe' : '#fff', boxShadow: t.id === current ? 'inset 4px 0 0 #2f5f96' : undefined, borderTop: i ? '1px solid #eef2f6' : 'none' }}>
-            {/* Every name fitted in the same box, so they read at about the same size. */}
-            <TournamentNameFit id={t.id} width={120} height={26} label={t.label} style={{ justifyContent: 'flex-start' }} />
-            <span style={{ fontSize: 15, fontWeight: 900, color: '#173b63', whiteSpace: 'nowrap' }}>− {formatMoney(payback.shares[t.id] ?? 0)}</span>
-          </div>
-        ))}
+        {tournaments.map((t, i) => {
+          const share = payback.shares[t.id];
+          // Not played this season: say why instead of an amount.
+          const out = share === undefined ? (payback.excluded?.[t.id] === 'missed' ? 'Missed' : 'Skipped') : null;
+          return (
+            <div key={t.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, height: 42, padding: '0 12px', boxSizing: 'border-box', background: t.id === current ? '#dbeafe' : '#fff', boxShadow: t.id === current ? 'inset 4px 0 0 #2f5f96' : undefined, borderTop: i ? '1px solid #eef2f6' : 'none' }}>
+              {/* Every name fitted to about the same visual size (DETAIL_NAME tunes each lettering). */}
+              <TournamentNameFit id={t.id} width={DETAIL_NAME_W} height={30} scale={DETAIL_NAME[t.id] ?? 1} label={t.label} style={{ justifyContent: 'flex-start', opacity: out ? 0.45 : 1 }} />
+              {out ? (
+                <span style={{ fontSize: 13, fontWeight: 800, color: '#7a8794', textTransform: 'uppercase', letterSpacing: '0.04em', whiteSpace: 'nowrap' }}>{out}</span>
+              ) : (
+                <span style={{ fontSize: 15, fontWeight: 900, color: '#173b63', whiteSpace: 'nowrap' }}>− {formatMoney(share ?? 0)}</span>
+              )}
+            </div>
+          );
+        })}
         <div style={{ display: 'flex', justifyContent: 'space-between', padding: '7px 12px', background: '#f7f9fb', borderTop: '1px solid #e2e9ef', fontSize: 13.5, fontWeight: 800, color: '#3d4b58' }}>
           <span>Back to you in all</span><span>{formatMoney(total)}</span>
         </div>
       </div>
       <div style={line}>Payouts already take it out; nothing to do. If a pot is too small, the rest comes out of the next tournament.</div>
-      {notPlayed.length ? (
-        <div style={line}>Nothing comes out of {notPlayed.map((t, i) => <span key={t.id}>{i ? ', ' : null}<TournamentNameText id={t.id} size="em" middle /></span>)}, since your league isn&apos;t playing {notPlayed.length === 1 ? 'it' : 'them'}.</div>
-      ) : null}
     </div>
   );
 }

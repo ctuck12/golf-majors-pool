@@ -112,7 +112,14 @@ export type PaymentStatus = 'reported' | 'confirmed';
 // passShare: what comes out of this pot first to pay the commissioner back for the season pass.
 export type PayoutInfo = { season: number; entries: number; pot: number; manual: boolean; entrants?: string[]; passShare?: number };
 
-export type PassPayback = { season: number; paid: number; shares: Partial<Record<TournamentId, number>> };
+// `excluded`: tournaments the league isn't playing this season, so nothing comes out of them
+// ('skipped' by the commissioner, or 'missed' because the league started after its picks locked).
+export type PassPayback = {
+  season: number;
+  paid: number;
+  shares: Partial<Record<TournamentId, number>>;
+  excluded?: Partial<Record<TournamentId, 'skipped' | 'missed'>>;
+};
 
 export type LeagueContact = { id: string; name: string; email: string; venmo?: string | null };
 

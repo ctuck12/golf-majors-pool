@@ -458,7 +458,8 @@ Golf Majors Pool for every league at once, not by commissioners.
   Commissioners see the plan in Commish → "Entry Fees" (the "Your season pass is paid back to you" box,
   with each tournament's share) and, in one line, at the top of "Payouts" ("$X season pass is paid back: $Y from each pot"
   with a small underlined **Details** link that opens "Season Pass": what was paid, a row per tournament
-  the league plays in its tab lettering with the amount taken out (the current tournament's row is
+  in its tab lettering with the amount taken out, or "Skipped" (the commissioner skipped it) / "Missed"
+  (the league started after its picks locked) where nothing comes out (the current tournament's row is
   highlighted), the total, and the rules), and the purchase screen says so before they buy. It's
   automatic (the commissioner doesn't choose it), and members see it too: the Details tab says "$X from
   each pot pays your commissioner back for the league's season pass, split evenly across the
@@ -872,7 +873,7 @@ if `app/lib/league-passes.ts` says otherwise, work the example again with the re
   - The season pool (§15.6) is never used for the pass.
 - **Customer sees it:** commissioners: the "Your season pass is paid back to you" box (what they paid
   and each tournament's share) in Commish → "Entry Fees"; in "Payouts", one line at the top ("$X season
-  pass is paid back: $Y from each pot", small underlined **Details** → each tournament's share, current one highlighted) and the pot line "N
+  pass is paid back: $Y from each pot", small underlined **Details** → each tournament's share, or "Skipped"/"Missed" for one the league isn't playing, current one highlighted) and the pot line "N
   entries × $fee − $Y = $left pot", with the payout amounts already reduced. Members: the Details tab line "$X from each pot pays your commissioner
   back for the league's season pass, split evenly across the tournaments your league plays." and the
   tournament-week text "(after $X for the season pass)". Members never see the pass price.
