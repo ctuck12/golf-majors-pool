@@ -179,9 +179,9 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
     // First visit to the hub: tips point commissioners at their most important tools.
     return t.tip && isCommissioner && !isAppAdmin ? <TipSpot key={t.key} id={t.tip} style={{ display: 'grid' }}>{tile}</TipSpot> : tile;
   };
-  const toolGroup = (title: string, tools: Parameters<typeof toolTile>[0][], note?: string) => (
-    <section key={title} style={{ background: '#fff', borderRadius: 20, padding: isMobile ? '12px 14px 6px' : 20, boxShadow: '0 18px 40px rgba(9, 34, 51, 0.08)' }}>
-      <div style={sectionHeading}>{title}</div>
+  const toolGroup = (title: ReactNode, tools: Parameters<typeof toolTile>[0][], note?: string, key = String(title)) => (
+    <section key={key} style={{ background: '#fff', borderRadius: 20, padding: isMobile ? '12px 14px 6px' : 20, boxShadow: '0 18px 40px rgba(9, 34, 51, 0.08)' }}>
+      <div style={{ ...sectionHeading, display: 'flex', alignItems: 'center', gap: 8 }}>{title}</div>
       {note ? <div style={{ fontSize: 12, color: '#627280', marginTop: 2 }}>{note}</div> : null}
       <div style={{ marginTop: isMobile ? 4 : 12, display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fill, minmax(280px, 1fr))', gap: isMobile ? 0 : 12 }}>
         {tools.map((t, index) => toolTile(t, index))}
@@ -222,6 +222,17 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
   // The next event's tools have nothing to do when the league isn't playing it.
   const nextSkipped = p.entriesExclusion ? `${eventName(entriesTournamentId, true)} isn't in your season` : null;
   const seasonPoolNow = seasonNow ? pool?.seasonPools?.[seasonNow] : undefined;
+  // Live status under the This Week / Season Setup rows, so the hub answers "where am I?" at a glance.
+  const weekFee = pool?.entryFees?.[entriesTournamentId] ?? 0;
+  const weekInfo = pool?.payoutInfo?.[entriesTournamentId];
+  const weekPayouts = pool?.payouts?.[entriesTournamentId];
+  const weekPaid = Object.keys(pool?.entryPayments?.[entriesTournamentId] ?? {}).length;
+  const feeTrackerSub = !weekFee ? 'No entry fee set yet' : weekInfo?.entries ? `${weekPaid} of ${weekInfo.entries} paid` : 'Who has paid their entry fee';
+  const payoutsSub = weekPayouts && weekPayouts.first > 0
+    ? `1st ${'$'}${weekPayouts.first} · 2nd ${'$'}${weekPayouts.second} · 3rd ${'$'}${weekPayouts.third}`
+    : pool?.payoutPlan ? 'How the pot is split' : 'Set how the pot is split';
+  const feeText = weekFee ? `${'$'}${weekFee} per tournament` : 'No fee set yet';
+  const entryFeesSub = pool?.venmoEnabled !== false && pool?.venmo ? `${feeText} · pay ${formatVenmo(pool.venmo.handle)}` : feeText;
   return (
     <main style={{ marginTop: isMobile ? 12 : 24, display: 'grid', gap: isMobile ? 12 : 20 }}>
             {commissionerConsoleView === 'dashboard' ? (
@@ -383,27 +394,19 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
             {/* League tools, grouped in the order a season runs. */}
             {isCommissioner ? (
               <>
-                {toolGroup('Members', [
-                  { key: 'members', title: 'Member Management', sub: 'Everyone in the league, their picks and payments', Icon: Users, open: openMembers },
-                  { key: 'message', title: 'Message Your Pool', sub: nextSkipped ?? `Tournament-week text for ${entriesTournament.name}`, Icon: MessageSquareText, open: () => (nextSkipped ? setSeasonEventsOpen(true) : setPoolMessageOpen(true)), tip: 'commish-message' },
-                  { key: 'announce', title: 'Pool Announcement', sub: 'Send everyone a quick update, any time', Icon: Megaphone, open: () => setAnnouncementOpen(true) },
-                ])}
-                {toolGroup('Season', [
-                  {
-                    key: 'seasonEvents',
-                    title: 'Tournaments This Season',
-                    sub: skippedNames.length === 0 ? `Playing all 5 majors in ${seasonNow ?? ''}` : `Playing ${playedNow.length} of 5 · not ${skippedNames.join(', ')}`,
-                    Icon: Calendar,
-                    open: () => setSeasonEventsOpen(true),
-                  },
-                ])}
-                {toolGroup('Money', [
-                  { key: 'entryFees', title: pool?.venmoEnabled === false ? 'Entry Fees' : <span>Entry Fees &amp; <VenmoMark tone="blue" /></span>, sub: pool?.venmoEnabled === false ? 'Fees and how members pay you' : pool?.venmo ? `Members pay ${formatVenmo(pool.venmo.handle)}` : 'Fees and who collects them', Icon: DollarSign, open: () => setEntryFeesOpen(true), tip: 'commish-fees' },
-                  { key: 'feeTracker', title: 'Entry Fee Tracker', sub: nextSkipped ?? 'Who has paid their entry fee', Icon: CheckCircle2, open: () => (nextSkipped ? setSeasonEventsOpen(true) : setFeeTrackerOpen(true)), tip: 'commish-tracker' },
-                  { key: 'payouts', title: 'Payouts', sub: pool?.payoutPlan ? 'How the pot is split' : 'Set how the pot is split', Icon: Trophy, open: () => setPayoutPlanOpen(true), tip: 'commish-payouts' },
-                  { key: 'season', title: 'Season Pool', sub: seasonPoolNow === undefined ? `Running one in ${seasonNow ?? ''}? Not set yet` : seasonPoolNow.enabled && pool?.seasonFee ? `${seasonNow} buy-in ${'$'}${pool.seasonFee}` : `No season pool in ${seasonNow ?? ''}`, Icon: Award, open: () => setSeasonSettingsOpen(true) },
-                  { key: 'payWinners', title: 'Pay Winners', sub: pool?.venmoEnabled === false ? 'Mark winners paid once final' : <>Send winnings on <VenmoMark tone="blue" /> once final</>, Icon: Send, open: () => setPayWinnersOpen(true) },
-                ])}
+                {/* This week first: what a commissioner does every tournament, in the order they do it
+                    (send the week's text, collect fees, check payouts, pay winners). */}
+                {toolGroup(
+                  <>This Week{TOURNAMENT_TAB_LOGOS[entriesTournamentId] ? (p.isFounderPool ? <TournamentWordmark id={entriesTournamentId} alt={entriesTournament.name} width={110} height={26} /> : <TournamentNameText id={entriesTournamentId} size={17} />) : null}</>,
+                  [
+                    { key: 'message', title: 'Message Your Pool', sub: nextSkipped ?? 'Ready-to-send group text: lock time, fee, link', Icon: MessageSquareText, open: () => (nextSkipped ? setSeasonEventsOpen(true) : setPoolMessageOpen(true)), tip: 'commish-message' },
+                    { key: 'feeTracker', title: 'Entry Fee Tracker', sub: nextSkipped ?? feeTrackerSub, Icon: CheckCircle2, open: () => (nextSkipped ? setSeasonEventsOpen(true) : setFeeTrackerOpen(true)), tip: 'commish-tracker' },
+                    { key: 'payouts', title: 'Payouts', sub: payoutsSub, Icon: Trophy, open: () => setPayoutPlanOpen(true), tip: 'commish-payouts' },
+                    { key: 'payWinners', title: 'Pay Winners', sub: pool?.venmoEnabled === false ? 'Mark winners paid once final' : <>Send winnings on <VenmoMark tone="blue" /> once final</>, Icon: Send, open: () => setPayWinnersOpen(true) },
+                  ],
+                  undefined,
+                  'This Week',
+                )}
               </>
             ) : pool ? null : (
               // (With a league, the "Leagues" button on the Viewing league card opens this.)
@@ -611,6 +614,27 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                 );
               })()}
             </section>
+
+            {isCommissioner ? (
+              <>
+                {toolGroup('Members', [
+                  { key: 'members', title: 'Member Management', sub: 'Everyone in the league, their picks and payments', Icon: Users, open: openMembers },
+                  { key: 'announce', title: 'Pool Announcement', sub: 'A pop-up and notification for everyone, any time', Icon: Megaphone, open: () => setAnnouncementOpen(true) },
+                ])}
+                {/* Set once a season (the setup card above flags anything missing). */}
+                {toolGroup('Season Setup', [
+                  {
+                    key: 'seasonEvents',
+                    title: 'Tournaments This Season',
+                    sub: skippedNames.length === 0 ? `Playing all 5 majors in ${seasonNow ?? ''}` : `Playing ${playedNow.length} of 5 · not ${skippedNames.join(', ')}`,
+                    Icon: Calendar,
+                    open: () => setSeasonEventsOpen(true),
+                  },
+                  { key: 'entryFees', title: pool?.venmoEnabled === false ? 'Entry Fees' : <span>Entry Fees &amp; <VenmoMark tone="blue" /></span>, sub: entryFeesSub, Icon: DollarSign, open: () => setEntryFeesOpen(true), tip: 'commish-fees' },
+                  { key: 'season', title: 'Season Pool', sub: seasonPoolNow === undefined ? `Running one in ${seasonNow ?? ''}? Not set yet` : seasonPoolNow.enabled && pool?.seasonFee ? `${seasonNow} buy-in ${'$'}${pool.seasonFee}` : `No season pool in ${seasonNow ?? ''}`, Icon: Award, open: () => setSeasonSettingsOpen(true) },
+                ])}
+              </>
+            ) : null}
 
             {/* ── Pick Popularity: how many teams picked each player ── */}
             {(() => {
