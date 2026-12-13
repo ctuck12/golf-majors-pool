@@ -34,13 +34,13 @@ export function espnEventIdFor(tournamentId: string, season: number): string | u
 
 export const STORAGE_PREFIX = 'golf-pool-live';
 export const DEFAULT_JOIN_CODE = 'MAJORS2026';
-// The founder pool's history counts the founder's own entry by name (The Players, below).
+// The founder's own entry, matched by name (the founder league's default picks, below).
 // Who may use the app-wide admin tools is the server's call (isAppAdmin), sent with the session.
 export const COMMISSIONER_DISPLAY_NAME = 'Clayton Tucker';
 // Set to true to re-enable the self-serve registration option on the login screen
 export const REGISTRATION_OPEN = true;
 // The original pool: free for life, and home to a few pool-specific touches (contact card, The
-// Players history) that other leagues don't get.
+// Players trophy) that other leagues don't get.
 export const FOUNDER_POOL_ID = 'golf-majors-pool';
 
 // Tournament names in schedule order. Dates, first tee times and courses for each season are in
