@@ -8,7 +8,7 @@ import { computePayouts, ordinal, planProblem, type PayoutMode, type PayoutPlan,
 import { formatMoney } from './lib/venmo';
 import { ErrorText, Modal, primaryButton, secondaryButton, sectionLabel, useModalAccent } from './venmo-ui';
 import type { PassPayback, PayoutInfo, TournamentId } from './lib/pool-store-shared';
-import { PassPaybackNote } from './pass-payback-note';
+import { PassPaybackDetails, PassPaybackNote } from './pass-payback-note';
 
 // Commissioner tool: the league's payout plan (how the pot is split, for every tournament) and,
 // for the current tournament, what it pays right now, with exact amounts as a one-off override.
@@ -315,6 +315,7 @@ export function PayoutPlanModal<P>({
   const manualTotal = manual.reduce((sum, v) => sum + (Number(v.replace(/[$,\s]/g, '')) || 0), 0);
   // Two views so each fits on a phone screen: this tournament's payouts, and the plan editor.
   const [planOpen, setPlanOpen] = useState(!plan);
+  const [passDetailsOpen, setPassDetailsOpen] = useState(false);
 
   if (planOpen) {
     return (
@@ -339,9 +340,20 @@ export function PayoutPlanModal<P>({
     );
   }
 
+  if (passDetailsOpen && passPayback) {
+    return (
+      <Modal compact title="Season Pass" onClose={onClose}>
+        <button type="button" onClick={() => setPassDetailsOpen(false)} style={{ justifySelf: 'start', background: 'none', border: 'none', padding: 0, color: '#2f5f96', fontWeight: 800, fontSize: 13.5, cursor: 'pointer' }}>
+          ← <TournamentNameText id={tournamentId} size="em" /> payouts
+        </button>
+        <PassPaybackDetails payback={passPayback} leagueName={leagueName} tournaments={tournaments} current={tournamentId} />
+      </Modal>
+    );
+  }
+
   return (
     <Modal compact title="Payouts" onClose={onClose}>
-      <PassPaybackNote compact payback={passPayback} leagueName={leagueName} tournaments={tournaments} current={tournamentId} />
+      <PassPaybackNote compact onDetails={() => setPassDetailsOpen(true)} payback={passPayback} leagueName={leagueName} tournaments={tournaments} current={tournamentId} />
 
       {/* ── Right now ─────────────────────────────────────────────── */}
       <div style={{ background: '#f4f8fb', border: '1px solid #e2e9ef', borderRadius: 14, padding: 14, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 10 }}>
@@ -350,8 +362,8 @@ export function PayoutPlanModal<P>({
         </div>
         {entryFee > 0 ? (
           <div style={{ fontSize: 14, color: '#3d4b58' }}>
-            <b>{current?.entries ?? 0}</b> {current?.entries === 1 ? 'entry' : 'entries'} × {formatMoney(entryFee)} = <b>{formatMoney(current?.pot ?? 0)}</b> pot
-            {current?.passShare ? <> − <b>{formatMoney(current.passShare)}</b> season pass</> : null}
+            <b>{current?.entries ?? 0}</b> {current?.entries === 1 ? 'entry' : 'entries'} × {formatMoney(entryFee)}
+            {current?.passShare ? <> − {formatMoney(current.passShare)}</> : null} = <b>{formatMoney(Math.max(0, (current?.pot ?? 0) - (current?.passShare ?? 0)))}</b> pot
           </div>
         ) : (
           <div style={{ fontSize: 13.5, color: '#5c4310', lineHeight: 1.45 }}>
