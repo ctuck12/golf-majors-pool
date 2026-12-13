@@ -107,6 +107,12 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
   const cutTip = useTip<HTMLDivElement>('live-cut');
   const pickedOnlyTip = useTip<HTMLButtonElement>('lb-picked');
   const totalTip = useTip<HTMLTableCellElement>('lb-total', !p.feed?.tournamentComplete);
+  // The same left-edge bar marks your own golfers on the tournament leaderboard (only yours: you
+  // never see anyone else's). Each bar gets a one-time tip the first time it shows.
+  const myEntry = sessionUser ? standings.find((entry) => entry.id === sessionUser.id) : undefined;
+  const myGolferIds = new Set<string | number>((myEntry?.golfers ?? []).map((golfer) => golfer.id));
+  const youStripeTip = useTip<HTMLTableCellElement>('you-stripe', !!myEntry);
+  const myGolfersTip = useTip<HTMLTableCellElement>('lb-mine', myGolferIds.size > 0);
   // Final results: medals mark the places that get paid (1st only for winner-take-all). A league
   // with no payouts set still gets medals for the top three.
   const payoutByPlace = [selectedTournamentPayouts?.first ?? 0, selectedTournamentPayouts?.second ?? 0, selectedTournamentPayouts?.third ?? 0];
@@ -469,7 +475,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                             cursor: 'pointer',
                           }}
                         >
-                          <td style={{ padding: isMobile ? '10px 8px 10px 4px' : '10px 12px 10px 8px', fontSize: isMobile ? 12 : 13, textAlign: 'center', boxShadow: sessionUser && entry.id === sessionUser.id ? `inset 4px 0 0 ${youBarColor}` : undefined }}>{entry.place}</td>
+                          <td ref={sessionUser && entry.id === sessionUser.id ? youStripeTip : undefined} style={{ padding: isMobile ? '10px 8px 10px 4px' : '10px 12px 10px 8px', fontSize: isMobile ? 12 : 13, textAlign: 'center', boxShadow: sessionUser && entry.id === sessionUser.id ? `inset 4px 0 0 ${youBarColor}` : undefined }}>{entry.place}</td>
                           <td style={{ padding: isMobile ? '10px 8px' : '10px 12px' }}>
                             <div
                               style={{
@@ -553,7 +559,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                             cursor: 'pointer',
                           }}
                         >
-                          <td style={{ padding: isMobile ? '10px 8px 10px 4px' : '10px 12px 10px 8px', fontSize: isMobile ? 12 : 13, textAlign: 'center', boxShadow: sessionUser && entry.id === sessionUser.id ? `inset 4px 0 0 ${youBarColor}` : undefined }}>{entry.place}</td>
+                          <td ref={sessionUser && entry.id === sessionUser.id ? youStripeTip : undefined} style={{ padding: isMobile ? '10px 8px 10px 4px' : '10px 12px 10px 8px', fontSize: isMobile ? 12 : 13, textAlign: 'center', boxShadow: sessionUser && entry.id === sessionUser.id ? `inset 4px 0 0 ${youBarColor}` : undefined }}>{entry.place}</td>
                           <td style={{ padding: isMobile ? '10px 8px' : '10px 12px' }}>
                             <div style={{ fontSize: isMobile ? 13 : 14, color: '#0f1720', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 4 }}>
                               {entry.name}
@@ -898,7 +904,10 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                               const r34CutLineFL = leaderboardSortMode === 'default' && (espnRoundFL >= 3 || (espnRoundFL === 2 && currentRoundComplete && cutAssigned)) && effectiveCutScoreFL
                                 ? filteredFull.reduce((last, p, i) => CUT_SCORE_SET_FL.has(p.score.toUpperCase()) ? last : i, -1)
                                 : -1;
+                              const firstMineFL = filteredFull.find((row) => row.poolPlayerId !== null && myGolferIds.has(row.poolPlayerId));
                               return filteredFull.map((player, rowIndex) => {
+                                const isMine = player.poolPlayerId !== null && myGolferIds.has(player.poolPlayerId);
+                                const mineRef = player === firstMineFL ? myGolfersTip : undefined;
                                 const timesPicked = player.poolPlayerId !== null
                                   ? standings.reduce((sum, entry) => sum + entry.golfers.filter((g) => g.id === player.poolPlayerId).length, 0)
                                   : 0;
@@ -931,7 +940,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                                       }}
                                       style={{ background: rowBg, borderBottom: (selectedTournament === 'players' || selectedTournament === 'open') ? '1px solid rgba(0,0,0,0.1)' : '1px solid #e2e8ef', cursor: 'pointer' }}
                                     >
-                                      <td style={{ padding: isMobile ? '6px 4px' : '7px 8px', textAlign: 'center', fontWeight: 600, color: selectedTournament === 'open' ? '#0f1720' : '#374151' }}>{notStartedR1 ? '—' : (player.score === 'WD' || player.score === 'DQ') ? <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: '#cc2944', color: '#fff', borderRadius: 4, padding: '2px 5px', minWidth: 28, fontWeight: 700 }}>{player.score}</span> : formatLeaderboardPosition(player.position)}</td>
+                                      <td ref={mineRef} style={{ padding: isMobile ? '6px 4px' : '7px 8px', textAlign: 'center', fontWeight: 600, color: selectedTournament === 'open' ? '#0f1720' : '#374151', boxShadow: isMine ? `inset 4px 0 0 ${youBarColor}` : undefined }}>{notStartedR1 ? '—' : (player.score === 'WD' || player.score === 'DQ') ? <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: '#cc2944', color: '#fff', borderRadius: 4, padding: '2px 5px', minWidth: 28, fontWeight: 700 }}>{player.score}</span> : formatLeaderboardPosition(player.position)}</td>
                                       <td style={{ padding: isMobile ? '6px 4px' : '7px 8px', fontWeight: activePlayer ? 800 : 500, color: '#0f1720' }}>{player.name}</td>
                                       {/* eslint-disable-next-line react-hooks/refs -- the tap handler reads its timer ref when tapped, not while rendering */}
                                       <td style={{ padding: isMobile ? '6px 4px' : '7px 8px', textAlign: 'center', fontWeight: colIsCut ? 600 : 700, color: colUnderPar && !useRedBadge ? '#dc2626' : (useNavyBadge ? '#0f1720' : (colVal === 'E' ? '#16a34a' : (colIsCut ? '#374151' : '#0f1720'))) }}>{notStartedR1 ? '—' : player.score === 'CUT' && player.originalScore && leaderboardSortMode === 'default' ? <span onClick={(e) => handleCutTotalTap(String(player.playerId), player.name, e)} style={{ cursor: 'pointer', display: 'inline-block', minWidth: 34, textAlign: 'center', WebkitTapHighlightColor: 'transparent', userSelect: 'none', touchAction: 'manipulation' }}>{expandedCutIds.has(String(player.playerId)) ? player.originalScore : 'CUT'}</span> : (() => { const valNode = useRedBadge ? <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: '#dc2626', color: '#fff', borderRadius: 4, padding: '2px 5px', minWidth: 28, fontWeight: 700 }}>{colVal}</span> : useNavyBadge ? <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: '#1e3a5f', color: '#fff', borderRadius: 4, padding: '2px 5px', minWidth: 28, fontWeight: 700 }}>{colVal}</span> : (colIsCut && colVal !== 'CUT') ? <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: '#cc2944', color: '#fff', borderRadius: 4, padding: '2px 5px', minWidth: 28, fontWeight: 700 }}>{colVal}</span> : colVal; return (player.poolPlayerId !== null && timesPicked > 0) ? <span onClick={(e) => { e.stopPropagation(); openLiveScorecard(player.name, player.teeTime ?? null, player.thru, player.backNineStart ?? false); }} style={{ cursor: 'pointer', display: 'inline-block', WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}>{valNode}</span> : valNode; })()}</td>
@@ -1048,7 +1057,10 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                               const r34CutLinePO = leaderboardSortMode === 'default' && leaderboardPickedSort === 'default' && (espnRoundPO >= 3 || (espnRoundPO === 2 && currentRoundComplete && cutAssigned)) && effectiveCutScorePO
                                 ? filteredPicked.reduce((last, p, i) => CUT_SCORE_SET_PO.has(p.score.toUpperCase()) ? last : i, -1)
                                 : -1;
+                              const firstMinePO = filteredPicked.find((row) => myGolferIds.has(row.id));
                               return filteredPicked.map((player, rowIndex) => {
+                                const isMine = myGolferIds.has(player.id);
+                                const mineRef = player === firstMinePO ? myGolfersTip : undefined;
                                 const timesPicked = pickedCountMap.get(player.id) ?? 0;
                                 const activePlayer = selectedLeaderboardPlayerId === player.id;
                                 const notStartedR1 = (feed?.currentRound ?? 1) === 1 && player.thru === '--';
@@ -1075,7 +1087,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                                         cursor: 'pointer',
                                       }}
                                     >
-                                      <td style={{ padding: isMobile ? '6px 4px' : '7px 8px', textAlign: 'center', fontWeight: 600, color: selectedTournament === 'open' ? '#0f1720' : '#374151' }}>{notStartedR1 ? '—' : (player.score === 'WD' || player.score === 'DQ') ? <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: '#cc2944', color: '#fff', borderRadius: 4, padding: '2px 5px', minWidth: 28, fontWeight: 700 }}>{player.score}</span> : formatLeaderboardPosition(player.position)}</td>
+                                      <td ref={mineRef} style={{ padding: isMobile ? '6px 4px' : '7px 8px', textAlign: 'center', fontWeight: 600, color: selectedTournament === 'open' ? '#0f1720' : '#374151', boxShadow: isMine ? `inset 4px 0 0 ${youBarColor}` : undefined }}>{notStartedR1 ? '—' : (player.score === 'WD' || player.score === 'DQ') ? <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: '#cc2944', color: '#fff', borderRadius: 4, padding: '2px 5px', minWidth: 28, fontWeight: 700 }}>{player.score}</span> : formatLeaderboardPosition(player.position)}</td>
                                       <td style={{ padding: isMobile ? '6px 4px' : '7px 8px', fontWeight: activePlayer ? 800 : 500, color: '#0f1720' }}>{player.name}</td>
                                       <td style={{ padding: isMobile ? '6px 4px' : '7px 8px', textAlign: 'center', fontWeight: colIsCut ? 600 : 700, color: colUnderPar && !useRedBadge ? '#dc2626' : (useNavyBadge ? '#0f1720' : (colVal === 'E' ? '#16a34a' : (colIsCut ? '#374151' : '#0f1720'))) }}>{notStartedR1 ? '—' : player.score === 'CUT' && player.originalScore && leaderboardSortMode === 'default' ? <span onClick={(e) => handleCutTotalTap(String(player.id), player.name, e)} style={{ cursor: 'pointer', display: 'inline-block', minWidth: 34, textAlign: 'center', WebkitTapHighlightColor: 'transparent', userSelect: 'none', touchAction: 'manipulation' }}>{expandedCutIds.has(String(player.id)) ? player.originalScore : 'CUT'}</span> : (() => { const valNode = useRedBadge ? <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: '#dc2626', color: '#fff', borderRadius: 4, padding: '2px 5px', minWidth: 28, fontWeight: 700 }}>{colVal}</span> : useNavyBadge ? <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: '#1e3a5f', color: '#fff', borderRadius: 4, padding: '2px 5px', minWidth: 28, fontWeight: 700 }}>{colVal}</span> : (colIsCut && colVal !== 'CUT') ? <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: '#cc2944', color: '#fff', borderRadius: 4, padding: '2px 5px', minWidth: 28, fontWeight: 700 }}>{colVal}</span> : colVal; return (timesPicked > 0) ? <span onClick={(e) => { e.stopPropagation(); openLiveScorecard(player.name, player.teeTime ?? null, player.thru, player.backNineStart ?? false); }} style={{ cursor: 'pointer', display: 'inline-block', WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}>{valNode}</span> : valNode; })()}</td>
                                       <td style={{ padding: isMobile ? '6px 4px' : '7px 8px', textAlign: 'center', whiteSpace: 'nowrap', color: selectedTournament === 'open' ? '#000000' : '#374151' }}>{(() => {
