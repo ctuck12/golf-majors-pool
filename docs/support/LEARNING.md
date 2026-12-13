@@ -26,6 +26,9 @@ rule ("a commissioner asking how to …"), never the case.
    `newer_than:7d -label:support-learned`, and open every match with `get_thread`:
    - **Clayton answered an escalation**: `label:support-needs-clayton`, and the latest message is from
      Clayton or an app address (he sent a reply). His reply is the right answer for that case.
+     The escalation script's own emails are not his reply: skip messages that say the issue was
+     escalated to Clayton, that we're still looking into it, or that Clayton has their message
+     (`docs/support/gmail-escalation.gs` has the exact wording).
    - **Clayton stepped in after an auto-reply**: `label:support-sent` (the sending script swaps
      "Ready to send" for "Support/Sent" once our reply goes out) and a later message from Clayton or an
      app address adds to or corrects ours. Tell them apart from our own auto-replies by what they say
