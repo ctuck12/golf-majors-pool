@@ -646,10 +646,11 @@ where your account things are". The Commish tab's tools sit in groups ("Members"
   here once they submit their picks."). "Mark paid" confirms a payment; to undo, tap the green "Paid"
   and confirm "Mark <name> as not paid?". Venmo leagues also get "Check my Venmo payments". No fee set:
   "There's no entry fee set for <tournament>. Set entry fees".
-- "Payouts" — "<tournament> right now" (the tournament name in its tab lettering and colour; entries × fee
+- "Payouts" — "<tournament> right now" (the tournament name in its tab lettering and colour, on the same line as the text: USOPEN
+  with no "the", THE OPEN stacked as on its tab; the button's label shrinks to stay on one line; entries × fee
   = pot, less the season-pass share), with outlined buttons "Set exact amounts for <tournament>" (and
   "Use the plan instead" when exact amounts are in use), and below it the **Payout Plan** card (sliders
-  icon, "How every tournament's pot is split. Tap to change it.", arrow) that opens the plan editor
+  icon, "How every pot is split. Tap to change", arrow) that opens the plan editor
   ("Payout Plan", with "← <tournament> payouts" to go back).
   - **The pot** is the entry fee × everyone who has picks in for that tournament, the commissioner
     included, **whether or not they've paid**. Amounts grow as picks come in.

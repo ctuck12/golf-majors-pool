@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties } from 'react';
 import { ChevronRight, Minus, PencilLine, Plus, SlidersHorizontal, Undo2 } from 'lucide-react';
-import { TournamentNameInline } from './tournament-wordmark';
+import { TournamentNameText } from './tournament-wordmark';
 import { FitLine } from './fit-title';
 import { computePayouts, ordinal, planProblem, type PayoutMode, type PayoutPlan, type PayoutRule } from './lib/payout-plan';
 import { formatMoney } from './lib/venmo';
@@ -16,7 +16,7 @@ import { PassPaybackNote } from './pass-payback-note';
 type Amounts = { first: number; second: number; third: number };
 
 // A clearly tappable outlined button for the actions inside the "right now" box.
-const outlineButton: CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', padding: '11px 10px', background: '#fff', border: '1.5px solid #2f5f96', borderRadius: 12, color: '#2f5f96', fontWeight: 800, fontSize: 14, textAlign: 'center', lineHeight: 1.3, cursor: 'pointer', fontFamily: 'inherit' };
+const outlineButton: CSSProperties = { minWidth: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', padding: '11px 10px', background: '#fff', border: '1.5px solid #2f5f96', borderRadius: 12, color: '#2f5f96', fontWeight: 800, fontSize: 14, textAlign: 'center', lineHeight: 1.3, cursor: 'pointer', fontFamily: 'inherit' };
 
 const MODE_LABELS: Record<PayoutMode, string> = {
   percent: '% of pot',
@@ -320,7 +320,7 @@ export function PayoutPlanModal<P>({
     return (
       <Modal compact title="Payout Plan" onClose={onClose}>
         <button type="button" onClick={() => setPlanOpen(false)} style={{ justifySelf: 'start', background: 'none', border: 'none', padding: 0, color: '#2f5f96', fontWeight: 800, fontSize: 13.5, cursor: 'pointer' }}>
-          ← <TournamentNameInline id={tournamentId} fallback={tournamentLabel} /> payouts
+          ← <TournamentNameText id={tournamentId} size="em" /> payouts
         </button>
         <div style={{ fontSize: 13, color: '#3d4b58', lineHeight: 1.4 }}>Set once; every tournament&apos;s payouts work out from it.</div>
         <PlanEditor
@@ -344,10 +344,9 @@ export function PayoutPlanModal<P>({
       <PassPaybackNote payback={passPayback} leagueName={leagueName} tournaments={tournaments} current={tournamentId} />
 
       {/* ── Right now ─────────────────────────────────────────────── */}
-      <div style={{ background: '#f4f8fb', border: '1px solid #e2e9ef', borderRadius: 14, padding: 14, display: 'grid', gap: 10 }}>
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap', fontSize: 16, fontWeight: 800, color: '#0f1720' }}>
-          <TournamentNameInline id={tournamentId} fallback={tournamentLabel} />
-          <span style={{ ...sectionLabel, marginBottom: 0 }}>right now</span>
+      <div style={{ background: '#f4f8fb', border: '1px solid #e2e9ef', borderRadius: 14, padding: 14, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 10 }}>
+        <div style={{ fontSize: 15, fontWeight: 900, color: '#0f1720', lineHeight: 1.3 }}>
+          <TournamentNameText id={tournamentId} size="em" /> right now
         </div>
         {entryFee > 0 ? (
           <div style={{ fontSize: 14, color: '#3d4b58' }}>
@@ -356,7 +355,7 @@ export function PayoutPlanModal<P>({
           </div>
         ) : (
           <div style={{ fontSize: 13.5, color: '#5c4310', lineHeight: 1.45 }}>
-            No entry fee is set for <TournamentNameInline id={tournamentId} fallback={tournamentLabel} />, so there&apos;s no pot to split.{' '}
+            No entry fee is set for <TournamentNameText id={tournamentId} size="em" />, so there&apos;s no pot to split.{' '}
             <button type="button" onClick={onOpenEntryFees} style={{ background: 'none', border: 'none', padding: 0, color: '#2f5f96', fontWeight: 800, fontSize: 13.5, cursor: 'pointer' }}>Set entry fees</button>
           </div>
         )}
@@ -372,14 +371,14 @@ export function PayoutPlanModal<P>({
               ? 'Worked out from your plan. They update as picks come in and show on the leaderboard.'
               : 'Set a plan below and these work themselves out from the pot.'}
         </div>
-        <div style={{ display: 'grid', gap: 8 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 8 }}>
           {current?.manual && plan ? (
             <button type="button" disabled={busy} onClick={() => void switchToPlan().catch(() => {})} style={outlineButton}>
               <span><Undo2 size={15} aria-hidden="true" style={{ verticalAlign: '-2px', marginRight: 7 }} />Use the plan instead</span>
             </button>
           ) : null}
           <button type="button" aria-expanded={manualOpen} onClick={() => setManualOpen((open) => !open)} style={outlineButton}>
-            <FitLine size={14.5} min={10}><PencilLine size="1.05em" aria-hidden="true" style={{ verticalAlign: '-0.15em', marginRight: '0.45em' }} />{manualOpen ? 'Hide exact amounts' : <>Set exact amounts for <TournamentNameInline id={tournamentId} fallback={tournamentLabel} /></>}</FitLine>
+            <FitLine size={14.5} min={8}><PencilLine size="1.05em" aria-hidden="true" style={{ verticalAlign: '-0.15em', marginRight: '0.45em' }} />{manualOpen ? 'Hide exact amounts' : <>Set exact amounts for <TournamentNameText id={tournamentId} size="em" /></>}</FitLine>
           </button>
         </div>
         {manualOpen ? (
@@ -414,7 +413,7 @@ export function PayoutPlanModal<P>({
         </span>
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: 'block', fontSize: 15, fontWeight: 900, color: '#0f1720' }}>Payout Plan</span>
-          <span style={{ display: 'block', fontSize: 12.5, fontWeight: 600, color: '#5b6b79', marginTop: 1 }}>{plan ? 'How every tournament\'s pot is split. Tap to change it.' : 'Not set yet. Tap to set it for every tournament.'}</span>
+          <span style={{ display: 'block', fontSize: 12.5, fontWeight: 600, color: '#5b6b79', marginTop: 1 }}>{plan ? 'How every pot is split. Tap to change' : 'Not set yet. Tap to set it for every tournament.'}</span>
         </span>
         <ChevronRight size={20} aria-hidden="true" style={{ flex: '0 0 auto', color: '#2f5f96' }} />
       </button>
