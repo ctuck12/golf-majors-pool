@@ -442,7 +442,7 @@ export default function Page() {
       {showHeaderCutInfo && <div onClick={() => setShowHeaderCutInfo(false)} style={{ position: 'fixed', inset: 0, zIndex: 9 }} />}
       {/* On the pre-tournament card the page is short: stretch it to the screen so the
           "Powered by" mark sits near the bottom instead of right under the card. */}
-      <div style={{ maxWidth: 1280, margin: '0 auto', padding: isMobile ? `2px 10px ${showFooter ? 32 : 6}px` : '32px 20px 40px', ...(fillScreen ? { display: 'flex', flexDirection: 'column', minHeight: 'calc(100dvh / var(--app-zoom, 1) - var(--app-pad-y, 0px))', boxSizing: 'border-box' as const, ...(isMobile ? { paddingBottom: signedOutFill ? 36 : 18 } : {}) } : {}) }}>
+      <div style={{ maxWidth: 1280, margin: '0 auto', padding: isMobile ? `2px 10px ${showFooter ? 16 : 6}px` : '32px 20px 40px', ...(fillScreen ? { display: 'flex', flexDirection: 'column', minHeight: 'calc(100dvh / var(--app-zoom, 1) - var(--app-pad-y, 0px))', boxSizing: 'border-box' as const, ...(isMobile ? { paddingBottom: signedOutFill ? 36 : 18 } : {}) } : {}) }}>
         <header
           style={{
             background: headerBg,
@@ -1571,8 +1571,9 @@ export default function Page() {
         {mainTab === 'Commissioner Hub' && <ModalHeaderContext.Provider value={commishBg}><CommissionerScreen p={p} /></ModalHeaderContext.Provider>}
 
         {showFooter ? (
-          // Extra room underneath on phones so the line clears the home bar at the end of every page.
-          <div style={{ marginTop: fillScreen ? 'auto' : (isMobile ? 26 : 36), paddingTop: fillScreen ? (isMobile ? 26 : 36) : 0, paddingBottom: isMobile ? 18 : 0 }}>
+          // On phones the page ends just past the line: enough room to clear the home bar, no more
+          // (with the page's 16px and the safe-area padding, about the height of the home bar).
+          <div style={{ marginTop: fillScreen ? 'auto' : (isMobile ? 26 : 36), paddingTop: fillScreen ? (isMobile ? 26 : 36) : 0, paddingBottom: isMobile && fillScreen ? 18 : 0 }}>
             <PoweredBy size={isMobile ? 0.85 : 0.95} />
           </div>
         ) : null}
