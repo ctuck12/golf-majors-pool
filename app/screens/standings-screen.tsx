@@ -100,6 +100,9 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
   // First-time tips (see app/tips.tsx).
   const makePicksTip = useTip<HTMLButtonElement>('standings-make-picks', !p.hasSubmittedRoster);
   const liveMemberTip = useTip<HTMLTableRowElement>('live-member');
+  // First time a member sees a tie asterisk, a one-time tip bubble points at it.
+  const firstTieStar = p.standings.find(p.showTieStar);
+  const tieStarTip = useTip<HTMLButtonElement>('tie-star', !!firstTieStar);
   const bonusTip = useTip<HTMLButtonElement>('live-bonus');
   const cutTip = useTip<HTMLDivElement>('live-cut');
   const pickedOnlyTip = useTip<HTMLButtonElement>('lb-picked');
@@ -489,6 +492,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                             {selectedTournament === 'open' ? <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: (selectedLeaderboardPlayerId && entry.golfers.some((golfer) => golfer.id === selectedLeaderboardPlayerId)) ? '#BFDBFE' : '#FBD96F', color: '#0f1720', borderRadius: 4, padding: '2px 5px', width: 52, fontWeight: 600 }}>{entry.rosterPoints % 1 === 0 ? entry.rosterPoints : entry.rosterPoints.toFixed(1)}</span> : entry.rosterPoints % 1 === 0 ? entry.rosterPoints : entry.rosterPoints.toFixed(1)}
                             {showTieStar(entry) ? (
                               <button
+                                ref={entry === firstTieStar ? tieStarTip : undefined}
                                 type="button"
                                 aria-label={`Tied on points: ${entry.name} placed ahead on a tiebreaker. See how.`}
                                 title="Won a tiebreaker: tap to see how"
@@ -563,6 +567,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                             {selectedTournament === 'open' ? <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: (selectedLeaderboardPlayerId && entry.golfers.some((golfer) => golfer.id === selectedLeaderboardPlayerId)) ? '#BFDBFE' : '#FBD96F', color: '#0f1720', borderRadius: 4, padding: '2px 5px', width: 52, fontWeight: 600 }}>{entry.rosterPoints % 1 === 0 ? entry.rosterPoints : entry.rosterPoints.toFixed(1)}</span> : entry.rosterPoints % 1 === 0 ? entry.rosterPoints : entry.rosterPoints.toFixed(1)}
                             {showTieStar(entry) ? (
                               <button
+                                ref={entry === firstTieStar ? tieStarTip : undefined}
                                 type="button"
                                 aria-label={`Tied on points: ${entry.name} placed ahead on a tiebreaker. See how.`}
                                 title="Won a tiebreaker: tap to see how"

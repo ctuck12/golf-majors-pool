@@ -886,6 +886,9 @@ if `app/lib/league-passes.ts` says otherwise, work the example again with the re
     steps 2–5 above shown as **four numbered steps** (1 = tiebreak guess … 4 = best golfers), with the
     deciding one highlighted "Decided it". Holes left is a one-line note at the top, since it never
     decides a final result. It fits on one screen, no scrolling.
+    The first time a member sees a star, a one-time tip bubble points at it ("Tied on points! The *
+    means a tiebreaker decided who gets the paid place. Tap it to see how."). Like every tip it shows
+    once, and not at all if they've turned tips off.
   - The pop-up from the Details tab shows the same four steps with nothing highlighted.
   - Other members can't see your tiebreak guess (or your picks) while picks are open and not locked;
     the commissioner can.
@@ -894,6 +897,8 @@ if `app/lib/league-passes.ts` says otherwise, work the example again with the re
 - **Q:** Why is there a star by my score? **A:** You finished tied on points with the entry below you
   for a place that pays, and the tiebreaker put you ahead. Tap the star: it shows which step decided it
   and the numbers.
+- **Q:** What does the orange star mean? **A:** That entry won a tie on points for a place that pays.
+  Tap the star to see which tiebreaker decided it and the numbers.
 - **Q:** We tied for 6th, why is there no star? **A:** The star only shows when the tie decides who gets
   paid. The order still follows the same tiebreak steps (Details tab → tiebreak rules).
 - **Q:** We tied, why did they win? **A:** Tap the star by their points on Standings: it highlights the
