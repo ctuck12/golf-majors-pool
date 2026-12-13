@@ -455,8 +455,9 @@ Golf Majors Pool for every league at once, not by commissioners.
   tournaments the league plays this season (skip The Players → split 4 ways, not 5). Every payout
   amount already takes it out. If a pot is too small for its share, the rest comes out of the next
   tournament. A pass bought mid-season is split over the tournaments that haven't locked yet.
-  Commissioners see the plan ("Your season pass is paid back to you", with each tournament's share)
-  in Commish → "Entry Fees" and "Payouts", and the purchase screen says so before they buy. It's
+  Commissioners see the plan in Commish → "Entry Fees" (the "Your season pass is paid back to you" box,
+  with each tournament's share) and, in one line, at the top of "Payouts" ("$X season pass: $Y back to you
+  from each pot"), and the purchase screen says so before they buy. It's
   automatic (the commissioner doesn't choose it), and members see it too: the Details tab says "$X from
   each pot pays your commissioner back for the league's season pass, split evenly across the
   tournaments your league plays.", and the tournament-week text shows the payouts "(after $X for the
@@ -648,7 +649,7 @@ where your account things are". The Commish tab's tools sit in groups ("Members"
   "There's no entry fee set for <tournament>. Set entry fees".
 - "Payouts" — "<tournament> right now" (the tournament name in its tab lettering and colour, on the same line as the text: USOPEN
   with no "the", THE OPEN stacked as on its tab (in the button, the words sit halfway between THE and OPEN); the button's label shrinks to stay on one line; entries × fee
-  = pot, less the season-pass share), with outlined buttons "Set exact amounts for <tournament>" (and
+  = pot, "− $Y season pass" when there's one; "From your plan. Updates as picks come in."), with outlined buttons "Set exact amounts for <tournament>" (and
   "Use the plan instead" when exact amounts are in use), and below it the **Payout Plan** card (sliders
   icon, "How every pot is split. Tap to change" on one line, arrow) that opens the plan editor
   ("Payout Plan", with "← <tournament> payouts" to go back).
@@ -865,11 +866,12 @@ if `app/lib/league-passes.ts` says otherwise, work the example again with the re
     add up to more than that (the pot can still grow as picks come in, so it warns rather than blocks).
     Members see the share on Details and in the tournament-week text either way.
   - A future tournament nobody has picked yet shows a $0 share for now (its pot is $0); the planned
-    share is in the "Your season pass is paid back to you" box.
+    share is in the "Your season pass is paid back to you" box (Entry Fees).
   - The season pool (§15.6) is never used for the pass.
 - **Customer sees it:** commissioners: the "Your season pass is paid back to you" box (what they paid
-  and each tournament's share) in Commish → "Entry Fees" and "Payouts", and "less $X back to you for the
-  season pass" under the payouts. Members: the Details tab line "$X from each pot pays your commissioner
+  and each tournament's share) in Commish → "Entry Fees"; in "Payouts", one line at the top ("$X season
+  pass: $Y back to you from each pot") and the pot line "N entries × $fee = $pot pot − $Y season
+  pass", with the payout amounts already reduced. Members: the Details tab line "$X from each pot pays your commissioner
   back for the league's season pass, split evenly across the tournaments your league plays." and the
   tournament-week text "(after $X for the season pass)". Members never see the pass price.
 - **Code:** `app/lib/payout-plan.ts` → `seasonPassShares`; `app/lib/pool-store-postgres.ts` →

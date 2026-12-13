@@ -3,6 +3,7 @@
 import { RotateCcw } from 'lucide-react';
 import type { PassPayback, TournamentId } from './lib/pool-store-shared';
 import { formatMoney } from './lib/venmo';
+import { FitLine } from './fit-title';
 
 // Tells the commissioner, in plain words, that the season pass they paid for comes back to them
 // out of the tournament pots: how much, from which tournaments (only the ones the league plays),
@@ -12,12 +13,16 @@ export function PassPaybackNote({
   leagueName,
   tournaments,
   current,
+  compact = false,
 }: {
   payback: PassPayback | null | undefined;
   leagueName: string;
   tournaments: { id: TournamentId; label: string }[];
   // The tournament the modal is about, highlighted in the list.
   current?: TournamentId;
+  // One line (the Payouts pop-up, which must fit on one screen; the pot line there shows this
+  // tournament's share being taken out).
+  compact?: boolean;
 }) {
   if (!payback) return null;
   const played = tournaments.filter((t) => payback.shares[t.id] !== undefined);
@@ -27,6 +32,17 @@ export function PassPaybackNote({
   const roundedUp = total > payback.paid + 0.001;
   const amounts = played.map((t) => payback.shares[t.id] ?? 0);
   const even = amounts.every((a) => a === amounts[0]);
+
+  if (compact) {
+    return (
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#eef6ff', border: '1px solid #c9dcf2', borderRadius: 12, padding: '9px 12px', color: '#173b63' }}>
+        <RotateCcw size={15} strokeWidth={2.6} style={{ flex: '0 0 auto' }} aria-hidden="true" />
+        <FitLine size={13.5} min={8} style={{ fontWeight: 600 }}>
+          <b>{formatMoney(payback.paid)}</b> season pass: <b>{even ? formatMoney(amounts[0]) : formatMoney((current && payback.shares[current]) || 0)}</b> back to you {even ? 'from each pot' : 'from this pot'}
+        </FitLine>
+      </div>
+    );
+  }
 
   return (
     <div style={{ background: '#eef6ff', border: '1px solid #c9dcf2', borderRadius: 14, padding: '12px 14px', display: 'grid', gap: 8 }}>

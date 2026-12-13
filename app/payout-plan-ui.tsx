@@ -341,7 +341,7 @@ export function PayoutPlanModal<P>({
 
   return (
     <Modal compact title="Payouts" onClose={onClose}>
-      <PassPaybackNote payback={passPayback} leagueName={leagueName} tournaments={tournaments} current={tournamentId} />
+      <PassPaybackNote compact payback={passPayback} leagueName={leagueName} tournaments={tournaments} current={tournamentId} />
 
       {/* ── Right now ─────────────────────────────────────────────── */}
       <div style={{ background: '#f4f8fb', border: '1px solid #e2e9ef', borderRadius: 14, padding: 14, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 10 }}>
@@ -351,7 +351,7 @@ export function PayoutPlanModal<P>({
         {entryFee > 0 ? (
           <div style={{ fontSize: 14, color: '#3d4b58' }}>
             <b>{current?.entries ?? 0}</b> {current?.entries === 1 ? 'entry' : 'entries'} × {formatMoney(entryFee)} = <b>{formatMoney(current?.pot ?? 0)}</b> pot
-            {current?.passShare ? <>, less <b>{formatMoney(current.passShare)}</b> back to you for the season pass</> : null}
+            {current?.passShare ? <> − <b>{formatMoney(current.passShare)}</b> season pass</> : null}
           </div>
         ) : (
           <div style={{ fontSize: 13.5, color: '#5c4310', lineHeight: 1.45 }}>
@@ -368,7 +368,7 @@ export function PayoutPlanModal<P>({
           {current?.manual
             ? 'You typed these amounts in for this tournament.'
             : plan
-              ? 'Worked out from your plan. They update as picks come in and show on the leaderboard.'
+              ? 'From your plan. Updates as picks come in.'
               : 'Set a plan below and these work themselves out from the pot.'}
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 8 }}>
