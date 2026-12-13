@@ -81,7 +81,9 @@ function capRatio(font: string, ch: string): number | null {
 }
 // `size` 'em': sized in ems of the surrounding text instead of pixels, so it follows that text's
 // size (for a label that shrinks to fit, like the Payouts buttons).
-export function TournamentNameText({ id, size, style }: { id: string; size: number | 'em'; style?: CSSProperties }) {
+// `middle`: the stacked THE / OPEN is centered on the line (the text sits halfway between THE and
+// OPEN) instead of OPEN standing on the baseline. Other names are one line and stay on the baseline.
+export function TournamentNameText({ id, size, style, middle = false }: { id: string; size: number | 'em'; style?: CSSProperties; middle?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
   // Cap height per unit of font size: the heading font (weight 900) and the serif THE PLAYERS uses.
   const [caps, setCaps] = useState<{ text: number; serif: number }>({ text: 0.72, serif: 0.69 });
@@ -105,7 +107,7 @@ export function TournamentNameText({ id, size, style }: { id: string; size: numb
   const px = em ? 1 : size;
   const r2 = (n: number) => (em ? Math.round(n * 1000) / 1000 : Math.round(n * 100) / 100);
   const cap = px * caps.text;
-  const wrap: CSSProperties = { display: 'inline-block', lineHeight: 1, verticalAlign: 'baseline', flexShrink: 0, whiteSpace: 'nowrap', ...style };
+  const wrap: CSSProperties = { display: 'inline-block', lineHeight: 1, verticalAlign: middle && id === 'open' ? 'middle' : 'baseline', flexShrink: 0, whiteSpace: 'nowrap', ...style };
   const inner: CSSProperties = { display: 'inline-block', margin: 0, verticalAlign: 'baseline' };
   let name;
   if (IMG_INK[id]) {

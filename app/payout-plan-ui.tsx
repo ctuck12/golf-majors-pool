@@ -378,7 +378,7 @@ export function PayoutPlanModal<P>({
             </button>
           ) : null}
           <button type="button" aria-expanded={manualOpen} onClick={() => setManualOpen((open) => !open)} style={outlineButton}>
-            <FitLine size={14.5} min={8}><PencilLine size="1.05em" aria-hidden="true" style={{ verticalAlign: '-0.15em', marginRight: '0.45em' }} />{manualOpen ? 'Hide exact amounts' : <>Set exact amounts for <TournamentNameText id={tournamentId} size="em" /></>}</FitLine>
+            <FitLine size={14.5} min={8}><PencilLine size="1.05em" aria-hidden="true" style={{ verticalAlign: '-0.15em', marginRight: '0.45em' }} />{manualOpen ? 'Hide exact amounts' : <>Set exact amounts for <TournamentNameText id={tournamentId} size="em" middle /></>}</FitLine>
           </button>
         </div>
         {manualOpen ? (
