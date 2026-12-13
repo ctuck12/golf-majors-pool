@@ -473,6 +473,20 @@ begin
   end if;
 end $$;
 
+-- The founder league didn't play The Players in 2026: mark it skipped, like any league that skips a
+-- tournament (its tab says so, and it's left out of season standings and reports).
+do $$
+declare applied integer;
+begin
+  insert into app_migrations (name) values ('founder-skipped-players-2026') on conflict do nothing;
+  get diagnostics applied = row_count;
+  if applied = 1 and exists (select 1 from leagues where id = 'golf-majors-pool') then
+    insert into league_season_events (league_id, season, tournament_id, status)
+    values ('golf-majors-pool', 2026, 'players', 'skipped')
+    on conflict (league_id, season, tournament_id) do update set status = 'skipped', updated_at = now();
+  end if;
+end $$;
+
 alter table users enable row level security;
 alter table sessions enable row level security;
 alter table leagues enable row level security;

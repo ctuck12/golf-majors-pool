@@ -2480,21 +2480,7 @@ export function usePoolPage() {
 
   const standings: StandingEntry[] = liveStandingEntries
     .map((entry) => {
-      // Founder-pool history: on The Players only the commissioner's entry counted that season.
-      const isPlayersTab = inFounderLeague && selectedTournament === 'players';
       const isCommissioner = inFounderLeague && entry.name === COMMISSIONER_DISPLAY_NAME;
-
-      // For The Players tab: zero out everyone except Clayton Tucker
-      if (isPlayersTab && !isCommissioner) {
-        return {
-          ...entry,
-          picks: Array(REQUIRED_GOLFERS).fill(0) as number[],
-          golfers: [],
-          rosterPoints: 0,
-          holesRemaining: 0,
-          tieBreakValue: 0,
-        };
-      }
 
       const savedRoster = entry.rosters[selectedTournament];
       const picks =
@@ -2530,7 +2516,9 @@ export function usePoolPage() {
         tieBreakValue,
       };
     })
-    .filter((entry) => selectedTournament === 'players' || entry.picks.length === REQUIRED_GOLFERS)
+    // Only entries with a full roster are in a tournament's standings: the same rule for all five
+    // tournaments, in every league.
+    .filter((entry) => entry.picks.length === REQUIRED_GOLFERS)
     .sort((left, right) => tieOrder(left, right).diff)
     .map((entry, index) => ({ ...entry, place: index + 1 }))
     // An entry tied on points with the one just below it, placed ahead by a tiebreaker: which step
