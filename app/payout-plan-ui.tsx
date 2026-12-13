@@ -95,9 +95,9 @@ function BackToPayouts({ tournamentId, onClick }: { tournamentId: TournamentId; 
     <button
       type="button"
       onClick={onClick}
-      style={{ justifySelf: 'start', display: 'inline-flex', alignItems: 'center', gap: 4, background: '#eef6ff', border: '1.5px solid #2f5f96', borderRadius: 999, padding: '6px 14px 6px 8px', color: '#2f5f96', fontWeight: 800, fontSize: 14.5, cursor: 'pointer', fontFamily: 'inherit', boxShadow: '0 1px 2px rgba(15, 23, 32, 0.08)' }}
+      style={{ justifySelf: 'start', display: 'inline-flex', alignItems: 'center', gap: 2, background: '#eef6ff', border: '1px solid #2f5f96', borderRadius: 999, padding: '3px 10px 3px 5px', color: '#2f5f96', fontWeight: 800, fontSize: 12.5, cursor: 'pointer', fontFamily: 'inherit', boxShadow: '0 1px 2px rgba(15, 23, 32, 0.08)' }}
     >
-      <ChevronLeft size={18} strokeWidth={2.8} aria-hidden="true" />
+      <ChevronLeft size={14} strokeWidth={2.8} aria-hidden="true" />
       <span>Back to <TournamentNameText id={tournamentId} size="em" /> payouts</span>
     </button>
   );
