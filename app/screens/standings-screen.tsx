@@ -509,6 +509,19 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                     </tbody>
                   </table>
                   </div>
+                  {(() => {
+                    const starred = standings.filter(showTieStar);
+                    if (!starred.length) return null;
+                    return (
+                      <button
+                        onClick={() => openTiebreakFor(starred[0])}
+                        style={{ display: 'block', width: '100%', textAlign: 'left', background: 'none', border: 'none', padding: '8px 2px 0', fontSize: isMobile ? 12 : 13, color: selectedTournament === 'open' ? '#1a1a1a' : '#4b5563', lineHeight: 1.4, cursor: 'pointer' }}
+                      >
+                        <span style={{ color: '#b45309', fontWeight: 900 }}>*</span> {starred.length === 1 ? `${starred[0].name} won a tie on points for a paid place.` : 'Won a tie on points for a paid place.'}{' '}
+                        <span style={{ textDecoration: 'underline', fontWeight: 700 }}>Tap the * to see how</span>
+                      </button>
+                    );
+                  })()}
                 </div>
               ) : (
                 <div style={{ marginTop: (isTournamentFinal && !showFutureTournamentView) ? (isMobile ? 20 : 34) : (isMobile ? 14 : 28), overflowX: 'auto' }}>
@@ -583,6 +596,19 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                     </tbody>
                   </table>
                   </div>
+                  {(() => {
+                    const starred = standings.filter(showTieStar);
+                    if (!starred.length) return null;
+                    return (
+                      <button
+                        onClick={() => openTiebreakFor(starred[0])}
+                        style={{ display: 'block', width: '100%', textAlign: 'left', background: 'none', border: 'none', padding: '8px 2px 0', fontSize: isMobile ? 12 : 13, color: selectedTournament === 'open' ? '#1a1a1a' : '#4b5563', lineHeight: 1.4, cursor: 'pointer' }}
+                      >
+                        <span style={{ color: '#b45309', fontWeight: 900 }}>*</span> {starred.length === 1 ? `${starred[0].name} won a tie on points for a paid place.` : 'Won a tie on points for a paid place.'}{' '}
+                        <span style={{ textDecoration: 'underline', fontWeight: 700 }}>Tap the * to see how</span>
+                      </button>
+                    );
+                  })()}
                 </div>
             )}
             {/* Last thing in the pool leaderboard box. The pre-tournament card has no leaderboard, so
