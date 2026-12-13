@@ -503,10 +503,15 @@ Golf Majors Pool for every league at once, not by commissioners.
   switching back to it always refreshes right away. "My score is behind" on a live day: close and
   reopen the app.
 - Pop-ups close with the Escape key on a computer (or a tap outside them).
-- **No connection:** the app keeps showing what it last loaded, with a dark bar at the top: "Offline ·
-  showing data from <time> · Retry". It refreshes by itself when the connection comes back. If it has
-  nothing saved yet it shows "Can't reach Golf Majors Pool" with a "Retry" button instead of the
-  sign-in screen. Neither means they were signed out or lost picks.
+- **No connection:** the app quietly keeps showing what it last loaded; there is no offline message or
+  Retry button. It tries again every 15 seconds and as soon as the connection comes back. If it has
+  nothing saved yet it stays on "Loading your pool..." and keeps trying (it never sends them to the
+  sign-in screen for this). Scores that look stuck usually mean no connection: check signal or Wi-Fi.
+  It never means they were signed out or lost picks.
+  **Q:** My scores aren't updating. **A:** The app shows the last scores it loaded while your phone
+  has no connection and updates by itself within seconds of getting signal back.
+- The tournament leaderboard (under the standings) scrolls up and down only; every column fits the
+  screen, so it doesn't slide sideways.
 - On an iPad (or a narrow browser window) the Standings, My Entry and Commish screens show one column
   (the standings, then the leaderboard below) instead of two side by side.
 - Tabs: "Standings", "My Entry", "Details", "Reports", and for commissioners "Commish" (the
