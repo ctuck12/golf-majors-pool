@@ -7,6 +7,7 @@ import {
   hashPassword,
   isAppAdmin,
   maskRostersFor,
+  maskTieBreaksFor,
   normalizeEmail,
   normalizeJoinCode,
   nowIso,
@@ -303,6 +304,7 @@ export async function getSessionContext(token: string | undefined): Promise<Sess
   // In this backend the app admin is the commissioner of the one pool.
   const isCommissioner = isAppAdmin(user);
   const maskRosters = maskRostersFor(activePool, isCommissioner);
+  const maskTieBreaks = maskTieBreaksFor(activePool, isCommissioner);
   const entries: PublicPoolEntry[] = activePool
     ? database.users
         .filter((item) => activePool.memberUserIds.includes(item.id))
@@ -310,7 +312,7 @@ export async function getSessionContext(token: string | undefined): Promise<Sess
           id: item.id,
           name: item.displayName,
           rosters: maskRosters(item.rosters, item.id === user.id),
-          tieBreaks: item.tieBreaks ?? {},
+          tieBreaks: maskTieBreaks(item.tieBreaks, item.id === user.id),
           rosterSubmittedAt: resolveRosterSubmittedAt(item),
         }))
     : [];

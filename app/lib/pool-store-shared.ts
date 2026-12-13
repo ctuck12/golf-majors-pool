@@ -307,3 +307,23 @@ export function maskRostersFor(
     return out;
   };
 }
+
+// Tiebreak guesses stay hidden from other members while a tournament's picks are open and not yet
+// locked, the same as the rosters above.
+export function maskTieBreaksFor(
+  pool: { picksOpen: Partial<Record<TournamentId, boolean>>; lineupLocks: Partial<Record<TournamentId, boolean>> } | null,
+  viewerIsCommissioner: boolean,
+) {
+  return (
+    tieBreaks: Partial<Record<TournamentId, number>> | undefined,
+    isSelf: boolean,
+  ): Partial<Record<TournamentId, number>> => {
+    if (viewerIsCommissioner || isSelf || !tieBreaks) return tieBreaks ?? {};
+    const out: Partial<Record<TournamentId, number>> = {};
+    for (const key of Object.keys(tieBreaks) as TournamentId[]) {
+      const hidden = pool?.picksOpen?.[key] === true && pool?.lineupLocks?.[key] !== true;
+      if (!hidden && tieBreaks[key] !== undefined) out[key] = tieBreaks[key];
+    }
+    return out;
+  };
+}

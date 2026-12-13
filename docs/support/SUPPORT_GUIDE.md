@@ -14,7 +14,7 @@ automatically — never write a signature or sign-off name in the reply).
 ## 1. How the agent works
 
 The step-by-step run instructions are in `docs/support/AGENT.md`. In short: the agent answers
-on its own when this guide covers the question, fixes the few things it safely can (§16), and hands
+on its own when this guide covers the question, fixes the few things it safely can (§17), and hands
 everything in §4 to Clayton.
 
 ## 2. Categories
@@ -51,12 +51,12 @@ everything in §4 to Clayton.
   other than the App Store. Ordinary refund requests get the Apple answer in §10.
 - Money disputes between members or with a commissioner (the app never holds money — see §9).
 - Account deletion, an email change, a commissioner hand-over or applying a pass asked by someone
-  who isn't a verified sender, or refused by the agent's action twice (§16).
+  who isn't a verified sender, or refused by the agent's action twice (§17).
 - An email change when they can no longer get into the old inbox (the confirm link goes there).
 - A league whose commissioner is missing or not answering, when a member wants the role.
 - Requests to move picks, scores, standings, payouts or entry-fee marks on someone's say-so (the
   commissioner or Clayton decides; see AGENT.md "What the agent never does").
-- A season pass that still didn't apply after "Use" and the agent's purchase check (§10, §16).
+- A season pass that still didn't apply after "Use" and the agent's purchase check (§10, §17).
 - Anything that looks suspicious (pressure, a story that doesn't match the lookup, asks to send a
   link somewhere else).
 - Anything legal, privacy/data requests, press, partnerships, or threats.
@@ -89,7 +89,7 @@ email is confirmed.
   with another address, ask them to try it.
 - After 10 failed attempts in 15 minutes for one email (or 30 from one network), sign-in is paused:
   "Too many sign-in attempts. Wait 15 minutes, or use "Forgot password" to reset it." Waiting 15
-  minutes always works. The agent can also lift the pause (§16) if the sender owns the account.
+  minutes always works. The agent can also lift the pause (§17) if the sender owns the account.
 - Sessions last 30 days and renew while you use the app.
 
 **Forgot password:** on the sign-in screen tap "Forgot password?", enter the email, tap "Continue".
@@ -99,7 +99,7 @@ and tap "Update password"; they're signed in and signed out everywhere else. "Re
 short countdown) sends a fresh code — only the newest code works. Check spam/promotions if it doesn't
 arrive. We send the same message whether or not the account exists, so if nothing arrives they may
 have signed up with a different email ("try another address"). The agent can send the reset email to
-the account's own address (§16).
+the account's own address (§17).
 
 **Changing details (signed in, members):** tap the person icon in the header to open the account menu.
 (Commissioners don't have the person icon in a league they run; see "Commissioners: where your account
@@ -118,7 +118,7 @@ things are" just below.)
   (add, change or "Remove"). Accounts a commissioner added without one see the "Add your mobile number"
   screen once ("Skip for now" stops it). Only commissioners of their leagues see it.
 - **Email can't be changed in the app.** If they write from the address they sign in with, the agent
-  starts the change (`request-email-change`, §16): we email a link to their **current** address; they
+  starts the change (`request-email-change`, §17): we email a link to their **current** address; they
   open it and tap "Email me the code"; we send a 6-digit code to the **new** address; they enter it on
   the same page and tap "Change my email". The new address is then their sign-in email (already
   confirmed), the password stays the same, they're signed out on every device and sign in again with
@@ -140,7 +140,7 @@ person icon or account menu (so no Settings, Venmo row, or Privacy/Terms links t
 - Delete account: there's no Settings screen for them. Options: Leagues → "Delete league" with "Also delete
   my account" ticked (deletes the league for everyone too); or Member Management → themselves → "Delete
   member" (their account goes only if this is their only league); or switch to a league where they're a
-  regular member and use account menu → "Settings" → "Delete account"; or the agent's emailed link (§16;
+  regular member and use account menu → "Settings" → "Delete account"; or the agent's emailed link (§17;
   they must hand over first if the league has other members).
 - Their own mobile number: no place to change it in the app while they're commissioner. Escalate if they
   need it changed.
@@ -156,7 +156,7 @@ commissioner" → confirm). The original Golf Majors Pool league and the App Rev
 be deleted this way: there they must hand over the role. (Other "Free for life" leagues can be deleted.)
 Once an account is deleted, its email is free: they (or anyone) can create a new account with it
 straight away. If they ask us to do it instead and write from the address they sign in with, the agent sends
-a confirmation link (`request-account-deletion`, §16): they open it and tap "Delete my account" within
+a confirmation link (`request-account-deletion`, §17): they open it and tap "Delete my account" within
 24 hours. The emailed link never deletes a league with other members: the commissioner hands over
 first (the agent can send a hand-over link, §12) or deletes the account in the app, where they can
 choose to delete the league too.
@@ -173,7 +173,7 @@ opens an email with the subject "Golf Majors Pool Help" ending in one line, `Sup
 That code is the person's account; AGENT.md explains how to look it up.
 
 **Didn't get the verification code:** check spam/promotions, then tap "Resend code" (once a minute).
-The agent can also send a new code to the account's own address (§16).
+The agent can also send a new code to the account's own address (§17).
 
 ## 6. Joining a league
 
@@ -329,8 +329,9 @@ position's full points (two golfers T2 both get 25). Finish points count during 
 golfer's current position, so they move as the leaderboard moves.
 
 Ties, in order: (1) closest prediction of the champion's 4-round total, (2) had the champion,
-(3) fewest missed cuts, (4) compare best golfer, then second best, and so on. ("Tiebreaker Rules" in
-the app explains each step.)
+(3) fewest missed cuts, (4) compare best golfer, then second best, and so on. During play, entries tied
+on points are listed by fewest holes left before any of these. ("Tiebreaker Rules" on the Details tab
+explains each step; the why and examples are in §15.4.)
 
 The full scoring table is on the Details tab in the app ("Scoring System"); "Bonus Points" and "Final
 Results" on the Standings tab break points down. Scores update automatically during play; the leaderboard
@@ -426,10 +427,10 @@ Golf Majors Pool for every league at once, not by commissioners.
   it, the pass appears above; tap "Use".
 - **"I paid but it didn't apply":** reopen the purchase screen (signed in as the account that paid) — an
   interrupted purchase is saved under "You have an unused pass"; tap "Use". The agent can check what
-  the account has paid for (§16). If it still won't apply, escalate.
+  the account has paid for (§17). If it still won't apply, escalate.
 - **Pass errors, explained:**
   - "We couldn't confirm that purchase yet. Wait a moment and try again; you won't be charged twice." → wait a minute and tap "Use" again.
-  - "Your purchase went through, but we couldn't finish setting it up (…). It's saved as an unused pass: reopen this screen in a minute and tap "Use"." → the money isn't lost; reopen the purchase screen and tap "Use" on the unused pass. Still stuck → `check-purchases` (§16).
+  - "Your purchase went through, but we couldn't finish setting it up (…). It's saved as an unused pass: reopen this screen in a minute and tap "Use"." → the money isn't lost; reopen the purchase screen and tap "Use" on the unused pass. Still stuck → `check-purchases` (§17).
   - "This league is already paid for the <season> season." → nothing to do; to grow it use "Upgrade".
   - "This league has N members; choose a pass for at least that many." → pick a bigger size.
   - "This league's pass has expired. Renew it for the <season> season instead." → renew, not upgrade.
@@ -439,7 +440,7 @@ Golf Majors Pool for every league at once, not by commissioners.
   - "In-app purchases aren't set up yet." → escalate (server problem).
   - "Give your league a name (3+ letters) first." → type a league name before paying.
 - **Applying an unused pass for them:** if the commissioner would rather we do it, the agent sends a
-  confirmation link (`request-apply-pass`, §16) to renew or upgrade their league with the unused pass;
+  confirmation link (`request-apply-pass`, §17) to renew or upgrade their league with the unused pass;
   they open it and tap "Use the pass". If they run several leagues or have several passes, ask which
   one first. Using a pass to **create** a new league is only done in the app.
 - **Refunds:** season passes are bought through Apple, and **Apple decides refunds**, not us: we
@@ -673,7 +674,7 @@ Key points:
   plan and history stay with the league. "Every league has one commissioner. Hand the role to another member instead." means they
   tried to remove the role without handing it over. If the commissioner asks us to do it (from the
   address they sign in with), the agent sends them a confirmation link (`request-commissioner-handover`,
-  §16); they open it and tap "Make <name> commissioner". The new commissioner must already be in the
+  §17); they open it and tap "Make <name> commissioner". The new commissioner must already be in the
   league, and gets an email (and an app notification) once it's done. A **member** asking to take over
   from a missing or silent commissioner → escalate.
 - A commissioner can remove themselves in Member Management ("Remove yourself from <league>?"); see §6
@@ -686,7 +687,7 @@ Key points:
   name already exists. Please choose a different name." → pick another name. Names are 3 to 60 characters.
 - Payout and fee errors: "Enter entry fees between $0 and $10,000.", "Enter a season buy-in between $1
   and $10,000.", "Choose how <n> place is paid.", "Enter an amount for <n> place." — fix the value shown.
-  More in §15 (percentages, "the rest", places).
+  More in §16 (percentages, "the rest", places); how the plan math works in §15.3.
 
 **Common commissioner questions**
 
@@ -747,7 +748,265 @@ Past results are kept per league; a new member sees the league's history, not ot
 - Operated by Tucker App Studio LLC. Users must be 18+, and are responsible for making sure pools are
   legal where they live. Any legal or privacy question → escalate.
 
-## 15. Error messages, explained (A–Z)
+## 15. How it works and why (with where it lives in the code)
+
+The rules behind the numbers, for "why does it…" emails. Each topic: the rule, why, an example, edge
+cases, and where the customer sees it. The **Code:** lines are for the agent (to check the current
+behavior on `main`); never quote file or function names to customers. Prices in examples are today's;
+if `app/lib/league-passes.ts` says otherwise, work the example again with the real numbers.
+
+### 15.1 The pot
+
+- **Rule:** a tournament's pot = the entry fee × the number of members with picks in for it (6 golfers
+  saved), the commissioner included, **paid or not**. Payment status never changes the pot.
+- **Why:** the app can't know who will pay; the commissioner collects from everyone who played. The
+  Entry Fee Tracker shows who still owes.
+- **Example:** $20 fee, 17 members with picks → $340 pot, even if 3 haven't paid yet.
+- **Edge cases:**
+  - A skipped or missed tournament (§7) has no pot (it counts 0 entries) and no payouts, even if picks
+    were saved before it was skipped; those picks are kept but ignored.
+  - The pot moves as picks come in, so payouts shown before the lock are "so far".
+  - **Which event's pot is on show:** each tournament tab shows this season's event once anyone has
+    picks in it; until then it keeps showing the last one played (so last year's Masters payouts stay
+    up until someone picks for this year's). If the last one was skipped, it shows the upcoming one.
+- **Customer sees it:** Commish → "Payouts" and "Entry Fees" (commissioner), the Details tab and the
+  tournament-week text (members).
+- **Code:** `app/lib/pool-store-postgres.ts` → `loadPool` (`entriesFor`, `entrantRows`), `payoutDisplaySeason`.
+
+### 15.2 Season-pass payback (commissioner gets the pass back)
+
+- **Rule:** in a league with entry fees, what the commissioner paid for the season pass comes out of the
+  tournament pots automatically, **before** the payouts are worked out. Nobody turns it on or off.
+  - It's split only over the tournaments the league **plays** that season. Skipped and missed
+    (league started mid-season) tournaments get no share.
+  - A pass or upgrade counts only toward tournaments that lock **after** it was bought. A tournament
+    already under way keeps the share it had.
+  - Whole dollars: the total is rounded **up** to the next dollar, then split as evenly as possible.
+    Each tournament takes the amount still owed ÷ the tournaments left, rounded to the nearest dollar
+    (a half rounds up). The last one takes whatever is still owed, so the shares always add up to the
+    rounded total.
+  - A pot too small for its share (no entry fee, very few entries) pays what it can, and the rest
+    rolls on to the later tournaments.
+  - Founder leagues ("Free for life") paid nothing, so nothing comes out.
+- **Why:** so running a league costs the commissioner nothing; members share the cost through the
+  pots. Splitting over played tournaments only means the commissioner is always paid back in full.
+- **Examples** ($49.99 pass for 25 members → $50 to pay back):
+  - All 5 played: $10 from each pot.
+  - The Players skipped (4 played): $13, $12, $13, $12.
+  - League created after The Players locked (it's "missed", so 4 played): the same, $13, $12, $13, $12.
+  - Only 3 played: $17, $17, $16.
+  - $24.99 (12 members) bought before the season, then upgraded to 25 ($25.00, the difference) after
+    two tournaments had locked: the first two keep $5 each (from the $25 total), then the remaining
+    $40 is spread over the last three: $13, $14, $13. Total $50.
+  - A first-tournament pot of only $4: it gives $4, and the rest rolls on: $4, $12, $11, $12, $11.
+  - Other sizes, all 5 played: $8.99 → $2, $2, $2, $2, $1 · $24.99 → $5 each · $79.99 → $16 each ·
+    $99.99 → $20 each.
+- **Edge cases:**
+  - Exact amounts typed in for a tournament (§15.3) replace the plan and the pass share is **not**
+    taken out of them, but the payback schedule still counts that tournament's share as paid back.
+    So with exact amounts, the commissioner keeps their share out of the amounts themselves.
+  - A future tournament nobody has picked yet shows a $0 share for now (its pot is $0); the planned
+    share is in the "Your season pass is paid back to you" box.
+  - The season pool (§15.6) is never used for the pass.
+- **Customer sees it:** commissioners: the "Your season pass is paid back to you" box (what they paid
+  and each tournament's share) in Commish → "Entry Fees" and "Payouts", and "less $X back to you for the
+  season pass" under the payouts. Members: the Details tab line "$X from each pot pays your commissioner
+  back for the league's season pass, split evenly across the tournaments your league plays." and the
+  tournament-week text "(after $X for the season pass)". Members never see the pass price.
+- **Code:** `app/lib/payout-plan.ts` → `seasonPassShares`; `app/lib/pool-store-postgres.ts` →
+  `loadPool` (`passRows`, `playedIds`, `passesFor`, `passShareFor`, `pool.passPayback`);
+  `app/lib/league-passes.ts` → `passPriceUsd`; box: `app/pass-payback-note.tsx`.
+
+### 15.3 Payout plan math
+
+- **Rule:** the commissioner sets one plan for the league (1 to 3 places), applied to every
+  tournament's pot (after the pass share). Each place is one of: a dollar amount ("$60"), a multiple
+  of the entry fee ("2× the entry fee", "their entry fee back"), a percent, or "the rest".
+  1. Dollar and entry-fee amounts come off the top first, 1st place first.
+  2. Percents are of **what's left** after those, each rounded to the plan's $1, $5 or $10.
+  3. "The rest" gets whatever is left. With no "rest", percents must add up to 100%, and the place
+     with the biggest percent takes (or gives back) the few dollars rounding leaves over.
+  4. The amounts are put in order so 1st is always paid the most.
+  5. With fewer entries than paid places (2 players, top 3 paid), the places nobody could finish in go
+     to 1st.
+  - No place is ever paid more than is left, so payouts never add up to more than the pot.
+- **Why:** set it once and the amounts update themselves as picks come in; rounding keeps Venmo
+  amounts tidy without losing any money.
+- **Examples:**
+  - Founder plan (70% of what's left, "the rest", 2× entry fee for 3rd, to $5), $30 fee, $600 pot:
+    3rd $60 off the top, 1st 70% of $540 = $378 → $380, 2nd the rest $160.
+  - Same plan, $20 fee, $60 pot (3 players): 3rd's $40 comes first, 70% of $20 = $14 → $15, the rest $5;
+    then sorted so 1st is paid most: **$40 / $15 / $5**.
+  - Same plan, $20 fee, only 2 players ($40 pot): **$40 / $0 / $0** (all to 1st).
+  - 60/30/10 to $5, $340 pot: $204 → $205, $102 → $100, $34 → $35 = $340. With $10 taken for the
+    pass ($330): $200, $100, then 3rd is capped at the $30 left.
+- **Edge cases:** the plan's rules ("Only one place can get "the rest".", percents over 100%, percents
+  not 100% without "the rest") are in §16. **Exact amounts** ("Set exact amounts for this tournament")
+  replace the plan for that one tournament until "Use the plan instead"; the app doesn't check them
+  against the pot.
+- **Customer sees it:** Commish → "Payouts" (with a live preview); the Details tab ("Top 3 paid: …").
+- **Code:** `app/lib/payout-plan.ts` → `computePayouts`, `planProblem`, `parsePayoutPlan`,
+  `FOUNDER_PAYOUT_PLAN`; screen: `app/payout-plan-ui.tsx`.
+
+### 15.4 Standings order and tiebreakers
+
+- **Rule:** entries are ranked by total points. Ties are broken in this order, each step only if the
+  one before leaves them tied:
+  1. Fewest holes still to play (only matters during play; everyone is 0 once it's final).
+  2. **Tiebreak prediction** closest to the champion's 4-round **total strokes** (e.g. 274, not −14).
+  3. Had the champion on their roster.
+  4. Fewest golfers who missed the cut (a WD or DQ counts here too).
+  5. Best golfer's points, then 2nd best, and so on.
+- **Why:** money places need one winner each, so the app always produces an order; the stroke guess
+  settles nearly every tie.
+- **Example:** champion shoots 274. A and B both have 412 points; A guessed 272 (off by 2), B 277 (off
+  by 3) → A places ahead.
+- **Edge cases:**
+  - The tiebreak must be a 3-digit number (100–999); "Submit roster" stays greyed out without one.
+  - The champion's total is filled in automatically once the tournament is final (Golf Majors Pool can
+    also enter it, §12). Before that, tied entries are just listed by the lower guess; it isn't final.
+  - **No split money:** each paid place goes to one entry (the one the tiebreakers put there). Two
+    entries identical on every step is practically impossible; if it happens, escalate.
+  - The Tiebreaker Rules pop-up lists steps 2–5 for final standings, with a note that during play
+    entries tied on points are listed by fewest holes left first.
+  - Other members can't see your tiebreak guess (or your picks) while picks are open and not locked;
+    the commissioner can.
+- **Customer sees it:** the "Tiebreak" column in the standings; Details tab → "Complete breakdown of
+  tiebreak rules can be found here" opens "Tiebreaker Rules".
+- **Code:** `app/pool-page-state.tsx` → the `standings` sort (`standingsWinnerScore`, `championId`,
+  `CUT_STATUS_SET`); rules pop-up in `app/page.tsx` (`showTiebreakerRules`); saving the guess:
+  `app/api/roster/route.ts`.
+
+### 15.5 Scoring
+
+- **Rule:** the points table is in §8 (per hole, bonuses, finish, −10 missed cut).
+- **Why:** rewards both good holes and a good finish, so all 6 golfers matter all week.
+- **Example:** a round of 4 birdies (+12), 12 pars (+6) and 2 bogeys (−2) is worth 16 points. A
+  bogey-free round would add +5. Finishing T5 adds 16 at the end (counted live along the way).
+- **Edge cases:**
+  - Tied golfers each get that position's full points (no averaging): two golfers T2 get 25 each.
+  - Finish points count live from the golfer's current position (not before they've started Round 1),
+    so totals jump around during play.
+  - Missed cut (CUT or MDF) is −10. A WD or DQ keeps the points earned before, with no −10.
+  - Co-leaders after a round each get the +5; everyone tied for the low round gets the +6.
+- **Customer sees it:** Standings → "Bonus Points" → "Points System ›" opens the "Points System"
+  pop-up; tap an entry or golfer for their breakdown; Details tab for the summary.
+- **Code:** `app/lib/scoring.ts` → `computeFullScoreBreakdown`, `placementPoints`, `SCORING_RULES`;
+  pop-up: `app/popups/points-system-popup.tsx`.
+
+### 15.6 Season Standings and the season pool
+
+- **Rule:** each member's points from every major the league played that season, added up. Ties go
+  to more wins, then better best finish; equal on all three share the rank.
+- **Why:** rewards playing well all season, not one big week.
+- **Example:** A 1,950 points, 1 win; B 1,950, 0 wins → A ranks above B.
+- **Edge cases:**
+  - Skipped or missed tournaments show "—" and count for nobody.
+  - A member who joined after a tournament locked shows "—" ("Joined after this event"), not 0; their
+    total is only what they played (no catch-up).
+  - **Season pool money:** pot = the season buy-in × everyone in Season Standings, paid out with the
+    league's payout plan, only once the last major the league plays is final (until then "(so far)").
+    The app doesn't track season buy-ins or take the pass share from them.
+  - A shared rank in a paid place: the app shows one name in the bubble and doesn't split; the
+    commissioner decides.
+- **Customer sees it:** Reports → "Season Standings"; commissioners get "Pay on Venmo" by each winner
+  (note "<season> GMP Season 1st Place").
+- **Code:** `app/reports/league-history.ts` → `seasonStandings`, `seasonComplete`;
+  `app/reports/season-standings.tsx`.
+
+### 15.7 Salary cap and roster rules
+
+- **Rule:** exactly 6 golfers, total salary at most $50,000, every golfer in this week's field. All 6 count.
+- **Why:** the cap forces a mix of favorites and long shots.
+- **Where salaries come from:** Golf Majors Pool uploads each tournament's field and salaries (based
+  on odds to win) once the field is set, usually by late Monday. Commissioners can't change them. Each
+  tournament keeps its own list, so past standings show the salaries golfers had then.
+- **Example:** picks adding up to $51,200 → "Those picks add up to $51,200, over the $50,000 cap."
+- **Edge cases:**
+  - Changes are unlimited until the lock.
+  - A golfer not on the uploaded list isn't in the field and can't be picked ("One of those golfers
+    isn't in this week's field. Refresh and pick again.").
+  - A golfer withdrawing **before** the lock: the member should swap them out; nothing is swapped
+    automatically. After the lock there are no substitutions.
+  - Salary shows $0 on a past event's standings when no list was uploaded for it; display only.
+- **Customer sees it:** the pick sheet ("Remaining Salary").
+- **Code:** `app/lib/roster-salary.ts` → `rosterSalaryError`, `SALARY_CAP`;
+  `app/lib/salary-overrides-store.ts`; `app/api/roster/route.ts`.
+
+### 15.8 Lock times and who sees picks
+
+- **Rule:** picks lock at the first Round 1 tee time, the same moment for every league. Golf Majors
+  Pool opens picks once the field and salaries are set.
+- **Why:** nobody can pick after seeing scores; one schedule for everyone because everyone plays the same field.
+- **Example:** the 2027 Masters `lockAtUtc` is 2027-04-08T11:30:00Z = 7:30 AM Eastern.
+- **Edge cases:**
+  - The app locks by itself at the lock time, or as soon as any golfer has a score, whichever is
+    first (checked every couple of minutes). Golf Majors Pool can move the time (weather) or lock or
+    unlock by hand for every league at once.
+  - Other members' picks are hidden from when picks open until they lock ("Picks are hidden until
+    this tournament begins."), then shown to everyone. The member always sees their own, and the
+    commissioner sees everyone's before the lock.
+  - After the lock only the commissioner can change a member's picks, for the current tournament
+    (§7).
+- **Customer sees it:** the Standings card countdown "(1d 21h left)".
+- **Code:** `app/lib/tournament-config.ts` (`lockAtUtc`, `picksSeason`, `latestStartedSeason`);
+  `app/lib/picks-lock.ts` → `picksLocked`; auto-lock `app/api/cron/refresh-scores/route.ts` →
+  `autoLockPoolLineup`; hiding picks `app/lib/pool-store-shared.ts` → `maskRostersFor`.
+
+### 15.9 Entry fee statuses
+
+- **Rule:** three states per member per tournament: not paid → **reported** (the member says they
+  paid) → **confirmed** (the commissioner checked). Only the commissioner can confirm.
+- **Why:** money never goes through the app (§9), so the commissioner is the only one who knows it arrived.
+- **Example:** a member taps "Pay on Venmo"; Venmo opens with the fee filled in, and the tracker shows
+  "Sent on Venmo" right away (even if they then didn't send it). The commissioner sees it in Venmo and
+  marks it "Paid".
+- **Edge cases:** "I paid" with another method shows "Says paid · <method>". A member's "Undo" only
+  removes their own report; it can't undo a confirmation. The commissioner can set any status, back
+  to not paid. The commissioner's own fee isn't tracked. Status never changes the pot (§15.1).
+- **Customer sees it:** member: the entry fee card on My Entry (Unpaid / Pending / Paid); commissioner:
+  "Entry Fee Tracker".
+- **Code:** `app/lib/pool-store-postgres.ts` → `reportEntryPayment`, `setEntryPaymentStatus`;
+  `app/entry-fee-tracker.tsx`; `app/pool-page-state.tsx` → `openEntryFeePayment`.
+
+### 15.10 Late joiners, skipped and missed tournaments
+
+- **Late joiner** (joined after a tournament locked): not in that tournament's standings, pot or
+  payouts unless the commissioner entered picks for them (current tournament only). Season Standings:
+  "—", no catch-up. They play everything after they join, normally. No effect on the pass payback.
+- **Skipped** (commissioner's choice, before the lock) and **missed** (league created after the lock):
+  no picks, no fee, no pot, no payouts, no pass share (the pass is split over the rest), not in Season
+  Standings. See §7.
+- **Code:** `joinedAfterEvent` and `isExcluded` / `playedTournaments` (search `app/lib/`).
+
+### 15.11 Who can do what
+
+| Action | Member | Commissioner | Golf Majors Pool (app admin) |
+|---|---|---|---|
+| Make / change own picks before lock | Yes | Yes | Yes |
+| Change picks after lock | No | Others', current tournament only | Yes |
+| See others' picks before lock | No | Yes | Yes |
+| Entry fee, payout plan, exact amounts, skip a tournament | No | Yes | Yes |
+| Report "I paid" / confirm a payment | Report | Confirm | Yes |
+| Salaries, picks open, lock time, lock / unlock | No | No | Yes |
+| WD/DQ, round leaders, champion's score | No | No | Yes |
+| Buy / upgrade the pass, hand over the league | No | Yes | — |
+
+### 15.12 Other "why does it…" questions
+
+- **"Payouts went up / changed."** More people put picks in (the pot is live), or the commissioner
+  changed the plan or typed exact amounts. A new pass or upgrade changes only tournaments not yet locked.
+- **"A payout shows $0."** Fewer entries than paid places (it goes to 1st), the pot after the pass share
+  is $0 (no fee yet, or no one has picked), or "Your commissioner will set the payouts." (no plan).
+- **"A golfer has no salary / isn't in the list."** Not in this week's field on our uploaded list. On
+  a past event, $0 just means no list was saved for it.
+- **"Why is my rank different from my points?"** A tie broken by §15.4.
+- **"My season total is lower than someone who joined late."** Late joiners only have what they
+  played; there's no averaging.
+- **"Why is the pass taken out when I paid entry?"** It's the league's cost, shared by the pots; the
+  commissioner doesn't profit (§15.2).
+
+## 16. Error messages, explained (A–Z)
 
 Customers often paste the exact message. Find it here; the section in brackets has the fix.
 
@@ -758,7 +1017,7 @@ Customers often paste the exact message. Find it here; the section in brackets h
 | Add a title and a message. | Pool Announcement needs both boxes filled. [§12] |
 | An account with that email already exists. | At sign-up: they already signed up, so sign in, or "Forgot password?". From a commissioner's "Add member": that person already has an account; send them the league code or invite link instead. [§5, §12] |
 | Choose how many places get paid (1 to 3). | Payouts pay 1, 2 or 3 places only. [§12] |
-| Confirm your email first. Enter the code we emailed you. | Verify the email before saving picks, joining a league with a code, creating a league, or buying/using a pass. [§5, §16] |
+| Confirm your email first. Enter the code we emailed you. | Verify the email before saving picks, joining a league with a code, creating a league, or buying/using a pass. [§5, §17] |
 | Creating new leagues opens soon. | League creation isn't open to everyone yet. [§12] |
 | Display name must be at least 2 characters. | Type a longer name. [§5] |
 | Email isn't set up yet. | Server problem → escalate. |
@@ -803,10 +1062,10 @@ Customers often paste the exact message. Find it here; the section in brackets h
 | The <season> season is over, so its tournaments can't be changed. | Tournaments This Season can't change a finished season. [§7] |
 | This league is full. Ask your commissioner to upgrade their plan. | [§6, §10] |
 | This league's season pass has expired. … | [§6, §10] |
-| This reset link is invalid or has expired. Request a new one. | Links work once, for 1 hour. "Forgot password?" again. [§5, §16] |
+| This reset link is invalid or has expired. Request a new one. | Links work once, for 1 hour. "Forgot password?" again. [§5, §17] |
 | Those picks add up to $X, over the $50,000 cap. | Swap a golfer for a cheaper one. [§7] |
 | Too many new accounts from this network. Wait an hour and try again. | Sign-up limit per network (e.g. a shared Wi-Fi). Wait an hour, or try on mobile data. |
-| Too many sign-in attempts. Wait 15 minutes, or use "Forgot password" to reset it. | Sign-in pause. [§5, §16] |
+| Too many sign-in attempts. Wait 15 minutes, or use "Forgot password" to reset it. | Sign-in pause. [§5, §17] |
 | Too many tries. Resend the code below for a new one. / Too many tries. Tap Resend email for a new code. | 5 wrong codes used it up; get a new one. |
 | Too many tries. Wait 15 minutes and try again. | Too many password-reset code guesses from one network. Wait, then "Forgot password?" again. [§5] |
 | Too many tries. Wait an hour, or ask your commissioner to check the code. | Too many league-code tries. Get the exact code (or invite link) from the commissioner. [§6] |
@@ -818,14 +1077,14 @@ Customers often paste the exact message. Find it here; the section in brackets h
 | You do not have access to commissioner tools. | Only the league's commissioner can do that. |
 | Your current password is incorrect. | Changing the password needs the current one; if forgotten, sign out and use "Forgot password?". [§5] |
 | Your own picks are locked like everyone else's. Another commissioner (or support) can fix them. | Commissioners can't edit their own picks after the lock, and a league has only one commissioner: escalate. [§7] |
-| Your purchase went through, but we couldn't finish setting it up (…). It's saved as an unused pass… | Not lost: reopen the purchase screen and tap "Use". [§10, §16] |
+| Your purchase went through, but we couldn't finish setting it up (…). It's saved as an unused pass… | Not lost: reopen the purchase screen and tap "Use". [§10, §17] |
 | You're not in that league. | They left or were removed; ask the commissioner for the code. |
 | You're the commissioner of <league>. Delete the league too, or make another member commissioner first. | Deleting the account: tick "Also delete <league>…" or hand over first. [§5] |
 | You're the commissioner of <league>. Make another member commissioner before leaving. | A commissioner can't leave; hand over first (or delete the league). [§6] |
 | You're the commissioner of <league>, which can't be deleted. Make another member commissioner first. | The original league can't be deleted, so hand over before deleting the account. [§5] |
 | Season pass messages | See §10 "Pass errors, explained". |
 
-## 16. Fixes the agent can make itself
+## 17. Fixes the agent can make itself
 
 These run through `/api/admin/support/actions/...` (AGENT.md has the commands). Each one only ever
 sends something to the account's **own** sign-in email, lifts a pause the person could wait out, or
@@ -854,7 +1113,7 @@ Tell them to check spam if it doesn't arrive, and never say the change is done.
 Everything else that changes an account, league, picks, payments or the commissioner role stays with
 the person in the app, their commissioner, or Clayton.
 
-## 17. Help screenshots
+## 18. Help screenshots
 
 Marked-up pictures of the app (the place to tap circled in red, numbered when there are steps, with
 the steps written under the picture). Put one in a reply with `<p>[[shot:name]]</p>` right after the
