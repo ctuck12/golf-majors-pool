@@ -95,7 +95,7 @@ export function EntryFeeStatus({
 
       {status === null && !picking && !canPayInApp && paymentNote ? (
         <div style={{ fontSize: compact ? 12 : 13, color: '#4a5a68', lineHeight: 1.4, borderTop: '1px solid #eef2f6', paddingTop: 8 }}>
-          <b style={{ color: '#0f2a4a' }}>How to pay:</b> {paymentNote}
+          <b style={{ color: '#0f2a4a' }}>How to pay:</b> {paymentNote} (paid to your commissioner)
         </div>
       ) : null}
 

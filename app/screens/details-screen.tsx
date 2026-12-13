@@ -64,7 +64,7 @@ export function DetailsScreen({ p }: { p: PoolPage }) {
       ? venmoOn
         ? <>Pay with one tap on <VenmoMark tone="blue" height="0.9em" /> when you submit your picks<br />(paid to commissioner)</>
         : pool?.paymentNote
-          ? <>How to pay: <strong>{pool.paymentNote}</strong></>
+          ? <>How to pay: <strong>{pool.paymentNote}</strong> (paid to your commissioner)</>
           : <>Ask your commissioner how to pay.</>
       : null,
     seasonPool?.enabled && seasonPool.fee

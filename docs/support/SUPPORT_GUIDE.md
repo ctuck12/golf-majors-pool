@@ -407,8 +407,8 @@ Golf Majors Pool for every league at once, not by commissioners.
 - **Entry fee card** (My Entry, under the picks and Edit picks, centered): one compact row, e.g.
   "$30 entry" with a pill (Unpaid / Pending / Paid) and the tournament name under it. On the right:
   - Venmo league: **Pay on Venmo**, with a small "Already paid another way?" link under the row.
-  - Non-Venmo league (or a member who doesn't use Venmo): **I paid**, with "How to pay: <note>" under
-    the row when the commissioner wrote one.
+  - Non-Venmo league (or a member who doesn't use Venmo): **I paid**, with "How to pay: <note> (paid to your
+    commissioner)" under the row when the commissioner wrote one.
   - Either one that reports a payment opens "How did you pay?" (Venmo, Zelle, Cash App, Cash, Other)
     → **Confirm payment** or Cancel. Then the pill reads Pending ("<method> · waiting for your
     commissioner") with **Undo** on the right.
@@ -419,7 +419,9 @@ Golf Majors Pool for every league at once, not by commissioners.
     the "Options" column, centered on the picks box.
   - The tournament name above the picks (in its tab lettering) is larger in every league but the founder league.
 - The Details tab shows each tournament's entry fee, how the pot is paid, and how to pay ("How to pay:
-  <the commissioner's note>" in non-Venmo leagues).
+  <the commissioner's note> (paid to your commissioner)" in non-Venmo leagues).
+  **Q:** Who do I pay? **A:** Your league's commissioner. The Details tab shows how they take it (for
+  example "How to pay: Cash (paid to your commissioner)"); Golf Majors Pool never collects entry fees.
 - Entry fee labels a commissioner sees in the tracker: "Paid" (or "Paid · <method>"), "Sent on Venmo", "Says paid · <method>",
   "No Venmo · collect", "Not paid yet". Only the commissioner can confirm a payment; a member's "I
   paid" can't undo a confirmation.
