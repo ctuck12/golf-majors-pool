@@ -89,6 +89,16 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
   const picksCellRef = useRef<HTMLDivElement>(null);
   // How far the roster box's middle is below the top of its grid row (the picks cell's top).
   const [rosterMid, setRosterMid] = useState<number | null>(null);
+  // Tapping "Submit roster" before the roster is ready says what's still missing.
+  const [submitHint, setSubmitHint] = useState('');
+  const missingForSubmit = () => {
+    const missing: string[] = [];
+    const left = REQUIRED_GOLFERS - selectedRoster.length;
+    if (left > 0) missing.push(`pick ${left} more golfer${left === 1 ? '' : 's'} (you need all ${REQUIRED_GOLFERS})`);
+    if (salaryRemaining < 0) missing.push(`get back under the $${SALARY_CAP.toLocaleString()} salary cap`);
+    if (!/^\d{3}$/.test(tieBreakInput)) missing.push("enter your tiebreak: the winner's 4-round total strokes, 3 digits (e.g. 278)");
+    return missing;
+  };
   useLayoutEffect(() => {
     const el = rosterRef.current;
     const cell = picksCellRef.current;
@@ -1154,7 +1164,12 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                       ) : null}
 
                       <button
-                        onClick={() => canSave && setShowRosterConfirm(true)}
+                        aria-disabled={!canSave}
+                        onClick={() => {
+                          if (canSave) { setSubmitHint(''); setShowRosterConfirm(true); return; }
+                          const missing = missingForSubmit();
+                          setSubmitHint(missing.length ? `To submit, ${missing.join(', and ')}.` : '');
+                        }}
                         style={{
                           width: 'fit-content',
                           border: 'none',
@@ -1172,6 +1187,11 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                       >
                         Submit roster
                       </button>
+                      {submitHint && !canSave ? (
+                        <div role="alert" style={{ fontSize: 13.5, fontWeight: 700, color: '#9a3412', background: '#fff1e6', border: '1px solid #fed7aa', borderRadius: 12, padding: '10px 12px', lineHeight: 1.45 }}>
+                          {submitHint}
+                        </div>
+                      ) : null}
                       <div style={{ color: entriesTournamentId === 'open' ? '#000000' : '#5b6b79', fontSize: 13, lineHeight: 1.65 }}>
                         * - The tiebreak value is your predicted total score for the winning golfer of this tournament.
                         Use their total strokes, NOT score to par. Example: Enter {(totalParFor(entriesTournamentId) ?? 288) - 14} (NOT -14)

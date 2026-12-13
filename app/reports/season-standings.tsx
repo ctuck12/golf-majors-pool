@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { computePayouts, ordinal } from '../lib/payout-plan';
+import { computePayouts, ordinal, splitPrizesForTies } from '../lib/payout-plan';
 import { formatMoney } from '../lib/venmo';
 import { openVenmoPayment } from '../venmo-ui';
 import { VenmoMark } from '../venmo-mark';
@@ -58,6 +58,12 @@ export function SeasonStandingsReport({ p }: { p: PoolPage }) {
     ranks.push(prev && prev.total === row.total && prev.wins === row.wins && prev.best === row.best ? ranks[i - 1] : i + 1);
   });
   const champions = rows.filter((_, i) => ranks[i] === 1);
+  const tiedAt = (i: number) => ranks.filter((r) => r === ranks[i]).length > 1;
+  const placeLabel = (i: number) => `${tiedAt(i) ? 'T' : ''}${ordinal(ranks[i])}`;
+  // What each member wins once the season is final; tied members split the places they share.
+  const winnings = payouts ? splitPrizesForTies(ranks, amounts) : rows.map(() => 0);
+  const winners = rows.map((row, i) => ({ row, i, amount: winnings[i] })).filter((w) => w.amount > 0);
+  const anyTiedWinner = winners.some((w) => tiedAt(w.i));
 
   return (
     <div style={{ display: 'grid', gap: 16 }}>
@@ -106,19 +112,18 @@ export function SeasonStandingsReport({ p }: { p: PoolPage }) {
               <div style={{ fontSize: 13.5, color: '#3d4b58' }}>
                 <b>Season pot:</b> {rows.length} players × {formatMoney(fee)} = <b>{formatMoney(pot)}</b>{complete ? '' : ' (so far)'}
               </div>
-              {complete ? <div style={{ display: 'grid', gridTemplateColumns: `repeat(${plan!.places.length}, 1fr)`, gap: 8 }}>
-                {plan!.places.map((_, i) => {
-                  const winner = complete ? rows.find((_, j) => ranks[j] === i + 1) : null;
-                  const venmo = winner?.id ? venmoById.get(winner.id) ?? null : null;
+              {complete && winners.length ? <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(winners.length, isMobile ? 2 : 4)}, 1fr)`, gap: 8 }}>
+                {winners.map(({ row, i, amount }) => {
+                  const venmo = row.id ? venmoById.get(row.id) ?? null : null;
                   return (
-                    <div key={i} style={{ background: '#fff', border: '1px solid #e2e9ef', borderRadius: 12, padding: '9px 8px', textAlign: 'center', display: 'grid', gap: 4 }}>
-                      <div style={{ fontSize: 11, fontWeight: 800, color: '#5b6b79', textTransform: 'uppercase' }}>{ordinal(i + 1)}</div>
-                      <div style={{ fontSize: 18, fontWeight: 900, color: '#0f1720' }}>{formatMoney(amounts[i] ?? 0)}</div>
-                      {winner ? <div style={{ fontSize: 12.5, fontWeight: 700, color: '#173b63', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{winner.name}</div> : null}
-                      {winner && isCommissioner && amounts[i] > 0 && pool?.venmoEnabled !== false ? (
+                    <div key={row.key} style={{ background: '#fff', border: '1px solid #e2e9ef', borderRadius: 12, padding: '9px 8px', textAlign: 'center', display: 'grid', gap: 4 }}>
+                      <div style={{ fontSize: 11, fontWeight: 800, color: '#5b6b79', textTransform: 'uppercase' }}>{placeLabel(i)}</div>
+                      <div style={{ fontSize: 18, fontWeight: 900, color: '#0f1720' }}>{formatMoney(amount)}</div>
+                      <div style={{ fontSize: 12.5, fontWeight: 700, color: '#173b63', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.name}</div>
+                      {isCommissioner && pool?.venmoEnabled !== false ? (
                         <button
                           type="button"
-                          onClick={() => openVenmoPayment({ recipient: venmo, amount: amounts[i], note: `${season} GMP Season ${ordinal(i + 1)} Place` }, setVenmoFallbackUrl)}
+                          onClick={() => openVenmoPayment({ recipient: venmo, amount, note: `${season} GMP Season ${placeLabel(i)} Place` }, setVenmoFallbackUrl)}
                           style={{ border: 'none', borderRadius: 9, padding: '6px 8px', background: '#008CFF', color: '#fff', fontWeight: 800, fontSize: 12, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}
                         >
                           <span>Pay on <VenmoMark height="0.85em" /></span>
@@ -128,6 +133,11 @@ export function SeasonStandingsReport({ p }: { p: PoolPage }) {
                   );
                 })}
               </div> : null}
+              {complete && anyTiedWinner ? (
+                <div style={{ fontSize: 12.5, color: '#5f6f7c', lineHeight: 1.45 }}>
+                  Tied for a paid place: they split the prize money of the places they share evenly.
+                </div>
+              ) : null}
             </div>
           ) : null}
 
@@ -152,11 +162,11 @@ export function SeasonStandingsReport({ p }: { p: PoolPage }) {
                     onClick={() => setOpenKey(open ? null : row.key)}
                     style={{ width: '100%', display: 'grid', gridTemplateColumns: isMobile ? '34px 1fr 64px 26px' : '44px 1fr repeat(5, 70px) 80px 26px', gap: 6, padding: '10px 12px', background: ranks[i] === 1 ? '#fffaf0' : '#fff', border: 'none', textAlign: 'left', alignItems: 'center', cursor: 'pointer' }}
                   >
-                    <span style={{ fontSize: 14, fontWeight: 900, color: '#173b63' }}>{ranks[i] <= 3 ? ['🥇', '🥈', '🥉'][ranks[i] - 1] : ranks[i]}</span>
+                    <span style={{ fontSize: 14, fontWeight: 900, color: '#173b63' }}>{ranks[i] <= 3 ? ['🥇', '🥈', '🥉'][ranks[i] - 1] : `${tiedAt(i) ? 'T' : ''}${ranks[i]}`}</span>
                     <span style={{ minWidth: 0 }}>
                       <span style={{ display: 'block', fontSize: 14.5, fontWeight: 800, color: '#0f1720', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.name}</span>
                       <span style={{ fontSize: 12, color: '#5f6f7c' }}>
-                        {row.events} {row.events === 1 ? 'major' : 'majors'}{row.wins ? ` · ${row.wins} ${row.wins === 1 ? 'win' : 'wins'}` : ''}{row.podiums - row.wins > 0 ? ` · ${row.podiums - row.wins} top-3` : ''}
+                        {row.events} {row.events === 1 ? 'major' : 'majors'}{row.wins ? ` · ${row.wins} ${row.wins === 1 ? 'win' : 'wins'}` : ''}{row.podiums - row.wins > 0 ? ` · ${row.podiums - row.wins} top-3` : ''}{tiedAt(i) ? ' · tied' : ''}
                       </span>
                     </span>
                     {!isMobile ? TOURNAMENT_ORDER.map((tid) => {

@@ -172,7 +172,8 @@ No ref line? Look up the address they wrote from instead:
     their email or number)
   - `checks`: **what's missing or wrong in that league**, already in plain words with where to fix it
     (pass expired, league full, season pool not decided, Venmo on but no commissioner Venmo, no payout
-    plan, no payouts showing, entries not marked paid, winners not marked paid)
+    plan, no payouts showing, exact amounts more than the pot after the pass share, entries not marked
+    paid, winners not marked paid)
 - `recentContacts` (the newest 5): when they tapped Contact us, in which league, on what app version
   ("iPhone app 1.4 (12)" or "Website"), device and screen
 

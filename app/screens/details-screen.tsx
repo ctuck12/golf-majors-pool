@@ -48,7 +48,7 @@ export function DetailsScreen({ p }: { p: PoolPage }) {
   const amounts = pool?.payouts?.[selectedTournament];
   const paid = amounts ? [amounts.first, amounts.second, amounts.third].filter((n) => n > 0) : [];
   const plan = pool?.payoutPlan ?? null;
-  const passShare = !pool?.payoutInfo?.[selectedTournament]?.manual ? pool?.payoutInfo?.[selectedTournament]?.passShare ?? 0 : 0;
+  const passShare = pool?.payoutInfo?.[selectedTournament]?.passShare ?? 0;
   const venmoOn = pool?.venmoEnabled !== false && !!pool?.venmo;
   const season = pool?.poolSeason;
   const seasonPool = season ? pool?.seasonPools?.[season] : undefined;

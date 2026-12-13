@@ -1074,9 +1074,15 @@ export type StandingEntry = PoolEntry & {
   golfers: StandingGolfer[];
   rosterPoints: number;
   holesRemaining: number;
-  tieBreakValue: number;
+  tieBreakValue: number | null;
   place: number;
+  // Tied on points with the entry just below and placed ahead by this tiebreaker step.
+  tieWonBy?: TiebreakStep;
 };
+
+// The tiebreaker steps, in order (see the standings sort in pool-page-state.tsx).
+export type TiebreakStep = 'holes' | 'tiebreak' | 'champion' | 'cuts' | 'golfers';
+export const TIEBREAK_STEP_ORDER: TiebreakStep[] = ['holes', 'tiebreak', 'champion', 'cuts', 'golfers'];
 
 export const STATIC_ENTRIES: PoolEntry[] = [
   { id: 'static-2', name: 'Brady S.', rosters: { pga: [1, 3, 5, 7, 9, 11] }, tieBreaks: {} },

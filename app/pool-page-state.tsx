@@ -14,7 +14,7 @@ import { buildPlaceholderScoreBreakdown } from './lib/scoring';
 import { unregisterPushToken, usePushRegistration } from './push-client';
 import { savePendingOpen, takePendingOpen, useAppLinks, type PendingOpen } from './app-links';
 import { scrollTopAfterPopups } from './popup-scroll-lock';
-import { MAIN_TABS, SALARY_CAP, REQUIRED_GOLFERS, espnEventIdFor, COMMISSIONER_DISPLAY_NAME, FOUNDER_POOL_ID, TOURNAMENTS, PLAYER_FLAGS, canonicalName, cutShowAt, cutHideAt, pgaPhoto, playerPhotoSrc, photoOnError, PLAYER_POOL, ORIGINAL_WORLD_RANK_BY_ID, DEFAULT_ROSTERS, REPORT_TOURNAMENTS, POOL_SEASONS, rosterInSeason, tieBreakInSeason, withSeasonPicks, STATIC_ENTRIES, NO_SESSION_FLAGS, buildPricedPlayers, normalizeName, formatRosterField, parseRosterField, clearStoredMainTab, readStoredSession, writeStoredSession, clearStoredSession, purgeStoredAccounts, readRoster, saveGuestRoster, readFeedCache, writeFeedCache, getCurrentRoundLabel, centralInputToUtc, getTournamentEventWindow, getDisplayTournamentWindow, tournamentMayBeLive, anyTournamentMayBeLive, getTournamentCardStatuses, getDefaultTournamentId, formatTournamentStartDate, readJson, resetViewAfterMainTabChange, formatTeeTime, teeTimeIsPast, type TournamentId, type MainTab, type ReportType, type FeedRow, type FullFieldPlayer, type ScorecardData, type ArchivedStandingRow, type ArchivedStandingsData, type FeedResponse, type AuthUser, type PoolInfo, type PoolEntry, type CommissionerMember, type AuthMode, type StandingEntry, type SessionPayload, type SessionFlags, setCommissionerPreTournamentView, setLockTimeOverrides, registerLearnedFlags } from './pool-data';
+import { MAIN_TABS, SALARY_CAP, REQUIRED_GOLFERS, espnEventIdFor, COMMISSIONER_DISPLAY_NAME, FOUNDER_POOL_ID, TOURNAMENTS, PLAYER_FLAGS, canonicalName, cutShowAt, cutHideAt, pgaPhoto, playerPhotoSrc, photoOnError, PLAYER_POOL, ORIGINAL_WORLD_RANK_BY_ID, DEFAULT_ROSTERS, REPORT_TOURNAMENTS, POOL_SEASONS, rosterInSeason, tieBreakInSeason, withSeasonPicks, STATIC_ENTRIES, NO_SESSION_FLAGS, buildPricedPlayers, normalizeName, formatRosterField, parseRosterField, clearStoredMainTab, readStoredSession, writeStoredSession, clearStoredSession, purgeStoredAccounts, readRoster, saveGuestRoster, readFeedCache, writeFeedCache, getCurrentRoundLabel, centralInputToUtc, getTournamentEventWindow, getDisplayTournamentWindow, tournamentMayBeLive, anyTournamentMayBeLive, getTournamentCardStatuses, getDefaultTournamentId, formatTournamentStartDate, readJson, resetViewAfterMainTabChange, formatTeeTime, teeTimeIsPast, type TournamentId, type MainTab, type ReportType, type FeedRow, type FullFieldPlayer, type ScorecardData, type ArchivedStandingRow, type ArchivedStandingsData, type FeedResponse, type AuthUser, type PoolInfo, type PoolEntry, type CommissionerMember, type AuthMode, type StandingEntry, type TiebreakStep, type SessionPayload, type SessionFlags, setCommissionerPreTournamentView, setLockTimeOverrides, registerLearnedFlags } from './pool-data';
 
 export type SalaryMaps = { salaries: Record<number, number>; worldRanks: Record<number, number> };
 
@@ -47,6 +47,8 @@ export function usePoolPage() {
   const [showPreviousRounds, setShowPreviousRounds] = useState(false);
   const [showBonusPoints, setShowBonusPoints] = useState(false);
   const [showTiebreakerRules, setShowTiebreakerRules] = useState(false);
+  // Set when the Tiebreaker Rules open from a tie's asterisk: which step decided it, and between whom.
+  const [tiebreakFocus, setTiebreakFocus] = useState<{ step: TiebreakStep; winner: string; other: string; points: number; detail: string } | null>(null);
   const [historyPopup, setHistoryPopup] = useState<{ tournament: TournamentId; year: number; loading: boolean; data: ArchivedStandingsData | null } | null>(null);
   // Pool Standings History report — selected tournament, plus the year (defaults to the most recent
   // COMPLETED season: the latest banked season earlier than the current live one, which is shown in
@@ -2437,6 +2439,45 @@ export function usePoolPage() {
         ]
   );
 
+  // How two entries are ordered, and which step settled it: total points, then (ties only) fewest
+  // holes left, the tiebreak guess closest to the champion's total strokes, picked the champion,
+  // fewest missed cuts, then best golfer, 2nd best and so on. `step` null = a genuine co-tie.
+  type OrderEntry = { rosterPoints: number; holesRemaining: number; tieBreakValue: number | null; picks: number[]; golfers: { score: unknown; points: number }[] };
+  const tieOrder = (left: OrderEntry, right: OrderEntry): { diff: number; step: TiebreakStep | 'points' | null } => {
+    // 1) Total points — most wins.
+    if (right.rosterPoints !== left.rosterPoints) return { diff: right.rosterPoints - left.rosterPoints, step: 'points' };
+    // 2) Holes remaining — fewest wins (only differentiates mid-tournament; all 0 once final).
+    if (left.holesRemaining !== right.holesRemaining) return { diff: left.holesRemaining - right.holesRemaining, step: 'holes' };
+    // 3) Tiebreak guess — closest to the champion's actual total strokes. No guess loses this step.
+    if ((left.tieBreakValue === null) !== (right.tieBreakValue === null)) return { diff: left.tieBreakValue === null ? 1 : -1, step: 'tiebreak' };
+    if (left.tieBreakValue !== null && right.tieBreakValue !== null) {
+      const diff = standingsWinnerScore != null
+        ? Math.abs(left.tieBreakValue - standingsWinnerScore) - Math.abs(right.tieBreakValue - standingsWinnerScore)
+        : left.tieBreakValue - right.tieBreakValue;
+      if (diff !== 0) return { diff, step: 'tiebreak' };
+    }
+    // ── Backup tiebreakers: only reached when points, holes remaining and the guess are dead-even. ──
+    // 4) Picked the champion.
+    const leftHasChampion = championId != null && left.picks.includes(championId);
+    const rightHasChampion = championId != null && right.picks.includes(championId);
+    if (leftHasChampion !== rightHasChampion) return { diff: leftHasChampion ? -1 : 1, step: 'champion' };
+    // 5) Fewest golfers who missed the cut.
+    const leftMissedCuts = left.golfers.filter((g) => CUT_STATUS_SET.has(String(g.score).toUpperCase())).length;
+    const rightMissedCuts = right.golfers.filter((g) => CUT_STATUS_SET.has(String(g.score).toUpperCase())).length;
+    if (leftMissedCuts !== rightMissedCuts) return { diff: leftMissedCuts - rightMissedCuts, step: 'cuts' };
+    // 6) Best-golfer points, cascading down each roster.
+    const leftPointsDesc = left.golfers.map((g) => g.points).sort((a, b) => b - a);
+    const rightPointsDesc = right.golfers.map((g) => g.points).sort((a, b) => b - a);
+    const maxGolfers = Math.max(leftPointsDesc.length, rightPointsDesc.length);
+    for (let i = 0; i < maxGolfers; i++) {
+      const l = leftPointsDesc[i] ?? -Infinity;
+      const r = rightPointsDesc[i] ?? -Infinity;
+      if (l !== r) return { diff: r - l, step: 'golfers' };
+    }
+    // Every measure identical — a genuine, unbreakable co-tie.
+    return { diff: 0, step: null };
+  };
+
   const standings: StandingEntry[] = liveStandingEntries
     .map((entry) => {
       // Founder-pool history: on The Players only the commissioner's entry counted that season.
@@ -2477,7 +2518,8 @@ export function usePoolPage() {
         .filter(Boolean);
       const rosterPoints = golfers.reduce((sum, golfer) => sum + golfer.points, 0);
       const holesRemaining = golfers.reduce((sum, golfer) => sum + golfer.holesRemaining, 0);
-      const tieBreakValue = entry.tieBreaks?.[selectedTournament] ?? (picks.reduce((sum, id) => sum + id, 0) + 270);
+      // No guess saved (only possible for older entries): it loses the tiebreak-guess step.
+      const tieBreakValue: number | null = entry.tieBreaks?.[selectedTournament] ?? null;
 
       return {
         ...entry,
@@ -2489,56 +2531,47 @@ export function usePoolPage() {
       };
     })
     .filter((entry) => selectedTournament === 'players' || entry.picks.length === REQUIRED_GOLFERS)
-    .sort((left, right) => {
-      // 1) Total points — most wins.
-      if (right.rosterPoints !== left.rosterPoints) {
-        return right.rosterPoints - left.rosterPoints;
-      }
+    .sort((left, right) => tieOrder(left, right).diff)
+    .map((entry, index) => ({ ...entry, place: index + 1 }))
+    // An entry tied on points with the one just below it, placed ahead by a tiebreaker: which step
+    // decided it (shown as an asterisk by their points that opens the Tiebreaker Rules).
+    .map((entry, index, all) => {
+      const next = all[index + 1];
+      if (!next || next.rosterPoints !== entry.rosterPoints) return entry;
+      const { step } = tieOrder(entry, next);
+      return step && step !== 'points' ? { ...entry, tieWonBy: step } : entry;
+    });
 
-      // 2) Holes remaining — fewest wins (only differentiates mid-tournament; all 0 once final).
-      if (left.holesRemaining !== right.holesRemaining) {
-        return left.holesRemaining - right.holesRemaining;
-      }
-
-      // 3) Tiebreak prediction — closest to the champion's actual total stroke count wins.
-      if (standingsWinnerScore != null) {
-        const diff =
-          Math.abs(left.tieBreakValue - standingsWinnerScore) -
-          Math.abs(right.tieBreakValue - standingsWinnerScore);
-        if (diff !== 0) return diff;
-      } else if (left.tieBreakValue !== right.tieBreakValue) {
-        return left.tieBreakValue - right.tieBreakValue;
-      }
-
-      // ── Backup tiebreakers: only reached when points, holes remaining, and the stroke
-      //    prediction are all dead-even (e.g. two guesses equidistant from the winner). ──
-
-      // 4) Picked the champion — an entry that rostered the actual winner beats one that didn't.
-      const leftHasChampion = championId != null && left.picks.includes(championId);
-      const rightHasChampion = championId != null && right.picks.includes(championId);
-      if (leftHasChampion !== rightHasChampion) return leftHasChampion ? -1 : 1;
-
-      // 5) Fewest golfers who missed the cut.
-      const leftMissedCuts = left.golfers.filter((g) => CUT_STATUS_SET.has(String(g.score).toUpperCase())).length;
-      const rightMissedCuts = right.golfers.filter((g) => CUT_STATUS_SET.has(String(g.score).toUpperCase())).length;
-      if (leftMissedCuts !== rightMissedCuts) return leftMissedCuts - rightMissedCuts;
-
-      // 6) Best-golfer points, cascading down each roster: compare the highest-scoring golfer,
-      //    then the 2nd-highest, then the 3rd, and so on until one entry's golfer out-points the
-      //    other's at the same rank.
-      const leftPointsDesc = left.golfers.map((g) => g.points).sort((a, b) => b - a);
-      const rightPointsDesc = right.golfers.map((g) => g.points).sort((a, b) => b - a);
-      const maxGolfers = Math.max(leftPointsDesc.length, rightPointsDesc.length);
-      for (let i = 0; i < maxGolfers; i++) {
-        const l = leftPointsDesc[i] ?? -Infinity;
-        const r = rightPointsDesc[i] ?? -Infinity;
-        if (l !== r) return r - l; // more points wins
-      }
-
-      // Every measure identical — a genuine, unbreakable co-tie.
-      return 0;
-    })
-    .map((entry, index) => ({ ...entry, place: index + 1 }));
+  // The asterisk by a tie's points opens the Tiebreaker Rules with the deciding step marked.
+  const openTiebreakFor = (entry: StandingEntry) => {
+    const index = standings.findIndex((e) => e.id === entry.id);
+    const next = standings[index + 1];
+    if (!entry.tieWonBy || !next) return;
+    const a = entry.name;
+    const b = next.name;
+    const fmt = (n: number) => (n % 1 === 0 ? String(n) : n.toFixed(1));
+    const missed = (e: StandingEntry) => e.golfers.filter((g) => CUT_STATUS_SET.has(String(g.score).toUpperCase())).length;
+    let detail = '';
+    if (entry.tieWonBy === 'holes') {
+      detail = `${a} has ${entry.holesRemaining} holes left to play, ${b} has ${next.holesRemaining}.`;
+    } else if (entry.tieWonBy === 'tiebreak') {
+      if (next.tieBreakValue === null) detail = `${b} has no tiebreak guess saved, so ${a} wins this step.`;
+      else if (standingsWinnerScore != null && entry.tieBreakValue !== null) {
+        detail = `The champion shot ${standingsWinnerScore}. ${a} guessed ${entry.tieBreakValue} (off by ${Math.abs(entry.tieBreakValue - standingsWinnerScore)}), ${b} guessed ${next.tieBreakValue} (off by ${Math.abs(next.tieBreakValue - standingsWinnerScore)}).`;
+      } else detail = `${a} guessed ${entry.tieBreakValue}, ${b} guessed ${next.tieBreakValue}. Until the champion's total is in, the lower guess is listed first.`;
+    } else if (entry.tieWonBy === 'champion') {
+      detail = `${a} had ${tournamentChampion?.name ?? 'the champion'} on their roster; ${b} didn't.`;
+    } else if (entry.tieWonBy === 'cuts') {
+      detail = `${a} had ${missed(entry)} golfer${missed(entry) === 1 ? '' : 's'} miss the cut, ${b} had ${missed(next)}.`;
+    } else if (entry.tieWonBy === 'golfers') {
+      const ap = entry.golfers.map((g) => g.points).sort((x, y) => y - x);
+      const bp = next.golfers.map((g) => g.points).sort((x, y) => y - x);
+      const k = ap.findIndex((v, i) => v !== bp[i]);
+      if (k >= 0) detail = `${k === 0 ? 'Best golfer' : `Their golfers matched down to #${k}; #${k + 1} golfer`}: ${fmt(ap[k])} points for ${a}, ${fmt(bp[k] ?? 0)} for ${b}.`;
+    }
+    setTiebreakFocus({ step: entry.tieWonBy, winner: a, other: b, points: entry.rosterPoints, detail });
+    setShowTiebreakerRules(true);
+  };
 
   // The commissioner's "Pay Winners" button in the standings header of a finished tournament, and the
   // final-results pop-up that opens with it. Commissioners only. Both stay until every place that
@@ -3155,6 +3188,9 @@ export function usePoolPage() {
     setShowBonusPoints,
     showTiebreakerRules,
     setShowTiebreakerRules,
+    tiebreakFocus,
+    setTiebreakFocus,
+    openTiebreakFor,
     historyPopup,
     setHistoryPopup,
     pshTournament,

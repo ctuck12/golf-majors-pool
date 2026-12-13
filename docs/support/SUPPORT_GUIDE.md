@@ -241,7 +241,9 @@ The agent can also send a new code to the account's own address (§17).
   shows the course par as a hint), then "Submit roster" → "Confirm Your Roster" → "Submit" (or
   "Submit & pay" in Venmo leagues with an entry fee, which then opens Venmo). "Submit roster" stays
   greyed out until there are exactly 6 golfers within the cap and a 3-digit tiebreaker, so "the button
-  won't work" usually means one of those is missing. "View pick history" shows earlier submissions;
+  won't work" usually means one of those is missing. Tapping it while it's greyed out says what's
+  missing, e.g. "To submit, pick 2 more golfers (you need all 6), and enter your tiebreak: the winner's
+  4-round total strokes, 3 digits (e.g. 278)." "View pick history" shows earlier submissions;
   "Rename entry" ("Save entry name") changes their display name, which is the name shown on the
   standings in every league they're in (the same as "Display name" in Settings).
 - Not signed in yet? The Standings tab lets them build a roster as a guest ("Guest mode until you sign
@@ -330,8 +332,10 @@ golfer's current position, so they move as the leaderboard moves.
 
 Ties, in order: (1) closest prediction of the champion's 4-round total, (2) had the champion,
 (3) fewest missed cuts, (4) compare best golfer, then second best, and so on. During play, entries tied
-on points are listed by fewest holes left before any of these. ("Tiebreaker Rules" on the Details tab
-explains each step; the why and examples are in §15.4.)
+on points are listed by fewest holes left before any of these. An entry with no tiebreak guess loses
+step (1). ("Tiebreaker Rules" on the Details tab explains each step. On Standings, an orange * by an
+entry's points means it won a tie on points; tapping it opens the same rules with the deciding step
+highlighted. The why and examples are in §15.4.)
 
 The full scoring table is on the Details tab in the app ("Scoring System"); "Bonus Points" and "Final
 Results" on the Standings tab break points down. Scores update automatically during play; the leaderboard
@@ -618,7 +622,8 @@ where your account things are". The Commish tab's tools sit in groups ("Members"
   The app doesn't track who paid the buy-in (no tracker; the commissioner collects it). The season pot
   on Reports → "Season Standings" is the buy-in × everyone in the season standings, paid or not. Once
   the last major the league plays is final, the commissioner pays season winners from that same
-  report ("Pay on Venmo" next to each winner, Venmo leagues only; otherwise pay them directly).
+  report ("Pay on Venmo" next to each winner, Venmo leagues only; otherwise pay them directly). Members
+  tied for a paid place split those places' prizes evenly, and each gets their own box and button (§15.6).
 - "Pay Winners" — after the tournament is final; also a button on the Standings tab (only the
   commissioner sees it; "Mark Winners Paid" when Venmo is off). It shows the tournament picked on the
   Standings tabs, so to pay an earlier tournament's winners, tap that tournament's tab first. Places
@@ -737,7 +742,8 @@ Key points:
 
 Reports tab, pick one from the menu: "Season Standings" (points from every major added up; with a
 season pool, "Season pot: N players × $buy-in" and what each place wins; once the season is complete
-the commissioner sees "Pay on Venmo" next to each season winner in Venmo leagues), "Hall of Champions" (every winner in the league's
+the commissioner sees "Pay on Venmo" next to each season winner in Venmo leagues; tied winners show
+"T2" etc. and split the prizes of the places they share), "Hall of Champions" (every winner in the league's
 history, most titles first), "Player Pick Summary", "Pool Member Pick History", "Pool Member Pick
 Summary", "Player Performance Summary", "Pool Standings History" (past results by tournament and year).
 Past results are kept per league; a new member sees the league's history, not other leagues'.
@@ -802,9 +808,11 @@ if `app/lib/league-passes.ts` says otherwise, work the example again with the re
   - Other sizes, all 5 played: $8.99 → $2, $2, $2, $2, $1 · $24.99 → $5 each · $79.99 → $16 each ·
     $99.99 → $20 each.
 - **Edge cases:**
-  - Exact amounts typed in for a tournament (§15.3) replace the plan and the pass share is **not**
-    taken out of them, but the payback schedule still counts that tournament's share as paid back.
-    So with exact amounts, the commissioner keeps their share out of the amounts themselves.
+  - Exact amounts typed in for a tournament (§15.3) replace the plan, but the pass share **still comes
+    out of the pot first**, the same as with the plan. The exact-amounts box says "$X still comes out of
+    the pot first for your season pass, so $Y is left to pay out right now", and warns if the amounts
+    add up to more than that (the pot can still grow as picks come in, so it warns rather than blocks).
+    Members see the share on Details and in the tournament-week text either way.
   - A future tournament nobody has picked yet shows a $0 share for now (its pot is $0); the planned
     share is in the "Your season pass is paid back to you" box.
   - The season pool (§15.6) is never used for the pass.
@@ -842,8 +850,9 @@ if `app/lib/league-passes.ts` says otherwise, work the example again with the re
     pass ($330): $200, $100, then 3rd is capped at the $30 left.
 - **Edge cases:** the plan's rules ("Only one place can get "the rest".", percents over 100%, percents
   not 100% without "the rest") are in §16. **Exact amounts** ("Set exact amounts for this tournament")
-  replace the plan for that one tournament until "Use the plan instead"; the app doesn't check them
-  against the pot.
+  replace the plan for that one tournament until "Use the plan instead". The box shows what's left to pay
+  out after the season-pass share and warns ("These add up to $X, more than the $Y in the pot…") when the
+  amounts are more than that; it doesn't block saving, since the pot grows as picks come in.
 - **Customer sees it:** Commish → "Payouts" (with a live preview); the Details tab ("Top 3 paid: …").
 - **Code:** `app/lib/payout-plan.ts` → `computePayouts`, `planProblem`, `parsePayoutPlan`,
   `FOUNDER_PAYOUT_PLAN`; screen: `app/payout-plan-ui.tsx`.
@@ -862,20 +871,30 @@ if `app/lib/league-passes.ts` says otherwise, work the example again with the re
 - **Example:** champion shoots 274. A and B both have 412 points; A guessed 272 (off by 2), B 277 (off
   by 3) → A places ahead.
 - **Edge cases:**
-  - The tiebreak must be a 3-digit number (100–999); "Submit roster" stays greyed out without one.
+  - The tiebreak must be a 3-digit number (100–999); "Submit roster" stays greyed out without one. An
+    older entry with no guess saved shows "—" in the Tiebreak column and **loses** the guess step to
+    any entry that has one (two with no guess move on to step 3).
   - The champion's total is filled in automatically once the tournament is final (Golf Majors Pool can
     also enter it, §12). Before that, tied entries are just listed by the lower guess; it isn't final.
   - **No split money:** each paid place goes to one entry (the one the tiebreakers put there). Two
     entries identical on every step is practically impossible; if it happens, escalate.
-  - The Tiebreaker Rules pop-up lists steps 2–5 for final standings, with a note that during play
-    entries tied on points are listed by fewest holes left first.
+  - **The asterisk.** When two entries are tied on points, the one placed ahead by a tiebreaker gets an
+    orange **\*** next to its points. Tapping it opens "Tiebreaker Rules" with all five steps, a box
+    saying who is tied on how many points and the actual numbers ("The champion shot 276. A guessed 276
+    (off by 0), B guessed 280 (off by 4)."), and the step that decided it highlighted with "Decided this
+    tie". An unbreakable co-tie (identical on every step) gets no asterisk.
+  - The pop-up from the Details tab shows the same five steps with nothing highlighted.
   - Other members can't see your tiebreak guess (or your picks) while picks are open and not locked;
     the commissioner can.
-- **Customer sees it:** the "Tiebreak" column in the standings; Details tab → "Complete breakdown of
-  tiebreak rules can be found here" opens "Tiebreaker Rules".
-- **Code:** `app/pool-page-state.tsx` → the `standings` sort (`standingsWinnerScore`, `championId`,
-  `CUT_STATUS_SET`); rules pop-up in `app/page.tsx` (`showTiebreakerRules`); saving the guess:
-  `app/api/roster/route.ts`.
+- **Customer sees it:** the "Tiebreak" column in the standings; the **\*** by a tie's points; Details tab →
+  "Complete breakdown of tiebreak rules can be found here" opens "Tiebreaker Rules".
+- **Q:** Why is there a star by my score? **A:** You're tied on points with the entry below you and
+  placed ahead on a tiebreaker. Tap the star: it shows which step decided it and the numbers.
+- **Q:** We tied, why did they win? **A:** Tap the star by their points on Standings: it highlights the
+  deciding step (usually the tiebreak guess closest to the champion's total strokes).
+- **Code:** `app/pool-page-state.tsx` → `tieOrder` (the sort and the deciding step, `tieWonBy`) and
+  `openTiebreakFor` (the box's numbers); rules pop-up in `app/page.tsx` (`showTiebreakerRules`,
+  `tiebreakFocus`); saving the guess: `app/api/roster/route.ts`.
 
 ### 15.5 Scoring
 
@@ -907,12 +926,19 @@ if `app/lib/league-passes.ts` says otherwise, work the example again with the re
   - **Season pool money:** pot = the season buy-in × everyone in Season Standings, paid out with the
     league's payout plan, only once the last major the league plays is final (until then "(so far)").
     The app doesn't track season buy-ins or take the pass share from them.
-  - A shared rank in a paid place: the app shows one name in the bubble and doesn't split; the
-    commissioner decides.
+  - **Ties for a paid place split the money:** tied members share the prize money of every place they
+    take up, evenly (the usual golf rule). Two tied for 2nd each get (2nd + 3rd) ÷ 2 and nobody is 3rd;
+    three tied for 1st split all three places. Example: $300 / $150 / $50, two tied for 2nd → $300,
+    $100, $100. Shares are to the cent (an odd cent isn't paid). The winners boxes show "T2" with each
+    person's share and its own "Pay on Venmo", the rank column shows "T" for tied ranks below 3rd and
+    "· tied" under the name, and a line says "Tied for a paid place: they split the prize money of the
+    places they share evenly."
+  - **Q:** Two of us tied for 2nd in the season pool, who gets paid? **A:** You both do: the 2nd and 3rd
+    prizes are added together and split evenly. Reports → "Season Standings" shows each share.
 - **Customer sees it:** Reports → "Season Standings"; commissioners get "Pay on Venmo" by each winner
   (note "<season> GMP Season 1st Place").
 - **Code:** `app/reports/league-history.ts` → `seasonStandings`, `seasonComplete`;
-  `app/reports/season-standings.tsx`.
+  `app/reports/season-standings.tsx`; the split: `app/lib/payout-plan.ts` → `splitPrizesForTies`.
 
 ### 15.7 Salary cap and roster rules
 

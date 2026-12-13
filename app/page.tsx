@@ -20,7 +20,7 @@ import { formatVenmo } from '@/app/lib/venmo';
 import { AlertCircle, CircleUserRound, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Eye, EyeOff, KeyRound, Layers, LogIn, LogOut, Mail, Settings, Smartphone, Trash2, Trophy, UserPlus, UserRound, Wallet } from 'lucide-react';
 import { FounderLeagueContext, TournamentTabName } from './tournament-wordmark';
 import { useEscapeClosesPopups } from './escape-close';
-import { REGISTRATION_OPEN, SALARY_CAP, REQUIRED_GOLFERS, TOURNAMENTS, TOURNAMENT_TAB_LOGOS, TOURNAMENT_TAB_WORDMARKS, KNOCKOUT_TAB_LOGOS, TOURNAMENT_TAB_LOGO_HEIGHTS, TOURNAMENT_CARD_WIDTH, TOURNAMENT_CARD_HEIGHT, MAIN_TABS, REPORT_OPTIONS, REPORT_TOURNAMENT_SOLID, fieldStyle, type TournamentId, type ReportType, type PoolInfo, type SessionPayload } from './pool-data';
+import { REGISTRATION_OPEN, SALARY_CAP, REQUIRED_GOLFERS, TOURNAMENTS, TOURNAMENT_TAB_LOGOS, TOURNAMENT_TAB_WORDMARKS, KNOCKOUT_TAB_LOGOS, TOURNAMENT_TAB_LOGO_HEIGHTS, TOURNAMENT_CARD_WIDTH, TOURNAMENT_CARD_HEIGHT, MAIN_TABS, REPORT_OPTIONS, REPORT_TOURNAMENT_SOLID, fieldStyle, TIEBREAK_STEP_ORDER, type TournamentId, type ReportType, type PoolInfo, type SessionPayload } from './pool-data';
 import { usePoolPage } from './pool-page-state';
 import { usePopupScrollLock } from './popup-scroll-lock';
 import { OPEN_HOW_TO_EVENT, TipSpot, TipsProvider } from './tips';
@@ -96,6 +96,8 @@ export default function Page() {
     showBonusPoints,
     showTiebreakerRules,
     setShowTiebreakerRules,
+    tiebreakFocus,
+    setTiebreakFocus,
     historyPopup,
     historyRoster,
     reportsMenuOpen,
@@ -1365,7 +1367,7 @@ export default function Page() {
             venmoHandle={pool.venmoEnabled !== false ? pool.venmo?.handle ?? null : null}
             payoutPlan={pool.payoutPlan ?? null}
             payouts={pool.payouts ?? {}}
-            passShares={Object.fromEntries(Object.entries(pool.payoutInfo ?? {}).map(([id, info]) => [id, info?.manual ? 0 : info?.passShare ?? 0]))}
+            passShares={Object.fromEntries(Object.entries(pool.payoutInfo ?? {}).map(([id, info]) => [id, info?.passShare ?? 0]))}
             paymentNote={pool.paymentNote ?? null}
             commissionerName={sessionUser?.displayName ?? null}
             rosterSize={REQUIRED_GOLFERS}
@@ -1659,7 +1661,7 @@ export default function Page() {
 
         {showTiebreakerRules && (
           <div
-            onClick={() => setShowTiebreakerRules(false)}
+            onClick={() => { setShowTiebreakerRules(false); setTiebreakFocus(null); }}
             style={{ position: 'fixed', inset: 0, background: 'rgba(9,20,34,0.62)', backdropFilter: 'blur(7px)', WebkitBackdropFilter: 'blur(7px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, zIndex: 1000 }}
           >
             <div onClick={(e) => e.stopPropagation()} style={{ width: 'min(480px, calc(100vw - 32px))', maxHeight: '86vh', display: 'flex', flexDirection: 'column', background: selectedTournament === 'open' ? '#F4BC41' : '#fff', borderRadius: 18, boxShadow: '0 24px 60px rgba(9,34,51,0.35)', overflow: 'hidden' }}>
@@ -1669,28 +1671,37 @@ export default function Page() {
                   {(KNOCKOUT_TAB_LOGOS[selectedTournament] ?? TOURNAMENT_TAB_LOGOS[selectedTournament]) && (
                     <GmpBadge height={36} />
                   )}
-                  <button onClick={() => setShowTiebreakerRules(false)} style={{ background: 'rgba(255,255,255,0.2)', border: 'none', color: '#fff', borderRadius: 8, width: 30, height: 30, cursor: 'pointer', fontSize: 15, flexShrink: 0 }}>&#10005;</button>
+                  <button aria-label="Close" onClick={() => { setShowTiebreakerRules(false); setTiebreakFocus(null); }} style={{ background: 'rgba(255,255,255,0.2)', border: 'none', color: '#fff', borderRadius: 8, width: 30, height: 30, cursor: 'pointer', fontSize: 15, flexShrink: 0 }}>&#10005;</button>
                 </div>
               </div>
               <div style={{ padding: isMobile ? '16px 18px 20px' : '20px 24px 24px', overflowY: 'auto' }}>
                 <div style={{ fontSize: isMobile ? 13 : 14, color: selectedTournament === 'open' ? '#000000' : '#374151', lineHeight: 1.6, marginBottom: 16 }}>
-                  Final standings are ranked by <strong>total points</strong>. When two or more entries are tied on points, the tie is broken in the order below — each step is used only if the previous one leaves them still tied. (While the tournament is being played, entries tied on points are listed by fewest holes left first.)
+                  Standings are ranked by <strong>total points</strong>. When two or more entries are tied on points, the tie is broken in the order below — each step is used only if the previous one leaves them still tied.
                 </div>
+                {tiebreakFocus ? (
+                  <div style={{ marginBottom: 14, borderRadius: 12, background: '#fff7e6', border: '1px solid #f5c76b', padding: '10px 12px', fontSize: isMobile ? 13 : 14, color: '#5c3d00', lineHeight: 1.5 }}>
+                    <strong>{tiebreakFocus.winner}</strong> and <strong>{tiebreakFocus.other}</strong> are tied on {tiebreakFocus.points % 1 === 0 ? tiebreakFocus.points : tiebreakFocus.points.toFixed(1)} points. {tiebreakFocus.winner} is ahead on <strong>step {TIEBREAK_STEP_ORDER.indexOf(tiebreakFocus.step) + 1}</strong>, marked below.{tiebreakFocus.detail ? <> {tiebreakFocus.detail}</> : null}
+                  </div>
+                ) : null}
                 <div style={{ display: 'grid', gap: 12 }}>
                   {([
+                    ['Fewest Holes Left', <>Only while the tournament is being played: the entry whose golfers have <strong>fewer holes left to play</strong> is listed ahead. Once the tournament is final everyone has 0 holes left, so this step never decides final standings.</>],
                     ['Closest Tiebreaker Prediction', <>Each entry submits a predicted score — the winning golfer&rsquo;s 4-round <strong>total strokes</strong> (not score to par). Whoever&rsquo;s prediction lands <strong>closest to the champion&rsquo;s actual total strokes</strong> wins. Example: if the champion finishes at 274, a guess of 272 (off by 2) beats a guess of 277 (off by 3).</>],
                     ['Picked the Champion', <>If still tied — because the predictions were equally close, or exactly the same — the entry that had the <strong>tournament&rsquo;s winning golfer</strong> on their roster wins. If both entries had the champion, or neither did, move on.</>],
                     ['Fewest Missed Cuts', <>The entry with the <strong>fewest golfers who missed the cut</strong> wins the tiebreak.</>],
                     ['Best Individual Golfers', <>Compare each entry&rsquo;s <strong>highest-scoring golfer</strong> by points. If those are equal, compare the second-highest, then the third-highest, and so on down the roster until one entry&rsquo;s golfer out-points the other&rsquo;s at the same spot.</>],
-                  ] as const).map(([title, body], i) => (
-                    <div key={i} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+                  ] as const).map(([title, body], i) => {
+                    const decided = tiebreakFocus ? TIEBREAK_STEP_ORDER[i] === tiebreakFocus.step : false;
+                    return (
+                    <div key={i} ref={decided ? (el) => { el?.scrollIntoView({ block: 'nearest' }); } : undefined} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', ...(decided ? { background: '#fff7e6', border: '2px solid #f59e0b', borderRadius: 12, padding: '8px 10px', margin: '-8px -10px' } : tiebreakFocus ? { opacity: 0.55 } : {}) }}>
                       <div style={{ flexShrink: 0, width: 26, height: 26, borderRadius: '50%', background: headerSolid, color: '#fff', fontWeight: 900, fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{i + 1}</div>
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: isMobile ? 13.5 : 14.5, fontWeight: 800, color: '#0f1720', marginBottom: 3 }}>{title}</div>
+                        <div style={{ fontSize: isMobile ? 13.5 : 14.5, fontWeight: 800, color: '#0f1720', marginBottom: 3 }}>{title}{decided ? <span style={{ marginLeft: 8, fontSize: 11, fontWeight: 900, color: '#fff', background: '#d97706', borderRadius: 999, padding: '2px 8px', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>Decided this tie</span> : null}</div>
                         <div style={{ fontSize: isMobile ? 12.5 : 13.5, color: selectedTournament === 'open' ? '#1a1a1a' : '#4b5563', lineHeight: 1.55 }}>{body}</div>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             </div>
