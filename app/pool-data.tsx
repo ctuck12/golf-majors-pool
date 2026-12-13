@@ -690,6 +690,8 @@ export function HeaderNameFlag({ name, flagSrc, abbr, base, min, allowStack, ini
     if (!row || typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(() => setMeasureTick((v) => v + 1));
     ro.observe(row);
+    // The flag (and its country code) widens when its image finishes loading: measure again then too.
+    if (flagRef.current) ro.observe(flagRef.current);
     void document.fonts?.ready.then(() => setMeasureTick((v) => v + 1));
     return () => ro.disconnect();
   }, []);

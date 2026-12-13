@@ -112,7 +112,8 @@ export function GolferBreakdownPopup({ p }: { p: PoolPage }) {
                     key={String(label)}
                     style={{
                       display: 'grid',
-                      gridTemplateColumns: 'minmax(140px, 1.3fr) minmax(100px, 0.7fr) minmax(80px, 0.7fr)',
+                      // Columns may shrink so the points never spill past the row's edge on a narrow phone.
+                      gridTemplateColumns: 'minmax(0, 1.3fr) minmax(0, 1fr) minmax(40px, auto)',
                       gap: 8,
                       alignItems: 'center',
                       border: selectedTournament === 'open' ? '1px solid #000000' : selectedTournament === 'players' ? '1px solid rgba(0,0,0,0.1)' : '1px solid #e6edf1',
