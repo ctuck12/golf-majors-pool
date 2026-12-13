@@ -9,6 +9,14 @@ export const metadata: Metadata = {
   title: 'Golf Majors Pool',
   description: 'Season-long majors golf pool',
   manifest: '/manifest.webmanifest',
+  // Link previews (iMessage, the share sheet) show the name and the GMP icon.
+  metadataBase: new URL('https://golfmajorspool.com'),
+  openGraph: {
+    title: 'Golf Majors Pool',
+    siteName: 'Golf Majors Pool',
+    description: 'Season-long majors golf pool',
+    images: [{ url: '/apple-touch-icon.png', width: 512, height: 512 }],
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
