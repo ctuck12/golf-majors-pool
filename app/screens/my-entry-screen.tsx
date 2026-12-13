@@ -698,25 +698,25 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                         }}
                       >
                         <div style={{ flexBasis: isLandscapePhone || (isMobile && !p.isFounderPool) ? '100%' : undefined }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 12 : 18 }}>
+                          <div style={{ display: 'flex', alignItems: 'flex-start', gap: isMobile ? 12 : 18 }}>
                             <div>
                               <div style={{ fontSize: isMobile ? 20 : 28, fontWeight: 900, color: '#0f1720' }}>{p.isFounderPool ? entriesTournamentDisplayName : entriesTournamentId === 'us-open' ? 'The U.S. Open' : entriesTournamentDisplayName.replace(/^The /, '')}</div>
                               <div style={{ fontSize: isMobile ? 20 : 28, fontWeight: 900, color: '#0f1720' }}>Tournament Field</div>
+                            <div
+                              style={{
+                                display: 'flex',
+                                alignItems: 'baseline',
+                                gap: 8,
+                                flexWrap: 'wrap',
+                                marginTop: 8,
+                                color: entriesTournamentId === 'open' ? '#000000' : '#5b6b79',
+                              }}
+                            >
+                              <span style={{ fontSize: isMobile ? 13 : 16, fontWeight: 500 }}>{!p.isFounderPool && entriesTournamentId === 'pga' ? 'PGA Frisco' : entriesTournamentCourseName}</span>
+                              <span style={{ fontSize: isMobile ? 12 : 14, fontStyle: 'italic' }}>Par: {entriesTournamentPar}</span>
+                            </div>
                             </div>
                             {!p.isFounderPool && (isMobile || isLandscapePhone) && <PickSheetArt tid={entriesTournamentId} isLandscapePhone={isLandscapePhone} gap={isMobile ? 12 : 18} padRight={isMobile ? 12 : 22} />}
-                          </div>
-                          <div
-                            style={{
-                              display: 'flex',
-                              alignItems: 'baseline',
-                              gap: 8,
-                              flexWrap: 'wrap',
-                              marginTop: 8,
-                              color: entriesTournamentId === 'open' ? '#000000' : '#5b6b79',
-                            }}
-                          >
-                            <span style={{ fontSize: isMobile ? 13 : 16, fontWeight: 500 }}>{!p.isFounderPool && entriesTournamentId === 'pga' ? 'PGA Frisco' : entriesTournamentCourseName}</span>
-                            <span style={{ fontSize: isMobile ? 12 : 14, fontStyle: 'italic' }}>Par: {entriesTournamentPar}</span>
                           </div>
                         </div>
                         {p.isFounderPool && TOURNAMENT_EVENT_LOGOS[entriesTournamentId] && (
@@ -752,15 +752,17 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                               color: '#0f1720',
                             }}
                           />
-                          {entriesPlayerSearch && (
+                          {/* Always takes its space (hidden while the box is empty) so the box never changes width. */}
                             <button
+                              type="button"
+                              tabIndex={entriesPlayerSearch ? undefined : -1}
+                              aria-hidden={entriesPlayerSearch ? undefined : true}
                               onMouseDown={(e) => { e.preventDefault(); setEntriesPlayerSearch(''); }}
-                              style={{ background: '#9ca3af', border: 'none', borderRadius: '50%', width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0, flexShrink: 0, touchAction: 'manipulation' }}
+                              style={{ visibility: entriesPlayerSearch ? 'visible' : 'hidden', background: '#9ca3af', border: 'none', borderRadius: '50%', width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0, flexShrink: 0, touchAction: 'manipulation' }}
                               aria-label="Clear search"
                             >
                               <span style={{ color: '#fff', fontSize: 11, fontWeight: 700, lineHeight: 1 }}>✕</span>
                             </button>
-                          )}
                         </label>
                       </div>
 
@@ -899,25 +901,25 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                         }}
                       >
                         <div style={{ flexBasis: isLandscapePhone || (isMobile && !p.isFounderPool) ? '100%' : undefined }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 12 : 18 }}>
+                          <div style={{ display: 'flex', alignItems: 'flex-start', gap: isMobile ? 12 : 18 }}>
                             <div>
                               <div style={{ fontSize: isMobile ? 20 : 28, fontWeight: 900, color: '#0f1720' }}>{p.isFounderPool ? entriesTournamentDisplayName : entriesTournamentId === 'us-open' ? 'The U.S. Open' : entriesTournamentDisplayName.replace(/^The /, '')}</div>
                               <div style={{ fontSize: isMobile ? 20 : 28, fontWeight: 900, color: '#0f1720' }}>Tournament Field</div>
+                            <div
+                              style={{
+                                display: 'flex',
+                                alignItems: 'baseline',
+                                gap: 8,
+                                flexWrap: 'wrap',
+                                marginTop: 8,
+                                color: entriesTournamentId === 'open' ? '#000000' : '#5b6b79',
+                              }}
+                            >
+                              <span style={{ fontSize: isMobile ? 13 : 16, fontWeight: 500 }}>{!p.isFounderPool && entriesTournamentId === 'pga' ? 'PGA Frisco' : entriesTournamentCourseName}</span>
+                              <span style={{ fontSize: isMobile ? 12 : 14, fontStyle: 'italic' }}>Par: {entriesTournamentPar}</span>
+                            </div>
                             </div>
                             {!p.isFounderPool && (isMobile || isLandscapePhone) && <PickSheetArt tid={entriesTournamentId} isLandscapePhone={isLandscapePhone} gap={isMobile ? 12 : 18} padRight={isMobile ? 12 : 22} />}
-                          </div>
-                          <div
-                            style={{
-                              display: 'flex',
-                              alignItems: 'baseline',
-                              gap: 8,
-                              flexWrap: 'wrap',
-                              marginTop: 8,
-                              color: entriesTournamentId === 'open' ? '#000000' : '#5b6b79',
-                            }}
-                          >
-                            <span style={{ fontSize: isMobile ? 13 : 16, fontWeight: 500 }}>{!p.isFounderPool && entriesTournamentId === 'pga' ? 'PGA Frisco' : entriesTournamentCourseName}</span>
-                            <span style={{ fontSize: isMobile ? 12 : 14, fontStyle: 'italic' }}>Par: {entriesTournamentPar}</span>
                           </div>
                         </div>
                         {p.isFounderPool && TOURNAMENT_EVENT_LOGOS[entriesTournamentId] && (
@@ -953,15 +955,17 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                               color: '#0f1720',
                             }}
                           />
-                          {entriesPlayerSearch && (
+                          {/* Always takes its space (hidden while the box is empty) so the box never changes width. */}
                             <button
+                              type="button"
+                              tabIndex={entriesPlayerSearch ? undefined : -1}
+                              aria-hidden={entriesPlayerSearch ? undefined : true}
                               onMouseDown={(e) => { e.preventDefault(); setEntriesPlayerSearch(''); }}
-                              style={{ background: '#9ca3af', border: 'none', borderRadius: '50%', width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0, flexShrink: 0, touchAction: 'manipulation' }}
+                              style={{ visibility: entriesPlayerSearch ? 'visible' : 'hidden', background: '#9ca3af', border: 'none', borderRadius: '50%', width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0, flexShrink: 0, touchAction: 'manipulation' }}
                               aria-label="Clear search"
                             >
                               <span style={{ color: '#fff', fontSize: 11, fontWeight: 700, lineHeight: 1 }}>✕</span>
                             </button>
-                          )}
                         </label>
                       </div>
 
