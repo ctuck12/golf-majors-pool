@@ -1818,7 +1818,9 @@ export function usePoolPage() {
   // Re-fetchable so a fresh commissioner upload shows up without a hard reload (mobile back/bfcache
   // otherwise restores the pre-upload page without re-running the mount fetch).
   // Only calls state setters (which never change), so the function is created once.
+  const salaryRetryTimer = useRef(0);
   const loadSalaryOverrides = useRef<() => void>(() => {
+    window.clearTimeout(salaryRetryTimer.current);
     fetch('/api/salary-overrides', { cache: 'no-store' })
       .then((r) => {
         if (!r.ok) throw new Error(String(r.status));
@@ -1842,7 +1844,11 @@ export function usePoolPage() {
         setSalaryBySeason(Object.fromEntries(Object.entries(d.bySeason ?? {}).map(([season, lists]) => [Number(season), toMaps(lists)])));
         if (Array.isArray(d.dynamicPlayers) && d.dynamicPlayers.length > 0) setDynamicPlayers(d.dynamicPlayers);
       })
-      .catch(() => { setSalaryListFailed(true); /* keep what's already loaded */ })
+      .catch(() => {
+        // Keep what's already loaded and quietly try again in 10 seconds (no error or Retry shown).
+        setSalaryListFailed(true);
+        salaryRetryTimer.current = window.setTimeout(() => loadSalaryOverrides.current(), 10_000);
+      })
       .finally(() => { setSalaryListLoaded(true); });
   });
   useEffect(() => {
@@ -1855,6 +1861,7 @@ export function usePoolPage() {
     return () => {
       window.removeEventListener('focus', onShow);
       window.removeEventListener('pageshow', onShow);
+      window.clearTimeout(salaryRetryTimer.current);
     };
   }, []);
   // The pick sheet is built from the CURRENT tournament's salaries/world ranks.
@@ -1864,7 +1871,6 @@ export function usePoolPage() {
   const worldRankOverrides = salaryByTournament[entriesTournamentId]?.worldRanks ?? NO_OVERRIDES;
   // No salary list has been uploaded for this tournament yet (salaries come only from the upload).
   const salaryListMissing = salaryListLoaded && Object.keys(salaryOverrides).length === 0;
-  const retrySalaryList = useCallback(() => loadSalaryOverrides.current(), []);
 
   // Amateur / club-pro flags detected from the commissioner's field & salary uploads (canonical name
   // keys). Amateurs show a red "AMATEUR" in the bio's Turned Pro field; club pros get the PGA seal.
@@ -3534,7 +3540,6 @@ export function usePoolPage() {
     entriesPicksOpenForTournament,
     entriesPreFieldView,
     salaryListFailed,
-    retrySalaryList,
     entriesLockAtIso,
     entriesLocked,
     selectedTournamentPayouts,

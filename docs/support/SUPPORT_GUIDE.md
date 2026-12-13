@@ -301,8 +301,9 @@ The agent can also send a new code to the account's own address (§17).
 - The cap is checked when picks are saved, too: "Those picks add up to $X, over the $50,000 cap." or
   "One of those golfers isn't in this week's field. Refresh and pick again." (the field changed since
   they opened the pick sheet; reopen it and pick again).
-- "We couldn't load this week's field. Check your connection and try again. Retry" in the pick sheet
-  means the app couldn't reach us (not that the field isn't set). Tap Retry or check their connection.
+- "Loading this week's field…" in the pick sheet means the app can't reach us right now (not that the
+  field isn't set). There's no error or Retry button: it tries again every 10 seconds and fills in the
+  list on its own once they have signal. If it stays, check their connection.
 - Other members can't see your picks until the tournament starts ("Picks are hidden until this
   tournament begins."). The league's commissioner can see everyone's picks before the lock (Commish →
   "Pick Submissions" and "Pick Popularity").

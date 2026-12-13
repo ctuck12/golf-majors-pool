@@ -37,7 +37,6 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
     entriesTournament,
     entriesPreFieldView,
     salaryListFailed,
-    retrySalaryList,
     entriesLocked,
     entriesTournamentCourseName,
     entriesTournamentPar,
@@ -989,12 +988,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                         {salaryListMissing && (
                           <div style={{ padding: isMobile ? '20px 16px' : '32px 24px' }}>
                             <div style={{ background: entriesWarningPalette.bg, borderRadius: 14, padding: isMobile ? '16px 16px' : '22px 24px', textAlign: 'left', color: entriesWarningPalette.text, fontSize: isMobile ? 13.5 : 15, fontWeight: 700, lineHeight: 1.6 }}>
-                              {salaryListFailed ? (
-                              <>
-                                We couldn’t load this week’s field. Check your connection and try again.{' '}
-                                <button type="button" onClick={retrySalaryList} style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', color: 'inherit', textDecoration: 'underline', cursor: 'pointer' }}>Retry</button>
-                              </>
-                            ) : '*Picks cannot be entered until the tournament field has been finalized and world golf rankings/player odds have been updated for the week (usually by late Monday morning, the week of the tournament).'}
+                              {salaryListFailed ? 'Loading this week’s field…' : '*Picks cannot be entered until the tournament field has been finalized and world golf rankings/player odds have been updated for the week (usually by late Monday morning, the week of the tournament).'}
                             </div>
                           </div>
                         )}
