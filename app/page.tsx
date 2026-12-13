@@ -202,10 +202,8 @@ export default function Page() {
     setAccountPreferencesView,
     accountPassword,
     setAccountPassword,
-    offlineSince,
     serverUnreachable,
     retrySession,
-    retrySync,
     accountCurrentPassword,
     setAccountCurrentPassword,
     showAccountPassword,
@@ -409,17 +407,6 @@ export default function Page() {
 
   return (
     <FounderLeagueContext.Provider value={isFounderPool}>
-    {offlineSince && sessionUser ? (
-      <button
-        type="button"
-        role="status"
-        onClick={retrySync}
-        aria-label="Offline. Tap to retry."
-        style={{ position: 'fixed', top: 'calc(env(safe-area-inset-top, 0px) + 8px)', left: '50%', transform: 'translateX(-50%)', zIndex: 1300, border: 'none', borderRadius: 999, padding: '8px 14px', background: 'rgba(15,23,32,0.88)', color: '#fff', fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap', boxShadow: '0 8px 20px rgba(9,34,51,0.25)', cursor: 'pointer' }}
-      >
-        Offline · showing data from {new Date(offlineSince).toLocaleString([], new Date(offlineSince).toDateString() === new Date().toDateString() ? { hour: 'numeric', minute: '2-digit' } : { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} · <span style={{ textDecoration: 'underline' }}>Retry</span>
-      </button>
-    ) : null}
     <TipsProvider
       // No welcome or tips until the sign-up steps are done (email code, mobile number, Venmo in a
       // Venmo league), so nothing covers them, and the notification question is answered.

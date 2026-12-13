@@ -397,6 +397,9 @@ export function usePoolPage() {
   const lastSyncedAtRef = useRef<number | null>(null);
   const [offlineSince, setOfflineSince] = useState<number | null>(null);
   const [serverUnreachable, setServerUnreachable] = useState(false);
+  // Mirrors offlineSince for the refresh timer: retry every 15 seconds while the server isn't answering.
+  const offlineRef = useRef(false);
+  useEffect(() => { offlineRef.current = offlineSince !== null; }, [offlineSince]);
   const retrySessionRef = useRef<() => void>(() => {});
   const retrySyncRef = useRef<() => void>(() => {});
   const retrySession = useCallback(() => retrySessionRef.current(), []);
@@ -689,6 +692,7 @@ export function usePoolPage() {
   };
 
   useEffect(() => {
+    let sessionRetryTimer = 0;
     const loadSession = async () => {
       setSessionLoading(true);
       purgeStoredAccounts();
@@ -722,8 +726,8 @@ export function usePoolPage() {
         setServerUnreachable(false);
       } catch {
         // No answer (offline, a dead zone on the course, or a server error): keep showing what
-        // this device last knew, however old, with an offline banner. With nothing saved, show
-        // "Can't reach the server" with Retry rather than the Sign in screen.
+        // this device last knew, however old, quietly (no offline banner), and keep retrying.
+        // With nothing saved, stay on the loading screen and retry rather than show Sign in.
         const stale = storedSnapshot?.user ? storedSnapshot : readStoredSession({ allowStale: true });
         if (stale?.user) {
           setSessionUser(stale.user);
@@ -733,14 +737,17 @@ export function usePoolPage() {
           lastSyncedAtRef.current = stale.cachedAt;
           setOfflineSince(stale.cachedAt);
         } else {
+          // Nothing saved on this device: keep the loading screen up and try again shortly, with
+          // no error or Retry button (members never see an offline message).
           setSessionUser(null);
           setPool(null);
           setPoolEntries([]);
-          setServerUnreachable(true);
+          window.clearTimeout(sessionRetryTimer);
+          sessionRetryTimer = window.setTimeout(() => void loadSession(), 5_000);
+          return;
         }
-      } finally {
-        setSessionLoading(false);
       }
+      setSessionLoading(false);
     };
 
     const silentRefresh = async () => {
@@ -767,7 +774,7 @@ export function usePoolPage() {
           scrollTopAfterPopups();
         }
       } catch {
-        // Don't disrupt the screen; just show the offline banner with when the data is from.
+        // Don't disrupt the screen (no offline message); the refresh timer tries again soon.
         if (lastSyncedAtRef.current) setOfflineSince(lastSyncedAtRef.current);
       }
     };
@@ -797,7 +804,7 @@ export function usePoolPage() {
       refreshTimer = window.setTimeout(() => {
         if (document.visibilityState === 'visible') void silentRefresh();
         scheduleRefresh();
-      }, anyTournamentMayBeLive() ? 60_000 : 5 * 60_000);
+      }, offlineRef.current ? 15_000 : anyTournamentMayBeLive() ? 60_000 : 5 * 60_000);
     };
     scheduleRefresh();
 
@@ -805,6 +812,7 @@ export function usePoolPage() {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('online', handleVisibilityChange);
       window.clearTimeout(refreshTimer);
+      window.clearTimeout(sessionRetryTimer);
     };
   }, []);
 
