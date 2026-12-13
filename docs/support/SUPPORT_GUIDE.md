@@ -646,8 +646,11 @@ where your account things are". The Commish tab's tools sit in groups ("Members"
   here once they submit their picks."). "Mark paid" confirms a payment; to undo, tap the green "Paid"
   and confirm "Mark <name> as not paid?". Venmo leagues also get "Check my Venmo payments". No fee set:
   "There's no entry fee set for <tournament>. Set entry fees".
-- "Payouts" — "<tournament> right now" (entries × fee = pot, less the season-pass share), and the
-  "Payout plan (every tournament)" button that opens the plan editor ("Payout Plan").
+- "Payouts" — "<tournament> right now" (the tournament name in its tab lettering and colour; entries × fee
+  = pot, less the season-pass share), with outlined buttons "Set exact amounts for this tournament" (and
+  "Use the plan instead" when exact amounts are in use), and below it the **Payout Plan** card (sliders
+  icon, "How every tournament's pot is split. Tap to change it.", arrow) that opens the plan editor
+  ("Payout Plan", with "← <tournament> payouts" to go back).
   - **The pot** is the entry fee × everyone who has picks in for that tournament, the commissioner
     included, **whether or not they've paid**. Amounts grow as picks come in.
   - The plan pays **up to 3 places**: "Winner only", "Top 2" or "Top 3" (no top 5). Each place is "% of
@@ -698,7 +701,7 @@ Key points:
   Tapping "Add Venmo" inside Entry Fees opens the Venmo pop-up on top, so fees typed but not saved yet
   are still there when it closes. Suggested setup: $30 per tournament, top 3 paid (3rd doubles their
   money, 1st 70% of the rest, 2nd the remainder). The Commissioner Guide only describes it; the
-  "Use this plan" button is in the Payouts pop-up, under "Payout plan (every tournament)", and the fee is set in Entry Fees.
+  "Use this plan" button is in the Payouts pop-up, under the "Payout Plan" card, and the fee is set in Entry Fees.
 - Tournament week: "Message Your Pool" on Monday; the Entry Fee Tracker shows who's in and paid;
   late picks via Member Management. Reminders: in the last two days before picks lock, Message Your
   Pool switches to a "Last call" text for members who still haven't picked. (There are no reminder
