@@ -25,6 +25,8 @@ export type TipId =
   | 'entry-paid'
   | 'details-intro'
   | 'live-member'
+  | 'you-stripe'
+  | 'lb-mine'
   | 'roster-card'
   | 'roster-photo'
   | 'roster-round'
@@ -55,9 +57,11 @@ const TIPS: { id: TipId; text: ReactNode }[] = [
   { id: 'tie-star', text: <>Tied on points! The <b>*</b> means a tiebreaker decided who gets the paid place. Tap it to see how.</> },
   { id: 'standings-make-picks', text: <>Picks are open! Tap <b>Make picks</b> to build your team.</> },
   { id: 'live-member', text: <>Points update <b>live</b>, bonus points included. Tap any member to see their roster.</> },
+  { id: 'you-stripe', text: <>The <b>stripe</b> on the left marks <b>your entry</b>, so you can always find yourself in the standings.</> },
   { id: 'live-bonus', text: <>Tap <b>Bonus Points</b> to see who&apos;s earned extra points.</> },
   { id: 'live-cut', text: <>That&apos;s the <b>projected cut line</b>. Golfers who miss the cut lose 10 points.</> },
   { id: 'lb-picked', text: <>Tap <b>Picked Only</b> to see just the golfers someone in your pool picked.</> },
+  { id: 'lb-mine', text: <>The <b>stripe</b> on the left marks <b>your golfers</b>. Only you see it.</> },
   { id: 'lb-total', text: <>Hidden tip: tap <b>Total</b> to sort by today&apos;s round and see who&apos;s going low.</> },
   { id: 'entry-history', text: <>Tap <b>Options</b> (<b>⋮</b>) to see your pick history or rename your entry.</> },
   { id: 'entry-paid', text: <>Already paid your commissioner? Tap <b>I paid</b> (or <b>Already paid another way?</b>) so they know.</> },

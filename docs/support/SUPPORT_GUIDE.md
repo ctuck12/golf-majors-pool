@@ -290,7 +290,9 @@ The agent can also send a new code to the account's own address (§17).
   about the lock time. For dates and times, read `app/lib/tournament-config.ts` (lockAtUtc) and
   convert to Eastern time.
 - While picks are open, the Standings card adds the time left after the deadline, e.g. "(1d 21h left)",
-  in red in the last 24 hours. Their own entry in the standings has a thin colored bar on the left edge of the row.
+  in red in the last 24 hours. Their own entry in the standings has a thin colored bar on the left edge of the row, and the same bar marks their own golfers on the tournament leaderboard below (each member sees only their own golfers marked; nobody else's roster shows). The first time each bar shows, a one-time tip explains it ("The stripe on the left marks your entry…" / "…marks your golfers. Only you see it."). No picks for that tournament = no golfers marked.
+**Q:** What's the colored line next to some golfers on the leaderboard? **A:** Those are your golfers: the stripe marks the players on your roster for that tournament so you can spot them fast. Only you see your own.
+**Q:** What's the bar next to my name in the standings? **A:** It marks your entry, so you can always find yourself.
 - Picks can be changed as often as you like until they lock. Before the week's field and salaries are
   set, saved picks stay on screen but "Edit picks" is greyed out, with "You can change these once this
   week's field and salaries are set, usually by late Monday morning."
