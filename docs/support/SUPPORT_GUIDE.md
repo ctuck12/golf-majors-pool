@@ -136,9 +136,9 @@ arrive. We send the same message whether or not the account exists, so if nothin
 have signed up with a different email ("try another address"). The agent can send the reset email to
 the account's own address (§17).
 
-**Changing details (signed in, members):** tap the person icon in the header to open the account menu.
-(Commissioners don't have the person icon in a league they run; see "Commissioners: where your account
-things are" just below.)
+**Changing details (signed in):** tap the person icon in the header to open the account menu. Members
+have it at the right end of the tab row; commissioners (in a league they run) have it just above the
+divider line at the top right, over the "Commish" tab. Same menu for both.
 - "Settings" → "Change password" ("Current password", then the new one, 8+ characters, "Save password").
   Saving signs them out on their other devices ("Password updated. Other devices were signed out.").
   Wrong current password: "Your current password is incorrect." Don't know it: sign out and use
@@ -162,23 +162,18 @@ things are" just below.)
   account, it can't be moved onto this one (they may have signed up twice). **Can't get into the old
   inbox any more** → escalate (Clayton checks who they are first).
 
-**Commissioners: where your account things are.** While viewing a league they run, commissioners have no
-person icon or account menu (so no Settings, Venmo row, or Privacy/Terms links there). Instead:
-- Leagues (switch, join, invite, plan, "Delete league"): Commish → the "Leagues" button on the "Viewing
-  league" card.
-- Their own Venmo: Commish → "Entry Fees" (or "Entry Fees & Venmo") → "Add Venmo", or "Change" next to
-  their @name.
-- Display name: My Entry → the entry's options button ("··· Options" on a phone) → "Rename entry" →
-  "Save entry name".
-- Password: "Sign out" at the bottom of the Commish tab, then "Forgot password?" on the sign-in screen.
-- Contact us: the button at the bottom of the Commish tab.
-- Delete account: there's no Settings screen for them. Options: Leagues → "Delete league" with "Also delete
-  my account" ticked (deletes the league for everyone too); or Member Management → themselves → "Delete
-  member" (their account goes only if this is their only league); or switch to a league where they're a
-  regular member and use account menu → "Settings" → "Delete account"; or the agent's emailed link (§17;
-  they must hand over first if the league has other members).
-- Their own mobile number: no place to change it in the app while they're commissioner. Escalate if they
-  need it changed.
+**Commissioners: where your account things are.** Commissioners have the same person icon and account
+menu as members (Leagues, Settings: name, password, mobile, delete account; Venmo; Contact us; Sign out;
+Privacy/Terms). In a league they run it sits at the top right of the header, just above the divider
+line over the "Commish" tab (members have it at the end of the tab row). Other ways to the same things:
+- Leagues (switch, join, invite, plan, "Delete league"): also Commish → "Members" → "Invites", or the
+  "Leagues" button on the "Viewing league" card.
+- Their own Venmo: also Commish → "Entry Fees" (or "Entry Fees & Venmo") → "Add Venmo", or "Change" next
+  to their @name.
+- Delete account: account menu → "Settings" → "Delete account". A league they run that has other members
+  is listed there and deleted too only if they tick it; to keep the league going, make someone else
+  commissioner first (Member Management) or use the agent's emailed link (§17).
+- Contact us / Sign out: also the buttons at the bottom of the Commish tab.
 
 **Delete account (members):** account menu → "Settings" → "Delete account" → type DELETE → "Delete forever" →
 a "Delete your account?" pop-up → "Delete forever". This removes the account and its picks in every
@@ -588,15 +583,18 @@ Golf Majors Pool for every league at once, not by commissioners.
 
 ## 12. Commissioners
 
-Point commissioners to the "Commissioner Guide" tile at the top of the Commish tab. Commissioners have
-no person icon or account menu in a league they run; their account things are in §5 "Commissioners:
-where your account things are". The Commish tab, top to bottom: "Viewing league" card, "Commissioner Guide", the "Get ready for <season>"
+Point commissioners to the "Commissioner Guide" tile at the top of the Commish tab. Their account menu
+is the person icon at the top right of the header, above the "Commish" tab (§5 "Commissioners: where
+your account things are"). The Commish tab, top to bottom: "Viewing league" card, "Commissioner Guide", the "Get ready for <season>"
 setup card (only until every required step is done), then the tools grouped by when you use them:
   - **"This Week" + the tournament's name** (the next tournament), top to bottom: "Payouts" (shows this
     week's 1st · 2nd · 3rd amounts), "Entry Fee Tracker" (shows "N of M paid"), "Message Your Pool"
     (ready-to-send group text), "Pick Submissions" (shows "N submitted · N still need"), "Pick
     Popularity" (shows how many golfers have been picked) and "Pay Winners". Pick Submissions and Pick
-    Popularity open as pop-ups for that tournament (close with the ✕).
+    Popularity open as pop-ups for that tournament (colored header with the title and "<tournament> ·
+    N of M in", close with the ✕). Pick Submissions shows a progress bar, then "Still need" and
+    "Submitted" lists (tap a submitted name → "See picks"); Pick Popularity ranks golfers by how many
+    teams picked them.
   - **"Members"**: "Member Management", "Invites" (shows the league code; opens the Leagues panel with
     "Share invite" and "New code") and "Pool Announcement" (a pop-up and notification for everyone).
   - **"Season Setup"** (set once a season): "Tournaments This Season", "Entry Fees" (& Venmo; shows the
@@ -820,9 +818,8 @@ Key points:
 - **Q:** What can I see about my members? **A:** Their sign-in email (Member Management), their picks
   before the lock (Pick Submissions), their Venmo and mobile number, and who has paid. Not their
   password.
-- **Q:** Why don't I see the person icon / Settings? **A:** Commissioners don't have it in a league they
-  run. Leagues: the "Leagues" button on the Commish tab; Venmo: Entry Fees; name: My Entry → Options →
-  "Rename entry"; password: "Sign out" → "Forgot password?". See §5.
+- **Q:** Where are my account settings as commissioner? **A:** The person icon at the top right of the
+  header, just above the "Commish" tab → "Settings" (name, password, mobile, delete account). See §5.
 
 ## 13. Reports
 
@@ -1279,14 +1276,14 @@ and is made by `scripts/help-shots.mjs`.
 | `make-picks` | 1 My Entry tab, 2 Make picks / Edit picks | "How do I make / change my picks?" |
 | `standings-tabs` | the tournament tabs on Standings | "How do I see another tournament's results?" |
 | `reports-menu` | 1 Reports, 2 Season Standings in its menu | season standings, Hall of Champions, pick history, past results |
-| `account-button` | the person icon, top right | first step for anything in the member's menu (not for commissioners: they use the Commish tab) |
+| `account-button` *(out of date for commissioners: they now have the person icon too, above the divider over "Commish")* | the person icon, top right | first step for anything in the account menu |
 | `account-menu` | the menu: 1 Leagues, 2 Settings | switching/joining leagues; display name, password, delete account |
 | `member-venmo` | Venmo in that menu | "How do I add/change my Venmo?" (only in leagues that use Venmo) |
 | `switch-league` | Leagues panel, "Your leagues" list | "How do I switch to my other league?" |
 | `join-league` | Leagues panel, "Join a league" | "Where do I enter the code?" |
 
-Members reach the Leagues panel from the person icon → Leagues; commissioners also from the "Leagues"
-button on the Commish tab's "Viewing league" card (the Invite & Leagues tool is gone). Pair `account-button` with `account-menu`, `member-venmo`, `switch-league` or `join-league`
+Everyone reaches the Leagues panel from the person icon → Leagues; commissioners also from Commish →
+"Invites" or the "Leagues" button on the Commish tab's "Viewing league" card (the Invite & Leagues tool is gone). Pair `account-button` with `account-menu`, `member-venmo`, `switch-league` or `join-league`
 for a member who can't find the menu.
 
 **Commissioners only**

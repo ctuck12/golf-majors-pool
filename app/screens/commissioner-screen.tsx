@@ -234,16 +234,137 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
     ? `1st ${'$'}${weekPayouts.first} · 2nd ${'$'}${weekPayouts.second} · 3rd ${'$'}${weekPayouts.third}`
     : pool?.payoutPlan ? 'How the pot is split' : 'Set how the pot is split';
   const weekPickedCount = new Set(commissionerMembers.flatMap((m) => m.rosters[entriesTournamentId] ?? [])).size;
-  // For commissioners, Pick Submissions / Pick Popularity live under "This Week" and open in a pop-up;
-  // anyone else on this screen still sees them as cards.
-  const weekPopup = (kind: 'submissions' | 'popularity', node: ReactNode) => {
-    if (!isCommissioner) return node;
-    if (weekPanel !== kind) return null;
+  // Golfers picked for this week's tournament, most picked first (Pick Popularity).
+  const popularityRows = (() => {
+    const counts = new Map<number, number>();
+    for (const member of commissionerMembers) {
+      for (const pid of member.rosters[entriesTournamentId] ?? []) counts.set(pid, (counts.get(pid) ?? 0) + 1);
+    }
+    return [...counts.entries()]
+      .map(([pid, count]) => ({ player: playersById[pid], count }))
+      .filter((r): r is { player: (typeof playersById)[number]; count: number } => !!r.player)
+      .sort((a, b) => b.count - a.count || a.player.name.localeCompare(b.player.name));
+  })();
+  // For commissioners, Pick Submissions / Pick Popularity live under "This Week" and open in a pop-up
+  // styled like the app's other pop-ups (tournament-colored header, logo, close button). Anyone else
+  // on this screen still sees them as cards.
+  const weekPopupView = () => {
+    if (!isCommissioner || !weekPanel) return null;
+    const close = () => setWeekPanel(null);
+    const eventLabel = eventName(entriesTournamentId, true);
+    const total = submittedCommissionerMembers.length + pendingCommissionerMembers.length;
+    const sortChip = (label: string, onClick: () => void) => (
+      <button type="button" onClick={onClick} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#fff', border: '1px solid #d7e0e8', borderRadius: 999, padding: '3px 10px', cursor: 'pointer', fontSize: 11.5, fontWeight: 700, color: '#4b5d70', flexShrink: 0 }}>
+        <ArrowUpDown size={12} /> {label}
+      </button>
+    );
+    const listHead = (label: string, n: number, tone: { bg: string; fg: string }, chip: ReactNode) => (
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+        <span style={{ fontSize: 13, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: '#5b6b79' }}>{label}</span>
+        <span style={{ fontSize: 12, fontWeight: 800, color: tone.fg, background: tone.bg, borderRadius: 999, padding: '1px 8px', lineHeight: 1.5 }}>{n}</span>
+        <span style={{ marginLeft: 'auto' }}>{chip}</span>
+      </div>
+    );
+    const emptyNote = (text: string) => (
+      <div style={{ border: '1px dashed #d7e0e8', borderRadius: 12, padding: '12px 14px', fontSize: 13, color: '#5f6f7c', background: '#fafcfd' }}>{text}</div>
+    );
+    const rowStyle: CSSProperties = { display: 'flex', alignItems: 'center', gap: 10, width: '100%', boxSizing: 'border-box', padding: '10px 12px', borderRadius: 12, background: '#f8fbfd', border: '1px solid #e6edf2', fontSize: 14, fontWeight: 700, color: '#0f1720', textAlign: 'left' };
+    let title: string;
+    let sub: string;
+    let body: ReactNode;
+    if (weekPanel === 'submissions') {
+      title = 'Pick Submissions';
+      sub = `${eventLabel} · ${submittedCommissionerMembers.length} of ${total} in`;
+      const pct = total ? Math.round((submittedCommissionerMembers.length / total) * 100) : 0;
+      const pending = pendingSort === 'az' ? pendingCommissionerMembers : [...pendingCommissionerMembers].reverse();
+      body = (
+        <div style={{ display: 'grid', gap: 18 }}>
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, fontWeight: 700, color: '#5b6b79', marginBottom: 6 }}>
+              <span>{submittedCommissionerMembers.length} submitted</span>
+              <span>{pendingCommissionerMembers.length} still need</span>
+            </div>
+            <div style={{ height: 8, borderRadius: 999, background: '#eef2f6', overflow: 'hidden' }}>
+              <div style={{ width: `${pct}%`, height: '100%', background: entriesTournamentSolid, borderRadius: 999 }} />
+            </div>
+          </div>
+          <div>
+            {listHead('Still need', pendingCommissionerMembers.length, pendingCommissionerMembers.length ? { bg: '#fbeedd', fg: '#9a5212' } : { bg: '#eef2f6', fg: '#5b6b79' }, pendingCommissionerMembers.length > 1 ? sortChip(pendingSort === 'az' ? 'A–Z' : 'Z–A', () => setPendingSort((v) => (v === 'az' ? 'za' : 'az'))) : null)}
+            {pending.length ? (
+              <div style={{ display: 'grid', gap: 6 }}>
+                {pending.map((m) => (
+                  <div key={`pending-${m.id}`} style={rowStyle}>
+                    <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#e0a35a', flexShrink: 0 }} />
+                    <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.displayName}</span>
+                  </div>
+                ))}
+              </div>
+            ) : emptyNote('Everyone has submitted picks.')}
+          </div>
+          <div>
+            {listHead('Submitted', submittedCommissionerMembers.length, { bg: '#e3f1e8', fg: '#1f6b40' }, submittedCommissionerMembers.length > 1 ? sortChip(commissionerPicksSort === 'alpha' ? 'A–Z' : 'Newest', () => setCommissionerPicksSort((v) => (v === 'alpha' ? 'newest' : 'alpha'))) : null)}
+            {submittedCommissionerMembers.length ? (
+              <div style={{ display: 'grid', gap: 6 }}>
+                {submittedCommissionerMembers.map((m) => (
+                  <button key={`submitted-${m.id}`} type="button" onClick={() => setSubmittedRosterMemberId(m.id)} style={{ ...rowStyle, cursor: 'pointer', fontFamily: 'inherit' }}>
+                    <CheckCircle2 size={16} color="#1f7a4a" style={{ flexShrink: 0 }} />
+                    <span style={{ minWidth: 0, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.displayName}</span>
+                    <span style={{ fontSize: 12, fontWeight: 700, color: '#5b6b79', flexShrink: 0 }}>See picks</span>
+                    <ChevronRight size={16} color="#9aa9b6" style={{ flexShrink: 0 }} />
+                  </button>
+                ))}
+              </div>
+            ) : emptyNote('No one has submitted picks yet.')}
+          </div>
+        </div>
+      );
+    } else {
+      title = 'Pick Popularity';
+      const teams = submittedCommissionerMembers.length;
+      sub = popularityRows.length ? `${eventLabel} · ${teams} team${teams === 1 ? '' : 's'} in` : eventLabel;
+      const maxCount = popularityRows[0]?.count ?? 0;
+      body = popularityRows.length ? (
+        <div style={{ display: 'grid', gap: 6 }}>
+          <div style={{ fontSize: 12.5, color: '#5b6b79', marginBottom: 4 }}>Tap a name to see who picked them, or a photo for the golfer card.</div>
+          {popularityRows.map(({ player, count }, index) => (
+            <div key={`pop-${player.id}`} style={{ display: 'grid', gridTemplateColumns: isMobile ? '18px 32px minmax(0, 1fr) 70px 22px' : '20px 34px minmax(0, 1fr) 140px 26px', alignItems: 'center', gap: isMobile ? 8 : 10, padding: '8px 10px', borderRadius: 12, background: '#f8fbfd', border: '1px solid #e6edf2' }}>
+              <span style={{ fontSize: 12, fontWeight: 800, color: '#9aa9b6', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{index + 1}</span>
+              <img
+                src={playerPhotoSrc(player.name, player.pgaTourId, player.photoUrl)} data-fb={player.photoUrl ?? pgaPhoto(player.pgaTourId)} onError={photoOnError}
+                alt={player.name}
+                onClick={() => openPlayerPopup({ id: player.id, name: player.name, pgaTourId: player.pgaTourId, photoUrl: player.photoUrl, worldRank: player.worldRank })}
+                style={{ width: isMobile ? 32 : 34, height: isMobile ? 32 : 34, borderRadius: '50%', objectFit: 'cover', background: '#fff', border: '1px solid #e2e8ef', cursor: 'pointer' }}
+              />
+              <button type="button" onClick={() => setPickPopularityPlayer({ id: player.id, name: player.name })} style={{ background: 'none', border: 'none', padding: 0, fontFamily: 'inherit', fontSize: 14, fontWeight: 700, color: '#0f1720', textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', cursor: 'pointer', minWidth: 0 }}>{player.name}</button>
+              <div style={{ background: '#e6edf2', borderRadius: 999, height: 8, overflow: 'hidden' }}>
+                <div style={{ width: `${maxCount > 0 ? Math.max(8, Math.round((count / maxCount) * 100)) : 0}%`, height: '100%', background: entriesTournamentSolid, borderRadius: 999 }} />
+              </div>
+              <span style={{ fontSize: 14, fontWeight: 900, color: entriesTournamentSolid, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{count}</span>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div style={{ textAlign: 'center', padding: '18px 8px 8px' }}>
+          <div style={{ width: 52, height: 52, borderRadius: 16, background: '#eef3f8', color: entriesTournamentSolid, display: 'grid', placeItems: 'center', margin: '0 auto 12px' }}><BarChart3 size={26} /></div>
+          <div style={{ fontSize: 16, fontWeight: 900, color: '#0f1720' }}>No picks yet</div>
+          <div style={{ fontSize: 13.5, color: '#5b6b79', lineHeight: 1.5, marginTop: 4 }}>Once members submit their picks for {eventLabel}, the most-picked golfers show here.</div>
+        </div>
+      );
+    }
     return (
-      <div onClick={() => setWeekPanel(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(9,20,34,0.62)', backdropFilter: 'blur(7px)', WebkitBackdropFilter: 'blur(7px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, zIndex: 120 }}>
-        <div onClick={(e) => e.stopPropagation()} style={{ position: 'relative', width: 'min(640px, calc(100vw - 32px))', maxHeight: 'calc(100vh - 40px - var(--safe-y))', overflowY: 'auto', borderRadius: 24 }}>
-          <button type="button" aria-label="Close" onClick={() => setWeekPanel(null)} style={{ position: 'absolute', top: isMobile ? 10 : 14, right: isMobile ? 10 : 14, zIndex: 1, background: '#eef2f6', border: 'none', color: '#374151', borderRadius: 8, width: 30, height: 30, cursor: 'pointer', fontSize: 15 }}>&#10005;</button>
-          {node}
+      <div onClick={close} style={{ position: 'fixed', inset: 0, background: 'rgba(9,20,34,0.62)', backdropFilter: 'blur(7px)', WebkitBackdropFilter: 'blur(7px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, zIndex: 120 }}>
+        <div onClick={(e) => e.stopPropagation()} style={{ width: 'min(460px, calc(100vw - 32px))', maxHeight: 'calc(100vh - 40px - var(--safe-y))', background: '#fff', borderRadius: 18, boxShadow: '0 24px 60px rgba(9,34,51,0.35)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+          <div style={{ background: entriesTournamentSolid, padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ color: '#fff', fontSize: 17, fontWeight: 900 }}>{title}</div>
+              <div style={{ color: 'rgba(255,255,255,0.82)', fontSize: 12.5, fontWeight: 600, marginTop: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sub}</div>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0, marginLeft: 'auto' }}>
+              {p.isFounderPool ? <FounderPopupLogo id={entriesTournamentId} isMobile={isMobile} /> : <GmpBadge height={34} />}
+            </div>
+            <button type="button" aria-label="Close" onClick={close} style={{ background: 'rgba(255,255,255,0.2)', border: 'none', color: '#fff', borderRadius: 8, width: 30, height: 30, cursor: 'pointer', fontSize: 15, flexShrink: 0 }}>&#10005;</button>
+          </div>
+          <div style={{ padding: isMobile ? 14 : 18, overflowY: 'auto', minHeight: 0 }}>{body}</div>
         </div>
       </div>
     );
@@ -544,7 +665,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
               </div>
             )}
 
-            {weekPopup('submissions', (
+            {isCommissioner ? weekPopupView() : (
             <section
               style={{
                 background: '#fff',
@@ -634,7 +755,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                 );
               })()}
             </section>
-            ))}
+            )}
 
             {isCommissioner ? (
               <>
@@ -671,7 +792,8 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                 .filter((r): r is { player: (typeof playersById)[number]; count: number } => !!r.player)
                 .sort((a, b) => b.count - a.count || a.player.name.localeCompare(b.player.name));
               const maxCount = rows[0]?.count ?? 0;
-              return weekPopup('popularity', (
+              if (isCommissioner) return null;
+              return (
                 <section style={{ background: '#fff', borderRadius: 24, padding: isMobile ? 14 : 22, boxShadow: '0 18px 40px rgba(9, 34, 51, 0.08)' }}>
                   <button
                     onClick={() => setPickPopularityOpen((v) => !v)}
@@ -718,7 +840,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                     </div>
                   )}
                 </section>
-              ));
+              );
             })()}
 
             {/* ── Picked-by popup: which entries selected this player ── */}
