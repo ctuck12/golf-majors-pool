@@ -340,8 +340,35 @@ Still escalate (never an action):
    run the right answer, so say in the note exactly what you couldn't find.
 2. Create a draft reply the same way, but start it with
    `<p><b>[NOTE FOR CLAYTON — delete before sending]</b> why this needs you; facts you checked
-   (lookup, code, actions already run); what you'd do; suggested answer</p>`, followed by a suggested reply.
+   (lookup, code, actions already run); what you'd do; suggested answer</p>`, followed by a suggested reply
+   written as Clayton, first person ("I looked into…"), because he sends it himself.
 3. Do **not** add the Ready to send label.
+4. Don't write the customer a "we've escalated this" email yourself. The escalation script
+   (`docs/support/gmail-escalation.gs`) sends it within a minute of the label, then follows up after an
+   hour, sends a short daily update, and reminds Clayton (see "Threads Clayton owns"). So escalate
+   only when it truly needs him: the customer is promised Clayton within the hour.
+
+## Threads Clayton owns
+
+A thread labeled **Support/Needs Clayton** is Clayton's until he hands it back or closes it. You never
+send on it, and you never write as Clayton in anything that sends. What the script does on its own:
+the escalation email right away (Clayton within the hour, 8am–8pm Central, else first thing in the
+morning), a follow-up an hour later if he hasn't replied (with a reminder email to him), a short
+update on later mornings (at most 2), and, once Clayton has replied, one "Clayton has your message"
+note per new customer message he hasn't answered within the hour. It stops when Clayton replies.
+
+Each run, also:
+1. Search `label:support-agent-can-answer`. Clayton put this label on to hand the thread back:
+   remove **Support/Agent can answer**, **Support/Needs Clayton** and **Support/Customer told**, then
+   handle the thread like any other in this run (answer as the team, never as Clayton; read his
+   replies on the thread first and don't contradict them).
+2. Search `label:support-needs-clayton -label:support-resolved newer_than:14d`. For each thread whose
+   latest message is from the customer, comes after a message from Clayton, and has no draft: write
+   Clayton a draft the same way as an escalation (note + suggested reply in his voice), no Ready to
+   send label. Put it in the summary as `Needs you — <customer>: <subject> — replied to you: <gist>`.
+   If that latest message is only a thank-you or "that fixed it", write no draft; say in the summary
+   that Clayton can label it **Support/Resolved**.
+3. Never remove **Support/Needs Clayton** or add **Support/Resolved** yourself (except in step 1).
 
 ## Multi-question emails
 

@@ -30,6 +30,9 @@
  * Instant replies live in a second file, instant.gs (docs/support/gmail-instant.gs); its
  * setupInstant makes this script send every minute and start the agent as soon as mail arrives.
  *
+ * Escalations live in a third file, escalation.gs (docs/support/gmail-escalation.gs): the "we've
+ * escalated this" email, the one-hour follow-up and Clayton's reminders. Run setupEscalation once.
+ *
  * Safety: it only sends a draft when (a) the thread has the "Ready to send" label, (b) the thread's
  * latest real message is still the customer's (nobody replied in the meantime), and (c) the customer
  * wrote to one of your "Send mail as" addresses. Anything else gets "Support/Send failed" and is left

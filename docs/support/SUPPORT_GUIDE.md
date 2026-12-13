@@ -65,6 +65,28 @@ everything in §4 to Clayton.
 - A sign-in pause that support already lifted twice in 24 hours (the action refuses a third time).
 - Anything this guide doesn't cover.
 
+**What the customer gets when it's escalated** (sent by the Gmail script `docs/support/gmail-escalation.gs`,
+from the address they wrote to; the agent doesn't write these):
+- **Right away:** thanks, an apology for the trouble, and that support couldn't fully diagnose or fix
+  it, so it went to Clayton, the app's designer and lead developer, who will reach out **within the
+  hour** (8am–8pm Central) or **first thing in the morning** (overnight), with a fix or to say it's
+  resolved, and with next steps if it isn't.
+- **An hour later**, if Clayton hasn't replied: we're still on it, they'll hear back **by the end of the
+  day** (late in the day: by tomorrow morning).
+- **Later mornings**, still nothing: a short "still working on it" note (at most 2).
+- **After Clayton has replied**, if they write again and he hasn't answered within the hour: one
+  "Clayton has your message" note, with "by the end of the day".
+- Clayton gets a reminder email at each of those points and at 5pm for anyone still waiting.
+- It stops when Clayton replies, labels the thread **Support/Resolved**, or hands it back with
+  **Support/Agent can answer** (the agent then answers as the team).
+
+**Q:** I got an email saying my issue was escalated. When will I hear back? **A:** Clayton, the app's
+designer and lead developer, has it and replies within the hour during the day (8am–8pm Central), or
+first thing the next morning. If it takes longer, you'll get an update with the next steps.
+**Q:** I replied to Clayton and haven't heard back. **A:** Your reply is with him; you'll hear back by
+the end of the day. (Agent: the thread is Clayton's; don't answer it, see AGENT.md "Threads Clayton
+owns".)
+
 ## 5. Account
 
 **Signing up:** "Create account" (on the sign-in screen tap "or sign up"): first and last name, email,
