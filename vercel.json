@@ -2,7 +2,7 @@
   "crons": [
     {
       "path": "/api/cron/refresh-scores",
-      "schedule": "*/2 * * * *"
+      "schedule": "* * * * *"
     },
     {
       "path": "/api/cron/warm-stat-caches",

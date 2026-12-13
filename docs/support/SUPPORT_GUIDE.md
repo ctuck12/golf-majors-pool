@@ -505,8 +505,9 @@ Golf Majors Pool for every league at once, not by commissioners.
 
 - iPhone app plus the website golfmajorspool.com (works the same in any browser, including Android).
 - **No Android app yet** — Android users should use golfmajorspool.com in their browser.
-- **How often it updates:** scores and standings refresh every minute while a tournament's rounds are
-  under way, and every 15 minutes (league info every 5) the rest of the time. Reopening the app or
+- **How often it updates:** live scores are pulled from ESPN every minute and the app checks every
+  30 seconds while a tournament's rounds are under way (league info every minute), and every 15
+  minutes (league info every 5) the rest of the time. A score can trail the TV by a minute or two. Reopening the app or
   switching back to it always refreshes right away. "My score is behind" on a live day: close and
   reopen the app.
 - Pop-ups close with the Escape key on a computer (or a tap outside them).
@@ -1115,6 +1116,33 @@ if `app/lib/league-passes.ts` says otherwise, work the example again with the re
   played; there's no averaging.
 - **"Why is the pass taken out when I paid entry?"** It's the league's cost, shared by the pots; the
   commissioner doesn't profit (§15.2).
+
+### Player data: photos, stats and live scores for every golfer
+
+- **Rule:** every golfer the admin uploads (salary list or full field) is saved for good, with the
+  same id forever, so old rosters, standings and Reports keep their name, photo and score. Uploading
+  the same player again (even spelled in a different order) reuses them; "Clear" on the field tool
+  only clears the field date, never the players.
+- **Ids filled in automatically:** at upload and then every hour, the app looks up each uploaded
+  golfer's PGA TOUR id (stats, bio, PGA photo) and ESPN id (headshot, results). ESPN ids are only
+  saved on an exact name match, so a near-miss can't put the wrong golfer's photo on someone.
+- **Photos:** a hand-picked photo first, then the ESPN headshot, then the PGA TOUR headshot. A golfer
+  neither site has a photo for (some amateurs and club pros) shows the plain silhouette; that's
+  expected, not an error.
+- **Live scores:** ESPN's leaderboard is matched to pool golfers by name, then a known alias, then the
+  same words in any order, then first + last name without a middle name (the last two only when one
+  pool golfer fits), so a spelling difference doesn't leave a golfer without a score.
+- **Example:** a club pro uploaded on Monday whose PGA id isn't listed yet gets the silhouette and
+  basic stats; within the hour after PGA TOUR lists them, their photo and full stats appear, with no
+  re-upload.
+- **Why:** a golfer with no photo or no score looks like a broken app, and rosters reference golfers
+  by id, so a golfer must never be lost.
+- **Code:** `app/lib/dynamic-pool-store.ts` (Redis `dynamic-pool:v1` + Postgres `pool_players`,
+  `resolveMissingPlayerIds`); hourly step in `app/api/cron/warm-stat-caches/route.ts`; matching in
+  `app/api/leaderboard/route.ts` (`findPoolPlayer`); photos `app/pool-data.tsx` → `playerPhotoSrc`.
+- **Q:** A golfer on my roster has no photo. **A:** Some amateurs and club pros have no headshot on
+  ESPN or PGA TOUR yet; the app adds one automatically as soon as either site has it. Scores and
+  points aren't affected.
 
 ## 16. Error messages, explained (A–Z)
 

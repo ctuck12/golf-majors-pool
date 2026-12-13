@@ -46,7 +46,7 @@ export async function GET() {
   const staticCanon = new Set(PLAYER_POOL_WITH_PGA_IDS.map((p) => canonicalNameKey(p.name)));
   const dynamicPlayers = dynamicRaw
     .filter((p) => !staticCanon.has(canonicalNameKey(applyNameAlias(p.name))))
-    .map((p) => ({ id: p.id, name: p.name, pgaTourId: p.pgaTourId, worldRank: p.worldRank, defaultOdds: p.defaultOdds }));
+    .map((p) => ({ id: p.id, name: p.name, pgaTourId: p.pgaTourId, worldRank: p.worldRank, defaultOdds: p.defaultOdds, ...(p.espnId ? { espnId: p.espnId } : {}) }));
 
   return Response.json({
     active: !!current,
@@ -57,5 +57,9 @@ export async function GET() {
     worldRanks: current?.worldRanks ?? {},
     dynamicPlayers,
     updatedAt: current?.updatedAt ?? null,
+  }, {
+    // Same for everyone, and every app reads it on open: let the edge serve it for 15s so a crowd
+    // opening the app at once costs one Redis read per edge region. A new upload shows within ~15s.
+    headers: { 'Cache-Control': 'public, s-maxage=15, stale-while-revalidate=60' },
   });
 }

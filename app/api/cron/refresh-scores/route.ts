@@ -397,7 +397,7 @@ async function refreshTournamentFromESPN(
   if (Object.keys(mergedBetweenRounds).length > 0) {
     fixParValues(mergedBetweenRounds);
     // Between rounds this data is static — skip the (large) rewrite when nothing changed,
-    // instead of pushing an identical multi-hundred-KB blob to Redis every 2 minutes all night.
+    // instead of pushing an identical multi-hundred-KB blob to Redis every minute all night.
     if (JSON.stringify(mergedBetweenRounds) !== JSON.stringify(scorecardCache?.players ?? {})) {
       await saveScorecardCache(tournamentId, mergedBetweenRounds, lastCompleted);
     }

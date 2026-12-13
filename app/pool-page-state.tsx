@@ -14,7 +14,7 @@ import { buildPlaceholderScoreBreakdown } from './lib/scoring';
 import { unregisterPushToken, usePushRegistration } from './push-client';
 import { savePendingOpen, takePendingOpen, useAppLinks, type PendingOpen } from './app-links';
 import { scrollTopAfterPopups } from './popup-scroll-lock';
-import { MAIN_TABS, SALARY_CAP, REQUIRED_GOLFERS, espnEventIdFor, COMMISSIONER_DISPLAY_NAME, FOUNDER_POOL_ID, TOURNAMENTS, PLAYER_FLAGS, canonicalName, cutShowAt, cutHideAt, pgaPhoto, playerPhotoSrc, photoOnError, PLAYER_POOL, ORIGINAL_WORLD_RANK_BY_ID, DEFAULT_ROSTERS, REPORT_TOURNAMENTS, POOL_SEASONS, rosterInSeason, tieBreakInSeason, withSeasonPicks, STATIC_ENTRIES, NO_SESSION_FLAGS, buildPricedPlayers, normalizeName, formatRosterField, parseRosterField, clearStoredMainTab, readStoredSession, writeStoredSession, clearStoredSession, purgeStoredAccounts, readRoster, saveGuestRoster, readFeedCache, writeFeedCache, getCurrentRoundLabel, centralInputToUtc, getTournamentEventWindow, getDisplayTournamentWindow, tournamentMayBeLive, anyTournamentMayBeLive, getTournamentCardStatuses, getDefaultTournamentId, formatTournamentStartDate, readJson, resetViewAfterMainTabChange, formatTeeTime, teeTimeIsPast, type TournamentId, type MainTab, type ReportType, type FeedRow, type FullFieldPlayer, type ScorecardData, type ArchivedStandingRow, type ArchivedStandingsData, type FeedResponse, type AuthUser, type PoolInfo, type PoolEntry, type CommissionerMember, type AuthMode, type StandingEntry, type TiebreakStep, type SessionPayload, type SessionFlags, setCommissionerPreTournamentView, setLockTimeOverrides, registerLearnedFlags } from './pool-data';
+import { MAIN_TABS, SALARY_CAP, REQUIRED_GOLFERS, espnEventIdFor, COMMISSIONER_DISPLAY_NAME, FOUNDER_POOL_ID, TOURNAMENTS, PLAYER_FLAGS, canonicalName, cutShowAt, cutHideAt, pgaPhoto, playerPhotoSrc, photoOnError, PLAYER_POOL, ORIGINAL_WORLD_RANK_BY_ID, DEFAULT_ROSTERS, REPORT_TOURNAMENTS, POOL_SEASONS, rosterInSeason, tieBreakInSeason, withSeasonPicks, STATIC_ENTRIES, NO_SESSION_FLAGS, buildPricedPlayers, normalizeName, formatRosterField, parseRosterField, clearStoredMainTab, readStoredSession, writeStoredSession, clearStoredSession, purgeStoredAccounts, readRoster, saveGuestRoster, readFeedCache, writeFeedCache, getCurrentRoundLabel, centralInputToUtc, getTournamentEventWindow, getDisplayTournamentWindow, tournamentMayBeLive, anyTournamentMayBeLive, getTournamentCardStatuses, getDefaultTournamentId, formatTournamentStartDate, readJson, resetViewAfterMainTabChange, formatTeeTime, teeTimeIsPast, type TournamentId, type MainTab, type ReportType, type FeedRow, type FullFieldPlayer, type ScorecardData, type ArchivedStandingRow, type ArchivedStandingsData, type FeedResponse, type AuthUser, type PoolInfo, type PoolEntry, type CommissionerMember, type AuthMode, type StandingEntry, type TiebreakStep, type SessionPayload, type SessionFlags, setCommissionerPreTournamentView, setLockTimeOverrides, registerLearnedFlags, registerPlayerEspnIds } from './pool-data';
 
 export type SalaryMaps = { salaries: Record<number, number>; worldRanks: Record<number, number> };
 
@@ -972,12 +972,14 @@ export function usePoolPage() {
       }
     };
 
-    // Every minute while the event can be live; every 15 minutes otherwise (a commissioner's score
-    // fix still shows up). Nothing while the app is in the background; coming back refreshes at once.
+    // Every 30 seconds while the event can be live (scores refresh from ESPN every minute, and the
+    // response is edge-cached for 25s, so this costs the server next to nothing); every 15 minutes
+    // otherwise (a commissioner's score fix still shows up). Nothing while the app is in the
+    // background; coming back refreshes at once.
     let timer = 0;
     const schedule = () => {
       const live = tournamentMayBeLive(selectedTournament) && !lastFeedCompleteRef.current;
-      timer = window.setTimeout(tick, live ? 60_000 : 15 * 60_000);
+      timer = window.setTimeout(tick, live ? 30_000 : 15 * 60_000);
     };
     const tick = () => {
       if (document.visibilityState === 'visible') void loadFeed();
@@ -1811,7 +1813,7 @@ export function usePoolPage() {
         ? { salaries: Object.fromEntries(Object.entries(pool.demoSalaries[tournamentId]).map(([id, v]) => [Number(id), v])), worldRanks: {} }
         : undefined);
   // Players the commissioner's salary upload auto-added because they weren't in the static pool.
-  const [dynamicPlayers, setDynamicPlayers] = useState<Array<{ id: number; name: string; pgaTourId: number; worldRank: number; defaultOdds: string }>>([]);
+  const [dynamicPlayers, setDynamicPlayers] = useState<Array<{ id: number; name: string; pgaTourId: number; worldRank: number; defaultOdds: string; espnId?: string }>>([]);
   const [salaryListLoaded, setSalaryListLoaded] = useState(false); // false until the fetch resolves
   // The last fetch failed (offline / server error) — the pick list says so instead of "not set yet".
   const [salaryListFailed, setSalaryListFailed] = useState(false);
@@ -1826,7 +1828,7 @@ export function usePoolPage() {
         if (!r.ok) throw new Error(String(r.status));
         return r.json();
       })
-      .then((d: { byTournament?: Record<string, { salaries?: Record<string, number>; worldRanks?: Record<string, number> }>; bySeason?: Record<string, Record<string, { salaries?: Record<string, number>; worldRanks?: Record<string, number> }>>; dynamicPlayers?: Array<{ id: number; name: string; pgaTourId: number; worldRank: number; defaultOdds: string }> }) => {
+      .then((d: { byTournament?: Record<string, { salaries?: Record<string, number>; worldRanks?: Record<string, number> }>; bySeason?: Record<string, Record<string, { salaries?: Record<string, number>; worldRanks?: Record<string, number> }>>; dynamicPlayers?: Array<{ id: number; name: string; pgaTourId: number; worldRank: number; defaultOdds: string; espnId?: string }> }) => {
         if (!d) return;
         setSalaryListFailed(false);
         const toMaps = (lists: Record<string, { salaries?: Record<string, number>; worldRanks?: Record<string, number> }>) => {
@@ -1842,7 +1844,7 @@ export function usePoolPage() {
         };
         setSalaryByTournament(toMaps(d.byTournament ?? {}));
         setSalaryBySeason(Object.fromEntries(Object.entries(d.bySeason ?? {}).map(([season, lists]) => [Number(season), toMaps(lists)])));
-        if (Array.isArray(d.dynamicPlayers) && d.dynamicPlayers.length > 0) setDynamicPlayers(d.dynamicPlayers);
+        if (Array.isArray(d.dynamicPlayers) && d.dynamicPlayers.length > 0) { registerPlayerEspnIds(d.dynamicPlayers); setDynamicPlayers(d.dynamicPlayers); }
       })
       .catch(() => {
         // Keep what's already loaded and quietly try again in 10 seconds (no error or Retry shown).

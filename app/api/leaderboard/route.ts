@@ -2,6 +2,8 @@ export const dynamic = 'force-dynamic';
 
 import { PLAYER_POOL_WITH_PGA_IDS } from '@/app/lib/player-pool';
 import { getDynamicPlayers } from '@/app/lib/dynamic-pool-store';
+import { applyNameAlias } from '@/app/lib/name-aliases';
+import { canonicalNameKey } from '@/app/lib/name-match';
 import { parseMongo, type SlashGolfLeaderboardRow } from '@/app/lib/slashgolf';
 import { currentTournamentMeta, getTournamentMeta, type TournamentMeta } from '@/app/lib/tournament-config';
 import { espnEventIdFor } from '@/app/lib/espn-event-ids';
@@ -127,11 +129,37 @@ function buildSyntheticRounds(statLine: {
 
 // Vercel edge cache: every pool member polls this route every 60s, and each origin hit reads
 // the full leaderboard + scorecard blobs from Redis. Letting the CDN serve it for 25s collapses
-// all concurrent viewers into ~2 Redis reads/minute per tournament (cron refreshes every 2 min,
+// all concurrent viewers into ~2 Redis reads/minute per tournament (cron refreshes every minute,
 // so 25s of staleness is invisible).
 const EDGE_CACHE_HEADERS = { 'Cache-Control': 'public, s-maxage=25, stale-while-revalidate=120' };
 
+// Per server instance: a built response is reused for a few seconds, and identical requests that
+// arrive while one is being built wait for it instead of each reading Redis and scoring the whole
+// field. Scores change once a minute (cron) and the edge already caches for 25s, so 5s is invisible.
+const MEMO_MS = 5_000;
+const memo = new Map<string, { at: number; status: number; body: string }>();
+const inflight = new Map<string, Promise<{ status: number; body: string }>>();
+
 export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const key = `${searchParams.get('tournamentId') ?? 'pga'}|${searchParams.get('fullField') === 'true'}`;
+  const hit = memo.get(key);
+  if (hit && Date.now() - hit.at < MEMO_MS) {
+    return new Response(hit.body, { status: hit.status, headers: { 'content-type': 'application/json', ...EDGE_CACHE_HEADERS } });
+  }
+  let pending = inflight.get(key);
+  if (!pending) {
+    pending = buildLeaderboard(request)
+      .then(async (res) => ({ status: res.status, body: await res.text() }))
+      .finally(() => inflight.delete(key));
+    inflight.set(key, pending);
+  }
+  const built = await pending;
+  if (built.status === 200) memo.set(key, { at: Date.now(), ...built });
+  return new Response(built.body, { status: built.status, headers: { 'content-type': 'application/json', ...EDGE_CACHE_HEADERS } });
+}
+
+async function buildLeaderboard(request: Request): Promise<Response> {
   const { searchParams } = new URL(request.url);
   const tournamentId = searchParams.get('tournamentId') ?? 'pga';
   const current = currentTournamentMeta(tournamentId);
@@ -244,6 +272,31 @@ export async function GET(request: Request) {
     ...dynamicPool.filter((d) => d?.name && !staticNames.has(normName(d.name))),
   ];
   const poolByName = new Map(combinedPool.map((p) => [normName(p.name), p]));
+  // Fallbacks for when ESPN spells a name differently from the pool (so a player never goes without
+  // a live score): a known alias, the same words in any order ("Lee Min Woo" / "Min Woo Lee"), or
+  // first + last without a middle name ("Jayden Trey Schaper" / "Jayden Schaper"). The last two only
+  // count when exactly one pool player fits, so they can't pin a score on the wrong golfer.
+  const uniqueIndex = (key: (name: string) => string) => {
+    const map = new Map<string, (typeof combinedPool)[number] | null>();
+    for (const p of combinedPool) {
+      const k = key(p.name);
+      if (!k) continue;
+      map.set(k, map.has(k) ? null : p);
+    }
+    return map;
+  };
+  const firstLastKey = (name: string) => {
+    const parts = normName(name).split(' ').filter(Boolean);
+    return parts.length >= 2 ? `${parts[0]} ${parts[parts.length - 1]}` : '';
+  };
+  const poolByCanon = uniqueIndex(canonicalNameKey);
+  const poolByFirstLast = uniqueIndex(firstLastKey);
+  const findPoolPlayer = (fullName: string) =>
+    poolByName.get(normName(fullName))
+    ?? poolByName.get(normName(applyNameAlias(fullName)))
+    ?? poolByCanon.get(canonicalNameKey(applyNameAlias(fullName)))
+    ?? poolByFirstLast.get(firstLastKey(applyNameAlias(fullName)))
+    ?? undefined;
 
   // Accent-insensitive index of this tournament's WD/DQ/MDF overrides: normName strips accents/case
   // (and periods), so a commissioner entry of "Ludvig Aberg" matches the pool's "Ludvig Åberg" etc.
@@ -257,7 +310,7 @@ export async function GET(request: Request) {
   const players = rows
     .map((row) => {
       const fullName = `${row.firstName} ${row.lastName}`;
-      const poolPlayer = poolByName.get(normName(fullName));
+      const poolPlayer = findPoolPlayer(fullName);
       if (!poolPlayer) return null;
 
       const score = normalizeScore(row);
@@ -383,7 +436,7 @@ export async function GET(request: Request) {
   const fullLeaderboard = fullField
     ? rows.map((row) => {
         const fullName = `${row.firstName} ${row.lastName}`;
-        const poolPlayer = poolByName.get(normName(fullName));
+        const poolPlayer = findPoolPlayer(fullName);
         const rndEntry = (row.rounds ?? []).find((r) => r.roundId === currentRound);
         const storedRound = (scorecardCache?.players[String(row.playerId ?? '')]?.rounds ?? []).find((r) => r.roundId === currentRound);
         const backNineStart = storedRound && storedRound.holes.length > 0

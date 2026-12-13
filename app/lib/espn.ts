@@ -214,7 +214,8 @@ export async function fetchESPNTournament(espnEventId: string | undefined, tourn
   const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
   const res = await fetch(
     `https://site.api.espn.com/apis/site/v2/sports/golf/pga/scoreboard?dates=${today}`,
-    { cache: 'no-store' },
+    // A hung ESPN request must not stall the whole score refresh; the next run (1 min) retries.
+    { cache: 'no-store', signal: AbortSignal.timeout(15_000) },
   );
   if (!res.ok) throw new Error(`ESPN scoreboard ${res.status}: ${await res.text()}`);
 
