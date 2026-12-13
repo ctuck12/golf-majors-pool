@@ -17,6 +17,7 @@ import { PlayCircle, Sparkles } from 'lucide-react';
 
 export type TipId =
   | 'standings-make-picks'
+  | 'tie-star'
   | 'pick-info'
   | 'pick-add'
   | 'pick-tiebreak'
@@ -51,6 +52,7 @@ const TIPS: { id: TipId; text: ReactNode }[] = [
   { id: 'pick-info', text: <>Tap the <b>i</b> next to any golfer to scout them: bio, stats and how they&apos;ve played this course.</> },
   { id: 'pick-add', text: <>Tap <b>+</b> to add a golfer. Your 6 must fit under the <b>$50,000</b> cap.</> },
   { id: 'pick-tiebreak', text: <>Tiebreaker: guess the <b>winner&apos;s total strokes</b> (like 274), then submit.</> },
+  { id: 'tie-star', text: <>Tied on points! The <b>*</b> means a tiebreaker decided who gets the paid place. Tap it to see how.</> },
   { id: 'standings-make-picks', text: <>Picks are open! Tap <b>Make picks</b> to build your team.</> },
   { id: 'live-member', text: <>Points update <b>live</b>, bonus points included. Tap any member to see their roster.</> },
   { id: 'live-bonus', text: <>Tap <b>Bonus Points</b> to see who&apos;s earned extra points.</> },
