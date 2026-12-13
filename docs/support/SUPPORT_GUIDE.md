@@ -72,7 +72,12 @@ from the address they wrote to; the agent doesn't write these):
 - **Right away:** thanks, an apology for the trouble, and that support couldn't fully diagnose or fix
   it, so it went to the app's designer and lead developer, who will reach out **within the
   hour** (8am–8pm Central) or **first thing in the morning** (overnight), with a fix or to say it's
-  resolved, and with next steps if it isn't.
+  resolved, and with next steps if it isn't. For a **request** (a club or sales question, press,
+  something only Clayton can grant; label **Support/Request**) it's a thank-you instead: "we've passed
+  your message along… he'll get back to you personally within the hour". Legal, threats, privacy or
+  data requests and anything suspicious (label **Support/No auto-reply**) get no automatic email.
+- **Away:** while Clayton is away (the script's AWAY_UNTIL setting), the first email says he's away and
+  gives the date he'll reply by, and there's no one-hour follow-up.
 - **An hour later**, if Clayton hasn't emailed them (in the thread or a new email): we're still on it, they'll hear back **by the end of the
   day** (late in the day: by tomorrow morning).
 - **After that, nothing more** goes to the customer until Clayton emails them himself (Clayton keeps
@@ -80,12 +85,17 @@ from the address they wrote to; the agent doesn't write these):
 - **After Clayton has replied**, if they write again and he hasn't answered within the hour: one
   "our team has your message" note, with "by the end of the day".
 - Clayton gets a reminder email at each of those points and at 5pm for anyone still waiting.
+- If they write back after Clayton marked the thread **Support/Resolved**, it goes back to the agent
+  like a new email (read Clayton's replies first; escalate again if it needs him).
 - It stops when Clayton replies, labels the thread **Support/Resolved**, or hands it back with
   **Support/Agent can answer** (the agent then answers as the team).
 
 **Q:** I got an email saying my issue was escalated. When will I hear back? **A:** The app's designer and
 lead developer has it and replies within the hour during the day (8am–8pm Central), or
-first thing the next morning. If it takes longer, you'll get an update an hour later saying when to expect him.
+first thing the next morning (if he's away, the email gives the date). If it takes longer, you'll get
+an update an hour later saying when to expect him.
+**Q:** I sent a screenshot of the error. Did you get it? **A:** Yes: the agent opens attached
+screenshots and PDFs, and on an escalated thread adds them to the notes for the developer.
 **Q:** I replied and haven't heard back. **A:** Your reply is with the app's designer and lead developer; you'll hear back by
 the end of the day. (Agent: the thread is Clayton's; don't answer it, see AGENT.md "Threads Clayton
 owns".)
