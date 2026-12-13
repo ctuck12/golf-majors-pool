@@ -1,8 +1,8 @@
 'use client';
 
 import type { CSSProperties as ReactCSS } from 'react';
-import { ChevronRight, RotateCcw } from 'lucide-react';
-import { TournamentNameText } from './tournament-wordmark';
+import { RotateCcw } from 'lucide-react';
+import { TournamentNameFit, TournamentNameText } from './tournament-wordmark';
 import type { PassPayback, TournamentId } from './lib/pool-store-shared';
 import { formatMoney } from './lib/venmo';
 import { FitLine } from './fit-title';
@@ -40,15 +40,16 @@ export function PassPaybackNote({
 
   if (compact) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#eef6ff', border: '1px solid #c9dcf2', borderRadius: 12, padding: '7px 8px 7px 12px', color: '#173b63' }}>
-        <FitLine size={13.5} min={8} style={{ fontWeight: 600, flex: '1 1 0', width: 'auto' }}>
-          Season pass <b>{formatMoney(payback.paid)}</b>: <b>{even ? formatMoney(amounts[0]) : formatMoney((current && payback.shares[current]) || 0)}</b> {even ? 'per pot' : 'from this pot'}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#eef6ff', border: '1px solid #c9dcf2', borderRadius: 12, padding: '9px 12px', color: '#173b63' }}>
+        <RotateCcw size={15} strokeWidth={2.6} style={{ flex: '0 0 auto' }} aria-hidden="true" />
+        <FitLine size={13.5} min={7} style={{ fontWeight: 600, flex: '1 1 0', width: 'auto' }}>
+          <b>{formatMoney(payback.paid)}</b> season pass is paid back: <b>{even ? formatMoney(amounts[0]) : formatMoney((current && payback.shares[current]) || 0)}</b> {even ? 'from each pot' : 'from this pot'}
+          {onDetails ? (
+            <button type="button" onClick={onDetails} style={{ marginLeft: '0.5em', background: 'none', border: 'none', padding: 0, color: '#2f5f96', fontWeight: 600, fontSize: '0.82em', textDecoration: 'underline', cursor: 'pointer', fontFamily: 'inherit' }}>
+              Details
+            </button>
+          ) : null}
         </FitLine>
-        {onDetails ? (
-          <button type="button" onClick={onDetails} style={{ flex: '0 0 auto', display: 'inline-flex', alignItems: 'center', gap: 2, background: '#fff', border: '1px solid #9fbbe0', borderRadius: 999, padding: '3px 6px 3px 9px', color: '#2f5f96', fontWeight: 800, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }}>
-            Details <ChevronRight size={13} aria-hidden="true" />
-          </button>
-        ) : null}
       </div>
     );
   }
@@ -121,11 +122,9 @@ export function PassPaybackDetails({
       </div>
       <div style={{ border: '1px solid #e2e9ef', borderRadius: 12, overflow: 'hidden' }}>
         {played.map((t, i) => (
-          <div key={t.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '6px 12px', background: t.id === current ? '#eef6ff' : '#fff', borderTop: i ? '1px solid #eef2f6' : 'none' }}>
-            <span style={{ fontSize: 15, fontWeight: 900, color: '#0f1720', minWidth: 0 }}>
-              <TournamentNameText id={t.id} size="em" middle />
-              {t.id === current ? <span style={{ marginLeft: 8, fontSize: 11, fontWeight: 800, color: '#2f5f96', textTransform: 'uppercase', letterSpacing: '0.04em' }}>This one</span> : null}
-            </span>
+          <div key={t.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, height: 42, padding: '0 12px', boxSizing: 'border-box', background: t.id === current ? '#dbeafe' : '#fff', boxShadow: t.id === current ? 'inset 4px 0 0 #2f5f96' : undefined, borderTop: i ? '1px solid #eef2f6' : 'none' }}>
+            {/* Every name fitted in the same box, so they read at about the same size. */}
+            <TournamentNameFit id={t.id} width={120} height={26} label={t.label} style={{ justifyContent: 'flex-start' }} />
             <span style={{ fontSize: 15, fontWeight: 900, color: '#173b63', whiteSpace: 'nowrap' }}>− {formatMoney(payback.shares[t.id] ?? 0)}</span>
           </div>
         ))}
