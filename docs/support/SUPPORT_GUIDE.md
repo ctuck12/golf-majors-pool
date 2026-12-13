@@ -589,7 +589,24 @@ Golf Majors Pool for every league at once, not by commissioners.
 
 Point commissioners to the "Commissioner Guide" tile at the top of the Commish tab. Commissioners have
 no person icon or account menu in a league they run; their account things are in §5 "Commissioners:
-where your account things are". The Commish tab's tools sit in groups ("Members", "Season", "Money"):
+where your account things are". The Commish tab, top to bottom: "Viewing league" card, "Commissioner Guide", the setup / "You're all
+set" card, then the tools grouped by when you use them:
+  - **"This Week" + the tournament's name** (the next tournament): "Message Your Pool" (ready-to-send
+    group text), "Entry Fee Tracker" (shows "N of M paid"), "Payouts" (shows this week's 1st · 2nd · 3rd
+    amounts) and "Pay Winners".
+  - **"Pick Submissions"** for that tournament.
+  - **"Members"**: "Member Management" and "Pool Announcement" (a pop-up and notification for everyone).
+  - **"Season Setup"** (set once a season): "Tournaments This Season", "Entry Fees" (& Venmo; shows the
+    fee and the Venmo members pay) and "Season Pool".
+  - "Pick Popularity", then "Contact us" / "Sign out".
+- **Q:** Where did Entry Fees go? / I can't find the money tools. **A:** Commish tab: the weekly ones
+  (Entry Fee Tracker, Payouts, Pay Winners) are under "This Week"; the fee itself and Venmo are under
+  "Season Setup" → "Entry Fees".
+- **Q:** What's the difference between Message Your Pool and Pool Announcement? **A:** Message Your
+  Pool (under "This Week") is a ready-made group text with the week's lock time, fee and link that you
+  send from your phone. Pool Announcement (under "Members") is a short note that pops up in the app
+  and as a notification for everyone, any time.
+
 - "Member Management" — everyone in the league: a list with "Display Name", "Email", Venmo (Venmo
   leagues), "# of Tourn. Submitted Picks" and "Edit", a "C" badge on the commissioner, and a "Search"
   box. So the commissioner can see each member's sign-in email (and, in Message Your Pool, their mobile
@@ -1237,12 +1254,12 @@ for a member who can't find the menu.
 |---|---|---|
 | `commish-tab` | the Commish tab | "Where are the commissioner tools?" |
 | `commish-invite` *(out of date: the Invite & Leagues tool was removed; it's the "Leagues" button on the "Viewing league" card now)* | Invite & Leagues | league code and invite link, switching leagues |
-| `commish-entry-fees` | Entry Fees & Venmo | setting fees, turning Venmo on/off, changing who gets paid |
-| `commish-fee-tracker` | Entry Fee Tracker | marking who has paid |
-| `commish-payouts` | Payouts | how the pot is split (and the season pass payback) |
-| `commish-pay-winners` | Pay Winners | paying winners once results are final |
-| `commish-members` | Member Management | removing a member, making someone else commissioner |
-| `commish-message` | Message Your Pool | texting the league |
-| `commish-tournaments` | Tournaments This Season | skipping a tournament, or playing it after all |
-| `commish-season-pool` | Season Pool | setting up the season-long prize |
+| `commish-entry-fees` *(out of date: the Commish tab was regrouped into This Week / Members / Season Setup; the row is still there, in a new spot)* | Entry Fees & Venmo | setting fees, turning Venmo on/off, changing who gets paid |
+| `commish-fee-tracker` *(out of date: the Commish tab was regrouped into This Week / Members / Season Setup; the row is still there, in a new spot)* | Entry Fee Tracker | marking who has paid |
+| `commish-payouts` *(out of date: the Commish tab was regrouped into This Week / Members / Season Setup; the row is still there, in a new spot)* | Payouts | how the pot is split (and the season pass payback) |
+| `commish-pay-winners` *(out of date: the Commish tab was regrouped into This Week / Members / Season Setup; the row is still there, in a new spot)* | Pay Winners | paying winners once results are final |
+| `commish-members` *(out of date: the Commish tab was regrouped into This Week / Members / Season Setup; the row is still there, in a new spot)* | Member Management | removing a member, making someone else commissioner |
+| `commish-message` *(out of date: the Commish tab was regrouped into This Week / Members / Season Setup; the row is still there, in a new spot)* | Message Your Pool | texting the league |
+| `commish-tournaments` *(out of date: the Commish tab was regrouped into This Week / Members / Season Setup; the row is still there, in a new spot)* | Tournaments This Season | skipping a tournament, or playing it after all |
+| `commish-season-pool` *(out of date: the Commish tab was regrouped into This Week / Members / Season Setup; the row is still there, in a new spot)* | Season Pool | setting up the season-long prize |
 
