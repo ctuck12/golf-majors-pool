@@ -45,7 +45,7 @@ export async function pushPicksOpen(input: { tournamentId: TournamentId; season:
   });
   await sendPushOnce(`picks-open:commissioners:${input.tournamentId}:${input.season}`, 30 * DAY, [...commissioners], {
     title: `${TITLE[input.tournamentId]} picks are open: tell your pool ⛳`,
-    body: 'Your members got a heads-up. Tap to send them the details (lock time, entry fee, payouts, link) by text or app notification.',
+    body: 'Your members got a heads-up. Tap to send them the details (lock time, entry fee, payouts, link) by text.',
     data: { tab: 'Commissioner Hub', open: 'message' },
   });
 }

@@ -2,7 +2,7 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { db, type Sql, type TxSql } from './db';
 import { normalizeVenmoUsername } from './venmo';
 import { normalizePhone } from './phone';
-import { computePayouts, seasonPassShares, type PayoutPlan } from './payout-plan';
+import { computePayouts, describeRule, ordinal, seasonPassShares, type PayoutPlan } from './payout-plan';
 import type { PaymentStatus } from './pool-store-shared';
 import { getTournamentMeta, latestStartedSeason, picksSeason, POOL_SEASONS } from './tournament-config';
 import { eventName, eventsLockedAt, isExcluded, isSeasonEventStatus, type SeasonEvents, type SeasonEventStatus } from './season-events';
@@ -2660,4 +2660,167 @@ export async function markAnnouncementSeen(userId: string, announcementId: strin
     select id, ${userId} from league_announcements where id = ${announcementId} and ${userId} = any(recipients)
     on conflict do nothing
   `;
+}
+
+// ── Support: one league as its commissioner (and the app admin) sees it ─────────────────────
+// For the support agent's lookup (app/lib/support-ref.ts). Built from loadPool, so the pot,
+// season-pass share and payouts are exactly what the app shows. `checks` lists what's missing or
+// worth knowing, in words the agent can pass on. Members are listed by name only (no emails or
+// phone numbers); who has paid is commissioner-level detail (see docs/support/AGENT.md).
+function describePlanForSupport(plan: PayoutPlan | null | undefined) {
+  if (!plan?.places?.length) return null;
+  const hasFixed = plan.places.some((p) => p.mode === 'fixed' || p.mode === 'fee');
+  return `${plan.places.map((p, i) => `${ordinal(i + 1)}: ${describeRule(p, hasFixed)}`).join(', ')}; rounded to the nearest $${plan.roundTo}`;
+}
+
+export async function supportLeagueReport(leagueId: string) {
+  const sql = db();
+  const [league] = await sql<{
+    id: string; name: string; join_code: string; plan: string; member_limit: number | null;
+    paid_season: number | null; venmo_enabled: boolean; created_at: Date;
+  }[]>`
+    select id, name, join_code, plan, member_limit, paid_season, venmo_enabled, created_at from leagues where id = ${leagueId}
+  `;
+  if (!league) return null;
+  const [pool, members, sent, archives, announcements, rosterRows] = await Promise.all([
+    loadPool(sql, league),
+    loadLeagueMembers(sql, leagueId),
+    loadPayoutsSent(sql, leagueId),
+    sql<{ tournament_id: string; season: number; standings: { place: number; name: string; points: number; tieBreak?: number | null }[] }[]>`
+      select tournament_id, season, standings from league_standings_archive where league_id = ${leagueId}
+    `,
+    sql<{ title: string; sent_at: Date; recipients: string[]; seen: number }[]>`
+      select a.title, a.sent_at, a.recipients,
+        (select count(*)::int from league_announcement_seen s where s.announcement_id = a.id) as seen
+      from league_announcements a where a.league_id = ${leagueId} order by a.sent_at desc limit 3
+    `,
+    sql<{ user_id: string; tournament_id: string; season: number }[]>`
+      select user_id, tournament_id, season from rosters
+      where league_id = ${leagueId} and golfer_ids is not null and cardinality(golfer_ids) > 0
+    `,
+  ]);
+  const season = currentSeason();
+  const nameOf = new Map(members.map((m) => [m.id, m.display_name]));
+  const names = (ids: string[]) => ids.map((id) => nameOf.get(id) ?? '(left the league)');
+  const commissioner = members.find((m) => m.role === 'commissioner') ?? null;
+  const venmoOn = league.venmo_enabled;
+  const founder = league.plan === 'founder';
+  const expired = !founder && (league.paid_season ?? 0) < season;
+  const now = Date.now();
+  const checks: string[] = [];
+  if (expired) {
+    checks.push(`The season pass covers ${league.paid_season ?? 'no'} season, not ${season}: members can't make picks or join until the commissioner renews (Commish → "Leagues" → "Renew for this season").`);
+  }
+  if (!founder && league.member_limit && members.length >= league.member_limit) {
+    checks.push(`The league is full (${members.length} of ${league.member_limit}): nobody new can join until the commissioner upgrades (Commish → "Leagues" → "Upgrade").`);
+  }
+  if (pool.seasonPools?.[season] === undefined) {
+    checks.push(`The commissioner hasn't answered "Season-long pool?" for ${season} (the Get ready checklist on the Commish tab).`);
+  }
+  const fees = Object.values(pool.entryFees ?? {}).filter((n): n is number => !!n && n > 0);
+  if (fees.length) {
+    if (venmoOn && !commissioner?.venmo) {
+      checks.push('Entry fees are paid on Venmo but the commissioner has no Venmo added, so "Pay on Venmo" has nowhere to go (Commish → "Entry Fees & Venmo" → "Add Venmo").');
+    }
+    if (!venmoOn && !pool.paymentNote?.trim()) {
+      checks.push('Venmo is off and there is no note telling members how to pay (Commish → "Entry Fees").');
+    }
+    if (!pool.payoutPlan) {
+      checks.push('Entry fees are set but there is no payout plan, so amounts only show where the commissioner typed exact amounts for a tournament (Commish → "Payouts").');
+    }
+  }
+  const tournaments = TOURNAMENT_IDS.map((tid) => {
+    const info = pool.payoutInfo?.[tid];
+    const shownSeason = info?.season ?? picksSeason(tid);
+    const status = pool.seasonEvents?.[shownSeason]?.[tid] ?? 'played';
+    const lock = getTournamentMeta(tid, shownSeason)?.lockAtUtc ?? null;
+    const lockMs = lock ? Date.parse(lock) : null;
+    const locked = pool.lineupLocks[tid] === true || (lockMs !== null && lockMs <= now);
+    const fee = pool.entryFees?.[tid] ?? 0;
+    const pot = info?.pot ?? 0;
+    const passShare = info?.passShare ?? 0;
+    const payouts = pool.payouts[tid] ?? null;
+    const withPicks = new Set(rosterRows.filter((r) => r.tournament_id === tid && r.season === shownSeason).map((r) => r.user_id));
+    const payments = pool.entryPayments?.[tid] ?? {};
+    const entrants = info?.entrants ?? [];
+    const unpaid = entrants.filter((id) => !payments[id]);
+    const paidOut = sent[tid] ?? [];
+    const archive = archives.find((a) => a.tournament_id === tid && a.season === shownSeason);
+    const name = `${eventName(tid, true)} ${shownSeason}`;
+    if (status === 'played' && fee > 0) {
+      if (!payouts && entrants.length) {
+        checks.push(`${name}: no payout amounts (no payout plan and no exact amounts, or the pot after the season-pass share is too small to pay anyone).`);
+      }
+      if (locked && unpaid.length) {
+        checks.push(`${name}: ${unpaid.length} of ${entrants.length} entries aren't marked paid in the Entry Fee Tracker.`);
+      }
+      if (archive && payouts && paidOut.length === 0) {
+        checks.push(`${name} has final results but no winners are marked paid (Standings → that tournament's tab → "Pay Winners").`);
+      }
+    }
+    return {
+      tournament: tid,
+      name,
+      // 'played', 'skipped' (the commissioner isn't playing it) or 'before_start' (the league began after it locked).
+      leagueStatus: status,
+      lockAtUtc: lock,
+      picksOpen: pool.picksOpen[tid] ?? false,
+      locked,
+      entryFee: fee,
+      membersWithPicks: withPicks.size,
+      membersWithoutPicks: members.filter((m) => !withPicks.has(m.id)).map((m) => m.display_name),
+      // pot = entry fee × members with picks in, paid or not. The season-pass share comes out first,
+      // then the payouts are worked out from what's left.
+      pot,
+      seasonPassShare: passShare,
+      potAfterPass: Math.max(0, pot - passShare),
+      payoutsFrom: info?.manual ? 'exact amounts the commissioner typed in' : pool.payoutPlan ? 'the payout plan' : 'none set',
+      payouts,
+      entryFees: fee > 0
+        ? {
+          confirmedPaid: names(entrants.filter((id) => payments[id] === 'confirmed')),
+          saysPaid: names(entrants.filter((id) => payments[id] === 'reported')),
+          notMarked: names(unpaid),
+        }
+        : null,
+      winnersPaid: paidOut.map((p) => ({ place: p.place, to: p.userId ? nameOf.get(p.userId) ?? '(left the league)' : null, amount: p.amount, at: p.sentAt })),
+      winnerScore: pool.winnerScores[tid] ?? null,
+      finalResults: archive
+        ? archive.standings.slice(0, 5).map((s) => ({ place: s.place, name: s.name, points: s.points, tieBreak: s.tieBreak ?? null }))
+        : null,
+    };
+  });
+  const seasonPool = pool.seasonPools?.[season];
+  return {
+    name: league.name,
+    createdAt: league.created_at.toISOString(),
+    commissioner: commissioner ? { name: commissioner.display_name, hasVenmo: !!commissioner.venmo } : null,
+    plan: founder ? 'Free for life' : `Up to ${league.member_limit ?? '?'} members`,
+    passPaidForSeason: founder ? null : league.paid_season,
+    passExpired: expired,
+    members: members.length,
+    memberLimit: founder ? null : league.member_limit,
+    // This season's pass cost and the planned payback from each tournament the league plays.
+    seasonPassPayback: pool.passPayback ?? null,
+    venmo: venmoOn ? "on (entry fees go to the commissioner's Venmo)" : 'off',
+    paymentNote: venmoOn ? null : pool.paymentNote ?? null,
+    payoutPlan: describePlanForSupport(pool.payoutPlan),
+    seasonPool: seasonPool === undefined
+      ? 'not decided yet'
+      : seasonPool.enabled
+        ? { buyIn: seasonPool.fee, payoutPlan: describePlanForSupport(seasonPool.plan) }
+        : 'no season pool this season',
+    tournamentsPlayedThisSeason: TOURNAMENT_IDS.filter((tid) => !isExcluded(pool.seasonEvents, tid, season)),
+    tournaments,
+    recentAnnouncements: announcements.map((a) => ({ title: a.title, sentAt: a.sent_at.toISOString(), seenBy: `${a.seen} of ${a.recipients.length}` })),
+    memberList: members.map((m) => ({
+      name: m.display_name,
+      role: m.role,
+      joinedAt: m.joined_at?.toISOString() ?? null,
+      hasVenmo: !!m.venmo,
+      hasMobileNumber: !!(m.phone || m.league_phone),
+      emailVerified: m.email_verified_at !== null,
+    })),
+    checks,
+  };
 }

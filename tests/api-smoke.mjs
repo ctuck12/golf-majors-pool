@@ -675,6 +675,18 @@ if (SUPPORT_TOKEN) {
       await register('pip', 'Pip', 'Pitch', league.code);
       r = await call('pip', '/api/auth/session');
       assert.equal(r.json.pool.passPayback, undefined);
+      // The support lookup sees the league as its commissioner does: pass payback, played
+      // tournaments, per-tournament pot and pass share, and a list of what's missing.
+      r = await support(`?email=${encodeURIComponent(ADMIN_EMAIL)}`);
+      assert.equal(r.status, 200, JSON.stringify(r.json));
+      const seen = r.json.leagues.find((l) => l.name === `Payback ${unique}`)?.league;
+      assert.ok(seen, 'the lookup includes the league report');
+      assert.equal(seen.seasonPassPayback.paid, 24.99);
+      assert.ok(Array.isArray(seen.checks) && seen.checks.some((c) => /Season-long pool/.test(c)), JSON.stringify(seen.checks));
+      if (res.status === 200) assert.ok(!seen.tournamentsPlayedThisSeason.includes(skip), 'skipped tournament left out');
+      assert.equal(seen.tournaments.length, 5);
+      assert.ok(seen.tournaments.every((t) => 'pot' in t && 'seasonPassShare' in t && 'potAfterPass' in t));
+      assert.ok(seen.memberList.every((m) => !('email' in m) && !('phone' in m)), 'no member emails or phone numbers');
     });
 
     if (REVENUECAT_MOCK_PORT) {

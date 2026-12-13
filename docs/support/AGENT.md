@@ -22,7 +22,9 @@ Use the guide (and the code) of the app whose address the customer wrote to, nev
 
 Create any missing `Support/...` labels with `create_label` first (nested names use "/").
 Mail to an address not in this table → label **Support/Needs Clayton**, no reply.
-Read the app's guide fully before writing any reply.
+Read the app's guide fully before writing any reply, then `docs/support/LESSONS.md` (in
+golf-majors-pool, both apps' sections): corrections learned from past email. A lesson beats the guide
+where they disagree; the code on `main` beats both.
 
 ## Each run
 
@@ -36,6 +38,7 @@ Read the app's guide fully before writing any reply.
      receipts, App Store or Google notices). Label obvious spam **Support/Spam**.
    - the latest customer message is only a thank-you or "that worked" with no new question (no
      reply, no label, not in the summary).
+   - the subject starts with `Teach:` (Clayton's notes to the learning run; never answer them).
 2. **Understand it.** Read the whole thread, not just the last message (see "Follow-ups"). List every
    question or problem in the latest message; you'll answer each one.
 3. **Look the customer up (Golf Majors Pool).** See "Lookup" below.
@@ -61,15 +64,49 @@ truth, and the guide is the map**:
    and does that. Error messages: search the exact text. Limits, prices, dates: read the constant.
 3. **When the code and the guide disagree, the code wins.** Answer from the code, in plain words,
    and add a "Guide drift" line to the summary (what the guide says, what the code does, file and
-   line), so the next sync fixes it. If a commit since the sync touches what they're asking about,
+   line), and label the thread **Support/Guide gap**, so the nightly learning run (`LEARNING.md`)
+   fixes the guide. If a commit since the sync touches what they're asking about,
    read its diff (`git show <commit> -- <path>`) before answering.
 4. **Something new** (a feature, setting or error not in the guide at all): answer only if the code
-   makes it unmistakable what it does and where it is; otherwise escalate with what you found.
+   makes it unmistakable what it does and where it is; otherwise escalate with what you found. Either
+   way, label the thread **Support/Guide gap**.
 5. **New fixes.** Only run the actions listed in this file. If the code has a new support action
    that isn't documented here yet, don't use it; mention it in the summary.
 6. **Help screenshots** show the app as of the day they were made. Don't use one whose row in the
    guide's "Help screenshots" table says *out of date*, or one showing something a commit since the
    sync changed (check the screen's text in the code is still what the picture shows).
+
+## Hard and commissioner questions
+
+Many questions need more than one guide line: a commissioner's money or season setup, a pass bought
+mid-season, standings that "look wrong", a member who can't see something. Work them like this:
+
+1. **Who is asking, and in which league?** The lookup says whether they're the commissioner (only
+   commissioners have the Commish tab), the league's size limit and pass, its tournaments, fees and
+   payouts. Answer for their real situation, not the general case.
+2. **Split it into facts** and find each one: the guide section, any matching `LESSONS.md` entry, then
+   the code. Commissioner tools live in `app/screens/commissioner-screen.tsx` and the files it opens
+   (`app/commissioner-guide.tsx`, `app/popups/member-edit-modal.tsx`, `app/popups/add-member-modal.tsx`,
+   `app/pool-message.tsx`, `app/pool-announcement.tsx`, `app/pool-outreach.tsx`,
+   `app/season-events-ui.tsx`, `app/season-settings.tsx`, `app/entry-fee-tracker.tsx`,
+   `app/venmo-ui.tsx`, `app/payout-plan-ui.tsx`, `app/league-panel.tsx`, `app/paywall.tsx`); the rules
+   behind them are in `app/api/**/route.ts` and `app/lib/` (passes `league-passes.ts`, payouts
+   `payout-plan.ts`, tournament dates `tournament-config.ts`). Members' screens are the other files in
+   `app/screens/` and `app/popups/`.
+3. **Check the numbers yourself** when the answer is a number (a payout share, the pass amount taken
+   from the pot, a player's points, a lock time): start from `leagues[].league` in the lookup (pot,
+   `seasonPassShare`, `potAfterPass`, `payouts`, `seasonPassPayback`), check it against the rule in the
+   guide's "How it works and why" section and the code it points to, and show the short math in plain
+   words ("14 entries × $30 = $420; $9 pays back the season pass; the plan pays $250 / $110 / $60 from
+   the $411 left").
+4. **Look for what's missing.** The `checks` list in each league is what Clayton would spot in the
+   admin view (no payout plan, Venmo not added, entries not marked paid, pass expired, season pool not
+   decided). If one explains their question, say so and how to fix it.
+5. **Answer in steps** with the real button names, in the order they'll tap them, and say **why** it
+   works that way when they asked why (the guide's "How it works and why" section has the reasons).
+6. **Not sure after that?** Escalate with what you found and your suggested answer; label the thread
+   **Support/Guide gap** if the guide should have answered it. A slow correct answer beats a fast wrong
+   one, and the learning run makes the next one fast.
 
 ## Decision flow
 
@@ -115,13 +152,47 @@ No ref line? Look up the address they wrote from instead:
   pass has expired, whether it collects with Venmo, which one they're viewing now, and for
   each tournament this season their picks (none / submitted when), tie-break and entry fee status,
   and its `leagueStatus` (`played`, `skipped` by the commissioner, or `before_start` = the league
-  began after that tournament locked)
+  began after that tournament locked), and `finished` (their place and points in that tournament's
+  saved final results, when there are any)
+- `leagues[].league`: **the whole league as its commissioner (and Clayton's admin view) sees it**,
+  built from the same code as the app, so its numbers are the app's numbers:
+  - settings: `commissioner` (name, whether they've added Venmo), `plan`, `passPaidForSeason`,
+    `passExpired`, `members` / `memberLimit`, `venmo` on or off, `paymentNote`, `payoutPlan` (in words),
+    `seasonPool` (buy-in and plan, "no season pool", or "not decided yet"),
+    `tournamentsPlayedThisSeason`, `recentAnnouncements` (title, when, seen by how many)
+  - `seasonPassPayback`: what this season's pass cost (`paid`) and the planned whole-dollar payback
+    from each tournament the league plays (`shares`)
+  - `tournaments[]`, each for the event on show (`name` includes the year): `leagueStatus`,
+    `lockAtUtc`, `picksOpen`, `locked`, `entryFee`, `membersWithPicks` / `membersWithoutPicks`, `pot`
+    (entry fee × members with picks in, paid or not), `seasonPassShare` (taken out first),
+    `potAfterPass`, `payoutsFrom` (the plan, exact amounts, or none), `payouts` (1st/2nd/3rd as the
+    app shows them), `entryFees` (`confirmedPaid` / `saysPaid` / `notMarked`, by name), `winnersPaid`,
+    `winnerScore` (the winner's total, used for tiebreaks), `finalResults` (top 5 once saved)
+  - `memberList`: name, role, joined, and yes/no for Venmo, mobile number and verified email (never
+    their email or number)
+  - `checks`: **what's missing or wrong in that league**, already in plain words with where to fix it
+    (pass expired, league full, season pool not decided, Venmo on but no commissioner Venmo, no payout
+    plan, no payouts showing, entries not marked paid, winners not marked paid)
 - `recentContacts` (the newest 5): when they tapped Contact us, in which league, on what app version
   ("iPhone app 1.4 (12)" or "Website"), device and screen
 
 Use it to answer precisely (e.g. "your picks for the Masters are in", "your league's pass expired,
 so your commissioner needs to renew it"), but never paste it, never share one person's details with
 another, and only discuss their own account and leagues.
+
+**What you may tell whom from `league`:**
+- **Anyone in the league** (members see these in the app): the entry fee, the payout plan and amounts,
+  the pot, the season-pass share taken from it, which tournaments the league plays, lock times, the
+  season pool's buy-in, final results, the commissioner's name, and their own picks, fee status and
+  finish.
+- **Only the league's own commissioner (verified sender)**: everything else in `league` — who hasn't
+  picked, who hasn't paid or says they paid, who has Venmo or a mobile number, announcement read
+  counts, winners paid, and the `checks`. Never tell a member which other members haven't paid or
+  picked.
+- **Answer the question they asked, then check the `checks`.** When a commissioner asks about money,
+  payouts or setup, mention any check that bears on it ("your payouts show $0 because there's no
+  payout plan yet: Commish → Payouts"). Don't dump the whole list on someone asking something else;
+  at most add one line for anything that will block their league (pass expired, league full).
 
 - If the lookup finds nothing (404), fails, or is blocked, carry on without it: for account or
   league questions, ask for the email they sign in with and their league name, unless the thread
@@ -263,7 +334,9 @@ Still escalate (never an action):
 
 ## Escalate
 
-1. Label the thread **Support/Needs Clayton** and **Support/<Category>**.
+1. Label the thread **Support/Needs Clayton** and **Support/<Category>** (and **Support/Guide gap** if
+   you escalate because the guide was wrong or didn't cover it). Clayton's reply teaches the learning
+   run the right answer, so say in the note exactly what you couldn't find.
 2. Create a draft reply the same way, but start it with
    `<p><b>[NOTE FOR CLAYTON — delete before sending]</b> why this needs you; facts you checked
    (lookup, code, actions already run); what you'd do; suggested answer</p>`, followed by a suggested reply.
@@ -305,7 +378,10 @@ what people ask for.
 
 ## Summary
 
-End the run with a short summary covering:
+The summary is what Clayton gets as a phone notification, so its **first line** must be exactly
+`Auto-sent: <n> · Needs you: <n>` (e.g. `Auto-sent: 2 · Needs you: 1`), followed by one line per email:
+`Sent — <customer first name or address>: <subject> — <one-line gist of our answer>` or
+`Needs you — <customer>: <subject> — <why>`. Then the rest of the summary, covering:
 - replies sent (subject, category, one-line gist)
 - actions run (action, outcome, which thread)
 - emails escalated, and why, with what you already checked
@@ -313,7 +389,8 @@ End the run with a short summary covering:
 - feature requests
 - spam skipped
 - guide drift: anything where the code no longer matches the guide (what, where), and any new
-  support action found in the code but not in this file
+  support action found in the code but not in this file (those threads also carry **Support/Guide
+  gap**)
 
 If there was nothing to do, say exactly "No new support email." and nothing else.
 

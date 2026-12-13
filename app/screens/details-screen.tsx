@@ -57,7 +57,7 @@ export function DetailsScreen({ p }: { p: PoolPage }) {
       ? <>{fee > 0 ? <>Entry fee for <TournamentNameInline id={selectedTournament} fallback={tournamentName} />: <strong>{formatMoney(fee)}</strong>. </> : null}{plan && !pool?.payoutInfo?.[selectedTournament]?.manual
           ? <><strong>{plan.places.length === 1 ? 'Winner takes all' : `Top ${plan.places.length} paid`}</strong>: {describePlan(plan, 'entry fee')}.</>
           : paid.length ? <><strong>{paid.length === 1 ? 'Winner takes all' : `Top ${paid.length} paid`}.</strong></> : <>Your commissioner will set the payouts.</>}
-          {passShare > 0 ? <> <strong>{formatMoney(passShare)}</strong> from each pot pays your commissioner back for the league&apos;s season pass, split evenly across the 5 tournaments.</> : null}
+          {passShare > 0 ? <> <strong>{formatMoney(passShare)}</strong> from each pot pays your commissioner back for the league&apos;s season pass, split evenly across the tournaments your league plays.</> : null}
           </>
       : <>No entry fee for <TournamentNameInline id={selectedTournament} fallback={tournamentName} />: <strong>bragging rights only.</strong></>,
     fee > 0
