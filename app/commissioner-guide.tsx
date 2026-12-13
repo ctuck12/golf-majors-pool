@@ -147,7 +147,7 @@ export function CommissionerGuide<P>({
 
         <Section title="5. Who does what" subtitle="What's automatic, and what's on you" open={openSection === 'roles'} onToggle={() => toggle('roles')}>
           <p style={p}><b>Automatic:</b> the field, salaries, schedule, opening and locking picks, live scoring, withdrawals, the tiebreaker and your league&apos;s history.</p>
-          <p style={p}><b>On you:</b> inviting members, the weekly text, collecting fees, paying winners and your house rules. Stepping down? Member Management → the member → Make Commissioner.</p>
+          <p style={p}><b>On you:</b> inviting members, the weekly text, collecting fees, paying winners and your house rules. Stepping down? Member Management → the member → Make commissioner.</p>
           <p style={p}>Scores or the field look wrong? Email support@golfmajorspool.com.</p>
         </Section>
       </div>
