@@ -4,7 +4,7 @@ import { useState, type CSSProperties, type ReactNode } from 'react';
 import { VenmoMark } from '../venmo-mark';
 import { formatVenmo } from '@/app/lib/venmo';
 import { currentTournamentMeta, effectiveLockTime } from '@/app/lib/tournament-config';
-import { AlertCircle, ArrowLeft, ArrowUpDown, Award, Layers, BookOpen, ChevronDown, ChevronRight, Calendar, CircleUserRound, CheckCircle2, DollarSign, Eye, Lock, LogOut, Mail, Megaphone, MessageSquareText, Pencil, RefreshCw, Save, Search, Send, ShieldCheck, Trophy, Users, Flag } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ArrowUpDown, Award, BarChart3, ClipboardList, Layers, BookOpen, ChevronDown, ChevronRight, Calendar, CircleUserRound, CheckCircle2, DollarSign, Eye, Lock, LogOut, Mail, Megaphone, MessageSquareText, Pencil, RefreshCw, Save, Search, Send, ShieldCheck, Trophy, UserPlus, Users, Flag } from 'lucide-react';
 import { SALARY_CAP, REQUIRED_GOLFERS, totalParFor, TOURNAMENTS, getFlagSrc, getCountryLabel, TOURNAMENT_TAB_LOGOS, TOURNAMENT_EVENT_LOGOS, eventLogoStyle, pickSheetTrophyStyle, PickSheetArt, cardArtSrc, pgaPhoto, playerPhotoSrc, photoOnError, MOBILE_TWO_LINE_NAMES, MOBILE_CUSTOM_SPLITS, utcToCentralInput, shouldShowPreTournamentView, fieldStyle } from '../pool-data';
 import type { PoolPage } from '../pool-page-state';
 import { TournamentNameText, TournamentWordmark } from '../tournament-wordmark';
@@ -139,6 +139,8 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
   const footerShadow = footerFounder ? '0 8px 20px rgba(23, 59, 99, 0.14), inset 0 1px 0 #fff' : '0 8px 20px rgba(15, 23, 42, 0.12), inset 0 1px 0 #fff';
   // Pick Submissions: both columns start collapsed (just the counts); one tap opens both.
   const [submissionsOpen, setSubmissionsOpen] = useState(false);
+  // Pick Submissions / Pick Popularity open as pop-ups from their rows under "This Week".
+  const [weekPanel, setWeekPanel] = useState<'submissions' | 'popularity' | null>(null);
   const [seasonEventsOpen, setSeasonEventsOpen] = useState(false);
   const [pendingSort, setPendingSort] = useState<'az' | 'za'>('az');
   // Member Management: a Venmo column between Email and # of tournaments, only when the league uses Venmo.
@@ -231,6 +233,21 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
   const payoutsSub = weekPayouts && weekPayouts.first > 0
     ? `1st ${'$'}${weekPayouts.first} · 2nd ${'$'}${weekPayouts.second} · 3rd ${'$'}${weekPayouts.third}`
     : pool?.payoutPlan ? 'How the pot is split' : 'Set how the pot is split';
+  const weekPickedCount = new Set(commissionerMembers.flatMap((m) => m.rosters[entriesTournamentId] ?? [])).size;
+  // For commissioners, Pick Submissions / Pick Popularity live under "This Week" and open in a pop-up;
+  // anyone else on this screen still sees them as cards.
+  const weekPopup = (kind: 'submissions' | 'popularity', node: ReactNode) => {
+    if (!isCommissioner) return node;
+    if (weekPanel !== kind) return null;
+    return (
+      <div onClick={() => setWeekPanel(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(9,20,34,0.62)', backdropFilter: 'blur(7px)', WebkitBackdropFilter: 'blur(7px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, zIndex: 120 }}>
+        <div onClick={(e) => e.stopPropagation()} style={{ position: 'relative', width: 'min(640px, calc(100vw - 32px))', maxHeight: 'calc(100vh - 40px - var(--safe-y))', overflowY: 'auto', borderRadius: 24 }}>
+          <button type="button" aria-label="Close" onClick={() => setWeekPanel(null)} style={{ position: 'absolute', top: isMobile ? 10 : 14, right: isMobile ? 10 : 14, zIndex: 1, background: '#eef2f6', border: 'none', color: '#374151', borderRadius: 8, width: 30, height: 30, cursor: 'pointer', fontSize: 15 }}>&#10005;</button>
+          {node}
+        </div>
+      </div>
+    );
+  };
   const feeText = weekFee ? `${'$'}${weekFee} per tournament` : 'No fee set yet';
   const entryFeesSub = pool?.venmoEnabled !== false && pool?.venmo ? `${feeText} · pay ${formatVenmo(pool.venmo.handle)}` : feeText;
   return (
@@ -394,14 +411,16 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
             {/* League tools, grouped in the order a season runs. */}
             {isCommissioner ? (
               <>
-                {/* This week first: what a commissioner does every tournament, in the order they do it
-                    (send the week's text, collect fees, check payouts, pay winners). */}
+                {/* This week first: what a commissioner does every tournament (check payouts, collect fees,
+                    send the week's text, watch picks come in, pay winners). */}
                 {toolGroup(
                   <>This Week{TOURNAMENT_TAB_LOGOS[entriesTournamentId] ? (p.isFounderPool ? <TournamentWordmark id={entriesTournamentId} alt={entriesTournament.name} width={110} height={26} /> : <TournamentNameText id={entriesTournamentId} size={17} />) : null}</>,
                   [
-                    { key: 'message', title: 'Message Your Pool', sub: nextSkipped ?? 'Ready-to-send group text: lock time, fee, link', Icon: MessageSquareText, open: () => (nextSkipped ? setSeasonEventsOpen(true) : setPoolMessageOpen(true)), tip: 'commish-message' },
-                    { key: 'feeTracker', title: 'Entry Fee Tracker', sub: nextSkipped ?? feeTrackerSub, Icon: CheckCircle2, open: () => (nextSkipped ? setSeasonEventsOpen(true) : setFeeTrackerOpen(true)), tip: 'commish-tracker' },
                     { key: 'payouts', title: 'Payouts', sub: payoutsSub, Icon: Trophy, open: () => setPayoutPlanOpen(true), tip: 'commish-payouts' },
+                    { key: 'feeTracker', title: 'Entry Fee Tracker', sub: nextSkipped ?? feeTrackerSub, Icon: CheckCircle2, open: () => (nextSkipped ? setSeasonEventsOpen(true) : setFeeTrackerOpen(true)), tip: 'commish-tracker' },
+                    { key: 'message', title: 'Message Your Pool', sub: nextSkipped ?? 'Ready-to-send group text: lock time, fee, link', Icon: MessageSquareText, open: () => (nextSkipped ? setSeasonEventsOpen(true) : setPoolMessageOpen(true)), tip: 'commish-message' },
+                    { key: 'submissions', title: 'Pick Submissions', sub: `${submittedCommissionerMembers.length} submitted · ${pendingCommissionerMembers.length} still need`, Icon: ClipboardList, open: () => { setSubmissionsOpen(true); setWeekPanel('submissions'); } },
+                    { key: 'popularity', title: 'Pick Popularity', sub: weekPickedCount > 0 ? `${weekPickedCount} golfer${weekPickedCount === 1 ? '' : 's'} picked · most picked first` : 'No picks submitted yet', Icon: BarChart3, open: () => { setPickPopularityOpen(true); setWeekPanel('popularity'); } },
                     { key: 'payWinners', title: 'Pay Winners', sub: pool?.venmoEnabled === false ? 'Mark winners paid once final' : <>Send winnings on <VenmoMark tone="blue" /> once final</>, Icon: Send, open: () => setPayWinnersOpen(true) },
                   ],
                   undefined,
@@ -525,6 +544,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
               </div>
             )}
 
+            {weekPopup('submissions', (
             <section
               style={{
                 background: '#fff',
@@ -533,7 +553,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                 boxShadow: '0 18px 40px rgba(9, 34, 51, 0.08)',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 8 : 12, flexWrap: 'wrap', marginBottom: isMobile ? 16 : 22 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 8 : 12, flexWrap: 'wrap', marginBottom: isMobile ? 16 : 22, paddingRight: isCommissioner ? 36 : 0 }}>
                 <div style={sectionHeading}>
                   Pick Submissions
                 </div>
@@ -614,11 +634,13 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                 );
               })()}
             </section>
+            ))}
 
             {isCommissioner ? (
               <>
                 {toolGroup('Members', [
                   { key: 'members', title: 'Member Management', sub: 'Everyone in the league, their picks and payments', Icon: Users, open: openMembers },
+                  { key: 'invites', title: 'Invites', sub: pool?.joinCode ? `League code ${pool.joinCode} · share the invite link` : 'Share your league code or invite link', Icon: UserPlus, open: () => setLeagueModalOpen(true) },
                   { key: 'announce', title: 'Pool Announcement', sub: 'A pop-up and notification for everyone, any time', Icon: Megaphone, open: () => setAnnouncementOpen(true) },
                 ])}
                 {/* Set once a season (the setup card above flags anything missing). */}
@@ -649,19 +671,27 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                 .filter((r): r is { player: (typeof playersById)[number]; count: number } => !!r.player)
                 .sort((a, b) => b.count - a.count || a.player.name.localeCompare(b.player.name));
               const maxCount = rows[0]?.count ?? 0;
-              return (
+              return weekPopup('popularity', (
                 <section style={{ background: '#fff', borderRadius: 24, padding: isMobile ? 14 : 22, boxShadow: '0 18px 40px rgba(9, 34, 51, 0.08)' }}>
                   <button
                     onClick={() => setPickPopularityOpen((v) => !v)}
-                    style={{ width: '100%', background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, textAlign: 'left' }}
+                    style={{ width: '100%', background: 'none', border: 'none', padding: 0, paddingRight: isCommissioner ? 36 : 0, cursor: isCommissioner ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, textAlign: 'left' }}
+                    disabled={isCommissioner}
                   >
                     <div>
-                      <div style={sectionHeading}>Pick Popularity</div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 8 : 12, flexWrap: 'wrap' }}>
+                        <div style={sectionHeading}>Pick Popularity</div>
+                        {TOURNAMENT_TAB_LOGOS[entriesTournamentId] && (p.isFounderPool ? (
+                          <TournamentWordmark id={entriesTournamentId} alt={entriesTournament.name} width={isMobile ? 150 : 200} height={isMobile ? 34 : 44} />
+                        ) : (
+                          <TournamentNameText id={entriesTournamentId} size={isMobile ? 19 : 23} />
+                        ))}
+                      </div>
                       <div style={{ marginTop: 2, fontSize: isMobile ? 11 : 12, color: '#627280' }}>
                         {rows.length > 0 ? `${rows.length} player${rows.length === 1 ? '' : 's'} picked across ${submittedCommissionerMembers.length} submitted team${submittedCommissionerMembers.length === 1 ? '' : 's'}` : 'No picks submitted yet'}
                       </div>
                     </div>
-                    <span style={{ fontSize: 14, color: '#5b6b79', flexShrink: 0 }}>{pickPopularityOpen ? '\u25B2' : '\u25BC'}</span>
+                    {isCommissioner ? null : <span style={{ fontSize: 14, color: '#5b6b79', flexShrink: 0 }}>{pickPopularityOpen ? '\u25B2' : '\u25BC'}</span>}
                   </button>
                   {pickPopularityOpen && rows.length > 0 && (
                     <div style={{ marginTop: isMobile ? 12 : 16, display: 'grid', gap: isMobile ? 7 : 8 }}>
@@ -688,7 +718,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                     </div>
                   )}
                 </section>
-              );
+              ));
             })()}
 
             {/* ── Picked-by popup: which entries selected this player ── */}

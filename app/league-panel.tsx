@@ -266,6 +266,16 @@ export function inviteTextFor(joinCode: string, leagueName: string) {
   return ['Golf Majors Pool', `${DOWNLOAD_LINK}?join=${encodeURIComponent(joinCode)}`, `League Code: ${joinCode}`, `League Name: ${leagueName}`].join('\n');
 }
 
+// For the phone's share sheet: the link goes in `url` (not inside the text) so the sheet shows the
+// site's name and GMP icon at the top instead of a generic text icon; Messages turns it into a link card.
+export function inviteShareFor(joinCode: string, leagueName: string): ShareData {
+  return {
+    title: 'Golf Majors Pool',
+    text: ['Golf Majors Pool', `League Code: ${joinCode}`, `League Name: ${leagueName}`].join('\n'),
+    url: `${DOWNLOAD_LINK}?join=${encodeURIComponent(joinCode)}`,
+  };
+}
+
 // A random league code: 6 characters, leaving out ones that are easy to misread (0/O, 1/I/L).
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 function randomCode() {
@@ -289,7 +299,7 @@ function InviteBox<T extends SessionLike>({ joinCode, leagueName, onSession }: {
   const copy = async () => {
     if (canShare) {
       try {
-        await navigator.share({ text: inviteTextFor(joinCode, leagueName) });
+        await navigator.share(inviteShareFor(joinCode, leagueName));
         return;
       } catch (err) {
         if (err instanceof Error && err.name === 'AbortError') return; // they closed the sheet

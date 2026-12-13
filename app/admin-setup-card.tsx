@@ -142,17 +142,10 @@ export function AdminSetupCard({
   const doneCount = required.filter((s) => s.done).length;
   const allSet = doneCount === required.length;
 
-  if (allSet && !expanded) {
-    return (
-      <div style={{ borderRadius: 16, padding: isMobile ? '11px 14px' : '13px 18px', background: '#eef8f1', border: '1px solid #bfe3cb', display: 'flex', alignItems: 'center', gap: 10 }}>
-        <span style={{ width: 26, height: 26, borderRadius: '50%', background: '#1f7a4a', color: '#fff', display: 'grid', placeItems: 'center', flexShrink: 0 }}><Check size={16} /></span>
-        <div style={{ flex: 1, minWidth: 0, fontSize: isMobile ? 14 : 15, fontWeight: 800, color: '#14532d' }}>You&apos;re all set for {season}</div>
-        <button type="button" onClick={onInvite} style={{ background: 'none', border: 'none', padding: 0, color: '#1f6f45', fontWeight: 800, fontSize: 13.5, cursor: 'pointer' }}>Invite</button>
-        <span aria-hidden="true" style={{ color: '#9cc9ad' }}>·</span>
-        <button type="button" onClick={() => setExpanded(true)} style={{ background: 'none', border: 'none', padding: 0, color: '#1f6f45', fontWeight: 800, fontSize: 13.5, cursor: 'pointer' }}>Review</button>
-      </div>
-    );
-  }
+  // Every step done: the card goes away for the rest of the season (each setting stays under
+  // Season Setup, and inviting is under Members → Invites). It comes back when the league moves to
+  // the next season, since that season's choices aren't made yet.
+  if (allSet && !expanded) return null;
 
   return (
     <section style={{ background: '#fff', borderRadius: 20, boxShadow: '0 18px 40px rgba(9, 34, 51, 0.08)', overflow: 'hidden' }}>

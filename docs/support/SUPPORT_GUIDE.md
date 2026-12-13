@@ -590,16 +590,24 @@ Golf Majors Pool for every league at once, not by commissioners.
 
 Point commissioners to the "Commissioner Guide" tile at the top of the Commish tab. Commissioners have
 no person icon or account menu in a league they run; their account things are in §5 "Commissioners:
-where your account things are". The Commish tab, top to bottom: "Viewing league" card, "Commissioner Guide", the setup / "You're all
-set" card, then the tools grouped by when you use them:
-  - **"This Week" + the tournament's name** (the next tournament): "Message Your Pool" (ready-to-send
-    group text), "Entry Fee Tracker" (shows "N of M paid"), "Payouts" (shows this week's 1st · 2nd · 3rd
-    amounts) and "Pay Winners".
-  - **"Pick Submissions"** for that tournament.
-  - **"Members"**: "Member Management" and "Pool Announcement" (a pop-up and notification for everyone).
+where your account things are". The Commish tab, top to bottom: "Viewing league" card, "Commissioner Guide", the "Get ready for <season>"
+setup card (only until every required step is done), then the tools grouped by when you use them:
+  - **"This Week" + the tournament's name** (the next tournament), top to bottom: "Payouts" (shows this
+    week's 1st · 2nd · 3rd amounts), "Entry Fee Tracker" (shows "N of M paid"), "Message Your Pool"
+    (ready-to-send group text), "Pick Submissions" (shows "N submitted · N still need"), "Pick
+    Popularity" (shows how many golfers have been picked) and "Pay Winners". Pick Submissions and Pick
+    Popularity open as pop-ups for that tournament (close with the ✕).
+  - **"Members"**: "Member Management", "Invites" (shows the league code; opens the Leagues panel with
+    "Share invite" and "New code") and "Pool Announcement" (a pop-up and notification for everyone).
   - **"Season Setup"** (set once a season): "Tournaments This Season", "Entry Fees" (& Venmo; shows the
     fee and the Venmo members pay) and "Season Pool".
-  - "Pick Popularity", then "Contact us" / "Sign out".
+  - Then "Contact us" / "Sign out".
+- **Q:** The "Get ready" / "You're all set" box disappeared from my Commish tab. **A:** That's normal:
+  it goes away once your season is set up, and comes back when the next season starts. To invite
+  people, use Commish → "Members" → "Invites" (or the "Leagues" button at the top). To change a
+  setting, use "Season Setup".
+- **Q:** Where did Pick Submissions / Pick Popularity go? **A:** Commish tab → "This Week": they're
+  rows there now, for that week's tournament. Tap one to open it.
 - **Q:** Where did Entry Fees go? / I can't find the money tools. **A:** Commish tab: the weekly ones
   (Entry Fee Tracker, Payouts, Pay Winners) are under "This Week"; the fee itself and Venmo are under
   "Season Setup" → "Entry Fees".
@@ -626,17 +634,19 @@ set" card, then the tools grouped by when you use them:
   asked for one the first time they open the app. It only makes **new** accounts: an email that already
   has one gets "An account with that email already exists.", so send that person the league code or
   invite link instead. A full league or an expired pass blocks it too (§6).
-- "Pick Submissions" (on the Commish tab, for the current tournament) — two lists, "Submitted" and
+- "Pick Submissions" (Commish tab → under "This Week", for the current tournament; opens a pop-up) — two lists, "Submitted" and
   "Still Need", each with a count (sort A–Z / Newest). Tap a submitted name to see their roster with
-  "Left Over: $…" and an "Edit" button. "Pick Popularity" below shows how many teams picked each golfer
-  (tap a golfer to see who). Both work before the lock: the commissioner can see everyone's picks.
+  "Left Over: $…" and an "Edit" button. "Pick Popularity" (the next row under "This Week", also a
+  pop-up) shows how many teams picked each golfer for that tournament (tap a golfer's name to see who,
+  or their photo for the golfer card). Both work before the lock: the commissioner can see everyone's picks.
 - The "Leagues" button on the "Viewing league" card at the top (there's no separate Invite & Leagues
   tool any more) opens the Leagues panel: switch leagues, the league code with the invite button and
   "New code" side by side, join or create a league, and "Delete league". On a phone (and in the iPhone
   app) the invite button is **"Share invite"** and opens the share sheet (Messages, WhatsApp, email…);
-  on a computer it's **"Copy invite link"** and copies the text. Either way it's four lines: "Golf Majors
+  on a computer it's **"Copy invite link"** and copies the text. Either way it carries "Golf Majors
   Pool", the invite link (golfmajorspool.com/download?join=<code>), "League Code: <code>" and "League
-  Name: <league>". On the website the link opens straight to joining that league (after sign-in); on an
+  Name: <league>". The share sheet shows the GMP icon next to "Golf Majors Pool" at the top, and in
+  Messages the link arrives as a card with the GMP icon. On the website the link opens straight to joining that league (after sign-in); on an
   iPhone without the app it goes to the App Store, so the friend types the code from the message.
 - "Message Your Pool" — the tournament-week text ("Picks are open" / "Last call ⏰" tabs), as a "Group
   text" or "One by one" (texts only: no app notification from here; that's Pool Announcement).
@@ -720,7 +730,10 @@ Key points:
   season" (Change), "Season-long pool?" (Yes / No; if "No" fails to save, a red message shows under it),
   "Entry fees & how members pay" (a free league shows "Free league: no entry fees" with **Set fees**),
   "Payouts", and "Invite your members" (how many are in the league, **Invite** opens the Leagues panel).
-  Once the required rows are done it shrinks to "You're all set for <season>" with Invite · Review.
+  Once every required row is done the card disappears for the rest of that season (there is no "You're
+  all set" line any more). Every setting is still under "Season Setup", and inviting is under
+  "Members" → "Invites". The card comes back when the league moves to the next season, because that
+  season's choices (season pool, etc.) aren't made yet. Code: `app/admin-setup-card.tsx`.
   Tapping "Add Venmo" inside Entry Fees opens the Venmo pop-up on top, so fees typed but not saved yet
   are still there when it closes. Suggested setup: $30 per tournament, top 3 paid (3rd doubles their
   money, 1st 70% of the rest, 2nd the remainder). The Commissioner Guide only describes it; the
@@ -769,8 +782,8 @@ Key points:
 
 **Common commissioner questions**
 
-- **Q:** How do I see who hasn't made their picks yet? **A:** Commish → "Pick Submissions": "Still
-  Need" lists them, "Submitted" lists who's in (tap a name to see their roster).
+- **Q:** How do I see who hasn't made their picks yet? **A:** Commish → "This Week" → "Pick
+  Submissions": "Still Need" lists them, "Submitted" lists who's in (tap a name to see their roster).
 - **Q:** How do I text everyone to make their picks? **A:** Commish → "Message Your Pool" → "Picks are
   open" (or "Last call ⏰") → "Group text" or "One by one". It only texts members who haven't picked
   yet and who have a mobile number; add missing numbers with "Add phone numbers".
@@ -1280,7 +1293,7 @@ for a member who can't find the menu.
 
 | Name | Shows | Use for |
 |---|---|---|
-| `commish-tab` | the Commish tab | "Where are the commissioner tools?" |
+| `commish-tab` *(out of date: Pick Submissions and Pick Popularity moved into "This Week" as rows that open pop-ups, and This Week was reordered)* | the Commish tab | "Where are the commissioner tools?" |
 | `commish-invite` *(out of date: the Invite & Leagues tool was removed; it's the "Leagues" button on the "Viewing league" card now)* | Invite & Leagues | league code and invite link, switching leagues |
 | `commish-entry-fees` *(out of date: the Commish tab was regrouped into This Week / Members / Season Setup; the row is still there, in a new spot)* | Entry Fees & Venmo | setting fees, turning Venmo on/off, changing who gets paid |
 | `commish-fee-tracker` *(out of date: the Commish tab was regrouped into This Week / Members / Season Setup; the row is still there, in a new spot)* | Entry Fee Tracker | marking who has paid |
