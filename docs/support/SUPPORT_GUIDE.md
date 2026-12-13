@@ -647,7 +647,7 @@ where your account things are". The Commish tab's tools sit in groups ("Members"
   and confirm "Mark <name> as not paid?". Venmo leagues also get "Check my Venmo payments". No fee set:
   "There's no entry fee set for <tournament>. Set entry fees".
 - "Payouts" — "<tournament> right now" (the tournament name in its tab lettering and colour; entries × fee
-  = pot, less the season-pass share), with outlined buttons "Set exact amounts for this tournament" (and
+  = pot, less the season-pass share), with outlined buttons "Set exact amounts for <tournament>" (and
   "Use the plan instead" when exact amounts are in use), and below it the **Payout Plan** card (sliders
   icon, "How every tournament's pot is split. Tap to change it.", arrow) that opens the plan editor
   ("Payout Plan", with "← <tournament> payouts" to go back).
@@ -656,7 +656,7 @@ where your account things are". The Commish tab's tools sit in groups ("Members"
   - The plan pays **up to 3 places**: "Winner only", "Top 2" or "Top 3" (no top 5). Each place is "% of
     pot", "$ amount", "× entry fee" (2× = doubles their money) or "The rest". "Round to the nearest"
     $1, $5 or $10. "Try it" previews the amounts for any number of entries. Then "Save payout plan".
-  - One-off amounts for one tournament: "Set exact amounts for this tournament" → type 1st/2nd/3rd →
+  - One-off amounts for one tournament: "Set exact amounts for <tournament>" → type 1st/2nd/3rd →
     "Save exact amounts" (they stay as typed even if more picks come in). "Use the plan instead" goes
     back to the plan.
   A blue box at the top of the plan editor ("Recommended to start:" / "Our recommended plan:") has a
@@ -767,7 +767,7 @@ Key points:
   you included, paid or not (less the season-pass share). Collect from anyone still showing "Not paid
   yet" in the Entry Fee Tracker; we never hold or move money.
 - **Q:** Can I pay the top 5? Or set my own amounts for one week? **A:** The plan pays up to 3 places.
-  For one tournament, Payouts → "Set exact amounts for this tournament" → "Save exact amounts"; "Use the
+  For one tournament, Payouts → "Set exact amounts for <tournament>" → "Save exact amounts"; "Use the
   plan instead" goes back.
 - **Q:** How do I pay the winners of an earlier tournament? **A:** On Standings, tap that tournament's
   tab, then "Pay Winners" (or "Mark Winners Paid").
@@ -899,7 +899,7 @@ if `app/lib/league-passes.ts` says otherwise, work the example again with the re
   - 60/30/10 to $5, $340 pot: $204 → $205, $102 → $100, $34 → $35 = $340. With $10 taken for the
     pass ($330): $200, $100, then 3rd is capped at the $30 left.
 - **Edge cases:** the plan's rules ("Only one place can get "the rest".", percents over 100%, percents
-  not 100% without "the rest") are in §16. **Exact amounts** ("Set exact amounts for this tournament")
+  not 100% without "the rest") are in §16. **Exact amounts** ("Set exact amounts for <tournament>")
   replace the plan for that one tournament until "Use the plan instead". The box shows what's left to pay
   out after the season-pass share and warns ("These add up to $X, more than the $Y in the pot…") when the
   amounts are more than that; it doesn't block saving, since the pot grows as picks come in.
@@ -1114,7 +1114,7 @@ Customers often paste the exact message. Find it here; the section in brackets h
 | Enter a valid email address. | Typo in the email. |
 | Enter a valid mobile number, like (555) 123-4567. | 10-digit US number, or +country code. The number is optional: leave the box empty instead. |
 | Enter the 6-digit code from the email. | They typed fewer than 6 digits. |
-| Enter valid payout amounts. | "Set exact amounts for this tournament" needs numbers (0 for a place that doesn't pay). [§12] |
+| Enter valid payout amounts. | "Set exact amounts for <tournament>" needs numbers (0 for a place that doesn't pay). [§12] |
 | Enter your first and last name. / Enter your name (at least 2 characters). | Both names are required at sign-up. |
 | Enter your Venmo username. | The Venmo box was empty; type the @name, or leave it blank to remove it. [§9] |
 | Every league has one commissioner. Hand the role to another member instead. | [§12] |

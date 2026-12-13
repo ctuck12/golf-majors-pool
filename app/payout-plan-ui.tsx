@@ -3,6 +3,7 @@
 import { useState, type CSSProperties } from 'react';
 import { ChevronRight, Minus, PencilLine, Plus, SlidersHorizontal, Undo2 } from 'lucide-react';
 import { TournamentNameInline } from './tournament-wordmark';
+import { FitLine } from './fit-title';
 import { computePayouts, ordinal, planProblem, type PayoutMode, type PayoutPlan, type PayoutRule } from './lib/payout-plan';
 import { formatMoney } from './lib/venmo';
 import { ErrorText, Modal, primaryButton, secondaryButton, sectionLabel, useModalAccent } from './venmo-ui';
@@ -15,7 +16,7 @@ import { PassPaybackNote } from './pass-payback-note';
 type Amounts = { first: number; second: number; third: number };
 
 // A clearly tappable outlined button for the actions inside the "right now" box.
-const outlineButton: CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', padding: '11px 10px', background: '#fff', border: '1.5px solid #2f5f96', borderRadius: 12, color: '#2f5f96', fontWeight: 800, fontSize: 13.5, textAlign: 'center', lineHeight: 1.3, cursor: 'pointer', fontFamily: 'inherit' };
+const outlineButton: CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', padding: '11px 10px', background: '#fff', border: '1.5px solid #2f5f96', borderRadius: 12, color: '#2f5f96', fontWeight: 800, fontSize: 14, textAlign: 'center', lineHeight: 1.3, cursor: 'pointer', fontFamily: 'inherit' };
 
 const MODE_LABELS: Record<PayoutMode, string> = {
   percent: '% of pot',
@@ -378,7 +379,7 @@ export function PayoutPlanModal<P>({
             </button>
           ) : null}
           <button type="button" aria-expanded={manualOpen} onClick={() => setManualOpen((open) => !open)} style={outlineButton}>
-            <span><PencilLine size={15} aria-hidden="true" style={{ verticalAlign: '-2px', marginRight: 7 }} />{manualOpen ? 'Hide exact amounts' : 'Set exact amounts for this tournament'}</span>
+            <FitLine size={14.5} min={10}><PencilLine size="1.05em" aria-hidden="true" style={{ verticalAlign: '-0.15em', marginRight: '0.45em' }} />{manualOpen ? 'Hide exact amounts' : <>Set exact amounts for <TournamentNameInline id={tournamentId} fallback={tournamentLabel} /></>}</FitLine>
           </button>
         </div>
         {manualOpen ? (
