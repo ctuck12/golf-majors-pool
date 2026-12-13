@@ -23,3 +23,7 @@ For a new feature or changed flow, the guide says who can use it, where it is (r
 gets one or two "**Q:** … **A:** …" pairs in customers' words. If the change makes an entry in
 `docs/support/LESSONS.md` wrong, fix it or mark it *(retired: why)*. Never put customer details in
 `docs/support/` (the repo is public).
+New or changed league settings, money rules or commissioner tools also go into the support lookup's
+league report (`supportLeagueReport` in `app/lib/pool-store-postgres.ts`: show the setting, and add a
+`checks` line when it's missing or misconfigured) and into the guide's "How it works and why" section
+(the rule, why, a worked example, and the code location), so the agent sees what the admin view shows.

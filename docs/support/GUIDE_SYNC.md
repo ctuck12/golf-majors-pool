@@ -38,7 +38,13 @@ from real email and a weekly self-test; it runs after you and also edits the gui
      the league, and add one or two "**Q:** … **A:** …" pairs in the words a customer would use
      ("how do I…", "why can't I…", "where did … go?"), so the agent can match real questions;
    - a change to commissioner tools also gets checked against the guide's "Commissioners" section as a
-     whole (steps elsewhere in it may now be out of order or point to a renamed button).
+     whole (steps elsewhere in it may now be out of order or point to a renamed button);
+   - a change to a rule (pot, season-pass payback, payouts, scoring, tiebreaks, standings, locks,
+     skipped or late-start events) updates the guide's "How it works and why" section: the rule, why,
+     a worked example, and the `Code:` line;
+   - a new league setting or commissioner tool the support lookup's league report
+     (`supportLeagueReport`) doesn't show yet: you can't change code, so list it in your summary as
+     "Lookup doesn't show: <setting>" for Clayton.
 6. **Support tooling (Golf Majors Pool).** Keep `AGENT.md`'s "Lookup" field list matching what the
    lookup returns. Do **not** add new actions to `AGENT.md`'s actions list or change what the agent is
    allowed to do: list new or changed actions in your summary for Clayton to approve.

@@ -73,7 +73,14 @@ rule ("a commissioner asking how to …"), never the case.
      loose words: at least 5 from commissioners about the Commish tab (setting up a season, members,
      entry fees, payouts, the season pass, messaging the pool, handing the league over), at least 3
      about features changed in the last 14 days (`git log --since="14 days ago"`), and at least 3 that
-     need two or more facts combined ("I upgraded mid-season, why didn't the payout change?").
+     need two or more facts combined ("I upgraded mid-season, why didn't the payout change?"), and at
+     least 3 "why / how does it" questions (the season-pass payback with a skipped tournament,
+     tiebreakers, a member who missed a tournament in the season standings).
+   - If `SUPPORT_LOOKUP_TOKEN` is set, look up one real commissioner account you find in the last
+     month's support email (the lookup in `AGENT.md`) and check that `leagues[].league` and its
+     `checks` would let the agent answer that commissioner's questions; anything a commissioner asked
+     about that the lookup doesn't show goes in the summary as "Lookup doesn't show: …". Never write
+     what you saw into the repository.
      Rotate through the guide: cover the sections the last self-test (the newest `self-test` entries
      in `LESSONS.md`) didn't.
    - Answer each the way the agent would, from the guide and `LESSONS.md` only. Then check every fact

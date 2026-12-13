@@ -94,10 +94,17 @@ mid-season, standings that "look wrong", a member who can't see something. Work 
    `payout-plan.ts`, tournament dates `tournament-config.ts`). Members' screens are the other files in
    `app/screens/` and `app/popups/`.
 3. **Check the numbers yourself** when the answer is a number (a payout share, the pass amount taken
-   from the pot, a player's points, a lock time): work it from the code's rule and the lookup, and show
-   the short math in plain words.
-4. **Answer in steps** with the real button names, in the order they'll tap them.
-5. **Not sure after that?** Escalate with what you found and your suggested answer; label the thread
+   from the pot, a player's points, a lock time): start from `leagues[].league` in the lookup (pot,
+   `seasonPassShare`, `potAfterPass`, `payouts`, `seasonPassPayback`), check it against the rule in the
+   guide's "How it works and why" section and the code it points to, and show the short math in plain
+   words ("14 entries × $30 = $420; $9 pays back the season pass; the plan pays $250 / $110 / $60 from
+   the $411 left").
+4. **Look for what's missing.** The `checks` list in each league is what Clayton would spot in the
+   admin view (no payout plan, Venmo not added, entries not marked paid, pass expired, season pool not
+   decided). If one explains their question, say so and how to fix it.
+5. **Answer in steps** with the real button names, in the order they'll tap them, and say **why** it
+   works that way when they asked why (the guide's "How it works and why" section has the reasons).
+6. **Not sure after that?** Escalate with what you found and your suggested answer; label the thread
    **Support/Guide gap** if the guide should have answered it. A slow correct answer beats a fast wrong
    one, and the learning run makes the next one fast.
 
@@ -145,13 +152,47 @@ No ref line? Look up the address they wrote from instead:
   pass has expired, whether it collects with Venmo, which one they're viewing now, and for
   each tournament this season their picks (none / submitted when), tie-break and entry fee status,
   and its `leagueStatus` (`played`, `skipped` by the commissioner, or `before_start` = the league
-  began after that tournament locked)
+  began after that tournament locked), and `finished` (their place and points in that tournament's
+  saved final results, when there are any)
+- `leagues[].league`: **the whole league as its commissioner (and Clayton's admin view) sees it**,
+  built from the same code as the app, so its numbers are the app's numbers:
+  - settings: `commissioner` (name, whether they've added Venmo), `plan`, `passPaidForSeason`,
+    `passExpired`, `members` / `memberLimit`, `venmo` on or off, `paymentNote`, `payoutPlan` (in words),
+    `seasonPool` (buy-in and plan, "no season pool", or "not decided yet"),
+    `tournamentsPlayedThisSeason`, `recentAnnouncements` (title, when, seen by how many)
+  - `seasonPassPayback`: what this season's pass cost (`paid`) and the planned whole-dollar payback
+    from each tournament the league plays (`shares`)
+  - `tournaments[]`, each for the event on show (`name` includes the year): `leagueStatus`,
+    `lockAtUtc`, `picksOpen`, `locked`, `entryFee`, `membersWithPicks` / `membersWithoutPicks`, `pot`
+    (entry fee × members with picks in, paid or not), `seasonPassShare` (taken out first),
+    `potAfterPass`, `payoutsFrom` (the plan, exact amounts, or none), `payouts` (1st/2nd/3rd as the
+    app shows them), `entryFees` (`confirmedPaid` / `saysPaid` / `notMarked`, by name), `winnersPaid`,
+    `winnerScore` (the winner's total, used for tiebreaks), `finalResults` (top 5 once saved)
+  - `memberList`: name, role, joined, and yes/no for Venmo, mobile number and verified email (never
+    their email or number)
+  - `checks`: **what's missing or wrong in that league**, already in plain words with where to fix it
+    (pass expired, league full, season pool not decided, Venmo on but no commissioner Venmo, no payout
+    plan, no payouts showing, entries not marked paid, winners not marked paid)
 - `recentContacts` (the newest 5): when they tapped Contact us, in which league, on what app version
   ("iPhone app 1.4 (12)" or "Website"), device and screen
 
 Use it to answer precisely (e.g. "your picks for the Masters are in", "your league's pass expired,
 so your commissioner needs to renew it"), but never paste it, never share one person's details with
 another, and only discuss their own account and leagues.
+
+**What you may tell whom from `league`:**
+- **Anyone in the league** (members see these in the app): the entry fee, the payout plan and amounts,
+  the pot, the season-pass share taken from it, which tournaments the league plays, lock times, the
+  season pool's buy-in, final results, the commissioner's name, and their own picks, fee status and
+  finish.
+- **Only the league's own commissioner (verified sender)**: everything else in `league` — who hasn't
+  picked, who hasn't paid or says they paid, who has Venmo or a mobile number, announcement read
+  counts, winners paid, and the `checks`. Never tell a member which other members haven't paid or
+  picked.
+- **Answer the question they asked, then check the `checks`.** When a commissioner asks about money,
+  payouts or setup, mention any check that bears on it ("your payouts show $0 because there's no
+  payout plan yet: Commish → Payouts"). Don't dump the whole list on someone asking something else;
+  at most add one line for anything that will block their league (pass expired, league full).
 
 - If the lookup finds nothing (404), fails, or is blocked, carry on without it: for account or
   league questions, ask for the email they sign in with and their league name, unless the thread
@@ -337,7 +378,10 @@ what people ask for.
 
 ## Summary
 
-End the run with a short summary covering:
+The summary is what Clayton gets as a phone notification, so its **first line** must be exactly
+`Auto-sent: <n> · Needs you: <n>` (e.g. `Auto-sent: 2 · Needs you: 1`), followed by one line per email:
+`Sent — <customer first name or address>: <subject> — <one-line gist of our answer>` or
+`Needs you — <customer>: <subject> — <why>`. Then the rest of the summary, covering:
 - replies sent (subject, category, one-line gist)
 - actions run (action, outcome, which thread)
 - emails escalated, and why, with what you already checked
