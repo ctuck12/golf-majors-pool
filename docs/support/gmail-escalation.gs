@@ -5,17 +5,19 @@
  * and leaves Clayton a draft. This script makes sure the customer is never left wondering:
  *
  *  1. Right away: a "we've escalated this" email (from the address they wrote to, with its banner and
- *     signature), promising Clayton within the hour (8am–8pm Central) or first thing in the morning.
+ *     signature), saying it went to the app's designer and lead developer, who will reach out within
+ *     the hour (8am–8pm Central) or first thing in the morning. Customer emails never name Clayton.
  *  2. One hour later, if Clayton still hasn't replied: "we're still on it, you'll hear back by the
  *     end of the day" (or "tomorrow morning" late in the day), and a reminder email to Clayton.
  *  3. After that, nothing more goes to the customer until Clayton emails them himself.
  *  4. After Clayton has replied once, the thread is his. If the customer writes again and Clayton
- *     hasn't answered within the hour, the customer gets one short "Clayton has your message" note
+ *     hasn't answered within the hour, the customer gets one short "our team has your message" note
  *     per message, and Clayton gets a reminder. (The agent leaves Clayton a suggested reply.)
  *  5. Every day at 5pm Central, Clayton gets a reminder for each customer still waiting on him (never
  *     overnight).
  *
- * It stops for a thread as soon as Clayton replies (from any of his addresses), when he labels it
+ * It stops for a thread as soon as Clayton emails the customer (a reply in the thread or a new email, from any of his
+ * addresses), when he labels it
  * "Support/Resolved", removes "Support/Needs Clayton", or labels it "Support/Agent can answer" (hands
  * it back to the agent). Only mail to a "Send mail as" address gets these emails, nothing is sent
  * between 8pm and 8am Central except the first acknowledgment, and a thread escalated more than
@@ -37,7 +39,6 @@ const CLOSE_HOUR = 20; // …until 8:00pm Central; outside that it's "first thin
 const FOLLOW_UP_MIN = 60; // follow-up and reminder this long after the customer was told
 const REMIND_HOUR = 17; // daily reminder to Clayton for anyone still waiting
 const STALE_HOURS = 12; // older escalations (from before this script) get nothing
-const DEV_NAME = 'Clayton';
 const APPS = {
   'golfmajorspool.com': { name: 'Golf Majors Pool', member: 'Golf Majors Pool member' },
   'roundlink.app': { name: 'RoundLink', member: 'RoundLink member' },
@@ -86,6 +87,8 @@ function checkEscalations() {
       if (!lastCustomer) return;
       // Clayton has answered the customer's latest message: nothing is owed.
       if (lastClayton && lastClayton.getDate() > lastCustomer.getDate()) return save_();
+      // He emailed them outside the thread after their latest message: also nothing owed (no reminders).
+      if (st.answeredFor === lastCustomer.getId()) return save_();
 
       const alias = aliasFor_(real, aliases);
       if (!alias) return; // not an app address: nothing to tell anyone
@@ -108,6 +111,8 @@ function checkEscalations() {
         }
         if (st.toldAt === 'skipped') return save_();
         if (!st.followedAt && now >= followDue_(new Date(st.toldAt))) {
+          // Clayton emailed them some other way (a new email instead of a reply): no follow-up, ever.
+          if (emailedElsewhere_(lastCustomer, st.toldAt, fromUs, st)) { st.followedAt = 'replied'; st.answeredFor = lastCustomer.getId(); return save_(); }
           send(followUpHtml_(name, now), 'Follow-up email');
           st.followedAt = now.getTime();
           remind_(thread, lastCustomer, 'has waited an hour since we told them you would reply');
@@ -117,6 +122,7 @@ function checkEscalations() {
         // Clayton has replied before and the customer wrote again: one "Clayton has it" note per message.
         const id = lastCustomer.getId();
         if (!st.held.includes(id) && now >= followDue_(lastCustomer.getDate())) {
+          if (emailedElsewhere_(lastCustomer, lastCustomer.getDate().getTime(), fromUs, st)) { st.held.push(id); st.answeredFor = id; return save_(); }
           send(holdingHtml_(name, now), 'Holding email');
           st.held.push(id);
           remind_(thread, lastCustomer, 'replied to you an hour ago');
@@ -151,6 +157,16 @@ function sendAuto_(thread, lastCustomer, alias, html, banners, st) {
   mine.forEach((m) => st.auto.push(m.getId()));
 }
 
+// Did Clayton email this customer outside the thread since `since` (a new email, or another thread)?
+// A reply in the thread itself is caught earlier; this makes sure a fresh email counts too.
+function emailedElsewhere_(lastCustomer, since, fromUs, st) {
+  const to = addressOf_(lastCustomer.getFrom());
+  const q = 'in:sent to:' + to + ' after:' + Math.floor(Number(since) / 1000 - 60);
+  return GmailApp.search(q, 0, 20).some((t) => t.getMessages().some((m) =>
+    !m.isDraft() && fromUs(m) && m.getDate().getTime() > Number(since) && !st.auto.includes(m.getId()) &&
+    m.getTo().toLowerCase().includes(to)));
+}
+
 // A short email to Clayton's own inbox with a link straight to the thread.
 function remind_(thread, lastCustomer, what) {
   const me = Session.getEffectiveUser().getEmail();
@@ -167,8 +183,7 @@ function ackHtml_(name, app, open) {
   const when = open ? 'within the hour' : 'first thing in the morning';
   return '<p>Hi ' + name + ',</p>' +
     '<p>Thank you for reaching out to the ' + app.name + ' team, and we apologize for the trouble you\'re running into.</p>' +
-    '<p>Our support team wasn\'t able to fully diagnose or fix this one, so we\'ve escalated it to ' + DEV_NAME +
-    ', the app\'s designer and lead developer. He\'ll reach back out to you ' + when +
+    '<p>Our support team wasn\'t able to fully diagnose or fix this one, so we\'ve escalated it to the app\'s designer and lead developer. He\'ll reach back out to you ' + when +
     ', either with a solution or to let you know the issue has been resolved. If it isn\'t resolved by then, he or our team will reach out to let you know the next steps.</p>' +
     '<p>Thank you for your patience, and for being a loyal ' + app.member + '.</p>';
 }
@@ -176,13 +191,13 @@ function ackHtml_(name, app, open) {
 function followUpHtml_(name, now) {
   return '<p>Hi ' + name + ',</p>' +
     '<p>We wanted to let you know we\'re still looking into your issue and haven\'t forgotten about you. ' +
-    DEV_NAME + ' is on it, and you\'ll hear back from us no later than ' + byWhen_(now) + '.</p>' +
+    'Our team is on it, and you\'ll hear back from us no later than ' + byWhen_(now) + '.</p>' +
     '<p>Thank you again so much for your patience as we work to resolve this.</p>';
 }
 
 function holdingHtml_(name, now) {
   return '<p>Hi ' + name + ',</p>' +
-    '<p>Thanks for your reply. ' + DEV_NAME + ' has your message and is looking into it. You\'ll hear back from him no later than ' +
+    '<p>Thanks for your reply. Our team has your message and is looking into it. You\'ll hear back from us no later than ' +
     byWhen_(now) + '.</p>' +
     '<p>Thank you for your patience.</p>';
 }

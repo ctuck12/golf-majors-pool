@@ -67,24 +67,26 @@ everything in §4 to Clayton.
 
 **What the customer gets when it's escalated** (sent by the Gmail script `docs/support/gmail-escalation.gs`,
 from the address they wrote to; the agent doesn't write these):
+- These emails never name Clayton; neither should the agent. Say "our team" or "the app's designer and
+  lead developer".
 - **Right away:** thanks, an apology for the trouble, and that support couldn't fully diagnose or fix
-  it, so it went to Clayton, the app's designer and lead developer, who will reach out **within the
+  it, so it went to the app's designer and lead developer, who will reach out **within the
   hour** (8am–8pm Central) or **first thing in the morning** (overnight), with a fix or to say it's
   resolved, and with next steps if it isn't.
-- **An hour later**, if Clayton hasn't replied: we're still on it, they'll hear back **by the end of the
+- **An hour later**, if Clayton hasn't emailed them (in the thread or a new email): we're still on it, they'll hear back **by the end of the
   day** (late in the day: by tomorrow morning).
 - **After that, nothing more** goes to the customer until Clayton emails them himself (Clayton keeps
   getting reminders).
 - **After Clayton has replied**, if they write again and he hasn't answered within the hour: one
-  "Clayton has your message" note, with "by the end of the day".
+  "our team has your message" note, with "by the end of the day".
 - Clayton gets a reminder email at each of those points and at 5pm for anyone still waiting.
 - It stops when Clayton replies, labels the thread **Support/Resolved**, or hands it back with
   **Support/Agent can answer** (the agent then answers as the team).
 
-**Q:** I got an email saying my issue was escalated. When will I hear back? **A:** Clayton, the app's
-designer and lead developer, has it and replies within the hour during the day (8am–8pm Central), or
+**Q:** I got an email saying my issue was escalated. When will I hear back? **A:** The app's designer and
+lead developer has it and replies within the hour during the day (8am–8pm Central), or
 first thing the next morning. If it takes longer, you'll get an update an hour later saying when to expect him.
-**Q:** I replied to Clayton and haven't heard back. **A:** Your reply is with him; you'll hear back by
+**Q:** I replied and haven't heard back. **A:** Your reply is with the app's designer and lead developer; you'll hear back by
 the end of the day. (Agent: the thread is Clayton's; don't answer it, see AGENT.md "Threads Clayton
 owns".)
 
