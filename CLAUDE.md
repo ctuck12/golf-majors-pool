@@ -19,3 +19,7 @@ The support agent answers customer email from `docs/support/SUPPORT_GUIDE.md` an
 dates, emails, who can do what) updates the guide in the same branch. If it changes a screen shown in
 the guide's "Help screenshots" table, re-run `scripts/help-shots.mjs` or mark that row *(out of date)*.
 Support API changes (`app/api/admin/support/**`, `app/lib/support-*.ts`) also update `docs/support/AGENT.md`.
+For a new feature or changed flow, the guide says who can use it, where it is (real button names), and
+gets one or two "**Q:** … **A:** …" pairs in customers' words. If the change makes an entry in
+`docs/support/LESSONS.md` wrong, fix it or mark it *(retired: why)*. Never put customer details in
+`docs/support/` (the repo is public).

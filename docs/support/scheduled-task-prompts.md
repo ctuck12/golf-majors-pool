@@ -1,6 +1,6 @@
 # Scheduled task prompts (copy into claude.ai → Scheduled → New task)
 
-Both tasks need **ctuck12/golf-majors-pool** and **ctuck12/roundlink** selected as repositories.
+All three tasks need **ctuck12/golf-majors-pool** and **ctuck12/roundlink** selected as repositories.
 
 ## Support inbox (Golf Majors Pool + RoundLink)
 
@@ -31,4 +31,21 @@ You keep the customer support guides for Clayton's two apps matching the apps as
 2. Read docs/support/GUIDE_SYNC.md in golf-majors-pool and follow it exactly. It tells you how to find the commits since each guide's last sync, which changes matter to customers, how to update docs/support/SUPPORT_GUIDE.md in each repo (and AGENT.md's lookup fields in golf-majors-pool), how to flag stale help screenshots, and how to commit and push.
 3. Only ever commit files under docs/support/, only to main, and only documentation. Never change app code, tests or config. Never open pull requests. Never weaken a safety rule in AGENT.md.
 4. Finish with the summary GUIDE_SYNC.md describes. If neither guide needed anything beyond the sync marker, your entire final message must be exactly: Support guides already current.
+```
+
+## Support learning (Golf Majors Pool + RoundLink)
+
+- Schedule: daily at 5:23am Central (after the guide sync)
+- Connector: Gmail
+- Repositories: both, with push access
+
+```
+You make the support email agent for Clayton's apps (Golf Majors Pool and RoundLink) answer correctly next time, on its own.
+
+1. Make both repositories available on their latest main branch with push access: ctuck12/golf-majors-pool and ctuck12/roundlink. If a repository isn't attached to this session, attach it with push access (add_repo), then clone it if it isn't checked out (https://github.com/ctuck12/golf-majors-pool, https://github.com/ctuck12/roundlink) and pull the latest main.
+2. If docs/support/LEARNING.md does not exist in golf-majors-pool, stop and say exactly: Learning instructions not on main yet.
+3. Read docs/support/LEARNING.md in golf-majors-pool and follow it exactly. It tells you which support email to learn from (Clayton's answers to escalations, customers saying an answer didn't work, threads the agent labeled as guide gaps, and Clayton's "Teach:" notes in his Sent mail), how to confirm each lesson in the code, where to write it (SUPPORT_GUIDE.md or LESSONS.md), the Sunday self-test, and how to commit and push.
+4. If the Gmail tools are not available in this session, still do the Sunday self-test if it is Sunday, and say: Gmail connector not available — learned from the code only.
+5. Never send, reply to, forward, draft or delete email; only add the labels LEARNING.md names. Only ever commit files under docs/support/, only to main, and only documentation. Never put customer details in either repository (both are public). Never weaken a safety rule in AGENT.md.
+6. Finish with the summary LEARNING.md describes. If there was nothing to learn and it isn't Sunday, your entire final message must be exactly: Nothing new to learn.
 ```

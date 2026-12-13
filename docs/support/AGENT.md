@@ -22,7 +22,9 @@ Use the guide (and the code) of the app whose address the customer wrote to, nev
 
 Create any missing `Support/...` labels with `create_label` first (nested names use "/").
 Mail to an address not in this table → label **Support/Needs Clayton**, no reply.
-Read the app's guide fully before writing any reply.
+Read the app's guide fully before writing any reply, then `docs/support/LESSONS.md` (in
+golf-majors-pool, both apps' sections): corrections learned from past email. A lesson beats the guide
+where they disagree; the code on `main` beats both.
 
 ## Each run
 
@@ -36,6 +38,7 @@ Read the app's guide fully before writing any reply.
      receipts, App Store or Google notices). Label obvious spam **Support/Spam**.
    - the latest customer message is only a thank-you or "that worked" with no new question (no
      reply, no label, not in the summary).
+   - the subject starts with `Teach:` (Clayton's notes to the learning run; never answer them).
 2. **Understand it.** Read the whole thread, not just the last message (see "Follow-ups"). List every
    question or problem in the latest message; you'll answer each one.
 3. **Look the customer up (Golf Majors Pool).** See "Lookup" below.
@@ -61,15 +64,42 @@ truth, and the guide is the map**:
    and does that. Error messages: search the exact text. Limits, prices, dates: read the constant.
 3. **When the code and the guide disagree, the code wins.** Answer from the code, in plain words,
    and add a "Guide drift" line to the summary (what the guide says, what the code does, file and
-   line), so the next sync fixes it. If a commit since the sync touches what they're asking about,
+   line), and label the thread **Support/Guide gap**, so the nightly learning run (`LEARNING.md`)
+   fixes the guide. If a commit since the sync touches what they're asking about,
    read its diff (`git show <commit> -- <path>`) before answering.
 4. **Something new** (a feature, setting or error not in the guide at all): answer only if the code
-   makes it unmistakable what it does and where it is; otherwise escalate with what you found.
+   makes it unmistakable what it does and where it is; otherwise escalate with what you found. Either
+   way, label the thread **Support/Guide gap**.
 5. **New fixes.** Only run the actions listed in this file. If the code has a new support action
    that isn't documented here yet, don't use it; mention it in the summary.
 6. **Help screenshots** show the app as of the day they were made. Don't use one whose row in the
    guide's "Help screenshots" table says *out of date*, or one showing something a commit since the
    sync changed (check the screen's text in the code is still what the picture shows).
+
+## Hard and commissioner questions
+
+Many questions need more than one guide line: a commissioner's money or season setup, a pass bought
+mid-season, standings that "look wrong", a member who can't see something. Work them like this:
+
+1. **Who is asking, and in which league?** The lookup says whether they're the commissioner (only
+   commissioners have the Commish tab), the league's size limit and pass, its tournaments, fees and
+   payouts. Answer for their real situation, not the general case.
+2. **Split it into facts** and find each one: the guide section, any matching `LESSONS.md` entry, then
+   the code. Commissioner tools live in `app/screens/commissioner-screen.tsx` and the files it opens
+   (`app/commissioner-guide.tsx`, `app/popups/member-edit-modal.tsx`, `app/popups/add-member-modal.tsx`,
+   `app/pool-message.tsx`, `app/pool-announcement.tsx`, `app/pool-outreach.tsx`,
+   `app/season-events-ui.tsx`, `app/season-settings.tsx`, `app/entry-fee-tracker.tsx`,
+   `app/venmo-ui.tsx`, `app/payout-plan-ui.tsx`, `app/league-panel.tsx`, `app/paywall.tsx`); the rules
+   behind them are in `app/api/**/route.ts` and `app/lib/` (passes `league-passes.ts`, payouts
+   `payout-plan.ts`, tournament dates `tournament-config.ts`). Members' screens are the other files in
+   `app/screens/` and `app/popups/`.
+3. **Check the numbers yourself** when the answer is a number (a payout share, the pass amount taken
+   from the pot, a player's points, a lock time): work it from the code's rule and the lookup, and show
+   the short math in plain words.
+4. **Answer in steps** with the real button names, in the order they'll tap them.
+5. **Not sure after that?** Escalate with what you found and your suggested answer; label the thread
+   **Support/Guide gap** if the guide should have answered it. A slow correct answer beats a fast wrong
+   one, and the learning run makes the next one fast.
 
 ## Decision flow
 
@@ -263,7 +293,9 @@ Still escalate (never an action):
 
 ## Escalate
 
-1. Label the thread **Support/Needs Clayton** and **Support/<Category>**.
+1. Label the thread **Support/Needs Clayton** and **Support/<Category>** (and **Support/Guide gap** if
+   you escalate because the guide was wrong or didn't cover it). Clayton's reply teaches the learning
+   run the right answer, so say in the note exactly what you couldn't find.
 2. Create a draft reply the same way, but start it with
    `<p><b>[NOTE FOR CLAYTON — delete before sending]</b> why this needs you; facts you checked
    (lookup, code, actions already run); what you'd do; suggested answer</p>`, followed by a suggested reply.
@@ -313,7 +345,8 @@ End the run with a short summary covering:
 - feature requests
 - spam skipped
 - guide drift: anything where the code no longer matches the guide (what, where), and any new
-  support action found in the code but not in this file
+  support action found in the code but not in this file (those threads also carry **Support/Guide
+  gap**)
 
 If there was nothing to do, say exactly "No new support email." and nothing else.
 
