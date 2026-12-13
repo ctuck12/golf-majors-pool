@@ -96,6 +96,8 @@ export default function Page() {
     showBonusPoints,
     showTiebreakerRules,
     setShowTiebreakerRules,
+    tiebreakFocus,
+    setTiebreakFocus,
     historyPopup,
     historyRoster,
     reportsMenuOpen,
@@ -1365,7 +1367,7 @@ export default function Page() {
             venmoHandle={pool.venmoEnabled !== false ? pool.venmo?.handle ?? null : null}
             payoutPlan={pool.payoutPlan ?? null}
             payouts={pool.payouts ?? {}}
-            passShares={Object.fromEntries(Object.entries(pool.payoutInfo ?? {}).map(([id, info]) => [id, info?.manual ? 0 : info?.passShare ?? 0]))}
+            passShares={Object.fromEntries(Object.entries(pool.payoutInfo ?? {}).map(([id, info]) => [id, info?.passShare ?? 0]))}
             paymentNote={pool.paymentNote ?? null}
             commissionerName={sessionUser?.displayName ?? null}
             rosterSize={REQUIRED_GOLFERS}
@@ -1659,38 +1661,46 @@ export default function Page() {
 
         {showTiebreakerRules && (
           <div
-            onClick={() => setShowTiebreakerRules(false)}
-            style={{ position: 'fixed', inset: 0, background: 'rgba(9,20,34,0.62)', backdropFilter: 'blur(7px)', WebkitBackdropFilter: 'blur(7px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, zIndex: 1000 }}
+            onClick={() => { setShowTiebreakerRules(false); setTiebreakFocus(null); }}
+            style={{ position: 'fixed', inset: 0, background: 'rgba(9,20,34,0.62)', backdropFilter: 'blur(7px)', WebkitBackdropFilter: 'blur(7px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: isMobile ? 10 : 16, zIndex: 1000 }}
           >
-            <div onClick={(e) => e.stopPropagation()} style={{ width: 'min(480px, calc(100vw - 32px))', maxHeight: '86vh', display: 'flex', flexDirection: 'column', background: selectedTournament === 'open' ? '#F4BC41' : '#fff', borderRadius: 18, boxShadow: '0 24px 60px rgba(9,34,51,0.35)', overflow: 'hidden' }}>
-              <div style={{ background: headerSolid, padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+            <div onClick={(e) => e.stopPropagation()} style={{ width: isMobile ? 'calc(100vw - 20px)' : 'min(480px, calc(100vw - 32px))', maxHeight: 'calc(100dvh - 20px)', display: 'flex', flexDirection: 'column', background: selectedTournament === 'open' ? '#F4BC41' : '#fff', borderRadius: 18, boxShadow: '0 24px 60px rgba(9,34,51,0.35)', overflow: 'hidden' }}>
+              <div style={{ background: headerSolid, padding: isMobile ? '10px 14px' : '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexShrink: 0 }}>
                 <div style={{ color: '#fff', fontSize: 17, fontWeight: 900, letterSpacing: '0.01em' }}>Tiebreaker Rules</div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
                   {(KNOCKOUT_TAB_LOGOS[selectedTournament] ?? TOURNAMENT_TAB_LOGOS[selectedTournament]) && (
-                    <GmpBadge height={36} />
+                    <GmpBadge height={isMobile ? 30 : 36} />
                   )}
-                  <button onClick={() => setShowTiebreakerRules(false)} style={{ background: 'rgba(255,255,255,0.2)', border: 'none', color: '#fff', borderRadius: 8, width: 30, height: 30, cursor: 'pointer', fontSize: 15, flexShrink: 0 }}>&#10005;</button>
+                  <button aria-label="Close" onClick={() => { setShowTiebreakerRules(false); setTiebreakFocus(null); }} style={{ background: 'rgba(255,255,255,0.2)', border: 'none', color: '#fff', borderRadius: 8, width: 30, height: 30, cursor: 'pointer', fontSize: 15, flexShrink: 0 }}>&#10005;</button>
                 </div>
               </div>
-              <div style={{ padding: isMobile ? '16px 18px 20px' : '20px 24px 24px', overflowY: 'auto' }}>
-                <div style={{ fontSize: isMobile ? 13 : 14, color: selectedTournament === 'open' ? '#000000' : '#374151', lineHeight: 1.6, marginBottom: 16 }}>
-                  Final standings are ranked by <strong>total points</strong>. When two or more entries are tied on points, the tie is broken in the order below — each step is used only if the previous one leaves them still tied. (While the tournament is being played, entries tied on points are listed by fewest holes left first.)
+              <div style={{ padding: isMobile ? '12px 16px 16px' : '16px 22px 20px', overflowY: 'auto' }}>
+                <div style={{ fontSize: isMobile ? 12.5 : 13.5, color: selectedTournament === 'open' ? '#000000' : '#374151', lineHeight: 1.45, marginBottom: 10 }}>
+                  Ranked by <strong>total points</strong>. Ties go to these steps, in order. (During play, fewest holes left goes first.)
                 </div>
-                <div style={{ display: 'grid', gap: 12 }}>
+                {tiebreakFocus ? (
+                  <div style={{ marginBottom: 10, borderRadius: 10, background: '#fff7e6', border: '1px solid #f5c76b', padding: '7px 10px', fontSize: isMobile ? 12.5 : 13.5, color: '#5c3d00', lineHeight: 1.4 }}>
+                    <strong>{tiebreakFocus.winner}</strong> over <strong>{tiebreakFocus.other}</strong> at {tiebreakFocus.points % 1 === 0 ? tiebreakFocus.points : tiebreakFocus.points.toFixed(1)} pts{tiebreakFocus.detail ? <>: {tiebreakFocus.detail}</> : null}
+                  </div>
+                ) : null}
+                <div style={{ display: 'grid', gap: 10 }}>
                   {([
-                    ['Closest Tiebreaker Prediction', <>Each entry submits a predicted score — the winning golfer&rsquo;s 4-round <strong>total strokes</strong> (not score to par). Whoever&rsquo;s prediction lands <strong>closest to the champion&rsquo;s actual total strokes</strong> wins. Example: if the champion finishes at 274, a guess of 272 (off by 2) beats a guess of 277 (off by 3).</>],
-                    ['Picked the Champion', <>If still tied — because the predictions were equally close, or exactly the same — the entry that had the <strong>tournament&rsquo;s winning golfer</strong> on their roster wins. If both entries had the champion, or neither did, move on.</>],
-                    ['Fewest Missed Cuts', <>The entry with the <strong>fewest golfers who missed the cut</strong> wins the tiebreak.</>],
-                    ['Best Individual Golfers', <>Compare each entry&rsquo;s <strong>highest-scoring golfer</strong> by points. If those are equal, compare the second-highest, then the third-highest, and so on down the roster until one entry&rsquo;s golfer out-points the other&rsquo;s at the same spot.</>],
-                  ] as const).map(([title, body], i) => (
-                    <div key={i} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-                      <div style={{ flexShrink: 0, width: 26, height: 26, borderRadius: '50%', background: headerSolid, color: '#fff', fontWeight: 900, fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{i + 1}</div>
+                    ['tiebreak', 'Closest Tiebreaker Prediction', <>Closest guess to the champion&rsquo;s 4-round <strong>total strokes</strong>, not score to par. If the champion shoots 274, 272 beats 277.</>],
+                    ['champion', 'Picked the Champion', <>The entry with the <strong>tournament winner</strong> on its roster.</>],
+                    ['cuts', 'Fewest Missed Cuts', <>Fewest golfers who <strong>missed the cut</strong> (WD and DQ count).</>],
+                    ['golfers', 'Best Individual Golfers', <>Higher <strong>best golfer&rsquo;s points</strong>, then 2nd best, and so on.</>],
+                  ] as const).map(([step, title, body], i) => {
+                    const decided = tiebreakFocus?.step === step;
+                    return (
+                    <div key={step} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', ...(decided ? { background: '#fff7e6', border: '2px solid #f59e0b', borderRadius: 10, padding: '6px 8px', margin: '-6px -8px' } : tiebreakFocus ? { opacity: 0.55 } : {}) }}>
+                      <div style={{ flexShrink: 0, width: 24, height: 24, borderRadius: '50%', background: headerSolid, color: '#fff', fontWeight: 900, fontSize: 12.5, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{i + 1}</div>
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: isMobile ? 13.5 : 14.5, fontWeight: 800, color: '#0f1720', marginBottom: 3 }}>{title}</div>
-                        <div style={{ fontSize: isMobile ? 12.5 : 13.5, color: selectedTournament === 'open' ? '#1a1a1a' : '#4b5563', lineHeight: 1.55 }}>{body}</div>
+                        <div style={{ fontSize: isMobile ? 13.5 : 14.5, fontWeight: 800, color: '#0f1720', marginBottom: 2 }}>{title}{decided ? <span style={{ marginLeft: 6, fontSize: 10.5, fontWeight: 900, color: '#fff', background: '#d97706', borderRadius: 999, padding: '2px 7px', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>Decided it</span> : null}</div>
+                        <div style={{ fontSize: isMobile ? 12.5 : 13.5, color: selectedTournament === 'open' ? '#1a1a1a' : '#4b5563', lineHeight: 1.45 }}>{body}</div>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             </div>

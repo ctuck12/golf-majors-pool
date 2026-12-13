@@ -304,6 +304,10 @@ export function PayoutPlanModal<P>({
   const switchToPlan = () => run(() => patch('/api/commissioner/payouts', { tournamentId, usePlan: true }), `${tournamentLabel} is back on the payout plan.`);
 
   const current = info;
+  // Exact amounts are paid out of what's left once the season-pass share comes out of the pot.
+  const manualPassShare = current?.passShare || 0;
+  const manualAvailable = Math.max(0, (current?.pot ?? 0) - manualPassShare);
+  const manualTotal = manual.reduce((sum, v) => sum + (Number(v.replace(/[$,\s]/g, '')) || 0), 0);
   // Two views so each fits on a phone screen: this tournament's payouts, and the plan editor.
   const [planOpen, setPlanOpen] = useState(!plan);
 
@@ -340,7 +344,7 @@ export function PayoutPlanModal<P>({
         {entryFee > 0 ? (
           <div style={{ fontSize: 14, color: '#3d4b58' }}>
             <b>{current?.entries ?? 0}</b> {current?.entries === 1 ? 'entry' : 'entries'} × {formatMoney(entryFee)} = <b>{formatMoney(current?.pot ?? 0)}</b> pot
-            {current?.passShare && !current.manual ? <>, less <b>{formatMoney(current.passShare)}</b> back to you for the season pass</> : null}
+            {current?.passShare ? <>, less <b>{formatMoney(current.passShare)}</b> back to you for the season pass</> : null}
           </div>
         ) : (
           <div style={{ fontSize: 13.5, color: '#5c4310', lineHeight: 1.45 }}>
@@ -382,7 +386,13 @@ export function PayoutPlanModal<P>({
             </div>
             <div style={{ fontSize: 12.5, color: '#5f6f7c', lineHeight: 1.4 }}>
               For this tournament only; they stay as typed even if more picks come in. Leave a place at 0 if it doesn&apos;t pay.
+              {manualPassShare > 0 ? <> {formatMoney(manualPassShare)} still comes out of the pot first for your season pass, so <b>{formatMoney(manualAvailable)}</b> is left to pay out right now.</> : null}
             </div>
+            {manualTotal > manualAvailable && entryFee > 0 ? (
+              <div role="alert" style={{ fontSize: 12.5, color: '#8a5a00', background: '#fff6e0', border: '1px solid #f1d9a0', borderRadius: 10, padding: '8px 10px', lineHeight: 1.4 }}>
+                These add up to {formatMoney(manualTotal)}, more than the {formatMoney(manualAvailable)} in the pot{manualPassShare > 0 ? ' after the season pass' : ''} right now. The pot grows as more picks come in.
+              </div>
+            ) : null}
             <button type="button" disabled={busy} onClick={() => void saveManual().catch(() => {})} style={secondaryButton}>Save exact amounts</button>
           </div>
         ) : null}

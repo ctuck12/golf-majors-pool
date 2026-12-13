@@ -2753,6 +2753,9 @@ export async function supportLeagueReport(leagueId: string) {
       if (!payouts && entrants.length) {
         checks.push(`${name}: no payout amounts (no payout plan and no exact amounts, or the pot after the season-pass share is too small to pay anyone).`);
       }
+      if (info?.manual && payouts && payouts.first + payouts.second + payouts.third > Math.max(0, pot - passShare)) {
+        checks.push(`${name}: the exact amounts typed in add up to $${payouts.first + payouts.second + payouts.third}, more than the $${Math.max(0, pot - passShare)} in the pot after the season-pass share (Commish → "Payouts").`);
+      }
       if (locked && unpaid.length) {
         checks.push(`${name}: ${unpaid.length} of ${entrants.length} entries aren't marked paid in the Entry Fee Tracker.`);
       }
