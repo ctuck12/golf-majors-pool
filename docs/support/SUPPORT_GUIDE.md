@@ -291,6 +291,8 @@ The agent can also send a new code to the account's own address (§17).
   convert to Eastern time.
 - While picks are open, the Standings card adds the time left after the deadline, e.g. "(1d 21h left)",
   in red in the last 24 hours. Their own entry in the standings has a thin colored bar on the left edge of the row, and the same bar marks their own golfers on the tournament leaderboard below (each member sees only their own golfers marked; nobody else's roster shows). The first time each bar shows, a one-time tip explains it ("The stripe on the left marks your entry…" / "…marks your golfers. Only you see it."). No picks for that tournament = no golfers marked.
+- **Who's in a tournament's standings:** only members who submitted all 6 picks for it. Someone who never submitted isn't listed (and isn't in the pot). Same rule for all five tournaments, in every league (`app/pool-page-state.tsx`, the standings filter).
+**Q:** Why am I not in the standings? **A:** You didn't submit 6 picks for that tournament before it locked, so you aren't in it; you'll show up in the next one you make picks for.
 **Q:** What's the colored line next to some golfers on the leaderboard? **A:** Those are your golfers: the stripe marks the players on your roster for that tournament so you can spot them fast. Only you see your own.
 **Q:** What's the bar next to my name in the standings? **A:** It marks your entry, so you can always find yourself.
 - Picks can be changed as often as you like until they lock. Before the week's field and salaries are
