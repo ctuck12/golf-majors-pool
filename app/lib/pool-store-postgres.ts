@@ -14,6 +14,7 @@ import {
   isAppAdmin,
   hashPassword,
   maskRostersFor,
+  maskTieBreaksFor,
   normalizeEmail,
   normalizeJoinCode,
   resolveRosterSubmittedAt,
@@ -700,13 +701,14 @@ export async function getSessionContext(token: string | undefined): Promise<Sess
   const rosterData = await loadRosterData(sql, league.id, memberIds);
 
   const maskRosters = maskRostersFor(pool, isCommissioner);
+  const maskTieBreaks = maskTieBreaksFor(pool, isCommissioner);
   const entries: PublicPoolEntry[] = members.map((member) => {
     const data = rosterData.get(member.id) ?? emptyRosterData();
     return {
       id: member.id,
       name: member.display_name,
       rosters: maskRosters(data.rosters, member.id === user.id),
-      tieBreaks: data.tieBreaks,
+      tieBreaks: maskTieBreaks(data.tieBreaks, member.id === user.id),
       ...(Object.keys(data.commishEdits).length ? { commishEdits: data.commishEdits } : {}),
       ...(Object.keys(data.pastSeasons).length ? { pastSeasons: data.pastSeasons } : {}),
       ...(isCommissioner ? { venmo: member.venmo ?? null, phone: member.phone ?? member.league_phone ?? null } : {}),
