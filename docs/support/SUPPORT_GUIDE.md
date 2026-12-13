@@ -655,7 +655,7 @@ where your account things are". The Commish tab's tools sit in groups ("Members"
   = pot, with a season pass it reads "N entries × $fee − $Y = $left pot"; "From your plan. Updates as picks come in."), with outlined buttons "Set exact amounts for <tournament>" (and
   "Use the plan instead" when exact amounts are in use), and below it the **Payout Plan** card (sliders
   icon, "How every pot is split. Tap to change" on one line, arrow) that opens the plan editor
-  ("Payout Plan", with "← <tournament> payouts" to go back).
+  ("Payout Plan", with a "Back to <tournament> payouts" button at the top to go back; the Season Pass "Details" view has the same button).
   - **The pot** is the entry fee × everyone who has picks in for that tournament, the commissioner
     included, **whether or not they've paid**. Amounts grow as picks come in.
   - The plan pays **up to 3 places**: "Winner only", "Top 2" or "Top 3" (no top 5). Each place is "% of

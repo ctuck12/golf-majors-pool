@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type CSSProperties } from 'react';
-import { ChevronRight, Minus, PencilLine, Plus, SlidersHorizontal, Undo2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Minus, PencilLine, Plus, SlidersHorizontal, Undo2 } from 'lucide-react';
 import { TournamentNameText } from './tournament-wordmark';
 import { FitLine } from './fit-title';
 import { computePayouts, ordinal, planProblem, type PayoutMode, type PayoutPlan, type PayoutRule } from './lib/payout-plan';
@@ -88,6 +88,21 @@ async function patch<T>(url: string, body: unknown): Promise<T> {
 
 // The plan editor (places paid, how each is paid, rounding, a live preview), shared by the
 // tournament payout plan and the season championship.
+// The way back from Payout Plan / Season Pass to the Payouts pop-up: a clear pill button, not a
+// plain text link, so it's easy to spot.
+function BackToPayouts({ tournamentId, onClick }: { tournamentId: TournamentId; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      style={{ justifySelf: 'start', display: 'inline-flex', alignItems: 'center', gap: 4, background: '#eef6ff', border: '1.5px solid #2f5f96', borderRadius: 999, padding: '6px 14px 6px 8px', color: '#2f5f96', fontWeight: 800, fontSize: 14.5, cursor: 'pointer', fontFamily: 'inherit', boxShadow: '0 1px 2px rgba(15, 23, 32, 0.08)' }}
+    >
+      <ChevronLeft size={18} strokeWidth={2.8} aria-hidden="true" />
+      <span>Back to <TournamentNameText id={tournamentId} size="em" /> payouts</span>
+    </button>
+  );
+}
+
 export function PlanEditor({
   initialPlan,
   fee,
@@ -320,9 +335,7 @@ export function PayoutPlanModal<P>({
   if (planOpen) {
     return (
       <Modal compact title="Payout Plan" onClose={onClose}>
-        <button type="button" onClick={() => setPlanOpen(false)} style={{ justifySelf: 'start', background: 'none', border: 'none', padding: 0, color: '#2f5f96', fontWeight: 800, fontSize: 13.5, cursor: 'pointer' }}>
-          ← <TournamentNameText id={tournamentId} size="em" /> payouts
-        </button>
+        <BackToPayouts tournamentId={tournamentId} onClick={() => setPlanOpen(false)} />
         <div style={{ fontSize: 13, color: '#3d4b58', lineHeight: 1.4 }}>Set once; every tournament&apos;s payouts work out from it.</div>
         <PlanEditor
           initialPlan={plan}
@@ -343,9 +356,7 @@ export function PayoutPlanModal<P>({
   if (passDetailsOpen && passPayback) {
     return (
       <Modal compact title="Season Pass" onClose={onClose}>
-        <button type="button" onClick={() => setPassDetailsOpen(false)} style={{ justifySelf: 'start', background: 'none', border: 'none', padding: 0, color: '#2f5f96', fontWeight: 800, fontSize: 13.5, cursor: 'pointer' }}>
-          ← <TournamentNameText id={tournamentId} size="em" /> payouts
-        </button>
+        <BackToPayouts tournamentId={tournamentId} onClick={() => setPassDetailsOpen(false)} />
         <PassPaybackDetails payback={passPayback} leagueName={leagueName} tournaments={tournaments} current={tournamentId} />
       </Modal>
     );
