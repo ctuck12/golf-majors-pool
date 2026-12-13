@@ -92,6 +92,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
     showPayWinnersPrompt,
     pool,
     openTiebreakFor,
+    showTieStar,
   } = p;
   // Your own entry: a thin bar on the row's left edge, in the tournament's color (a whole-row
   // highlight already means "picked the selected golfer").
@@ -484,18 +485,20 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                             </div>
                           </td>
                           <td style={{ padding: isMobile ? '10px 8px' : '10px 12px', textAlign: 'center', fontSize: isMobile ? 12 : 14 }}>
+                            <span style={{ position: 'relative', display: 'inline-block' }}>
                             {selectedTournament === 'open' ? <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: (selectedLeaderboardPlayerId && entry.golfers.some((golfer) => golfer.id === selectedLeaderboardPlayerId)) ? '#BFDBFE' : '#FBD96F', color: '#0f1720', borderRadius: 4, padding: '2px 5px', width: 52, fontWeight: 600 }}>{entry.rosterPoints % 1 === 0 ? entry.rosterPoints : entry.rosterPoints.toFixed(1)}</span> : entry.rosterPoints % 1 === 0 ? entry.rosterPoints : entry.rosterPoints.toFixed(1)}
-                            {entry.tieWonBy ? (
+                            {showTieStar(entry) ? (
                               <button
                                 type="button"
                                 aria-label={`Tied on points: ${entry.name} placed ahead on a tiebreaker. See how.`}
                                 title="Won a tiebreaker: tap to see how"
                                 onClick={(e) => { e.stopPropagation(); openTiebreakFor(entry); }}
-                                style={{ background: 'none', border: 'none', padding: '0 2px', marginLeft: 1, color: '#b45309', fontWeight: 900, fontSize: isMobile ? 15 : 17, lineHeight: 1, cursor: 'pointer', verticalAlign: 'top' }}
+                                style={{ position: 'absolute', left: '100%', top: -2, background: 'none', border: 'none', padding: '0 4px 6px 1px', color: '#b45309', fontWeight: 900, fontSize: isMobile ? 15 : 17, lineHeight: 1, cursor: 'pointer' }}
                               >
                                 *
                               </button>
                             ) : null}
+                            </span>
                           </td>
                           <td style={{ padding: isMobile ? '10px 8px' : '10px 12px', textAlign: 'center', fontSize: isMobile ? 12 : 14 }}>
                             {selectedTournament === 'open' ? <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: (selectedLeaderboardPlayerId && entry.golfers.some((golfer) => golfer.id === selectedLeaderboardPlayerId)) ? '#BFDBFE' : '#FBD96F', color: '#0f1720', borderRadius: 4, padding: '2px 5px', minWidth: 28, fontWeight: 600 }}>{entry.holesRemaining}</span> : entry.holesRemaining}
@@ -556,18 +559,20 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                             </div>
                           </td>
                           <td style={{ padding: isMobile ? '10px 8px' : '10px 12px', textAlign: 'center', fontSize: isMobile ? 12 : 14 }}>
+                            <span style={{ position: 'relative', display: 'inline-block' }}>
                             {selectedTournament === 'open' ? <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: (selectedLeaderboardPlayerId && entry.golfers.some((golfer) => golfer.id === selectedLeaderboardPlayerId)) ? '#BFDBFE' : '#FBD96F', color: '#0f1720', borderRadius: 4, padding: '2px 5px', width: 52, fontWeight: 600 }}>{entry.rosterPoints % 1 === 0 ? entry.rosterPoints : entry.rosterPoints.toFixed(1)}</span> : entry.rosterPoints % 1 === 0 ? entry.rosterPoints : entry.rosterPoints.toFixed(1)}
-                            {entry.tieWonBy ? (
+                            {showTieStar(entry) ? (
                               <button
                                 type="button"
                                 aria-label={`Tied on points: ${entry.name} placed ahead on a tiebreaker. See how.`}
                                 title="Won a tiebreaker: tap to see how"
                                 onClick={(e) => { e.stopPropagation(); openTiebreakFor(entry); }}
-                                style={{ background: 'none', border: 'none', padding: '0 2px', marginLeft: 1, color: '#b45309', fontWeight: 900, fontSize: isMobile ? 15 : 17, lineHeight: 1, cursor: 'pointer', verticalAlign: 'top' }}
+                                style={{ position: 'absolute', left: '100%', top: -2, background: 'none', border: 'none', padding: '0 4px 6px 1px', color: '#b45309', fontWeight: 900, fontSize: isMobile ? 15 : 17, lineHeight: 1, cursor: 'pointer' }}
                               >
                                 *
                               </button>
                             ) : null}
+                            </span>
                           </td>
                           <td style={{ padding: isMobile ? '10px 8px' : '10px 12px', textAlign: 'center', fontSize: isMobile ? 12 : 14 }}>
                             {selectedTournament === 'open' ? <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: (selectedLeaderboardPlayerId && entry.golfers.some((golfer) => golfer.id === selectedLeaderboardPlayerId)) ? '#BFDBFE' : '#FBD96F', color: '#0f1720', borderRadius: 4, padding: '2px 5px', minWidth: 28, fontWeight: 600 }}>{entry.holesRemaining}</span> : entry.holesRemaining}

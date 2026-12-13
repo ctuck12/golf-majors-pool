@@ -333,9 +333,9 @@ golfer's current position, so they move as the leaderboard moves.
 Ties, in order: (1) closest prediction of the champion's 4-round total, (2) had the champion,
 (3) fewest missed cuts, (4) compare best golfer, then second best, and so on. During play, entries tied
 on points are listed by fewest holes left before any of these. An entry with no tiebreak guess loses
-step (1). ("Tiebreaker Rules" on the Details tab explains each step. On Standings, an orange * by an
-entry's points means it won a tie on points; tapping it opens the same rules with the deciding step
-highlighted. The why and examples are in §15.4.)
+step (1). ("Tiebreaker Rules" on the Details tab explains each step. On Standings, once results are final, an
+orange * by an entry's points means it won a tie on points for a place that pays; tapping it opens the
+same rules with the deciding step highlighted. The why and examples are in §15.4.)
 
 The full scoring table is on the Details tab in the app ("Scoring System"); "Bonus Points" and "Final
 Results" on the Standings tab break points down. Scores update automatically during play; the leaderboard
@@ -878,22 +878,28 @@ if `app/lib/league-passes.ts` says otherwise, work the example again with the re
     also enter it, §12). Before that, tied entries are just listed by the lower guess; it isn't final.
   - **No split money:** each paid place goes to one entry (the one the tiebreakers put there). Two
     entries identical on every step is practically impossible; if it happens, escalate.
-  - **The asterisk.** When two entries are tied on points, the one placed ahead by a tiebreaker gets an
-    orange **\*** next to its points. Tapping it opens "Tiebreaker Rules" with all five steps, a box
-    saying who is tied on how many points and the actual numbers ("The champion shot 276. A guessed 276
-    (off by 0), B guessed 280 (off by 4)."), and the step that decided it highlighted with "Decided this
-    tie". An unbreakable co-tie (identical on every step) gets no asterisk.
-  - The pop-up from the Details tab shows the same five steps with nothing highlighted.
+  - **The asterisk.** Only on **final results**, and only when the tie decides a place that **pays**
+    (e.g. tied for 3rd when 3 places pay). The entry the tiebreaker put ahead gets an orange **\*** just
+    to the right of its points. A tie lower down (no money at stake) or during play gets no asterisk,
+    and neither does an unbreakable co-tie. Tapping it opens "Tiebreaker Rules": a one-line box with
+    the numbers ("Megan Price over Sarah Kim at 374 pts: guessed 276 vs 278, champion shot 276."), then
+    steps 2–5 above shown as **four numbered steps** (1 = tiebreak guess … 4 = best golfers), with the
+    deciding one highlighted "Decided it". Holes left is a one-line note at the top, since it never
+    decides a final result. It fits on one screen, no scrolling.
+  - The pop-up from the Details tab shows the same four steps with nothing highlighted.
   - Other members can't see your tiebreak guess (or your picks) while picks are open and not locked;
     the commissioner can.
 - **Customer sees it:** the "Tiebreak" column in the standings; the **\*** by a tie's points; Details tab →
   "Complete breakdown of tiebreak rules can be found here" opens "Tiebreaker Rules".
-- **Q:** Why is there a star by my score? **A:** You're tied on points with the entry below you and
-  placed ahead on a tiebreaker. Tap the star: it shows which step decided it and the numbers.
+- **Q:** Why is there a star by my score? **A:** You finished tied on points with the entry below you
+  for a place that pays, and the tiebreaker put you ahead. Tap the star: it shows which step decided it
+  and the numbers.
+- **Q:** We tied for 6th, why is there no star? **A:** The star only shows when the tie decides who gets
+  paid. The order still follows the same tiebreak steps (Details tab → tiebreak rules).
 - **Q:** We tied, why did they win? **A:** Tap the star by their points on Standings: it highlights the
   deciding step (usually the tiebreak guess closest to the champion's total strokes).
 - **Code:** `app/pool-page-state.tsx` → `tieOrder` (the sort and the deciding step, `tieWonBy`) and
-  `openTiebreakFor` (the box's numbers); rules pop-up in `app/page.tsx` (`showTiebreakerRules`,
+  `openTiebreakFor` (the box's numbers), `showTieStar` (final + paid place); rules pop-up in `app/page.tsx` (`showTiebreakerRules`,
   `tiebreakFocus`); saving the guess: `app/api/roster/route.ts`.
 
 ### 15.5 Scoring

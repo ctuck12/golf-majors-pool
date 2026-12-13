@@ -2553,21 +2553,21 @@ export function usePoolPage() {
     const missed = (e: StandingEntry) => e.golfers.filter((g) => CUT_STATUS_SET.has(String(g.score).toUpperCase())).length;
     let detail = '';
     if (entry.tieWonBy === 'holes') {
-      detail = `${a} has ${entry.holesRemaining} holes left to play, ${b} has ${next.holesRemaining}.`;
+      detail = `fewer holes left (${entry.holesRemaining} vs ${next.holesRemaining}).`;
     } else if (entry.tieWonBy === 'tiebreak') {
-      if (next.tieBreakValue === null) detail = `${b} has no tiebreak guess saved, so ${a} wins this step.`;
+      if (next.tieBreakValue === null) detail = `${b} had no tiebreak guess.`;
       else if (standingsWinnerScore != null && entry.tieBreakValue !== null) {
-        detail = `The champion shot ${standingsWinnerScore}. ${a} guessed ${entry.tieBreakValue} (off by ${Math.abs(entry.tieBreakValue - standingsWinnerScore)}), ${b} guessed ${next.tieBreakValue} (off by ${Math.abs(next.tieBreakValue - standingsWinnerScore)}).`;
-      } else detail = `${a} guessed ${entry.tieBreakValue}, ${b} guessed ${next.tieBreakValue}. Until the champion's total is in, the lower guess is listed first.`;
+        detail = `guessed ${entry.tieBreakValue} vs ${next.tieBreakValue}, champion shot ${standingsWinnerScore}.`;
+      } else detail = `guessed ${entry.tieBreakValue} vs ${next.tieBreakValue}.`;
     } else if (entry.tieWonBy === 'champion') {
-      detail = `${a} had ${tournamentChampion?.name ?? 'the champion'} on their roster; ${b} didn't.`;
+      detail = `had ${tournamentChampion?.name ?? 'the champion'}.`;
     } else if (entry.tieWonBy === 'cuts') {
-      detail = `${a} had ${missed(entry)} golfer${missed(entry) === 1 ? '' : 's'} miss the cut, ${b} had ${missed(next)}.`;
+      detail = `${missed(entry)} vs ${missed(next)} missed cuts.`;
     } else if (entry.tieWonBy === 'golfers') {
       const ap = entry.golfers.map((g) => g.points).sort((x, y) => y - x);
       const bp = next.golfers.map((g) => g.points).sort((x, y) => y - x);
       const k = ap.findIndex((v, i) => v !== bp[i]);
-      if (k >= 0) detail = `${k === 0 ? 'Best golfer' : `Their golfers matched down to #${k}; #${k + 1} golfer`}: ${fmt(ap[k])} points for ${a}, ${fmt(bp[k] ?? 0)} for ${b}.`;
+      if (k >= 0) detail = `${k === 0 ? 'best' : `#${k + 1}`} golfer ${fmt(ap[k])} vs ${fmt(bp[k] ?? 0)} pts.`;
     }
     setTiebreakFocus({ step: entry.tieWonBy, winner: a, other: b, points: entry.rosterPoints, detail });
     setShowTiebreakerRules(true);
@@ -2583,6 +2583,9 @@ export function usePoolPage() {
     .filter(({ place, amount }) => amount > 0 && standings.length >= place)
     .map(({ place }) => place);
   const paidPlaces = new Set((pool?.payoutsSent?.[selectedTournament] ?? []).map((sent) => sent.place));
+  // The tie asterisk: only on final results, for a tie on points that decided a place that pays.
+  const showTieStar = (entry: StandingEntry) =>
+    isTournamentFinal && !!entry.tieWonBy && entry.tieWonBy !== 'holes' && payingPlaces.includes(entry.place);
   const allWinnersPaid = payingPlaces.length > 0 && payingPlaces.every((place) => paidPlaces.has(place));
   // The Sunday the tournament ended.
   const tournamentEndedAt = standingsMeta ? Date.parse(`${standingsMeta.startDate}T23:00:00Z`) + 3 * 24 * 60 * 60 * 1000 : 0;
@@ -3191,6 +3194,7 @@ export function usePoolPage() {
     tiebreakFocus,
     setTiebreakFocus,
     openTiebreakFor,
+    showTieStar,
     historyPopup,
     setHistoryPopup,
     pshTournament,
