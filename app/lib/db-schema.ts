@@ -487,6 +487,22 @@ begin
   end if;
 end $$;
 
+-- Every player ever uploaded who isn't in the built-in list (player-pool.ts): the permanent copy of
+-- Redis "dynamic-pool:v1" (see dynamic-pool-store.ts). Rosters store these ids, so rows are never
+-- deleted; ids, PGA Tour ids and ESPN ids are filled in and updated in place.
+create table if not exists pool_players (
+  id integer primary key,
+  name text not null,
+  canon text not null,
+  pga_tour_id integer not null default 0,
+  espn_id text,
+  world_rank integer,
+  updated_at timestamptz not null default now()
+);
+create index if not exists pool_players_canon_idx on pool_players(canon);
+-- Pass paybacks are read per league on every pool load.
+create index if not exists league_purchases_league_idx on league_purchases(league_id);
+
 alter table users enable row level security;
 alter table sessions enable row level security;
 alter table leagues enable row level security;
@@ -512,4 +528,5 @@ alter table support_contacts enable row level security;
 alter table support_actions enable row level security;
 alter table support_confirmations enable row level security;
 alter table league_season_events enable row level security;
+alter table pool_players enable row level security;
 `;

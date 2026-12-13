@@ -212,12 +212,12 @@ export default function CommissionerSalaryPage() {
   };
 
   const clearField = async () => {
-    if (!confirm('Clear every registered field player? This removes all auto-added players (from field AND salary uploads) from the pool, reverting to just the built-in draft pool. Salaries on the pick sheet are not affected.')) return;
+    if (!confirm('Clear every registered field player? Players you uploaded stay saved (with their photos and stats) for future tournaments. Salaries on the pick sheet are not affected.')) return;
     setFieldBusy(true); setFieldMsg(null); setFieldAdded([]);
     try {
       const res = await fetch('/api/commissioner/tournament-field', { method: 'DELETE' });
       if (!res.ok) { const d = await res.json().catch(() => ({})); setFieldMsg({ kind: 'err', text: d.error ?? 'Clear failed.' }); }
-      else { setFieldMsg({ kind: 'ok', text: 'Cleared all registered field players.' }); loadFieldStatus(); }
+      else { setFieldMsg({ kind: 'ok', text: 'Cleared the field. Players you uploaded stay saved for next time.' }); loadFieldStatus(); }
     } catch { setFieldMsg({ kind: 'err', text: 'Network error while clearing the field.' }); }
     setFieldBusy(false);
   };

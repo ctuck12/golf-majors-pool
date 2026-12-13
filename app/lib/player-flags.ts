@@ -78,8 +78,9 @@ export async function refreshPlayerFlagsIfStale() {
   const merged: Record<string, string> = {};
   for (const r of results) for (const [k, v] of Object.entries(r)) if (!(k in merged)) merged[k] = v;
   if (Object.keys(merged).length === 0) {
-    // Nothing reached: let the next request try again instead of waiting 12 hours.
-    await redis.del(REFRESHED_KEY).catch(() => {});
+    // Nothing reached: try again in 5 minutes instead of 12 hours (not on the very next request, so
+    // a feed outage during a traffic spike doesn't turn every request into four upstream calls).
+    await redis.set(REFRESHED_KEY, '1', 'EX', 300).catch(() => {});
     return;
   }
   await redis.hset(LEARNED_KEY, merged).catch(() => {});

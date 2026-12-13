@@ -122,7 +122,7 @@ async function rawEspnSearch(query: string): Promise<EspnSearchHit[]> {
   try {
     const res = await fetch(
       `https://site.api.espn.com/apis/search/v2?lang=en&region=us&query=${encodeURIComponent(query)}&limit=20&type=player`,
-      { next: { revalidate: 86400 } },
+      { next: { revalidate: 86400 }, signal: AbortSignal.timeout(8_000) },
     );
     if (!res.ok) return [];
     const data = await res.json();
@@ -135,30 +135,32 @@ async function rawEspnSearch(query: string): Promise<EspnSearchHit[]> {
 
 // Pick a golf athlete id from search hits, preferring an exact (accent-insensitive)
 // name match, then falling back to the first golf hit for a name-specific query.
-function pickGolfId(hits: EspnSearchHit[], wantName: string): string | null {
+function pickGolfId(hits: EspnSearchHit[], wantName: string, strict = false): string | null {
   // Accept any golf sport code (s:1100=PGA, s:1109=DP World, etc.)
   const golf = hits.filter((c) => c.uid?.includes('s:110') && c.uid?.includes('~a:'));
   if (golf.length === 0) return null;
   const want = normName(wantName);
   const exact = golf.find((c) => normName(c.displayName ?? '') === want);
-  const chosen = exact ?? golf[0];
+  // strict: an id that gets saved for good must be the right golfer, so only an exact name counts.
+  const chosen = exact ?? (strict ? undefined : golf[0]);
+  if (!chosen) return null;
   return chosen.uid?.split('~a:')?.[1] ?? null;
 }
 
-async function searchEspnByName(searchName: string): Promise<string | null> {
+async function searchEspnByName(searchName: string, strict = false): Promise<string | null> {
   // 1) Full name as given.
-  let id = pickGolfId(await rawEspnSearch(searchName), searchName);
+  let id = pickGolfId(await rawEspnSearch(searchName), searchName, strict);
   if (id) return id;
   // 2) First + last only — drops middle names ESPN omits (e.g. "Jayden Trey Schaper" → "Jayden Schaper").
   const parts = searchName.split(/\s+/);
   if (parts.length > 2) {
     const firstLast = `${parts[0]} ${parts[parts.length - 1]}`;
-    id = pickGolfId(await rawEspnSearch(firstLast), firstLast);
+    id = pickGolfId(await rawEspnSearch(firstLast), firstLast, strict);
     if (id) return id;
     // 3) First + second token — for compound surnames ESPN keeps under the middle word
     // (e.g. "Angel Hidalgo Portillo" → "Angel Hidalgo", "Niklas Norgaard Moller" → "Niklas Norgaard").
     const firstSecond = `${parts[0]} ${parts[1]}`;
-    id = pickGolfId(await rawEspnSearch(firstSecond), firstSecond);
+    id = pickGolfId(await rawEspnSearch(firstSecond), firstSecond, strict);
     if (id) return id;
   }
   return null;
@@ -173,6 +175,18 @@ export async function getEspnId(name: string): Promise<string | null> {
     if (id) return id;
   }
   return searchEspnByName(name);
+}
+
+// For ids saved permanently (uploaded players, see resolveMissingPlayerIds): exact name matches only,
+// so a near-miss search hit can never pin the wrong golfer's photo and stats on a player.
+export async function getEspnIdStrict(name: string): Promise<string | null> {
+  if (ESPN_ID_OVERRIDES[name]) return ESPN_ID_OVERRIDES[name];
+  const alias = ESPN_NAME_ALIASES[name];
+  if (alias) {
+    const id = await searchEspnByName(alias, true);
+    if (id) return id;
+  }
+  return searchEspnByName(name, true);
 }
 
 async function getEventIdsForLeague(

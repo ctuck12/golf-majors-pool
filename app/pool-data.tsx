@@ -649,13 +649,20 @@ export const MANUAL_PHOTO_FILES: Record<string, string> = {
 export const normPhotoName = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z ]/g, '').trim();
 export const MANUAL_PHOTO_BY_NORM: Record<string, string> = {};
 for (const [k, v] of Object.entries(MANUAL_PHOTO_FILES)) MANUAL_PHOTO_BY_NORM[normPhotoName(k)] = v;
+// ESPN ids for uploaded players (not in the built-in PLAYER_ESPN_IDS list), filled from
+// /api/salary-overrides as soon as it loads, so a new player gets their ESPN headshot everywhere
+// instead of a blank silhouette (the server looks the id up at upload and again every hour).
+const RUNTIME_ESPN_IDS: Record<string, string> = {};
+export const registerPlayerEspnIds = (players: Array<{ name: string; espnId?: string }>) => {
+  for (const p of players) if (p.espnId) RUNTIME_ESPN_IDS[canonicalName(p.name)] = p.espnId;
+};
 export const playerPhotoSrc = (rawName: string, pgaTourId: number, photoUrl?: string) => {
   const name = canonicalName(rawName);
   const manualFile = MANUAL_PHOTO_BY_NORM[normPhotoName(name)];
   if (manualFile) return manualFile;
   if (PGA_PHOTO_ONLY.has(name)) return pgaPhoto(pgaTourId);
   if (isManualPhoto(photoUrl)) return photoUrl;
-  const espnId = PLAYER_ESPN_IDS[name];
+  const espnId = PLAYER_ESPN_IDS[name] ?? RUNTIME_ESPN_IDS[name];
   return espnId
     ? `https://a.espncdn.com/i/headshots/golf/players/full/${espnId}.png`
     : (photoUrl ?? pgaPhoto(pgaTourId));
