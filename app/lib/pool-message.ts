@@ -10,7 +10,7 @@ export const PUBLIC_SITE = 'https://golfmajorspool.com';
 // (the number under App Store Connect → the app → App Information). Google Play:
 // https://play.google.com/store/apps/details?id=<package> (no Android app yet). Until a link is
 // filled in, that phone gets the website, which works the same in a browser.
-export const APP_STORE_URL: string | null = null;
+export const APP_STORE_URL: string | null = 'https://apps.apple.com/app/id6831323254';
 export const GOOGLE_PLAY_URL: string | null = null;
 
 // The link in the text: the right store for the phone (see app/download/route.ts).
