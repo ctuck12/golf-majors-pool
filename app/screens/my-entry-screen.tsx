@@ -7,7 +7,7 @@ import { ArrowLeft, CircleUserRound, CheckCircle2, History, MoreHorizontal, More
 import { SALARY_CAP, REQUIRED_GOLFERS, totalParFor, TOURNAMENTS, TOURNAMENT_PICKS_HEADER, PICKS_HEADER_LOGO_H, TOURNAMENT_ENTRIES_INTRO, TOURNAMENT_TAB_LOGOS, TOURNAMENT_EVENT_LOGOS, eventLogoStyle, pickSheetTrophyStyle, PickSheetArt, cardArtSrc, PICK_HISTORY_NAMES, pgaPhoto, playerPhotoSrc, photoOnError, MOBILE_TWO_LINE_NAMES, MOBILE_CUSTOM_SPLITS, rosterInSeason, fieldStyle } from '../pool-data';
 import { EntryFeeStatus } from '../entry-fee-status';
 import type { PoolPage } from '../pool-page-state';
-import { TournamentTabName } from '../tournament-wordmark';
+import { TournamentNameText, TournamentTabName } from '../tournament-wordmark';
 import { ExcludedEventCard } from '../excluded-event-card';
 
 // Moved out of app/page.tsx unchanged. `p` is the page's state (usePoolPage()).
@@ -549,7 +549,12 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                             {(() => {
                               return (
                                 <div style={{ height: 22, display: 'flex', alignItems: 'center', gap: 10 }}>
-                                  <div style={{ fontSize: 16, fontWeight: 900, color: '#0f1720' }}>{PICK_HISTORY_NAMES[event.id] ?? event.name}</div>
+                                  {/* The tournament's name as its tab shows it (font and color); the founder league keeps its own look. */}
+                                  {p.isFounderPool || !TOURNAMENT_TAB_LOGOS[event.id] ? (
+                                    <div style={{ fontSize: 16, fontWeight: 900, color: '#0f1720' }}>{PICK_HISTORY_NAMES[event.id] ?? event.name}</div>
+                                  ) : (
+                                    <TournamentNameText id={event.id} size={isMobile ? 19 : 21} />
+                                  )}
                                   {p.isFounderPool && TOURNAMENT_TAB_LOGOS[event.id] ? (() => {
                                     // Founder league only: the tournament's logo after its name. Per-logo heights even out
                                     // the very different shapes; the logo overdraws into the card's padding so the 22px row

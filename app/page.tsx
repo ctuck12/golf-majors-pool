@@ -12,6 +12,7 @@ import { VenmoMark } from './venmo-mark';
 import { ResetCodeStep } from './reset-code';
 import { MESSAGE_TOURNAMENT_NAMES } from './lib/pool-message';
 import { AnnouncementPopup, PoolAnnouncementModal } from './pool-announcement';
+import { UnpaidFeePrompt } from './popups/unpaid-fee-prompt';
 import { FounderPopupLogo } from './founder-popup-logo';
 import { PushAskSheet, PushPrompt, usePushAskPending } from './push-client';
 import { currentTournamentMeta, effectiveLockTime } from '@/app/lib/tournament-config';
@@ -1243,6 +1244,7 @@ export default function Page() {
         ) : null}
 
         <FinalResultsPopup p={p} />
+        <UnpaidFeePrompt p={p} />
         <AnnouncementPopup announcement={pool?.announcement} onSeen={() => setPool((current) => (current ? { ...current, announcement: null } : current))} />
         {announcementOpen && pool && pool.role === 'commissioner' ? (
           <ModalHeaderContext.Provider value={commishBg}>
