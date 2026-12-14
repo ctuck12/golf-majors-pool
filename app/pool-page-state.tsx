@@ -1677,6 +1677,26 @@ export function usePoolPage() {
     }
   };
 
+  // The commissioner makes a member a co-commissioner (or takes it away).
+  const handleSetCoCommissioner = async (memberId: string, memberName: string, on: boolean) => {
+    setCommissionerBusy(true);
+    setCommissionerError('');
+    setCommissionerSuccess('');
+    try {
+      await readJson<{ member: AuthUser }>(`/api/commissioner/members/${memberId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ coCommissioner: on }),
+      });
+      await refreshCurrentSession();
+      setCommissionerSuccess(on ? `${memberName} is now a co-commissioner.` : `${memberName} is no longer a co-commissioner.`);
+    } catch (err) {
+      setCommissionerError(err instanceof Error ? err.message : 'Unable to change the role.');
+    } finally {
+      setCommissionerBusy(false);
+    }
+  };
+
   const handleClearCommissionerMemberPicks = async () => {
     if (!selectedCommissionerMemberId) return;
 
@@ -2152,7 +2172,7 @@ export function usePoolPage() {
   const paysEntryFeeInApp = entryFee > 0 && !!entryFeeVenmo && entryFeeVenmo.userId !== sessionUser?.id && !sessionUser?.venmoDeclined;
   // The member's entry fee status for this event: null (not paid), 'reported' or 'confirmed'.
   const myPaymentStatus = sessionUser ? (pool?.entryPayments?.[entriesTournamentId]?.[sessionUser.id] ?? null) : null;
-  const showMyPaymentStatus = hasSubmittedRoster && entryFee > 0 && pool?.role !== 'commissioner' && entryFeeVenmo?.userId !== sessionUser?.id;
+  const showMyPaymentStatus = hasSubmittedRoster && entryFee > 0 && (pool?.role !== 'commissioner' || pool?.coCommissioner === true) && entryFeeVenmo?.userId !== sessionUser?.id;
   const myPaymentMethod = sessionUser ? (pool?.entryPaymentMethods?.[entriesTournamentId]?.[sessionUser.id] ?? null) : null;
   const reportMyPayment = async (paid: boolean, method: string | null = null) => {
     try {
@@ -2597,6 +2617,7 @@ export function usePoolPage() {
     isTournamentFinal &&
     !showFutureTournamentView &&
     pool?.role === 'commissioner' &&
+    !pool?.coCommissioner &&
     payingPlaces.length > 0 &&
     !allWinnersPaid &&
     tournamentEndedAt >= PAY_WINNERS_FROM;
@@ -3581,6 +3602,7 @@ export function usePoolPage() {
     confirmHandOverId,
     setConfirmHandOverId,
     handleHandOverCommissioner,
+    handleSetCoCommissioner,
     handleClearCommissionerMemberPicks,
     toggleCommissionerRosterPlayer,
     handleSaveCommissionerRoster,

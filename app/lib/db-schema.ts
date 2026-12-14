@@ -192,6 +192,9 @@ update league_members m set role = 'member'
 from ranked r
 where r.league_id = m.league_id and r.user_id = m.user_id and r.rn > 1;
 create unique index if not exists league_members_one_commissioner on league_members(league_id) where role = 'commissioner';
+-- Co-commissioners: members the commissioner lets use the commissioner tools. The role stays
+-- 'member' (there's still one commissioner, who owns the league, its Venmo and its passes).
+alter table league_members add column if not exists co_commissioner boolean not null default false;
 
 -- Accounts confirm their email with a code (accounts from before this are counted as confirmed),
 -- and can say they don't use Venmo so they aren't asked again.
