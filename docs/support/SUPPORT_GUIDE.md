@@ -684,8 +684,9 @@ setup card (only until every required step is done), then the tools grouped by w
   ("Payout Plan", with a "Back to <tournament> payouts" button at the top to go back; the Season Pass "Details" view has the same button).
   - **The pot** is the entry fee × everyone who has picks in for that tournament, the commissioner
     included, **whether or not they've paid**. Amounts grow as picks come in.
-  - The plan pays **up to 3 places**: "Winner only", "Top 2" or "Top 3" (no top 5). Each place is "% of
-    pot", "$ amount", "× entry fee" (2× = doubles their money) or "The rest". "Round to the nearest"
+  - The plan pays **up to 3 places**: "Winner only", "Top 2" or "Top 3" (no top 5). "Winner only" is
+    always 1st = 100% of pot (nothing to set). With Top 2/Top 3 each place is "% of pot", "$ amount",
+    "× entry fee" (2× = doubles their money) or "The rest". "Round to the nearest"
     $1, $5 or $10. "Try it" previews the amounts for any number of entries. Then "Save payout plan".
   - One-off amounts for one tournament: "Set exact amounts for <tournament>" → type 1st/2nd/3rd →
     "Save exact amounts" (they stay as typed even if more picks come in). "Use the plan instead" goes
@@ -803,6 +804,8 @@ Key points:
 - **Q:** Can I pay the top 5? Or set my own amounts for one week? **A:** The plan pays up to 3 places.
   For one tournament, Payouts → "Set exact amounts for <tournament>" → "Save exact amounts"; "Use the
   plan instead" goes back.
+- **Q:** I picked "Winner only" but can't change the percentage. **A:** Winner only always pays 1st the
+  whole pot (100%). To split it, pick "Top 2" or "Top 3".
 - **Q:** How do I pay the winners of an earlier tournament? **A:** On Standings, tap that tournament's
   tab, then "Pay Winners" (or "Mark Winners Paid").
 - **Q:** How does the season pool money work? **A:** You collect the buy-in yourself (the app doesn't

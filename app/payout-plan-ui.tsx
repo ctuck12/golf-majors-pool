@@ -28,7 +28,8 @@ const MODE_LABELS: Record<PayoutMode, string> = {
 // Starting points when the commissioner picks how many places pay. Top 3 is the recommended
 // split: 3rd doubles their entry fee, then 1st gets 70% of what's left and 2nd the rest.
 const DEFAULT_PLACES: Record<number, PayoutRule[]> = {
-  1: [{ mode: 'rest', value: 0 }],
+  // Winner only: 1st takes the whole pot (the only plan that pays it all out).
+  1: [{ mode: 'percent', value: 100 }],
   2: [{ mode: 'percent', value: 65 }, { mode: 'rest', value: 0 }],
   3: [{ mode: 'percent', value: 70 }, { mode: 'rest', value: 0 }, { mode: 'fee', value: 2 }],
 };
@@ -140,11 +141,19 @@ export function PlanEditor({
   const paidPlaces = places.length;
 
   const setCount = (count: number) => {
-    const next = DEFAULT_PLACES[count].map((fallback, i) => places[i] ?? fallback);
+    if (count === 1) {
+      setPlaces(DEFAULT_PLACES[1]);
+      setValues(['100']);
+      setSaved('');
+      return;
+    }
+    // Coming from Winner only (1st = 100%), start from the defaults rather than carry the 100% over.
+    const from = places.length === 1 ? [] : places;
+    const next = DEFAULT_PLACES[count].map((fallback, i) => from[i] ?? fallback);
     // Keep exactly one "the rest" when there's room for it.
     if (!next.some((p) => p.mode === 'rest') && !next.some((p) => p.mode === 'percent')) next[0] = { mode: 'rest', value: 0 };
     setPlaces(next.slice(0, count));
-    setValues((current) => next.slice(0, count).map((p, i) => (p.mode === 'rest' ? '' : current[i] ?? String(p.value))));
+    setValues((current) => next.slice(0, count).map((p, i) => (p.mode === 'rest' ? '' : (from.length ? current[i] : undefined) ?? String(p.value))));
     setSaved('');
   };
 
@@ -197,7 +206,12 @@ export function PlanEditor({
         />
 
         <div style={{ display: 'grid', gap: 6 }}>
-          {places.map((rule, i) => (
+          {places.length === 1 ? (
+            <div style={{ display: 'grid', gridTemplateColumns: '38px 1fr', gap: 8, alignItems: 'center' }}>
+              <div style={{ fontSize: 15, fontWeight: 900, color: '#0f1720' }}>1st</div>
+              <div style={{ ...input, padding: '8px 12px', background: '#f5f8fb', fontWeight: 700 }}>100% of pot</div>
+            </div>
+          ) : places.map((rule, i) => (
             <div key={i} style={{ display: 'grid', gridTemplateColumns: '38px 1fr 104px', gap: 8, alignItems: 'center' }}>
               <div style={{ fontSize: 15, fontWeight: 900, color: '#0f1720' }}>{ordinal(i + 1)}</div>
               <select aria-label={`How ${ordinal(i + 1)} place is paid`} value={rule.mode} onChange={(e) => setMode(i, e.target.value as PayoutMode)} style={{ ...input, padding: '8px 8px' }}>
@@ -224,9 +238,9 @@ export function PlanEditor({
           ))}
         </div>
 
-        <div style={{ fontSize: 12, color: '#5f6f7c', lineHeight: 1.4 }}>
+        {places.length === 1 ? null : <div style={{ fontSize: 12, color: '#5f6f7c', lineHeight: 1.4 }}>
           <b>× {feeWord}</b>: 2× doubles their money.{' '}{hasFixed ? <><b>%</b> splits what&apos;s left after those.{' '}</> : null}<b>The rest</b>: what&apos;s left. A small pot always pays 1st the most.
-        </div>
+        </div>}
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span style={{ fontSize: 13.5, fontWeight: 700, color: '#3d4b58', flex: 1 }}>Round to the nearest</span>
