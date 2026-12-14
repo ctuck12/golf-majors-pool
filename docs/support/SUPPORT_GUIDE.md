@@ -415,6 +415,23 @@ Golf Majors Pool for every league at once, not by commissioners.
     beside **Edit picks** (View pick history, Rename entry are in it), and the picks box runs the full width (as wide as the card). On a computer it's in
     the "Options" column, centered on the picks box.
   - The tournament name above the picks (in its tab lettering) is larger in every league but the founder league.
+- **"Entry fee" reminder pop-up:** a member who has submitted picks for the current tournament, has an
+  unpaid entry fee and hasn't reported paying (e.g. they submitted on a computer and never tapped "Submit &
+  pay") gets an "Entry fee" pop-up a moment after opening the app, or coming back to it after 10+
+  minutes away. It shows the tournament, "Your picks are in · $<fee> entry unpaid" and asks "Have you
+  paid your entry fee yet?":
+  - Venmo league: **Not yet: pay $<fee> on venmo** opens Venmo to the commissioner with the amount and
+    note filled in, exactly like "Submit & pay" (the tracker shows "Sent on Venmo").
+  - Other leagues: the commissioner's "How to pay" note instead.
+  - **Yes, I already paid** → "How did you pay?" → **Confirm payment** (same as "I paid").
+  - **Not now** (or ✕ / tapping outside) hides it for 12 hours. It stops once they report a payment or
+    the commissioner marks them paid. Not shown in leagues with no entry fee, or to the commissioner
+    for their own fee.
+  **Q:** Why does the app keep asking if I paid? **A:** Your picks are in but your entry fee isn't marked
+  as paid yet. Tap "Not yet" to pay on Venmo, or "Yes, I already paid" to tell your commissioner; it
+  stops asking after that.
+  **Q:** I made my picks on my computer, how do I pay? **A:** Open the app; it'll ask whether you've paid
+  and give you a Venmo button with everything filled in. You can also use "Pay on Venmo" on My Entry.
 - The Details tab shows each tournament's entry fee, how the pot is paid, and how to pay ("How to pay:
   <the commissioner's note> (paid to your commissioner)" in non-Venmo leagues).
   **Q:** Who do I pay? **A:** Your league's commissioner. The Details tab shows how they take it (for
@@ -523,7 +540,7 @@ Golf Majors Pool for every league at once, not by commissioners.
   Commissioner Hub; called "Admin" in the founder league).
 - Tournament names (the tournament tabs, the "[Tournament] Leaderboard" heading in Standings, the name
   above Make/Edit picks, Commish "Pick Submissions", the entry-fee line in Details, the tournament
-  picked in a report's Tournament box and the event titles in Pool Member Pick History, Season Standings,
+  picked in a report's Tournament box and the event titles in Pool Member Pick History, the My Entry "Pick History" list, Season Standings,
   Hall of Champions and the popups) all use the same lettering as the tournament tabs, in each major's
   colour (THE PLAYERS, USOPEN, THE OPEN; MASTERS and PGA as our own drawn lettering in green and gold;
   inside a sentence THE OPEN is on one line) in every league except the founder
@@ -534,6 +551,9 @@ Golf Majors Pool for every league at once, not by commissioners.
 - The first time someone opens the app (after confirming their email, and in a Venmo league after the
   Venmo step) they see a "Welcome to GMP!" popup
   offering the video and the tips.
+- The how-to video matches the league: there's a version for Venmo leagues (shows "Submit & pay") and
+  one for other leagues. If the commissioner turns Venmo on or off, members get the matching version
+  next time the app refreshes (coming back to it, or within a few minutes); no update needed.
 - **Tips** are small pop-ups pointing at a feature the first time it's on screen, one at a time ("Got
   it" or "Turn off tips"; tapping the button the tip points at also counts as "Got it", so it won't
   come back). A tip sits next to its button and scrolls with the page; it never dims, covers or
@@ -1103,9 +1123,11 @@ if `app/lib/league-passes.ts` says otherwise, work the example again with the re
   removes their own report; it can't undo a confirmation. The commissioner can set any status, back
   to not paid. The commissioner's own fee isn't tracked. Status never changes the pot (§15.1).
 - **Customer sees it:** member: the entry fee card on My Entry (Unpaid / Pending / Paid); commissioner:
-  "Entry Fee Tracker".
+  "Entry Fee Tracker"; a member with picks in and no payment also gets the "Entry fee" reminder pop-up
+  (§9), snoozed 12 hours by "Not now".
 - **Code:** `app/lib/pool-store-postgres.ts` → `reportEntryPayment`, `setEntryPaymentStatus`;
-  `app/entry-fee-tracker.tsx`; `app/pool-page-state.tsx` → `openEntryFeePayment`.
+  `app/entry-fee-tracker.tsx`; `app/pool-page-state.tsx` → `openEntryFeePayment`;
+  `app/popups/unpaid-fee-prompt.tsx` (the reminder).
 
 ### 15.10 Late joiners, skipped and missed tournaments
 
