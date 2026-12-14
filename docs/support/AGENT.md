@@ -359,7 +359,8 @@ Still escalate (never an action):
 
 1. Label the thread **Support/Needs Clayton** and **Support/<Category>** (and **Support/Guide gap** if
    you escalate because the guide was wrong or didn't cover it), plus its **kind**, all in the same
-   `label_thread` call (the escalation script reads the kind a minute after "Needs Clayton" appears):
+   `label_thread` call (the escalation script reads the kind as soon as "Needs Clayton" appears, within a minute, so a kind
+   label added later is too late):
    - **a problem** (something broken, wrong, stuck, a refund or money dispute, an angry customer) → no
      extra label. The customer is told we're sorry for the trouble and it's been escalated.
    - **a request** (a club, sales or partnership question, press, the club plan, more groups, an account
@@ -375,7 +376,7 @@ Still escalate (never an action):
    written as Clayton, first person ("I looked into…"), because he sends it himself.
 3. Do **not** add the Ready to send label.
 4. Don't write the customer a "we've escalated this" email yourself. The escalation script
-   (`docs/support/gmail-escalation.gs`) sends it about a minute after the label, follows up after an
+   (`docs/support/gmail-escalation.gs`) sends it within a minute of the label, follows up after an
    hour, and reminds Clayton (see "Threads Clayton owns"). When Clayton is away (the script's
    AWAY_UNTIL setting), its first email gives the date he's back instead of "within the hour". So escalate
    only when it truly needs him: the customer is promised the app's designer and lead developer within the hour.
