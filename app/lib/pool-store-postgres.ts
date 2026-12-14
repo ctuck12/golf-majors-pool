@@ -1555,14 +1555,41 @@ export async function deleteOwnAccount(userId: string, options: { deleteLeagues?
 
 // What the Delete account screen needs to say: leagues the user runs alone (deleted with the
 // account) and leagues they run that have other members (deleted only if they choose to).
+// Each shared league lists its other members, so the screen can hand the league over in place.
 export async function ownAccountDeletionPreview(userId: string) {
   const leagues = await soleCommissionerLeagues(db(), userId);
+  const shared = leagues.filter((league) => league.members > 1);
+  const others = shared.length
+    ? await db()<{ league_id: string; id: string; name: string }[]>`
+        select m.league_id, u.id, u.display_name as name
+        from league_members m join users u on u.id = m.user_id
+        where m.league_id = any(${shared.map((league) => league.id)}) and m.user_id <> ${userId}
+        order by lower(u.display_name)
+      `
+    : [];
   return {
     soloLeagues: leagues.filter((league) => league.members <= 1).map((league) => league.name),
-    sharedLeagues: leagues
-      .filter((league) => league.members > 1)
-      .map((league) => ({ name: league.name, members: league.members, canDelete: !league.protected })),
+    sharedLeagues: shared.map((league) => ({
+      id: league.id,
+      name: league.name,
+      members: league.members,
+      canDelete: !league.protected,
+      otherMembers: others.filter((m) => m.league_id === league.id).map((m) => ({ id: m.id, name: m.name })),
+    })),
   };
+}
+
+// From the Delete account screen: the commissioner makes another member commissioner of one of
+// their leagues (any league they run, not only the one they're viewing), so the account can go.
+export async function handOverOwnLeague(userId: string, leagueId: string, memberId: string) {
+  if (memberId === userId) throw new Error('Pick another member.');
+  await db().begin(async (sql) => {
+    const [me] = await sql<{ role: LeagueRole }[]>`
+      select role from league_members where league_id = ${leagueId} and user_id = ${userId} for update
+    `;
+    if (!me || me.role !== 'commissioner') throw new Error("You're not the commissioner of that league.");
+    await transferCommissionerTx(sql, leagueId, memberId);
+  });
 }
 
 // Deletes a league and everything in it (picks, standings, payouts, messages: all cascade).

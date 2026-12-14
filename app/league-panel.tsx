@@ -946,9 +946,12 @@ export function LeagueModal<T extends SessionLike>({
 }
 
 // Permanently deletes the signed-in account (from the account menu's Settings). Asks for DELETE first.
-type DeletionPreview = { soloLeagues: string[]; sharedLeagues: { name: string; members: number; canDelete: boolean }[] };
+type DeletionPreview = {
+  soloLeagues: string[];
+  sharedLeagues: { id: string; name: string; members: number; canDelete: boolean; otherMembers: { id: string; name: string }[] }[];
+};
 
-export function DeleteAccountForm({ onCancel, onDeleted }: { onCancel: () => void; onDeleted: () => void }) {
+export function DeleteAccountForm({ onCancel, onDeleted, onHandedOver }: { onCancel: () => void; onDeleted: () => void; onHandedOver?: () => void }) {
   const [deleteText, setDeleteText] = useState('');
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState('');
@@ -956,6 +959,22 @@ export function DeleteAccountForm({ onCancel, onDeleted }: { onCancel: () => voi
   const [preview, setPreview] = useState<DeletionPreview | null>(null);
   const [deleteLeagues, setDeleteLeagues] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  // Hand a league over right here: the member picked for each league, and the one being saved.
+  const [handOverPick, setHandOverPick] = useState<Record<string, string>>({});
+  const [handOverBusy, setHandOverBusy] = useState('');
+  const [handOverError, setHandOverError] = useState('');
+  const [handedOver, setHandedOver] = useState<string[]>([]);
+  const [previewNonce, setPreviewNonce] = useState(0);
+  // Refresh the session (your role changed) once you leave this screen, not straight away: the
+  // refresh moves the account button, which would close this screen mid-way.
+  const handedOverRef = useRef(false);
+  const onHandedOverRef = useRef(onHandedOver);
+  useEffect(() => {
+    onHandedOverRef.current = onHandedOver;
+  });
+  useEffect(() => () => {
+    if (handedOverRef.current) onHandedOverRef.current?.();
+  }, []);
   useEffect(() => {
     let live = true;
     fetch('/api/account')
@@ -967,7 +986,30 @@ export function DeleteAccountForm({ onCancel, onDeleted }: { onCancel: () => voi
     return () => {
       live = false;
     };
-  }, []);
+  }, [previewNonce]);
+  const handOver = async (league: DeletionPreview['sharedLeagues'][number]) => {
+    const memberId = handOverPick[league.id];
+    const member = league.otherMembers.find((m) => m.id === memberId);
+    if (!member) return;
+    setHandOverBusy(league.id);
+    setHandOverError('');
+    try {
+      const res = await fetch('/api/account/hand-over', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ leagueId: league.id, memberId }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) throw new Error(data.error || 'Unable to hand over the league.');
+      setHandedOver((list) => [...list, `${member.name} is now the commissioner of ${league.name}.`]);
+      setPreviewNonce((n) => n + 1);
+      handedOverRef.current = true;
+    } catch (err) {
+      setHandOverError(err instanceof Error ? err.message : 'Unable to hand over the league.');
+    } finally {
+      setHandOverBusy('');
+    }
+  };
   const shared = preview?.sharedLeagues ?? [];
   const deletable = shared.filter((league) => league.canDelete);
   const stuck = shared.filter((league) => !league.canDelete);
@@ -983,24 +1025,51 @@ export function DeleteAccountForm({ onCancel, onDeleted }: { onCancel: () => voi
           <> Your league{preview.soloLeagues.length > 1 ? 's' : ''} <b>{names(preview.soloLeagues)}</b> (just you) {preview.soloLeagues.length > 1 ? 'are' : 'is'} deleted too.</>
         ) : null}
       </div>
-      {deletable.length > 0 ? (
-        <div style={{ border: '1px solid #f1b9b3', background: '#fef3f2', borderRadius: 12, padding: 12, display: 'grid', gap: 8 }}>
+      {handedOver.map((line) => (
+        <div key={line} style={{ fontSize: 13.5, fontWeight: 700, color: '#166534', background: '#ecfdf3', border: '1px solid #abefc6', borderRadius: 10, padding: '8px 10px' }}>
+          {line}
+        </div>
+      ))}
+      {shared.map((league) => (
+        <div key={league.id} style={{ border: '1px solid #f1b9b3', background: '#fef3f2', borderRadius: 12, padding: 12, display: 'grid', gap: 8 }}>
           <div style={{ fontSize: 13.5, color: '#0f1720', lineHeight: 1.45 }}>
-            You&apos;re the commissioner of <b>{names(deletable.map((league) => league.name))}</b>. Delete {deletable.length > 1 ? 'those leagues' : 'the league'} too, or
-            make another member commissioner first (Commish → Member Management).
+            You&apos;re the commissioner of <b>{league.name}</b> ({league.members} members).{' '}
+            {league.canDelete
+              ? 'Before you go, make someone else commissioner, or delete the league too.'
+              : "It can't be deleted, so make someone else commissioner before you go."}
           </div>
-          <label style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 13.5, fontWeight: 700, color: '#b42318', cursor: 'pointer', lineHeight: 1.4 }}>
-            <input type="checkbox" checked={deleteLeagues} onChange={(event) => setDeleteLeagues(event.target.checked)} style={{ marginTop: 2, width: 16, height: 16, flexShrink: 0 }} />
-            <span>
-              Also delete {names(deletable.map((league) => league.name))} for all {memberCount} member{memberCount === 1 ? '' : 's'} (their picks, standings and payouts; they keep their accounts)
-            </span>
-          </label>
+          <div style={{ fontSize: 12.5, fontWeight: 800, color: '#0f1720' }}>Make someone else commissioner</div>
+          <div style={{ display: 'grid', gap: 8 }}>
+            <select
+              aria-label={`New commissioner of ${league.name}`}
+              value={handOverPick[league.id] ?? ''}
+              onChange={(event) => setHandOverPick((picks) => ({ ...picks, [league.id]: event.target.value }))}
+              style={{ ...inputStyle, width: '100%', padding: '10px 12px' }}
+            >
+              <option value="">Pick a member…</option>
+              {league.otherMembers.map((m) => (
+                <option key={m.id} value={m.id}>{m.name}</option>
+              ))}
+            </select>
+            <button
+              type="button"
+              disabled={!handOverPick[league.id] || handOverBusy !== ''}
+              onClick={() => void handOver(league)}
+              style={{ ...primaryButton(handOverBusy === league.id), padding: '10px 14px', opacity: handOverPick[league.id] ? 1 : 0.5 }}
+            >
+              {handOverBusy === league.id ? 'Saving…' : 'Make commissioner'}
+            </button>
+          </div>
         </div>
-      ) : null}
-      {stuck.length > 0 ? (
-        <div style={{ fontSize: 13, color: '#a61b1b', lineHeight: 1.45 }}>
-          You&apos;re the commissioner of {names(stuck.map((league) => league.name))}, which can&apos;t be deleted. Make another member commissioner first.
-        </div>
+      ))}
+      {handOverError ? <div style={{ fontSize: 13, color: '#a61b1b' }}>{handOverError}</div> : null}
+      {deletable.length > 0 ? (
+        <label style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 13.5, fontWeight: 700, color: '#b42318', cursor: 'pointer', lineHeight: 1.4 }}>
+          <input type="checkbox" checked={deleteLeagues} onChange={(event) => setDeleteLeagues(event.target.checked)} style={{ marginTop: 2, width: 16, height: 16, flexShrink: 0 }} />
+          <span>
+            Or delete {names(deletable.map((league) => league.name))} for all {memberCount} member{memberCount === 1 ? '' : 's'} (their picks, standings and payouts; they keep their accounts)
+          </span>
+        </label>
       ) : null}
       <div style={{ fontSize: 14, color: '#0f1720' }}>Type <b>DELETE</b> to confirm.</div>
       <input value={deleteText} onChange={(event) => setDeleteText(event.target.value)} placeholder="DELETE" autoCapitalize="characters" style={inputStyle} />

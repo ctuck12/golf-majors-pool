@@ -170,19 +170,21 @@ line over the "Commish" tab (members have it at the end of the tab row). Other w
   "Leagues" button on the "Viewing league" card.
 - Their own Venmo: also Commish → "Entry Fees" (or "Entry Fees & Venmo") → "Add Venmo", or "Change" next
   to their @name.
-- Delete account: account menu → "Settings" → "Delete account". A league they run that has other members
-  is listed there and deleted too only if they tick it; to keep the league going, make someone else
-  commissioner first (Member Management) or use the agent's emailed link (§17).
+- Delete account: account menu → "Settings" → "Delete account". Each league they run that has other
+  members gets a box there: pick a member under "Make someone else commissioner" → "Make commissioner"
+  (the league carries on; a green note confirms it), or tick "Or delete <league> for all N members".
+  "Delete forever" stays off until every such league is handed over or ticked. The agent's emailed link
+  (§17) never deletes a league with other members.
 - Contact us / Sign out: also the buttons at the bottom of the Commish tab.
 
 **Delete account (members):** account menu → "Settings" → "Delete account" → type DELETE → "Delete forever" →
 a "Delete your account?" pop-up → "Delete forever". This removes the account and its picks in every
 league. A league where they're the only member is deleted with the account (the screen names it). If
-they're the only commissioner of another league that has other members (they reach Settings from a
-league where they're a regular member), the screen says so and offers a
-checkbox, "Also delete <league> for all N members"; "Delete forever" stays off until they tick it.
-Their other choice is to make someone else commissioner first (Member Management → the member → "Make
-commissioner" → confirm). The original Golf Majors Pool league and the App Review demo league can't
+they're the only commissioner of a league that has other members, the screen shows a box for that
+league: "Make someone else commissioner" (pick a member → "Make commissioner"; a green "<name> is now the
+commissioner of <league>." confirms it and the box goes away) and, below, a checkbox "Or delete
+<league> for all N members". "Delete forever" stays off until every such league is handed over or
+ticked. (Member Management → the member → "Make commissioner" still works too.) The original Golf Majors Pool league and the App Review demo league can't
 be deleted this way: there they must hand over the role. (Other "Free for life" leagues can be deleted.)
 Once an account is deleted, its email is free: they (or anyone) can create a new account with it
 straight away. If they ask us to do it instead and write from the address they sign in with, the agent sends
@@ -804,6 +806,9 @@ Key points:
 - **Q:** Can I pay the top 5? Or set my own amounts for one week? **A:** The plan pays up to 3 places.
   For one tournament, Payouts → "Set exact amounts for <tournament>" → "Save exact amounts"; "Use the
   plan instead" goes back.
+- **Q:** I want to delete my account but I run our league. What happens to it? **A:** Settings → "Delete
+  account". Under "Make someone else commissioner" pick a member → "Make commissioner"; the league
+  carries on with them in charge. Or tick "Or delete <league>…" to delete it for everyone.
 - **Q:** I picked "Winner only" but can't change the percentage. **A:** Winner only always pays 1st the
   whole pot (100%). To split it, pick "Top 2" or "Top 3".
 - **Q:** How do I pay the winners of an earlier tournament? **A:** On Standings, tap that tournament's
@@ -1129,6 +1134,14 @@ if `app/lib/league-passes.ts` says otherwise, work the example again with the re
   played; there's no averaging.
 - **"Why is the pass taken out when I paid entry?"** It's the league's cost, shared by the pots; the
   commissioner doesn't profit (§15.2).
+- **"Why can't I delete my account? The button is grey."** You're the only commissioner of a league
+  that has other members, and a league can't be left without one. Rule: every such league must be
+  handed over ("Make someone else commissioner" on the Delete account screen) or ticked to be deleted
+  first; the server refuses otherwise. Example: Sam runs "Office Pool" (12 members) and taps Delete
+  account; Sam picks Jo → "Make commissioner", the box goes away, and Delete forever unlocks; Office
+  Pool carries on with Jo. Code: `DeleteAccountForm` in `app/league-panel.tsx`, `handOverOwnLeague`,
+  `ownAccountDeletionPreview` and `deleteAccountTx` in `app/lib/pool-store-postgres.ts`,
+  `app/api/account/hand-over/route.ts`.
 
 ### Player data: photos, stats and live scores for every golfer
 
@@ -1230,9 +1243,10 @@ Customers often paste the exact message. Find it here; the section in brackets h
 | Your own picks are locked like everyone else's. Another commissioner (or support) can fix them. | Commissioners can't edit their own picks after the lock, and a league has only one commissioner: escalate. [§7] |
 | Your purchase went through, but we couldn't finish setting it up (…). It's saved as an unused pass… | Not lost: reopen the purchase screen and tap "Use". [§10, §17] |
 | You're not in that league. | They left or were removed; ask the commissioner for the code. |
-| You're the commissioner of <league>. Delete the league too, or make another member commissioner first. | Deleting the account: tick "Also delete <league>…" or hand over first. [§5] |
+| You're the commissioner of <league>. Delete the league too, or make another member commissioner first. | Deleting the account: use "Make someone else commissioner" on the Delete account screen, or tick "Or delete <league>…". [§5] |
 | You're the commissioner of <league>. Make another member commissioner before leaving. | A commissioner can't leave; hand over first (or delete the league). [§6] |
-| You're the commissioner of <league>, which can't be deleted. Make another member commissioner first. | The original league can't be deleted, so hand over before deleting the account. [§5] |
+| You're the commissioner of <league>, which can't be deleted. Make another member commissioner first. | The original league can't be deleted: hand it over with "Make someone else commissioner" on the Delete account screen. [§5] |
+| You're not the commissioner of that league. | "Make commissioner" on the Delete account screen after the role already moved (another device, or the admin). Reopen the screen. [§5] |
 | Season pass messages | See §10 "Pass errors, explained". |
 
 ## 17. Fixes the agent can make itself
