@@ -405,6 +405,260 @@ export default function Page() {
     );
   }
 
+  // The account button and its menu. Members have it in the tab row; commissioners above the divider.
+  const accountChip = (accountSpot: React.CSSProperties) => sessionUser ? (
+            <div style={{ position: 'absolute', zIndex: 30, ...accountSpot }}>
+      {accountMenuOpen ? (
+        <button
+          type="button"
+          aria-label="Close account menu"
+          onClick={() => setAccountMenuOpen(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            border: 'none',
+            background: 'transparent',
+            cursor: 'default',
+            padding: 0,
+            margin: 0,
+            zIndex: 10,
+            WebkitTapHighlightColor: 'transparent',
+            outline: 'none',
+          }}
+        />
+      ) : null}
+
+      <button
+        className="tap-target"
+        aria-label="Account"
+        aria-expanded={accountMenuOpen}
+        onClick={() => {
+          setAccountMenuOpen((current) => !current);
+          setAccountMessage('');
+          setAccountPreferencesView('root');
+          setAccountPassword('');
+          setAccountCurrentPassword('');
+          setAccountDisplayName(sessionUser.displayName);
+        }}
+        style={{
+          position: 'relative',
+          zIndex: 20,
+          width: isMobile ? 30 : 34,
+          height: isMobile ? 30 : 34,
+          borderRadius: 999,
+          // Outside the founder league the chip takes the header's tournament color.
+          border: isFounderPool ? '1px solid rgba(255,255,255,0.2)' : '1px solid rgba(255,255,255,0.35)',
+          background: isFounderPool ? '#173b63' : headerBg,
+          color: '#fff',
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          cursor: 'pointer',
+        }}
+      >
+        <CircleUserRound size={isMobile ? 16 : 18} />
+      </button>
+
+      {accountMenuOpen ? (
+        <div
+          onClick={(event) => event.stopPropagation()}
+          style={{
+            // Opens downward below the button (the header clips anything above it).
+            position: isMobile ? 'fixed' : 'absolute',
+            right: isMobile ? 10 : 0,
+            // Commissioners' button sits higher (above the divider), so their menu starts just below it.
+                top: isMobile ? (canManagePool ? 122 : 100) : 44,
+            bottom: 'auto',
+            width: isMobile ? 'min(310px, calc(100vw - 20px))' : 360,
+            borderRadius: 22,
+            background: '#fff',
+            color: '#0f1720',
+            overflow: 'hidden',
+            border: '1px solid rgba(23, 59, 99, 0.10)',
+            boxShadow: '0 24px 60px rgba(9, 34, 51, 0.28), 0 4px 14px rgba(9, 34, 51, 0.10)',
+            zIndex: 20,
+            textAlign: 'left',
+          }}
+        >
+          {/* Profile header: initials, name, email, league. */}
+          <div style={{ position: 'relative', background: 'linear-gradient(135deg, #10294a 0%, #173b63 45%, #2f5f96 100%)', color: '#fff', padding: isMobile ? '16px' : '18px' }}>
+            <div style={{ position: 'absolute', right: -40, top: -50, width: 150, height: 150, borderRadius: '50%', background: 'radial-gradient(circle, rgba(90,190,255,0.28) 0%, rgba(90,190,255,0) 70%)', pointerEvents: 'none' }} />
+            <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div style={{ width: 48, height: 48, borderRadius: '50%', flexShrink: 0, display: 'grid', placeItems: 'center', background: 'linear-gradient(135deg, #5abeff 0%, #2f7fd0 100%)', border: '2px solid rgba(255,255,255,0.55)', boxShadow: '0 6px 16px rgba(0,0,0,0.25)', fontSize: 17, fontWeight: 900, letterSpacing: '0.02em' }}>
+                {(sessionUser.displayName || sessionUser.email || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('')}
+              </div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: isMobile ? 17 : 18, fontWeight: 900, lineHeight: 1.15, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sessionUser.displayName}</div>
+                <div style={{ marginTop: 3, fontSize: 12.5, color: 'rgba(255,255,255,0.72)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sessionUser.email}</div>
+              </div>
+            </div>
+          </div>
+
+          <div style={{ padding: isMobile ? 10 : 12 }}>
+            {accountPreferencesView !== 'root' ? (
+              <button
+                type="button"
+                onClick={() => { setAccountPreferencesView(accountPreferencesView === 'preferences' ? 'root' : 'preferences'); setAccountMessage(''); }}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 2, padding: '4px 6px 8px 2px', background: 'none', border: 'none', cursor: 'pointer', color: '#2f5f96', fontSize: 13.5, fontWeight: 800 }}
+              >
+                <ChevronLeft size={17} />
+                {accountPreferencesView === 'preferences' ? 'Account' : 'Settings'}
+              </button>
+            ) : null}
+
+            {accountPreferencesView === 'root' || accountPreferencesView === 'preferences' ? (
+              <div style={{ border: '1px solid #e4ebf2', borderRadius: 16, overflow: 'hidden', background: '#fff' }}>
+                {(accountPreferencesView === 'root'
+                  ? [
+                      { key: 'leagues', Icon: Layers, title: 'Leagues', sub: pool ? `Current: ${pool.name}` : 'Switch, join or invite', onClick: () => { setAccountMenuOpen(false); setLeagueModalOpen(true); } },
+                      { key: 'settings', Icon: Settings, title: 'Settings', sub: 'Name, password, mobile, delete account', onClick: () => { setAccountPreferencesView('preferences'); setAccountMessage(''); } },
+                      ...(pool?.venmoEnabled !== false
+                        ? [{ key: 'venmo', Icon: Wallet, title: 'Venmo', sub: sessionUser.venmo ? formatVenmo(sessionUser.venmo) : 'Add your username', onClick: () => { setAccountMenuOpen(false); setVenmoModalOpen(true); } }]
+                        : []),
+                      { key: 'contact', Icon: Mail, title: 'Contact us', sub: SUPPORT_EMAIL, href: supportMailto(supportRef), onClick: () => reportSupportTap(mainTab === 'My Entries' ? 'My Entry' : mainTab === 'Commissioner Hub' ? 'Commish Hub' : mainTab) },
+                    ]
+                  : [
+                      { key: 'password', Icon: KeyRound, title: 'Change password', sub: 'Pick a new password', onClick: () => { setAccountPreferencesView('password'); setAccountMessage(''); } },
+                      { key: 'name', Icon: UserRound, title: 'Display name', sub: sessionUser.displayName, onClick: () => { setAccountPreferencesView('displayName'); setAccountMessage(''); } },
+                      { key: 'phone', Icon: Smartphone, title: 'Mobile number', sub: sessionUser.phone ? formatPhone(sessionUser.phone) : 'Not added (optional)', onClick: () => { setAccountPreferencesView('phone'); setAccountMessage(''); } },
+                      { key: 'delete', Icon: Trash2, title: 'Delete account', sub: 'Remove your account and picks for good', onClick: () => { setAccountPreferencesView('delete'); setAccountMessage(''); } },
+                    ]
+                ).map((row, i) => {
+                  const inner = (
+                    <>
+                      <span style={{ width: 34, height: 34, borderRadius: 10, flexShrink: 0, display: 'grid', placeItems: 'center', background: row.key === 'venmo' ? '#e6f3ff' : row.key === 'delete' ? '#fef3f2' : '#edf3fa', color: row.key === 'venmo' ? '#008CFF' : row.key === 'delete' ? '#b42318' : '#173b63' }}>
+                        <row.Icon size={17} />
+                      </span>
+                      <span style={{ flex: 1, minWidth: 0 }}>
+                        <span style={{ display: 'block', fontSize: 14.5, fontWeight: 800, color: row.key === 'delete' ? '#b42318' : '#0f1720' }}>{row.title}</span>
+                        <span style={{ display: 'block', marginTop: 1, fontSize: 12, color: '#5f6f7c', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.sub}</span>
+                      </span>
+                      <ChevronRight size={16} style={{ flexShrink: 0, color: '#a3b1bf' }} />
+                    </>
+                  );
+                  const rowStyle: React.CSSProperties = { width: '100%', boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 12, padding: '11px 12px', background: '#fff', border: 'none', borderTop: i ? '1px solid #eef2f6' : 'none', cursor: 'pointer', textAlign: 'left', textDecoration: 'none', font: 'inherit' };
+                  return 'href' in row && row.href
+                    ? <a key={row.key} href={row.href} onClick={'onClick' in row ? row.onClick : undefined} style={rowStyle}>{inner}</a>
+                    : <button key={row.key} type="button" onClick={'onClick' in row ? row.onClick : undefined} style={rowStyle}>{inner}</button>;
+                })}
+              </div>
+            ) : null}
+
+            {accountPreferencesView === 'password' ? (
+              <>
+                <div style={{ fontSize: 15, fontWeight: 900, color: '#0f1720' }}>Change password</div>
+                <input
+                  type={showAccountPassword ? 'text' : 'password'}
+                  value={accountCurrentPassword}
+                  onChange={(event) => setAccountCurrentPassword(event.target.value)}
+                  placeholder="Current password"
+                  autoComplete="current-password"
+                  style={{ ...fieldStyle(), marginTop: 10 }}
+                />
+                <div style={{ position: 'relative', marginTop: 8 }}>
+                  <input
+                    type={showAccountPassword ? 'text' : 'password'}
+                    value={accountPassword}
+                    onChange={(event) => setAccountPassword(event.target.value)}
+                    placeholder="New password (8+ characters)"
+                    autoComplete="new-password"
+                    style={{ ...fieldStyle(), marginTop: 0, paddingRight: 40 }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowAccountPassword((v) => !v)}
+                    style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: '#5f6f7c', display: 'flex', alignItems: 'center' }}
+                  >
+                    {showAccountPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+                <div style={{ marginTop: 8, fontSize: 12, color: '#5f6f7c', lineHeight: 1.4 }}>
+                  Saving signs you out on your other devices. Forgot your current one? Sign out and tap “Forgot password?” on the sign-in screen.
+                </div>
+              </>
+            ) : null}
+
+            {accountPreferencesView === 'delete' ? (
+              <DeleteAccountForm
+                onCancel={() => setAccountPreferencesView('preferences')}
+                onDeleted={handleSignedOutElsewhere}
+              />
+            ) : null}
+
+            {accountPreferencesView === 'phone' ? (
+              <>
+                <div style={{ fontSize: 15, fontWeight: 900, color: '#0f1720', marginBottom: 10 }}>Mobile number</div>
+                <PhoneForm onSession={applySession} phone={sessionUser.phone ?? null} />
+              </>
+            ) : null}
+
+            {accountPreferencesView === 'displayName' ? (
+              <>
+                <div style={{ fontSize: 15, fontWeight: 900, color: '#0f1720' }}>Display name</div>
+                <input
+                  value={accountDisplayName}
+                  onChange={(event) => setAccountDisplayName(event.target.value)}
+                  placeholder="Display name"
+                  style={{ ...fieldStyle(), marginTop: 10 }}
+                />
+              </>
+            ) : null}
+
+            {accountPreferencesView === 'password' || accountPreferencesView === 'displayName' ? (
+              <button
+                type="button"
+                onClick={accountPreferencesView === 'password' ? handleUpdateOwnPassword : handleUpdateOwnDisplayName}
+                disabled={accountBusy}
+                style={{ marginTop: 10, width: '100%', border: 'none', borderRadius: 12, padding: '12px 14px', background: 'linear-gradient(135deg, #173b63 0%, #2f5f96 100%)', color: '#fff', fontSize: 15, fontWeight: 800, cursor: accountBusy ? 'wait' : 'pointer', boxShadow: '0 6px 14px rgba(23,59,99,0.22)' }}
+              >
+                {accountPreferencesView === 'password' ? 'Save password' : 'Save name'}
+              </button>
+            ) : null}
+
+            {accountMessage ? (
+              <div
+                style={{
+                  marginTop: 10,
+                  fontSize: 12.5,
+                  fontWeight: 600,
+                  color:
+                    accountMessage === 'Password updated.' || accountMessage === 'Display name updated.'
+                      ? '#2f5f96'
+                      : '#a61b1b',
+                }}
+              >
+                {accountMessage}
+              </div>
+            ) : null}
+
+            {accountPreferencesView === 'root' ? (
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={authBusy}
+                style={{ marginTop: 10, width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, border: '1px solid #e4ebf2', borderRadius: 14, padding: '11px 14px', background: '#f7f9fc', color: '#b42318', fontSize: 14.5, fontWeight: 800, cursor: authBusy ? 'wait' : 'pointer' }}
+              >
+                <LogOut size={16} />
+                Sign out
+              </button>
+            ) : null}
+
+            {accountPreferencesView === 'root' ? (
+              <div style={{ marginTop: 10, display: 'flex', justifyContent: 'center', gap: 16, fontSize: 12.5 }}>
+                <a href="https://golfmajorspool.com/privacy.html" target="_blank" rel="noreferrer" style={{ color: '#5a6876' }}>Privacy Policy</a>
+                <a href="https://golfmajorspool.com/terms.html" target="_blank" rel="noreferrer" style={{ color: '#5a6876' }}>Terms of Use</a>
+              </div>
+            ) : null}
+            {accountPreferencesView === 'root' ? (
+              <div style={{ marginTop: 8, textAlign: 'center', fontSize: 11, lineHeight: 1.4, color: '#627280' }}>
+                Golf Majors Pool is not affiliated with or endorsed by the PGA TOUR, the Masters, the PGA of America, the USGA or The R&amp;A.
+              </div>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  ) : null;
   return (
     <FounderLeagueContext.Provider value={isFounderPool}>
     <TipsProvider
@@ -461,6 +715,10 @@ export default function Page() {
 
           {/* No tabs until the user is in a league (the join gate is all there is to do). */}
           {sessionUser && (pool || sessionLoading) ? (
+            <div style={{ position: 'relative' }}>
+            {/* Commissioners: the account button sits just above the divider at the right edge, over the
+                Commish tab, in the empty space beside the logo (the header doesn't get taller). */}
+            {canManagePool ? accountChip({ right: isMobile ? 0 : 4, bottom: isMobile ? 'calc(100% + 5px)' : 'calc(100% + 8px)' }) : null}
             <div
               ref={tabRowRef}
               style={{
@@ -546,260 +804,12 @@ export default function Page() {
                   );
                 })}
             </div>
+            </div>
           ) : null}
 
           {sessionUser && !canManagePool ? (
             // Sized and placed to sit inside the tab row, below the divider line above it.
-            <div style={{ position: 'absolute', right: isMobile ? 10 : 22, bottom: isMobile ? 4 : 9, zIndex: 30 }}>
-              {accountMenuOpen ? (
-                <button
-                  type="button"
-                  aria-label="Close account menu"
-                  onClick={() => setAccountMenuOpen(false)}
-                  style={{
-                    position: 'fixed',
-                    inset: 0,
-                    border: 'none',
-                    background: 'transparent',
-                    cursor: 'default',
-                    padding: 0,
-                    margin: 0,
-                    zIndex: 10,
-                    WebkitTapHighlightColor: 'transparent',
-                    outline: 'none',
-                  }}
-                />
-              ) : null}
-
-              <button
-                className="tap-target"
-                aria-label="Account"
-                aria-expanded={accountMenuOpen}
-                onClick={() => {
-                  setAccountMenuOpen((current) => !current);
-                  setAccountMessage('');
-                  setAccountPreferencesView('root');
-                  setAccountPassword('');
-                  setAccountCurrentPassword('');
-                  setAccountDisplayName(sessionUser.displayName);
-                }}
-                style={{
-                  position: 'relative',
-                  zIndex: 20,
-                  width: isMobile ? 30 : 34,
-                  height: isMobile ? 30 : 34,
-                  borderRadius: 999,
-                  // Outside the founder league the chip takes the header's tournament color.
-                  border: isFounderPool ? '1px solid rgba(255,255,255,0.2)' : '1px solid rgba(255,255,255,0.35)',
-                  background: isFounderPool ? '#173b63' : headerBg,
-                  color: '#fff',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                }}
-              >
-                <CircleUserRound size={isMobile ? 16 : 18} />
-              </button>
-
-              {accountMenuOpen ? (
-                <div
-                  onClick={(event) => event.stopPropagation()}
-                  style={{
-                    // Opens downward below the button (the header clips anything above it).
-                    position: isMobile ? 'fixed' : 'absolute',
-                    right: isMobile ? 10 : 0,
-                    top: isMobile ? 100 : 44,
-                    bottom: 'auto',
-                    width: isMobile ? 'min(310px, calc(100vw - 20px))' : 360,
-                    borderRadius: 22,
-                    background: '#fff',
-                    color: '#0f1720',
-                    overflow: 'hidden',
-                    border: '1px solid rgba(23, 59, 99, 0.10)',
-                    boxShadow: '0 24px 60px rgba(9, 34, 51, 0.28), 0 4px 14px rgba(9, 34, 51, 0.10)',
-                    zIndex: 20,
-                    textAlign: 'left',
-                  }}
-                >
-                  {/* Profile header: initials, name, email, league. */}
-                  <div style={{ position: 'relative', background: 'linear-gradient(135deg, #10294a 0%, #173b63 45%, #2f5f96 100%)', color: '#fff', padding: isMobile ? '16px' : '18px' }}>
-                    <div style={{ position: 'absolute', right: -40, top: -50, width: 150, height: 150, borderRadius: '50%', background: 'radial-gradient(circle, rgba(90,190,255,0.28) 0%, rgba(90,190,255,0) 70%)', pointerEvents: 'none' }} />
-                    <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 12 }}>
-                      <div style={{ width: 48, height: 48, borderRadius: '50%', flexShrink: 0, display: 'grid', placeItems: 'center', background: 'linear-gradient(135deg, #5abeff 0%, #2f7fd0 100%)', border: '2px solid rgba(255,255,255,0.55)', boxShadow: '0 6px 16px rgba(0,0,0,0.25)', fontSize: 17, fontWeight: 900, letterSpacing: '0.02em' }}>
-                        {(sessionUser.displayName || sessionUser.email || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('')}
-                      </div>
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: isMobile ? 17 : 18, fontWeight: 900, lineHeight: 1.15, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sessionUser.displayName}</div>
-                        <div style={{ marginTop: 3, fontSize: 12.5, color: 'rgba(255,255,255,0.72)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sessionUser.email}</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div style={{ padding: isMobile ? 10 : 12 }}>
-                    {accountPreferencesView !== 'root' ? (
-                      <button
-                        type="button"
-                        onClick={() => { setAccountPreferencesView(accountPreferencesView === 'preferences' ? 'root' : 'preferences'); setAccountMessage(''); }}
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: 2, padding: '4px 6px 8px 2px', background: 'none', border: 'none', cursor: 'pointer', color: '#2f5f96', fontSize: 13.5, fontWeight: 800 }}
-                      >
-                        <ChevronLeft size={17} />
-                        {accountPreferencesView === 'preferences' ? 'Account' : 'Settings'}
-                      </button>
-                    ) : null}
-
-                    {accountPreferencesView === 'root' || accountPreferencesView === 'preferences' ? (
-                      <div style={{ border: '1px solid #e4ebf2', borderRadius: 16, overflow: 'hidden', background: '#fff' }}>
-                        {(accountPreferencesView === 'root'
-                          ? [
-                              { key: 'leagues', Icon: Layers, title: 'Leagues', sub: pool ? `Current: ${pool.name}` : 'Switch, join or invite', onClick: () => { setAccountMenuOpen(false); setLeagueModalOpen(true); } },
-                              { key: 'settings', Icon: Settings, title: 'Settings', sub: 'Name, password, mobile, delete account', onClick: () => { setAccountPreferencesView('preferences'); setAccountMessage(''); } },
-                              ...(pool?.venmoEnabled !== false
-                                ? [{ key: 'venmo', Icon: Wallet, title: 'Venmo', sub: sessionUser.venmo ? formatVenmo(sessionUser.venmo) : 'Add your username', onClick: () => { setAccountMenuOpen(false); setVenmoModalOpen(true); } }]
-                                : []),
-                              { key: 'contact', Icon: Mail, title: 'Contact us', sub: SUPPORT_EMAIL, href: supportMailto(supportRef), onClick: () => reportSupportTap(mainTab === 'My Entries' ? 'My Entry' : mainTab === 'Commissioner Hub' ? 'Commish Hub' : mainTab) },
-                            ]
-                          : [
-                              { key: 'password', Icon: KeyRound, title: 'Change password', sub: 'Pick a new password', onClick: () => { setAccountPreferencesView('password'); setAccountMessage(''); } },
-                              { key: 'name', Icon: UserRound, title: 'Display name', sub: sessionUser.displayName, onClick: () => { setAccountPreferencesView('displayName'); setAccountMessage(''); } },
-                              { key: 'phone', Icon: Smartphone, title: 'Mobile number', sub: sessionUser.phone ? formatPhone(sessionUser.phone) : 'Not added (optional)', onClick: () => { setAccountPreferencesView('phone'); setAccountMessage(''); } },
-                              { key: 'delete', Icon: Trash2, title: 'Delete account', sub: 'Remove your account and picks for good', onClick: () => { setAccountPreferencesView('delete'); setAccountMessage(''); } },
-                            ]
-                        ).map((row, i) => {
-                          const inner = (
-                            <>
-                              <span style={{ width: 34, height: 34, borderRadius: 10, flexShrink: 0, display: 'grid', placeItems: 'center', background: row.key === 'venmo' ? '#e6f3ff' : row.key === 'delete' ? '#fef3f2' : '#edf3fa', color: row.key === 'venmo' ? '#008CFF' : row.key === 'delete' ? '#b42318' : '#173b63' }}>
-                                <row.Icon size={17} />
-                              </span>
-                              <span style={{ flex: 1, minWidth: 0 }}>
-                                <span style={{ display: 'block', fontSize: 14.5, fontWeight: 800, color: row.key === 'delete' ? '#b42318' : '#0f1720' }}>{row.title}</span>
-                                <span style={{ display: 'block', marginTop: 1, fontSize: 12, color: '#5f6f7c', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.sub}</span>
-                              </span>
-                              <ChevronRight size={16} style={{ flexShrink: 0, color: '#a3b1bf' }} />
-                            </>
-                          );
-                          const rowStyle: React.CSSProperties = { width: '100%', boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 12, padding: '11px 12px', background: '#fff', border: 'none', borderTop: i ? '1px solid #eef2f6' : 'none', cursor: 'pointer', textAlign: 'left', textDecoration: 'none', font: 'inherit' };
-                          return 'href' in row && row.href
-                            ? <a key={row.key} href={row.href} onClick={'onClick' in row ? row.onClick : undefined} style={rowStyle}>{inner}</a>
-                            : <button key={row.key} type="button" onClick={'onClick' in row ? row.onClick : undefined} style={rowStyle}>{inner}</button>;
-                        })}
-                      </div>
-                    ) : null}
-
-                    {accountPreferencesView === 'password' ? (
-                      <>
-                        <div style={{ fontSize: 15, fontWeight: 900, color: '#0f1720' }}>Change password</div>
-                        <input
-                          type={showAccountPassword ? 'text' : 'password'}
-                          value={accountCurrentPassword}
-                          onChange={(event) => setAccountCurrentPassword(event.target.value)}
-                          placeholder="Current password"
-                          autoComplete="current-password"
-                          style={{ ...fieldStyle(), marginTop: 10 }}
-                        />
-                        <div style={{ position: 'relative', marginTop: 8 }}>
-                          <input
-                            type={showAccountPassword ? 'text' : 'password'}
-                            value={accountPassword}
-                            onChange={(event) => setAccountPassword(event.target.value)}
-                            placeholder="New password (8+ characters)"
-                            autoComplete="new-password"
-                            style={{ ...fieldStyle(), marginTop: 0, paddingRight: 40 }}
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowAccountPassword((v) => !v)}
-                            style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: '#5f6f7c', display: 'flex', alignItems: 'center' }}
-                          >
-                            {showAccountPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                          </button>
-                        </div>
-                        <div style={{ marginTop: 8, fontSize: 12, color: '#5f6f7c', lineHeight: 1.4 }}>
-                          Saving signs you out on your other devices. Forgot your current one? Sign out and tap “Forgot password?” on the sign-in screen.
-                        </div>
-                      </>
-                    ) : null}
-
-                    {accountPreferencesView === 'delete' ? (
-                      <DeleteAccountForm
-                        onCancel={() => setAccountPreferencesView('preferences')}
-                        onDeleted={handleSignedOutElsewhere}
-                      />
-                    ) : null}
-
-                    {accountPreferencesView === 'phone' ? (
-                      <>
-                        <div style={{ fontSize: 15, fontWeight: 900, color: '#0f1720', marginBottom: 10 }}>Mobile number</div>
-                        <PhoneForm onSession={applySession} phone={sessionUser.phone ?? null} />
-                      </>
-                    ) : null}
-
-                    {accountPreferencesView === 'displayName' ? (
-                      <>
-                        <div style={{ fontSize: 15, fontWeight: 900, color: '#0f1720' }}>Display name</div>
-                        <input
-                          value={accountDisplayName}
-                          onChange={(event) => setAccountDisplayName(event.target.value)}
-                          placeholder="Display name"
-                          style={{ ...fieldStyle(), marginTop: 10 }}
-                        />
-                      </>
-                    ) : null}
-
-                    {accountPreferencesView === 'password' || accountPreferencesView === 'displayName' ? (
-                      <button
-                        type="button"
-                        onClick={accountPreferencesView === 'password' ? handleUpdateOwnPassword : handleUpdateOwnDisplayName}
-                        disabled={accountBusy}
-                        style={{ marginTop: 10, width: '100%', border: 'none', borderRadius: 12, padding: '12px 14px', background: 'linear-gradient(135deg, #173b63 0%, #2f5f96 100%)', color: '#fff', fontSize: 15, fontWeight: 800, cursor: accountBusy ? 'wait' : 'pointer', boxShadow: '0 6px 14px rgba(23,59,99,0.22)' }}
-                      >
-                        {accountPreferencesView === 'password' ? 'Save password' : 'Save name'}
-                      </button>
-                    ) : null}
-
-                    {accountMessage ? (
-                      <div
-                        style={{
-                          marginTop: 10,
-                          fontSize: 12.5,
-                          fontWeight: 600,
-                          color:
-                            accountMessage === 'Password updated.' || accountMessage === 'Display name updated.'
-                              ? '#2f5f96'
-                              : '#a61b1b',
-                        }}
-                      >
-                        {accountMessage}
-                      </div>
-                    ) : null}
-
-                    {accountPreferencesView === 'root' ? (
-                      <button
-                        type="button"
-                        onClick={handleLogout}
-                        disabled={authBusy}
-                        style={{ marginTop: 10, width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, border: '1px solid #e4ebf2', borderRadius: 14, padding: '11px 14px', background: '#f7f9fc', color: '#b42318', fontSize: 14.5, fontWeight: 800, cursor: authBusy ? 'wait' : 'pointer' }}
-                      >
-                        <LogOut size={16} />
-                        Sign out
-                      </button>
-                    ) : null}
-
-                    {accountPreferencesView === 'root' ? (
-                      <div style={{ marginTop: 10, display: 'flex', justifyContent: 'center', gap: 16, fontSize: 12.5 }}>
-                        <a href="https://golfmajorspool.com/privacy.html" target="_blank" rel="noreferrer" style={{ color: '#5a6876' }}>Privacy Policy</a>
-                        <a href="https://golfmajorspool.com/terms.html" target="_blank" rel="noreferrer" style={{ color: '#5a6876' }}>Terms of Use</a>
-                      </div>
-                    ) : null}
-                    {accountPreferencesView === 'root' ? (
-                      <div style={{ marginTop: 8, textAlign: 'center', fontSize: 11, lineHeight: 1.4, color: '#627280' }}>
-                        Golf Majors Pool is not affiliated with or endorsed by the PGA TOUR, the Masters, the PGA of America, the USGA or The R&amp;A.
-                      </div>
-                    ) : null}
-                  </div>
-                </div>
-              ) : null}
-            </div>
+            accountChip({ right: isMobile ? 10 : 22, bottom: isMobile ? 4 : 9 })
           ) : null}
         </header>
 
