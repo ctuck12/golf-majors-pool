@@ -685,10 +685,20 @@ setup card (only until every required step is done), then the tools grouped by w
     "Undo all" and "Start over" reset it. The app can't tell whether the text was really sent.
   - Before picks open it warns "Picks aren't open yet" (members can't pick if they get it now).
   - The message can be changed: "Edit", "Copy", "Share" (phones) and "Reset" (back to ours).
-  - Both messages start "⛳ Golf Majors Pool" and include "New? Create an account & join league", then
-    "League Code: <code>" and "League Name: <league>" on their own lines (the "Picks are open" text then
-    ends "Good luck!"). A one-by-one text also has "User: <their sign-in email>" on its own line (blank
-    lines above and below) between the download link and "New?…"; the group text doesn't.
+  - Both messages start "⛳ Golf Majors Pool" and include "📲 Make your picks: golfmajorspool.com/download"
+    and "New? Get the app, create an account & join", then "League Code: <code>" and "League Name:
+    <league>" on their own lines (the "Picks are open" text then ends "Good luck!"). A one-by-one text
+    also has "User: <their sign-in email>" on its own line (blank lines above and below) between the
+    picks link and "New?…"; the group text doesn't.
+  - The link: on an iPhone with the app it opens the app on their picks; on an iPhone without it, the App
+    Store; anywhere else, the website on their picks. Not signed in? They sign in (and finish any setup
+    steps) and land on their picks — the link is remembered for 24 hours. A brand-new App Store install
+    can't carry the link through, so after installing they open the app, join with the code and pick.
+  - **Q:** I tapped the link in the commissioner's text but I wasn't logged in. **A:** Log in — it takes you
+    straight to your picks afterwards (within 24 hours of tapping). If you just installed the app, open
+    it, sign up, join with the League Code in the text, then tap "Make picks".
+  - **Q:** I already have the app — why does the text say "Get the app"? **A:** That line is only for people
+    who are new. If you have the app, tap "Make your picks" and it opens your picks.
 - "Pool Announcement" — a quick update to everyone (app notification + pop-up). "TITLE" (starts as
   "Commissioner Announcement", up to 60 characters) and "MESSAGE" (up to 400). "Send to N members", then
   "Tap again to send to N". Members with notifications on get an app notification; everyone who opens

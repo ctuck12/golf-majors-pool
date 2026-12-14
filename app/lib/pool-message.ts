@@ -98,9 +98,9 @@ export function buildPoolMessage(input: PoolMessageInput) {
   }
   const payouts = payoutLine(input);
   if (payouts) lines.push(payouts, '');
-  lines.push(`📲 ${DOWNLOAD_LINK}`);
+  lines.push(`📲 Make your picks: ${DOWNLOAD_LINK}`);
   if (input.joinCode) {
-    lines.push('', 'New? Create an account & join league', `League Code: ${input.joinCode}`, `League Name: ${input.leagueName}`);
+    lines.push('', 'New? Get the app, create an account & join', `League Code: ${input.joinCode}`, `League Name: ${input.leagueName}`);
   }
   lines.push('');
   lines.push('Good luck!');
@@ -116,15 +116,15 @@ export function buildLastCallMessage(input: Pick<PoolMessageInput, 'tournamentNa
   if (input.lockAtIso) lines.push(`🔒 Locks ${formatLockTime(input.lockAtIso, input.timeZone)}`);
   lines.push(`You haven't made your picks yet. Get them in before the deadline!`);
   lines.push('');
-  lines.push(`📲 ${DOWNLOAD_LINK}`);
+  lines.push(`📲 Make your picks: ${DOWNLOAD_LINK}`);
   if (input.joinCode) {
-    lines.push('', 'New? Create an account & join league', `League Code: ${input.joinCode}`, `League Name: ${input.leagueName}`);
+    lines.push('', 'New? Get the app, create an account & join', `League Code: ${input.joinCode}`, `League Name: ${input.leagueName}`);
   }
   return lines.join('\n');
 }
 
 // A text to one member: their username (the email they sign in with) on its own line, with a blank
-// line above and below, between the download link and "New? Create an account…".
+// line above and below, between the picks link and "New? Get the app…".
 export function withUserLine(message: string, username: string | null | undefined) {
   if (!username) return message;
   const lines = message.split('\n');
