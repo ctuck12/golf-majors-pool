@@ -18,9 +18,6 @@ import { SeasonEventsModal } from '../season-events-ui';
 import { eventName, playedTournaments } from '@/app/lib/season-events';
 
 // Moved out of app/page.tsx unchanged. `p` is the page's state (usePoolPage()).
-// How Pick Submissions / Pick Popularity open from This Week: a wide pop-up, or a full-screen sheet.
-const WEEK_PANEL_LAYOUT: 'popup' | 'sheet' = 'popup';
-
 export function CommissionerScreen({ p }: { p: PoolPage }) {
   const {
     selectedTournament,
@@ -255,7 +252,6 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
     if (!isCommissioner || !weekPanel) return null;
     const close = () => setWeekPanel(null);
     const total = submittedCommissionerMembers.length + pendingCommissionerMembers.length;
-    const sheet = WEEK_PANEL_LAYOUT === 'sheet';
     const sortChip = (label: string, onClick: () => void) => (
       <button type="button" onClick={onClick} style={{ display: 'inline-flex', alignItems: 'center', gap: 3, background: '#fff', border: '1px solid #d7e0e8', borderRadius: 999, padding: '2px 8px', cursor: 'pointer', fontSize: 11, fontWeight: 700, color: '#4b5d70', flexShrink: 0, whiteSpace: 'nowrap', fontFamily: 'inherit' }}>
         <ArrowUpDown size={11} /> {label}
@@ -357,7 +353,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
       );
     }
     const header = (
-      <div style={{ background: entriesTournamentSolid, padding: sheet ? 'calc(var(--safe-top, 0px) + 14px) 18px 14px' : '14px 18px', display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+      <div style={{ background: entriesTournamentSolid, padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
         <div style={{ color: '#fff', fontSize: 18, fontWeight: 900, minWidth: 0 }}>{title}</div>
         <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0, marginLeft: 'auto' }}>
           {p.isFounderPool ? <FounderPopupLogo id={entriesTournamentId} isMobile={isMobile} /> : <GmpBadge height={34} />}
@@ -365,16 +361,6 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
         <button type="button" aria-label="Close" onClick={close} style={{ background: 'rgba(255,255,255,0.2)', border: 'none', color: '#fff', borderRadius: 8, width: 30, height: 30, cursor: 'pointer', fontSize: 15, flexShrink: 0 }}>&#10005;</button>
       </div>
     );
-    if (sheet) {
-      return (
-        <div style={{ position: 'fixed', inset: 0, background: '#f4f7fa', zIndex: 120, display: 'flex', flexDirection: 'column' }}>
-          {header}
-          <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: isMobile ? 14 : 24 }}>
-            <div style={{ maxWidth: 760, margin: '0 auto', background: '#fff', borderRadius: 18, padding: isMobile ? 14 : 22, boxShadow: '0 10px 30px rgba(9,34,51,0.06)' }}>{body}</div>
-          </div>
-        </div>
-      );
-    }
     return (
       <div onClick={close} style={{ position: 'fixed', inset: 0, background: 'rgba(9,20,34,0.62)', backdropFilter: 'blur(7px)', WebkitBackdropFilter: 'blur(7px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: isMobile ? 10 : 16, zIndex: 120 }}>
         <div onClick={(e) => e.stopPropagation()} style={{ width: isMobile ? 'calc(100vw - 20px)' : 'min(640px, calc(100vw - 32px))', maxHeight: 'calc(100vh - 40px - var(--safe-y))', background: '#fff', borderRadius: 18, boxShadow: '0 24px 60px rgba(9,34,51,0.35)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
