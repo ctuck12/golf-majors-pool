@@ -441,7 +441,16 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                   </button>
                 </TipSpot>
               ) : null}
-              {isCommissioner && pool && !isAppAdmin ? (
+              {/* A co-commissioner: who owns the league (the setup checklist is the commissioner's). */}
+              {isCommissioner && pool?.coCommissioner && !isAppAdmin ? (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, background: '#fff', border: '1px solid #d7e0e8', borderRadius: 16, padding: isMobile ? '12px 14px' : '14px 18px' }}>
+                  <div style={{ width: 36, height: 36, borderRadius: 11, background: '#e3edf8', color: '#2d5e94', display: 'grid', placeItems: 'center', flexShrink: 0 }}><ShieldCheck size={19} /></div>
+                  <div style={{ minWidth: 0, fontSize: 13.5, color: '#31424f', lineHeight: 1.45 }}>
+                    <b style={{ color: '#0f1720' }}>You&apos;re a co-commissioner.</b> {pool.commissioners?.[0]?.name ?? 'The commissioner'} is the commissioner: entry fees go to their Venmo, and only they can pay winners, hand over the league, buy passes or delete it.
+                  </div>
+                </div>
+              ) : null}
+              {isCommissioner && pool && !isAppAdmin && !pool.coCommissioner ? (
                 <AdminSetupCard
                   pool={pool}
                   isMobile={isMobile}
@@ -543,7 +552,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                     { key: 'message', title: 'Message Your Pool', sub: nextSkipped ?? 'Ready-to-send group text: lock time, fee, link', Icon: MessageSquareText, open: () => (nextSkipped ? setSeasonEventsOpen(true) : setPoolMessageOpen(true)), tip: 'commish-message' },
                     { key: 'submissions', title: 'Pick Submissions', sub: `${submittedCommissionerMembers.length} submitted · ${pendingCommissionerMembers.length} still need`, Icon: ClipboardList, open: () => { setSubmissionsOpen(true); setWeekPanel('submissions'); } },
                     { key: 'popularity', title: 'Pick Popularity', sub: weekPickedCount > 0 ? `${weekPickedCount} golfer${weekPickedCount === 1 ? '' : 's'} picked · most picked first` : 'No picks submitted yet', Icon: BarChart3, open: () => { setPickPopularityOpen(true); setWeekPanel('popularity'); } },
-                    { key: 'payWinners', title: 'Pay Winners', sub: pool?.venmoEnabled === false ? 'Mark winners paid once final' : <>Send winnings on <VenmoMark tone="blue" /> once final</>, Icon: Send, open: () => setPayWinnersOpen(true) },
+                    ...(pool?.coCommissioner ? [] : [{ key: 'payWinners', title: 'Pay Winners', sub: pool?.venmoEnabled === false ? 'Mark winners paid once final' : <>Send winnings on <VenmoMark tone="blue" /> once final</>, Icon: Send, open: () => setPayWinnersOpen(true) }]),
                   ],
                   undefined,
                   'This Week',
@@ -1352,6 +1361,9 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                         {member.displayName}
                         {(pool?.commissioners ?? []).some((c) => c.id === member.id) && (
                           <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: '#2d5e94', color: '#fff', borderRadius: 4, width: isMobile ? 16 : 20, height: isMobile ? 16 : 20, fontSize: isMobile ? 10 : 12, fontWeight: 900, flexShrink: 0 }}>C</span>
+                        )}
+                        {(pool?.coCommissioners ?? []).some((c) => c.id === member.id) && (
+                          <span title="Co-commissioner" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: '#e3edf8', color: '#2d5e94', border: '1px solid #b9cfe6', borderRadius: 4, padding: '0 4px', height: isMobile ? 16 : 20, fontSize: isMobile ? 9 : 11, fontWeight: 900, flexShrink: 0 }}>CO</span>
                         )}
                       </div>
                       <div style={{ fontSize: isMobile ? 11 : 15, color: '#31424f', textAlign: isMobile ? 'left' : 'center' }}>{member.email}</div>

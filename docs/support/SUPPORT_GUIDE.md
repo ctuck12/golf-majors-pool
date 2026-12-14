@@ -624,9 +624,12 @@ setup card (only until every required step is done), then the tools grouped by w
   and Venmo (a commissioner can add a Venmo for a member who has none, but can't change one the member
   added themselves: "<Name> added their own Venmo, so only they can change it…"); under Picks, "Manage
   or submit picks" (works after the lock, for the current tournament only) and "Clear picks"; under
-  Membership, "Make commissioner" and "Delete member" (removes them from the league; an account in no
-  other league is deleted). Each asks in a pop-up first: "Make <name> commissioner?", "Delete <name>?"
-  (or "Remove yourself from <league>?") and "Clear <name>'s picks?".
+  Membership, "Make commissioner", "Make co-commissioner" / "Remove co-commissioner" (the commissioner
+  only; see §15.11) and "Delete member" (removes them from the league; an account in no other league is
+  deleted; a co-commissioner can't delete the commissioner). Each asks in a pop-up first: "Make <name>
+  commissioner?", "Make <name> a co-commissioner?", "Delete <name>?" (or "Remove yourself from
+  <league>?") and "Clear <name>'s picks?". The pop-up's top line says "Commissioner", "Co-commissioner"
+  or "Member"; in the list, the commissioner has a "C" badge and co-commissioners a "CO" badge.
 - "Add member" (top right of Member Management) — opens an "Add a member" popup to make an account for
   someone who won't sign up themselves, so the commissioner can enter their picks. Name, email and
   password (8+ characters) are required; the commissioner shares the email and password with them.
@@ -810,6 +813,11 @@ Key points:
 - **Q:** I want to delete my account but I run our league. What happens to it? **A:** Settings → "Delete
   account". Under "Make someone else commissioner" pick a member → "Make commissioner"; the league
   carries on with them in charge. Or tick "Or delete <league>…" to delete it for everyone.
+- **Q:** Can someone help me run the league? **A:** Yes. Commish → "Member Management" → the pencil by
+  their name → "Make co-commissioner". They get the Commish tab; you stay the commissioner (entry fees
+  still go to your Venmo, and only you can hand over or delete the league, buy passes or pay winners).
+- **Q:** I'm a co-commissioner. Why can't I pay the winners / delete the league? **A:** Those stay with
+  the commissioner (it's their Venmo and their league). Ask them, or ask them to make you commissioner.
 - **Q:** I picked "Winner only" but can't change the percentage. **A:** Winner only always pays 1st the
   whole pot (100%). To split it, pick "Top 2" or "Top 3".
 - **Q:** How do I pay the winners of an earlier tournament? **A:** On Standings, tap that tournament's
@@ -1111,16 +1119,33 @@ if `app/lib/league-passes.ts` says otherwise, work the example again with the re
 
 ### 15.11 Who can do what
 
-| Action | Member | Commissioner | Golf Majors Pool (app admin) |
-|---|---|---|---|
-| Make / change own picks before lock | Yes | Yes | Yes |
-| Change picks after lock | No | Others', current tournament only | Yes |
-| See others' picks before lock | No | Yes | Yes |
-| Entry fee, payout plan, exact amounts, skip a tournament | No | Yes | Yes |
-| Report "I paid" / confirm a payment | Report | Confirm | Yes |
-| Salaries, picks open, lock time, lock / unlock | No | No | Yes |
-| WD/DQ, round leaders, champion's score | No | No | Yes |
-| Buy / upgrade the pass, hand over the league | No | Yes | — |
+| Action | Member | Co-commissioner | Commissioner | Golf Majors Pool (app admin) |
+|---|---|---|---|---|
+| Make / change own picks before lock | Yes | Yes | Yes | Yes |
+| Change picks after lock | No | Others', current tournament only | Others', current tournament only | Yes |
+| See others' picks before lock | No | Yes | Yes | Yes |
+| Entry fee, payout plan, exact amounts, skip a tournament | No | Yes | Yes | Yes |
+| Report "I paid" / confirm a payment | Report | Both (they pay their own fee too) | Confirm | Yes |
+| Members (edit, add, remove), invites, messages, announcements | No | Yes (can't remove the commissioner) | Yes | Yes |
+| Pay Winners | No | No | Yes | Yes |
+| Salaries, picks open, lock time, lock / unlock | No | No | No | Yes |
+| WD/DQ, round leaders, champion's score | No | No | No | Yes |
+| Buy / upgrade the pass, hand over or delete the league, choose co-commissioners | No | No | Yes | — |
+
+**Co-commissioners.** Rule: a league has one commissioner (who owns it: entry fees go to their Venmo,
+and only they buy passes, hand over, delete the league or pay winners), plus any number of
+co-commissioners who get the Commish tab to help run it. Why: commissioners asked for a second person
+to chase picks and fees without handing over the league or its money. Example: Sam runs "Office Pool"
+and opens Commish → "Member Management" → the pencil by Jo → "Make co-commissioner" → confirm. Jo now
+sees the Commish tab with a note at the top ("You're a co-commissioner. Sam is the commissioner…"), and
+a "CO" badge shows by Jo's name in Member Management; Jo still pays the entry fee to Sam. Sam undoes it
+from the same place ("Remove co-commissioner"). If Sam hands the league to Jo, Jo becomes the
+commissioner and stops being a co-commissioner; if Sam's membership is removed, a co-commissioner takes
+over first. Co-commissioners don't get the commissioner's own notifications or setup reminders.
+Code: `league_members.co_commissioner` (`app/lib/db-schema.ts`); `findActiveLeague` and
+`setCoCommissioner` in `app/lib/pool-store-postgres.ts` (a co-commissioner's role reads 'commissioner'
+with `co` set; owner-only checks use `co`); `app/popups/member-edit-modal.tsx`; the support lookup's
+league report lists them under `coCommissioners`.
 
 ### 15.12 Other "why does it…" questions
 
@@ -1248,6 +1273,8 @@ Customers often paste the exact message. Find it here; the section in brackets h
 | You're the commissioner of <league>. Make another member commissioner before leaving. | A commissioner can't leave; hand over first (or delete the league). [§6] |
 | You're the commissioner of <league>, which can't be deleted. Make another member commissioner first. | The original league can't be deleted: hand it over with "Make someone else commissioner" on the Delete account screen. [§5] |
 | You're not the commissioner of that league. | "Make commissioner" on the Delete account screen after the role already moved (another device, or the admin). Reopen the screen. [§5] |
+| Only the commissioner can choose co-commissioners. | A co-commissioner tried "Make co-commissioner"; only the commissioner can. [§15.11] |
+| A co-commissioner can't remove the commissioner. | A co-commissioner tried to delete the commissioner from Member Management. [§15.11] |
 | Season pass messages | See §10 "Pass errors, explained". |
 
 ## 17. Fixes the agent can make itself

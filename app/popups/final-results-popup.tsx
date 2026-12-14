@@ -37,7 +37,7 @@ export function FinalResultsPopup({ p }: { p: PoolPage }) {
   const [hiddenKeys, setHiddenKeys] = useState<Set<string>>(() => new Set());
   const [openedAt] = useState(() => Date.now());
 
-  if (!showPayWinnersPrompt || payWinnersOpen || !pool || pool.role !== 'commissioner') return null;
+  if (!showPayWinnersPrompt || payWinnersOpen || !pool || pool.role !== 'commissioner' || pool.coCommissioner) return null;
   if (hiddenKeys.has(key) || snoozedUntil(key) > openedAt) return null;
 
   const venmoOn = pool.venmoEnabled !== false;

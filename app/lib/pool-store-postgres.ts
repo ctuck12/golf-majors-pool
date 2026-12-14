@@ -71,11 +71,14 @@ type LeagueRow = {
   venmo_enabled?: boolean;
   is_demo?: boolean;
   demo_salaries?: Record<string, Record<string, number>> | null;
+  // A co-commissioner's `role` reads 'commissioner' (they get the commissioner tools) with `co` set;
+  // owner-only things (handing over, co-commissioners, passes, deleting the league) check `co`.
   role: LeagueRole;
+  co?: boolean;
 };
 
 // league_phone: a number the commissioner filled in for a member who hasn't added their own.
-type MemberRow = UserRow & { role: LeagueRole; league_phone?: string | null; joined_at?: Date };
+type MemberRow = UserRow & { role: LeagueRole; co_commissioner?: boolean; league_phone?: string | null; joined_at?: Date };
 
 type RosterData = {
   rosters: Partial<Record<TournamentId, number[]>>;
@@ -149,7 +152,7 @@ async function findAdminViewedLeague(sql: AnySql, userId: string): Promise<Leagu
   if (!user.active_league_id) return 'admin';
   const [league] = await sql<LeagueRow[]>`
     select l.id, l.name, l.join_code, l.plan, l.member_limit, l.paid_season, l.venmo_collector_id, l.venmo_enabled, l.is_demo, l.demo_salaries,
-      'commissioner'::text as role
+      'commissioner'::text as role, false as co
     from leagues l where l.id = ${user.active_league_id}
       and not exists (select 1 from league_members m where m.league_id = l.id and m.user_id = ${userId})
   `;
@@ -162,7 +165,9 @@ async function findActiveLeague(sql: AnySql, userId: string): Promise<LeagueRow 
   const viewed = await findAdminViewedLeague(sql, userId);
   if (viewed && viewed !== 'admin') return viewed;
   const [league] = await sql<LeagueRow[]>`
-    select l.id, l.name, l.join_code, l.plan, l.member_limit, l.paid_season, l.venmo_collector_id, l.venmo_enabled, l.is_demo, l.demo_salaries, m.role
+    select l.id, l.name, l.join_code, l.plan, l.member_limit, l.paid_season, l.venmo_collector_id, l.venmo_enabled, l.is_demo, l.demo_salaries,
+      case when m.co_commissioner and m.role = 'member' then 'commissioner' else m.role end as role,
+      (m.co_commissioner and m.role = 'member') as co
     from league_members m
     join leagues l on l.id = m.league_id
     join users u on u.id = m.user_id
@@ -170,7 +175,10 @@ async function findActiveLeague(sql: AnySql, userId: string): Promise<LeagueRow 
     order by (l.id = u.active_league_id) desc nulls last, m.joined_at asc, l.id asc
     limit 1
   `;
-  if (league && viewed === 'admin') league.role = 'commissioner';
+  if (league && viewed === 'admin') {
+    league.role = 'commissioner';
+    league.co = false;
+  }
   return league ?? null;
 }
 
@@ -438,7 +446,7 @@ async function loadPoolIds(sql: AnySql, userIds: string[]) {
 async function loadLeagueMembers(sql: AnySql, leagueId: string) {
   return sql<MemberRow[]>`
     select u.id, u.email, u.display_name, u.password_hash, u.password_salt, u.created_at, u.venmo, u.email_verified_at, u.venmo_declined, u.phone, u.phone_declined, u.tips, m.role,
-      m.phone as league_phone, m.joined_at
+      m.co_commissioner, m.phone as league_phone, m.joined_at
     from league_members m
     join users u on u.id = m.user_id
     where m.league_id = ${leagueId}
@@ -759,6 +767,8 @@ export async function getSessionContext(token: string | undefined): Promise<Sess
           ),
       entryFees: pool.entryFees,
       role: league.role,
+      // A co-commissioner has the commissioner tools but doesn't own the league (see LeagueRow).
+      coCommissioner: league.co === true,
       plan: league.plan,
       memberLimit: league.member_limit,
       paidSeason: league.paid_season,
@@ -767,6 +777,9 @@ export async function getSessionContext(token: string | undefined): Promise<Sess
       commissioners: members
         .filter((member) => member.role === 'commissioner')
         .map((member) => ({ id: member.id, name: member.display_name, email: member.email, venmo: member.venmo ?? null })),
+      coCommissioners: members
+        .filter((member) => member.role === 'member' && member.co_commissioner)
+        .map((member) => ({ id: member.id, name: member.display_name })),
       // A league that doesn't use Venmo has no Venmo to pay: every Venmo feature keys off this.
       venmoEnabled: league.venmo_enabled !== false,
       isDemo: league.is_demo === true,
@@ -784,7 +797,7 @@ export async function getSessionContext(token: string | undefined): Promise<Sess
 
 async function loadLeagueSummaries(sql: AnySql, userId: string): Promise<LeagueSummary[]> {
   return sql<LeagueSummary[]>`
-    select l.id, l.name, m.role
+    select l.id, l.name, m.role, (m.co_commissioner and m.role = 'member') as "coCommissioner"
     from league_members m join leagues l on l.id = m.league_id
     where m.user_id = ${userId}
     order by m.joined_at asc, l.id asc
@@ -1111,6 +1124,9 @@ export async function deletePoolMember(
         exists (select 1 from league_members where league_id = ${league.id} and user_id = ${memberId} and role = 'commissioner') as "memberIsCommissioner"
     `;
     const soleCommissioner = memberIsCommissioner && commissioners <= 1;
+    if (memberIsCommissioner && league.co && !options.asAdmin) {
+      throw new Error("A co-commissioner can't remove the commissioner.");
+    }
 
     if (soleCommissioner && options.deleteLeague) {
       if (league.id === ORIGINAL_LEAGUE_ID || (!options.asAdmin && league.is_demo)) {
@@ -1122,11 +1138,11 @@ export async function deletePoolMember(
         const [next] = await sql<{ user_id: string }[]>`
           select user_id from league_members
           where league_id = ${league.id} and user_id <> ${memberId}
-          order by joined_at asc, user_id asc
+          order by co_commissioner desc, joined_at asc, user_id asc
           limit 1
         `;
         if (next) {
-          await sql`update league_members set role = 'commissioner' where league_id = ${league.id} and user_id = ${next.user_id}`;
+          await sql`update league_members set role = 'commissioner', co_commissioner = false where league_id = ${league.id} and user_id = ${next.user_id}`;
         }
       }
       await sql`delete from league_members where league_id = ${league.id} and user_id = ${memberId}`;
@@ -1458,10 +1474,27 @@ export async function setMemberRole(requestingUserId: string, memberId: string, 
   }
   await db().begin(async (sql) => {
     const league = await requireActiveLeague(sql, requestingUserId);
-    if (league.role !== 'commissioner') {
+    if (league.role !== 'commissioner' || league.co) {
       throw new Error('Only the commissioner can hand over the role.');
     }
     await transferCommissionerTx(sql, league.id, memberId);
+  });
+}
+
+// The commissioner makes a member a co-commissioner (the commissioner tools, without owning the
+// league) or takes it away. Only the commissioner (or the app admin viewing the league) can.
+export async function setCoCommissioner(requestingUserId: string, memberId: string, on: boolean) {
+  await db().begin(async (sql) => {
+    const league = await requireActiveLeague(sql, requestingUserId);
+    if (league.role !== 'commissioner' || league.co) {
+      throw new Error('Only the commissioner can choose co-commissioners.');
+    }
+    const [member] = await sql<{ role: LeagueRole }[]>`
+      select role from league_members where league_id = ${league.id} and user_id = ${memberId} for update
+    `;
+    if (!member) throw new Error('That person is not in this league.');
+    if (member.role === 'commissioner') throw new Error("That's the commissioner.");
+    await sql`update league_members set co_commissioner = ${on} where league_id = ${league.id} and user_id = ${memberId}`;
   });
 }
 
@@ -1475,7 +1508,7 @@ async function transferCommissionerTx(sql: TxSql, leagueId: string, memberId: st
     throw new Error('That person is not in this league.');
   }
   await sql`update league_members set role = 'member' where league_id = ${leagueId} and role = 'commissioner' and user_id <> ${memberId}`;
-  await sql`update league_members set role = 'commissioner' where league_id = ${leagueId} and user_id = ${memberId}`;
+  await sql`update league_members set role = 'commissioner', co_commissioner = false where league_id = ${leagueId} and user_id = ${memberId}`;
 }
 
 // Leagues the user is the only commissioner of, with how many members each has. Deleting the
@@ -2833,6 +2866,8 @@ export async function supportLeagueReport(leagueId: string) {
     name: league.name,
     createdAt: league.created_at.toISOString(),
     commissioner: commissioner ? { name: commissioner.display_name, hasVenmo: !!commissioner.venmo } : null,
+    // Members the commissioner gave the commissioner tools (not the league itself; see §15).
+    coCommissioners: members.filter((m) => m.role === 'member' && m.co_commissioner).map((m) => m.display_name),
     plan: founder ? 'Free for life' : `Up to ${league.member_limit ?? '?'} members`,
     passPaidForSeason: founder ? null : league.paid_season,
     passExpired: expired,

@@ -1014,6 +1014,9 @@ export type PoolInfo = {
   seasonExpired?: boolean;
   memberCount?: number;
   commissioners?: { id: string; name: string; email: string; venmo?: string | null }[];
+  // Co-commissioner: the commissioner tools without owning the league (role reads 'commissioner').
+  coCommissioner?: boolean;
+  coCommissioners?: { id: string; name: string }[];
   // Entry fee per tournament and the Venmo that collects it (null until a commissioner adds one).
   entryFees?: Partial<Record<TournamentId, number>>;
   venmoEnabled?: boolean;
