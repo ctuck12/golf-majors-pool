@@ -12,7 +12,7 @@
  *  - "Support/No auto-reply" legal, threats, privacy/data requests, anything suspicious: no
  *                            automatic email to the customer at all (Clayton still gets reminders)
  *
- *  1. About a minute after the label: the first email (from the address they wrote to, with its banner
+ *  1. Within a minute of the label (the next timer run): the first email (from the address they wrote to, with its banner
  *     and signature), promising a reply within the hour (8am–8pm Central) or first thing in the morning.
  *  2. One hour later, if Clayton hasn't emailed them (a reply in the thread or a new email): "we're
  *     still on it, you'll hear back by the end of the day", and a reminder email to Clayton.
@@ -100,11 +100,7 @@ function checkEscalations() {
         st.touched = Date.now();
         props.setProperty(key, JSON.stringify(st));
       };
-      // Give the agent a minute to finish labeling (the kind labels come with "Needs Clayton").
-      if (!st.seenAt) {
-        st.seenAt = now.getTime();
-        return save_();
-      }
+      // No waiting: the agent adds the kind label in the same call as "Needs Clayton" (AGENT.md).
 
       const real = thread.getMessages().filter((m) => !m.isDraft());
       const fromUs = (m) => ours.has(addressOf_(m.getFrom()));
@@ -255,9 +251,10 @@ function reopenResolved_() {
         if (l) thread.removeLabel(l);
       });
       props.deleteProperty(key);
-      // Start the agent for it now (instant.gs starts it for mail newer than LAST_CHECK).
-      const lastCheck = Number(props.getProperty('LAST_CHECK') || 0);
-      if (lastCheck >= last.getDate().getTime()) props.setProperty('LAST_CHECK', String(last.getDate().getTime() - 1000));
+      // Start the agent for it now: instant.gs starts it for recent customer mail it hasn't started it for.
+      let seenMail = [];
+      try { seenMail = JSON.parse(props.getProperty('SEEN_MAIL') || '[]'); } catch (e) { seenMail = []; }
+      props.setProperty('SEEN_MAIL', JSON.stringify(seenMail.filter((id) => id !== last.getId())));
       console.log('Reopened for the agent: ' + thread.getFirstMessageSubject());
     } catch (err) {
       console.error('Reopen ' + thread.getFirstMessageSubject() + ': ' + err);
