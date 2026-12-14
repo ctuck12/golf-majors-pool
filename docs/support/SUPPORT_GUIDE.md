@@ -591,10 +591,11 @@ setup card (only until every required step is done), then the tools grouped by w
     week's 1st · 2nd · 3rd amounts), "Entry Fee Tracker" (shows "N of M paid"), "Message Your Pool"
     (ready-to-send group text), "Pick Submissions" (shows "N submitted · N still need"), "Pick
     Popularity" (shows how many golfers have been picked) and "Pay Winners". Pick Submissions and Pick
-    Popularity open as pop-ups for that tournament (colored header with the title and "<tournament> ·
-    N of M in", close with the ✕). Pick Submissions shows a progress bar, then "Still need" and
-    "Submitted" lists (tap a submitted name → "See picks"); Pick Popularity ranks golfers by how many
-    teams picked them.
+    Popularity open as pop-ups (title in the colored header, close with the ✕). The body starts with
+    the tournament name and a count ("N of M in", or "N golfers · N teams"). Pick Submissions shows a
+    progress bar, then "Submitted" and "Still need" side by side (tap a submitted name to see their
+    picks); Pick Popularity ranks golfers by how many teams picked them (tap a name to see who picked
+    them, a photo for the golfer card).
   - **"Members"**: "Member Management", "Invites" (shows the league code; opens the Leagues panel with
     "Share invite" and "New code") and "Pool Announcement" (a pop-up and notification for everyone).
   - **"Season Setup"** (set once a season): "Tournaments This Season", "Entry Fees" (& Venmo; shows the
