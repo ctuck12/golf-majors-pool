@@ -7,7 +7,7 @@ import { FounderPopupLogo } from '../founder-popup-logo';
 import { TournamentNameText } from '../tournament-wordmark';
 import { TOURNAMENT_TAB_LOGOS } from '../pool-data';
 import { PAYMENT_METHODS } from '../lib/payment-methods';
-import { formatMoney, formatVenmo } from '@/app/lib/venmo';
+import { formatMoney } from '@/app/lib/venmo';
 import { VenmoMark } from '../venmo-mark';
 import type { PoolPage } from '../pool-page-state';
 
@@ -47,7 +47,6 @@ export function UnpaidFeePrompt({ p }: { p: PoolPage }) {
     myPaymentStatus,
     paysEntryFeeInApp,
     entryFee,
-    entryFeeVenmo,
     openEntryFeePayment,
     reportMyPayment,
   } = p;
@@ -150,7 +149,7 @@ export function UnpaidFeePrompt({ p }: { p: PoolPage }) {
                     Not yet: pay {formatMoney(entryFee)} on <VenmoMark height="0.9em" />
                   </button>
                   <div style={{ fontSize: 12, color: '#5f6f7c', textAlign: 'center', marginTop: -2 }}>
-                    Opens <VenmoMark tone="blue" height="0.9em" /> to {formatVenmo(entryFeeVenmo!.handle)} with the amount and note filled in.
+                    Opens <VenmoMark tone="blue" height="0.9em" /> with amount and note filled in.
                   </div>
                 </>
               ) : pool.paymentNote ? (
