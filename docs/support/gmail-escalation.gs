@@ -251,9 +251,10 @@ function reopenResolved_() {
         if (l) thread.removeLabel(l);
       });
       props.deleteProperty(key);
-      // Start the agent for it now (instant.gs starts it for mail newer than LAST_CHECK).
-      const lastCheck = Number(props.getProperty('LAST_CHECK') || 0);
-      if (lastCheck >= last.getDate().getTime()) props.setProperty('LAST_CHECK', String(last.getDate().getTime() - 1000));
+      // Start the agent for it now: instant.gs starts it for recent customer mail it hasn't started it for.
+      let seenMail = [];
+      try { seenMail = JSON.parse(props.getProperty('SEEN_MAIL') || '[]'); } catch (e) { seenMail = []; }
+      props.setProperty('SEEN_MAIL', JSON.stringify(seenMail.filter((id) => id !== last.getId())));
       console.log('Reopened for the agent: ' + thread.getFirstMessageSubject());
     } catch (err) {
       console.error('Reopen ' + thread.getFirstMessageSubject() + ': ' + err);
