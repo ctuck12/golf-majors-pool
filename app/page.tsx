@@ -649,11 +649,8 @@ export default function Page() {
               <div style={{ marginTop: 10, display: 'flex', justifyContent: 'center', gap: 16, fontSize: 12.5 }}>
                 <a href="https://golfmajorspool.com/privacy.html" target="_blank" rel="noreferrer" style={{ color: '#5a6876' }}>Privacy Policy</a>
                 <a href="https://golfmajorspool.com/terms.html" target="_blank" rel="noreferrer" style={{ color: '#5a6876' }}>Terms of Use</a>
-              </div>
-            ) : null}
-            {accountPreferencesView === 'root' ? (
-              <div style={{ marginTop: 8, textAlign: 'center', fontSize: 11, lineHeight: 1.4, color: '#627280' }}>
-                Golf Majors Pool is not affiliated with or endorsed by the PGA TOUR, the Masters, the PGA of America, the USGA or The R&amp;A.
+                {/* The "not affiliated with the PGA TOUR, the Masters…" statement lives on the Terms page. */}
+                <a href="https://golfmajorspool.com/terms.html#independent" target="_blank" rel="noreferrer" style={{ color: '#5a6876' }}>Disclaimer</a>
               </div>
             ) : null}
           </div>
