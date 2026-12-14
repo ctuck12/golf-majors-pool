@@ -582,6 +582,7 @@ export default function Page() {
               <DeleteAccountForm
                 onCancel={() => setAccountPreferencesView('preferences')}
                 onDeleted={handleSignedOutElsewhere}
+                onHandedOver={() => void refreshCurrentSession()}
               />
             ) : null}
 

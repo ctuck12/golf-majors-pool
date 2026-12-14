@@ -150,6 +150,8 @@ export const deleteOwnAccount = async (userId: string, options?: { deleteLeagues
 };
 export const ownAccountDeletionPreview = async (userId: string) =>
   (await postgresOnly()).ownAccountDeletionPreview(userId);
+export const handOverOwnLeague = async (userId: string, leagueId: string, memberId: string) =>
+  (await postgresOnly()).handOverOwnLeague(userId, leagueId, memberId);
 export const deleteLeague = async (userId: string, leagueId: string, options?: { asAdmin?: boolean; deleteAccount?: boolean }) => {
   const result = await (await postgresOnly()).deleteLeague(userId, leagueId, options);
   if (result.deletedEmail) await forgetDeletedEmail(result.deletedEmail);
