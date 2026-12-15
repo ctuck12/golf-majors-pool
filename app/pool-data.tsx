@@ -545,6 +545,13 @@ export const TOURNAMENT_TAB_WORDMARKS: Partial<Record<TournamentId, string>> = {
   open: '/tab-wordmarks/open.png',
 };
 
+// The founder league's tabs show The Players and The Open as their full logos (the golfer between
+// THE and PLAYERS, the Claret Jug inside the O); the other three keep the name-only lettering.
+export const FOUNDER_TAB_FULL_LOGOS: Partial<Record<TournamentId, string>> = {
+  players: '/tab-full/players.png',
+  open: '/tab-full/open.png',
+};
+
 export const TOURNAMENT_TAB_LOGO_HEIGHTS: Partial<Record<TournamentId, number>> = {
   players: 46,
   pga: 46,

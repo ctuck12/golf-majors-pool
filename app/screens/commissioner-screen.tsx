@@ -5,7 +5,7 @@ import { VenmoMark } from '../venmo-mark';
 import { formatVenmo } from '@/app/lib/venmo';
 import { currentTournamentMeta, effectiveLockTime } from '@/app/lib/tournament-config';
 import { AlertCircle, ArrowLeft, ArrowUpDown, Award, BarChart3, ClipboardList, Layers, BookOpen, ChevronDown, ChevronRight, Calendar, CircleUserRound, CheckCircle2, DollarSign, Eye, Lock, LogOut, Mail, Megaphone, MessageSquareText, Pencil, RefreshCw, Save, Search, Send, ShieldCheck, Trophy, UserPlus, Users, Flag } from 'lucide-react';
-import { SALARY_CAP, REQUIRED_GOLFERS, totalParFor, TOURNAMENTS, getFlagSrc, getCountryLabel, TOURNAMENT_TAB_LOGOS, TOURNAMENT_EVENT_LOGOS, eventLogoStyle, pickSheetTrophyStyle, PickSheetArt, cardArtSrc, pgaPhoto, playerPhotoSrc, photoOnError, MOBILE_TWO_LINE_NAMES, MOBILE_CUSTOM_SPLITS, utcToCentralInput, shouldShowPreTournamentView, fieldStyle } from '../pool-data';
+import { SALARY_CAP, REQUIRED_GOLFERS, totalParFor, TOURNAMENTS, getFlagSrc, getCountryLabel, TOURNAMENT_TAB_LOGOS, FOUNDER_TAB_FULL_LOGOS, TOURNAMENT_EVENT_LOGOS, eventLogoStyle, pickSheetTrophyStyle, PickSheetArt, cardArtSrc, pgaPhoto, playerPhotoSrc, photoOnError, MOBILE_TWO_LINE_NAMES, MOBILE_CUSTOM_SPLITS, utcToCentralInput, shouldShowPreTournamentView, fieldStyle } from '../pool-data';
 import type { PoolPage } from '../pool-page-state';
 import { TournamentNameText, TournamentWordmark } from '../tournament-wordmark';
 import { GmpBadge } from '../gmp-badge';
@@ -1094,7 +1094,9 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                           }}
                         >
                           <span style={{ width: isMobile ? 86 : 74, height: isMobile ? 40 : 46, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: isMobile ? 'flex-start' : 'center' }}>
-                            {logo && <TournamentWordmark id={t.id} alt={t.name} width={isMobile ? 86 : 74} height={isMobile ? 32 : 40} />}
+                            {FOUNDER_TAB_FULL_LOGOS[t.id]
+                              ? <img src={FOUNDER_TAB_FULL_LOGOS[t.id]} alt={t.name} style={{ display: 'block', maxWidth: '100%', height: t.id === 'open' ? (isMobile ? 34 : 38) : (isMobile ? 28 : 26), objectFit: 'contain' }} />
+                              : logo && <TournamentWordmark id={t.id} alt={t.name} width={isMobile ? 86 : 74} height={isMobile ? 32 : 40} />}
                           </span>
                           {isMobile ? (
                             <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 6, borderRadius: 999, padding: '5px 11px', fontSize: 12.5, fontWeight: 800, whiteSpace: 'nowrap', background: isPre ? '#eef4fb' : '#f1f4f7', color: isPre ? '#234d80' : '#3a4a58', border: `1px solid ${isPre ? '#a9c2e0' : '#d9e2ea'}` }}>

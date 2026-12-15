@@ -21,7 +21,7 @@ import { formatVenmo } from '@/app/lib/venmo';
 import { AlertCircle, CircleUserRound, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Eye, EyeOff, KeyRound, Layers, LogIn, LogOut, Mail, Settings, Smartphone, Trash2, Trophy, UserPlus, UserRound, Wallet } from 'lucide-react';
 import { FounderLeagueContext, TournamentTabName } from './tournament-wordmark';
 import { useEscapeClosesPopups } from './escape-close';
-import { REGISTRATION_OPEN, SALARY_CAP, REQUIRED_GOLFERS, TOURNAMENTS, TOURNAMENT_TAB_LOGOS, TOURNAMENT_TAB_WORDMARKS, KNOCKOUT_TAB_LOGOS, TOURNAMENT_TAB_LOGO_HEIGHTS, TOURNAMENT_CARD_WIDTH, TOURNAMENT_CARD_HEIGHT, MAIN_TABS, REPORT_OPTIONS, REPORT_TOURNAMENT_SOLID, fieldStyle, type TournamentId, type ReportType, type PoolInfo, type SessionPayload } from './pool-data';
+import { REGISTRATION_OPEN, SALARY_CAP, REQUIRED_GOLFERS, TOURNAMENTS, TOURNAMENT_TAB_LOGOS, TOURNAMENT_TAB_WORDMARKS, FOUNDER_TAB_FULL_LOGOS, KNOCKOUT_TAB_LOGOS, TOURNAMENT_TAB_LOGO_HEIGHTS, TOURNAMENT_CARD_WIDTH, TOURNAMENT_CARD_HEIGHT, MAIN_TABS, REPORT_OPTIONS, REPORT_TOURNAMENT_SOLID, fieldStyle, type TournamentId, type ReportType, type PoolInfo, type SessionPayload } from './pool-data';
 import { usePoolPage } from './pool-page-state';
 import { usePopupScrollLock } from './popup-scroll-lock';
 import { OPEN_HOW_TO_EVENT, TipSpot, TipsProvider } from './tips';
@@ -447,9 +447,9 @@ export default function Page() {
           width: isMobile ? 30 : 34,
           height: isMobile ? 30 : 34,
           borderRadius: 999,
-          // Outside the founder league the chip takes the header's tournament color.
-          border: isFounderPool ? '1px solid rgba(255,255,255,0.2)' : '1px solid rgba(255,255,255,0.35)',
-          background: isFounderPool ? '#173b63' : headerBg,
+          // The chip takes the header's tournament color (navy, Masters green, PGA gold, U.S. Open red).
+          border: '1px solid rgba(255,255,255,0.35)',
+          background: headerBg,
           color: '#fff',
           display: 'inline-flex',
           alignItems: 'center',
@@ -697,19 +697,37 @@ export default function Page() {
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'center' }}>
-            <img
-              src="/golf-majors-pool-logo.png"
-              alt="Golf Majors Pool"
-              style={{
-                display: 'block',
-                // The logo file is cropped tight (no trophies), so it runs wider than the old one.
-                width: isMobile ? 'min(100%, 320px)' : 'min(100%, 460px)',
-                height: 'auto',
-                objectFit: 'contain',
-                background: 'transparent',
-                margin: isMobile ? '18px 0 14px' : '22px 0 18px',
-              }}
-            />
+            {isFounderPool ? (
+              // The founder league keeps the logo with the five trophies on the top line. It's taller
+              // for its width, so it's drawn narrower in the same space: the header stays the same height.
+              <img
+                src="/gmp-logo-trophies.webp"
+                alt="Golf Majors Pool"
+                style={{
+                  display: 'block',
+                  width: isMobile ? 'min(100%, 300px)' : 'min(100%, 428px)',
+                  aspectRatio: '1000 / 395',
+                  height: 'auto',
+                  objectFit: 'contain',
+                  background: 'transparent',
+                  margin: isMobile ? '6px 0 3.5px' : '10px 0 8px',
+                }}
+              />
+            ) : (
+              <img
+                src="/golf-majors-pool-logo.png"
+                alt="Golf Majors Pool"
+                style={{
+                  display: 'block',
+                  // The logo file is cropped tight (no trophies), so it runs wider than the old one.
+                  width: isMobile ? 'min(100%, 320px)' : 'min(100%, 460px)',
+                  height: 'auto',
+                  objectFit: 'contain',
+                  background: 'transparent',
+                  margin: isMobile ? '18px 0 14px' : '22px 0 18px',
+                }}
+              />
+            )}
           </div>
 
           {/* No tabs until the user is in a league (the join gate is all there is to do). */}
@@ -1513,6 +1531,21 @@ export default function Page() {
                   >
                     {!isFounderPool ? (
                       <TournamentTabName id={item.id} isMobile={isMobile} style={exclusion ? { opacity: 0.4, filter: 'grayscale(1)' } : undefined} />
+                    ) : FOUNDER_TAB_FULL_LOGOS[item.id] ? (
+                      // The Players (with the golfer) and The Open (with the jug in the O) as their full logos.
+                      <img
+                        src={FOUNDER_TAB_FULL_LOGOS[item.id]}
+                        alt={item.name}
+                        style={{
+                          maxWidth: '100%',
+                          width: item.id === 'players' ? '96%' : '100%',
+                          height: isMobile ? 30 : (item.id === 'open' ? 40 : 36),
+                          objectFit: 'contain',
+                          display: 'block',
+                          margin: '0 auto',
+                          ...(exclusion ? { opacity: 0.4, filter: 'grayscale(1)' } : {}),
+                        }}
+                      />
                     ) : TOURNAMENT_TAB_WORDMARKS[item.id] ?? TOURNAMENT_TAB_LOGOS[item.id] ? (
                       <img
                         src={TOURNAMENT_TAB_WORDMARKS[item.id] ?? TOURNAMENT_TAB_LOGOS[item.id]}
