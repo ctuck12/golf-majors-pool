@@ -113,6 +113,13 @@ function checkEscalations() {
       if (lastClayton && lastClayton.getDate() > lastCustomer.getDate()) return save_();
       // He emailed them outside the thread after their latest message: also nothing owed (no reminders).
       if (st.answeredFor === lastCustomer.getId()) return save_();
+      // After Clayton has replied, a closing "thanks, that fixed it" that the agent marked "No reply
+      // needed" owes nothing either: no holding email to the customer, no reminders to Clayton, even if
+      // he never labels the thread Resolved.
+      if (lastClayton) {
+        const quietId = labelId_(ESC.noReply);
+        if (quietId && hasLabel_(lastCustomer.getId(), quietId)) return save_();
+      }
 
       const alias = aliasFor_(real, aliases);
       if (!alias) return save_(); // not an app address: nothing to tell anyone

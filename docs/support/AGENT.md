@@ -389,7 +389,9 @@ the escalation email right away (a reply within the hour, 8am–8pm Central, els
 morning; for a request, a thank-you instead; nothing for "No auto-reply"), a follow-up an hour later
 if he hasn't emailed them (with a reminder email to him), then nothing
 more to the customer until Clayton emails them himself, and, once Clayton has replied, one "our team has your message"
-note per new customer message he hasn't answered within the hour. It stops when Clayton emails the
+note per new customer message he hasn't answered within the hour (none for a message you marked
+**Support/No reply needed**, so a closing "thanks" gets no automatic email even if he never labels it
+Resolved). It stops when Clayton emails the
 customer, in the thread or in a new email. Those emails never name Clayton.
 
 Each run, also:
@@ -406,7 +408,8 @@ Each run, also:
      is newer than your draft: update your draft with `update_draft` so the note and suggested reply
      use what they just sent (open any attachment). Summary: `Needs you — <customer>: <subject> —
      added: <gist>`.
-   - Only a thank-you or "that fixed it": write no draft, mark the message **Support/No reply needed**,
+   - Only a thank-you or "that fixed it": write no draft, mark the message **Support/No reply needed**
+     (this is what stops the script's "our team has your message" email and Clayton's reminders),
      and say in the summary that Clayton can label it **Support/Resolved**.
 3. Never remove **Support/Needs Clayton** or add **Support/Resolved** yourself (except in step 1).
 4. **Reopened threads.** When a customer writes back on a thread Clayton marked **Support/Resolved**,
