@@ -705,12 +705,13 @@ export default function Page() {
                 alt="Golf Majors Pool"
                 style={{
                   display: 'block',
-                  width: isMobile ? 'min(100%, 300px)' : 'min(100%, 428px)',
-                  aspectRatio: '1000 / 395',
-                  height: 'auto',
+                  // Drawn at a fixed size (the file is 1000 × 395) so the header keeps its height.
+                  width: isMobile ? 258 : 385,
+                  height: isMobile ? 102 : 152,
+                  flexShrink: 0,
                   objectFit: 'contain',
                   background: 'transparent',
-                  margin: isMobile ? '6px 0 3.5px' : '10px 0 8px',
+                  margin: isMobile ? '14px 0 12px' : '18px 0 16px',
                 }}
               />
             ) : (
