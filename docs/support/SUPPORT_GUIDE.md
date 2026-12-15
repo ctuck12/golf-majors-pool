@@ -545,9 +545,8 @@ Golf Majors Pool for every league at once, not by commissioners.
   colour (THE PLAYERS, USOPEN, THE OPEN; MASTERS and PGA as our own drawn lettering in green and gold;
   inside a sentence THE OPEN is on one line) in every league except the founder
   league, which shows the official lettering. Nothing is missing if a member sees text instead of logos.
-- The founder league only: its header logo has the five trophies standing on the top line (other leagues show
-  the logo without trophies), the account button takes the header's tournament color (as in every league), and
-  its tournament tabs show The Players and The Open as their full logos (the golfer between THE and PLAYERS, the
+- The header shows the same Golf Majors Pool logo (no trophies) in every league, the founder league included,
+  and the account button takes the header's tournament color. The founder league only: its tournament tabs show The Players and The Open as their full logos (the golfer between THE and PLAYERS, the
   Claret Jug inside the O). The app admin's "Standings view" switches use those two full logos too.
 - The Standings card for each tournament shows that major's trophy (from the Golf Majors Pool logo; the
   Masters' is the silver clubhouse) in every league except the founder league, which shows the original
