@@ -9,8 +9,9 @@ import { OPEN_HOW_TO_EVENT } from './tips';
 // The "How to Play" video at the top of the Details tab: a tap-to-watch card that opens the video
 // full screen. The video lives on the website only (public/videos, left out of the app bundle).
 // There's a version for each league setup: Venmo on (Submit & Pay opens Venmo) or off, and 1, 2 or
-// 3 paid places (the payout bubbles and medals). File: how-to-play[-venmo][-p1|-p2].mp4.
-const videoKey = (venmo: boolean, places: number) => `how-to-play${venmo ? '-venmo' : ''}${places < 3 ? `-p${places}` : ''}`;
+// 3 paid places (the payout bubbles and medals), plus one for leagues with no entry fee (no fee
+// steps, no payouts, bragging rights only). File: how-to-play[-venmo][-p1|-p2].mp4 or how-to-play-free.mp4.
+const videoKey = (venmo: boolean, places: number, free: boolean) => free ? 'how-to-play-free' : `how-to-play${venmo ? '-venmo' : ''}${places < 3 ? `-p${places}` : ''}`;
 const POSTER = '/videos/how-to-play-poster.jpg';
 const THUMB = '/videos/how-to-play-thumb.jpg';
 
@@ -35,9 +36,10 @@ function stopTarget(stops: number[], t: number, dir: 1 | -1): number | null {
 // `gold`: The Open's gold theme, matching the other Details cards.
 // `accent`: the top edge color, the same as the other Details cards.
 // `venmo`: the league collects entry fees with Venmo. `places`: how many places it pays (1-3).
+// `free`: no entry fee and no payouts for this tournament.
 // `buttonRef`: lets a first-time tip point at the card.
-export function HowToVideoCard({ isMobile, gold = false, accent = '#173b63', venmo = false, places = 3, buttonRef }: { isMobile: boolean; gold?: boolean; accent?: string; venmo?: boolean; places?: number; buttonRef?: (el: HTMLButtonElement | null) => void }) {
-  const key = videoKey(venmo, Math.min(3, Math.max(1, Math.round(places))));
+export function HowToVideoCard({ isMobile, gold = false, accent = '#173b63', venmo = false, places = 3, free = false, buttonRef }: { isMobile: boolean; gold?: boolean; accent?: string; venmo?: boolean; places?: number; free?: boolean; buttonRef?: (el: HTMLButtonElement | null) => void }) {
+  const key = videoKey(venmo, Math.min(3, Math.max(1, Math.round(places))), free);
   const stops = HOW_TO_STOPS[key] ?? [];
   const [open, setOpen] = useState(false);
   const [paused, setPaused] = useState(false);
