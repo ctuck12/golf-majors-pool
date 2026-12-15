@@ -178,7 +178,8 @@ No ref line? Look up the address they wrote from instead:
   saved final results, when there are any)
 - `leagues[].league`: **the whole league as its commissioner (and Clayton's admin view) sees it**,
   built from the same code as the app, so its numbers are the app's numbers:
-  - settings: `commissioner` (name, whether they've added Venmo), `plan`, `passPaidForSeason`,
+  - settings: `commissioner` (name, whether they've added Venmo), `coCommissioners` (names of members
+    the commissioner gave the Commish tab; they help run it but don't own the league), `plan`, `passPaidForSeason`,
     `passExpired`, `members` / `memberLimit`, `venmo` on or off, `paymentNote`, `payoutPlan` (in words),
     `seasonPool` (buy-in and plan, "no season pool", or "not decided yet"),
     `tournamentsPlayedThisSeason`, `recentAnnouncements` (title, when, seen by how many)
