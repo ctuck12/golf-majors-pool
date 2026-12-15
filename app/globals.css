@@ -48,6 +48,14 @@ button {
   0%, 100% { transform: translateY(0); }
   50%       { transform: translateY(3px); }
 }
+@keyframes phSpin {
+  to { transform: rotate(360deg); }
+}
+/* Member Management: the swipe hint's arrow nudges right until the table is scrolled. */
+@keyframes mmNudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
+.mm-nudge { animation: mmNudge 1.1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .mm-nudge { animation: none; } }
+
 .ph-skeleton {
   background: #e2e8ef;
   border-radius: 8px;
