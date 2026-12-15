@@ -6,8 +6,7 @@ import '../native-bridge';
 import { useEffect, useRef, useState } from 'react';
 import { getHeaderTournament, TOURNAMENT_OPTIONS } from '@/app/lib/tournament-logo';
 import { ArrowLeft } from 'lucide-react';
-import { FounderPopupLogo } from '@/app/founder-popup-logo';
-import type { TournamentId } from '@/app/pool-data';
+import { GmpBadge } from '@/app/gmp-badge';
 
 type Status = { active: boolean; count: number; updatedAt: string | null };
 type SaveResp = {
@@ -323,7 +322,8 @@ export default function CommissionerSalaryPage() {
             <div style={{ color: '#fff', fontSize: 18, fontWeight: 900 }}>Salary Pick List</div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
-            <FounderPopupLogo id={headerTournament.id as TournamentId} isMobile />
+            {/* This page serves every league, so it shows the Golf Majors Pool badge, never official lettering. */}
+            <GmpBadge height={34} />
           </div>
         </div>
 

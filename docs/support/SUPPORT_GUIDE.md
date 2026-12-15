@@ -549,7 +549,7 @@ Golf Majors Pool for every league at once, not by commissioners.
   league, which shows the official lettering. Nothing is missing if a member sees text instead of logos.
 - The header shows the same Golf Majors Pool logo (no trophies) in every league, the founder league included,
   and the account button takes the header's tournament color. The founder league only: its tournament tabs show The Players and The Open as their full logos (the golfer between THE and PLAYERS, the
-  Claret Jug inside the O). The app admin's "Standings view" switches use those two full logos too.
+  Claret Jug inside the O). The app admin's "Standings view" switches use those two full logos too, in the founder league only: with "See it as other leagues do" on, or in any other league, they show the plain names like the other leagues' tabs, and the app admin tool pop-ups and the Salary Pick List page show the Golf Majors Pool badge instead of official lettering.
 - The Standings card for each tournament shows that major's trophy (from the Golf Majors Pool logo; the
   Masters' is the silver clubhouse) in every league except the founder league, which shows the original
   tournament emblems (except for The Open, where it shows the same Claret Jug as every other league). Before The Players, its card (and the art beside its pick sheet) shows an all-gold

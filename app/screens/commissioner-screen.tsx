@@ -474,9 +474,10 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                 <div onClick={(e) => e.stopPropagation()} style={{ width: 'min(430px, calc(100vw - 32px))', background: '#fff', borderRadius: 18, boxShadow: '0 24px 60px rgba(9,34,51,0.35)', overflow: 'hidden' }}>
                   <div style={{ background: entriesTournamentSolid, padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
                     <div style={{ color: '#fff', fontSize: 16, fontWeight: 900 }}>Pool Lock Time</div>
-                    {/* App admin tools show the event's white tournament lettering. */}
+                    {/* The event's white tournament lettering in the founder league; the Golf Majors Pool badge
+                        in every other league (and with "See it as other leagues do" on). */}
                     <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0, marginLeft: 'auto' }}>
-                      <FounderPopupLogo id={entriesTournamentId} isMobile={isMobile} />
+                      {p.isFounderPool ? <FounderPopupLogo id={entriesTournamentId} isMobile={isMobile} /> : <GmpBadge height={34} />}
                     </div>
                     <button onClick={() => setPoolLockModalOpen(false)} style={{ background: 'rgba(255,255,255,0.2)', border: 'none', color: '#fff', borderRadius: 8, width: 30, height: 30, cursor: 'pointer', fontSize: 15, flexShrink: 0 }}>&#10005;</button>
                   </div>
@@ -578,9 +579,10 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                     <div style={{ color: '#fff', fontSize: 16, fontWeight: 900, minWidth: 0 }}>
                       {poolToolModal === 'payouts' ? 'Tournament Payouts' : poolToolModal === 'tiebreak' ? 'Tiebreak Score' : poolToolModal === 'roundLeader' ? 'Round Leader Tools' : 'Mark WD / DQ / MDF'}
                     </div>
-                    {/* App admin tools show the event's white tournament lettering. */}
+                    {/* The event's white tournament lettering in the founder league; the Golf Majors Pool badge
+                        in every other league (and with "See it as other leagues do" on). */}
                     <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0, marginLeft: 'auto' }}>
-                      <FounderPopupLogo id={tournament.id} isMobile={isMobile} />
+                      {p.isFounderPool ? <FounderPopupLogo id={tournament.id} isMobile={isMobile} /> : <GmpBadge height={34} />}
                     </div>
                     <button onClick={() => { setPoolToolModal(null); setPoolToolConfirm(null); }} style={{ background: 'rgba(255,255,255,0.2)', border: 'none', color: '#fff', borderRadius: 8, width: 30, height: 30, cursor: 'pointer', fontSize: 15, flexShrink: 0 }}>&#10005;</button>
                   </div>
@@ -1094,7 +1096,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                           }}
                         >
                           <span style={{ width: isMobile ? 86 : 74, height: isMobile ? 40 : 46, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: isMobile ? 'flex-start' : 'center' }}>
-                            {FOUNDER_TAB_FULL_LOGOS[t.id]
+                            {p.isFounderPool && FOUNDER_TAB_FULL_LOGOS[t.id]
                               ? <img src={FOUNDER_TAB_FULL_LOGOS[t.id]} alt={t.name} style={{ display: 'block', maxWidth: '100%', height: t.id === 'open' ? (isMobile ? 34 : 38) : (isMobile ? 28 : 26), objectFit: 'contain' }} />
                               : logo && <TournamentWordmark id={t.id} alt={t.name} width={isMobile ? 86 : 74} height={isMobile ? 32 : 40} />}
                           </span>
