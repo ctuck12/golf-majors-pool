@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { CalendarX2, SkipForward } from 'lucide-react';
 import { excludedEventMessage, type SeasonEventStatus } from './lib/season-events';
-import { TOURNAMENT_CARD_LOGOS, TOURNAMENTS, type TournamentId } from './pool-data';
+import { cardArtSrc, TOURNAMENTS, type TournamentId } from './pool-data';
 import type { PoolPage } from './pool-page-state';
 import { TournamentWordmark } from './tournament-wordmark';
 
@@ -21,7 +21,7 @@ export function ExcludedEventCard({ p, tournamentId, season, status }: { p: Pool
   const busy = seasonEventBusy === `${tournamentId}:${season}`;
   const isFounder = p.isFounderPool;
   // Same event art as the tab's "begins on…" card (founder-only art swapped the same way).
-  const cardArt = !isFounder && tournamentId === 'masters' ? '/azalea-card.png' : !isFounder && tournamentId === 'open' ? '/open-card-plain.png' : TOURNAMENT_CARD_LOGOS[tournamentId];
+  const cardArt = cardArtSrc(tournamentId, isFounder);
   const artH = isMobile ? 220 : 260;
   // Skipped (the league chose not to play it) reads amber; Missed (it teed off before the league
   // started) reads blue.
@@ -89,7 +89,7 @@ export function ExcludedEventCard({ p, tournamentId, season, status }: { p: Pool
                   height: artH * (tournamentId === 'pga' ? 0.86 : tournamentId === 'us-open' ? 0.9 : 1),
                   objectFit: 'contain',
                   display: 'block',
-                  transform: tournamentId === 'players' ? 'translateY(10px) scale(1.12)' : tournamentId === 'open' ? 'scale(1.18)' : tournamentId === 'masters' && !isFounder ? 'scale(0.7)' : undefined,
+                  transform: tournamentId === 'players' && !isFounder ? 'translateY(10px) scale(1.12)' : tournamentId === 'open' ? 'scale(1.18)' : tournamentId === 'masters' && !isFounder ? 'scale(0.7)' : undefined,
                 }}
               />
             ) : (

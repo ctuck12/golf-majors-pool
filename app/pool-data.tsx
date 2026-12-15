@@ -368,9 +368,12 @@ export const TOURNAMENT_CARD_LOGOS: Partial<Record<TournamentId, string>> = {
 };
 
 // The art on a tournament's pre-tournament Standings card. The Players trophy is the same in every
-// league; other official event art (the green jacket) shows only in the founder league, and other
-// leagues get an azalea for the Masters and The Open's lettering without the jug or ® mark.
+// league except the founder league, whose copy keeps the lettering on its base; other official event art
+// (the green jacket) shows only in the founder league, and other leagues get an azalea for the Masters
+// and The Open's lettering without the jug or ® mark.
 export function cardArtSrc(tid: string, founder: boolean): string | undefined {
+  // The founder league's Players trophy keeps "THE PLAYERS" lettering on its base.
+  if (founder && tid === 'players') return '/players-trophy.png';
   if (!founder) {
     if (tid === 'masters') return '/azalea-card.png';
     if (tid === 'open') return '/open-card-plain.png';
