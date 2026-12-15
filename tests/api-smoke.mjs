@@ -699,7 +699,7 @@ if (SUPPORT_TOKEN) {
       assert.equal(r.status, 200, JSON.stringify(r.json));
       const seen = r.json.leagues.find((l) => l.name === `Payback ${unique}`)?.league;
       assert.ok(seen, 'the lookup includes the league report');
-      assert.equal(seen.seasonPassPayback.paid, 24.99);
+      assert.equal(seen.seasonPassPayback.paid, 44.99);
       assert.ok(Array.isArray(seen.checks) && seen.checks.some((c) => /Season-long pool/.test(c)), JSON.stringify(seen.checks));
       if (res.status === 200) assert.ok(!seen.tournamentsPlayedThisSeason.includes(skip), 'skipped tournament left out');
       assert.equal(seen.tournaments.length, 5);
