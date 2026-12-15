@@ -136,30 +136,37 @@ export const FOUNDER_PAYOUT_PLAN: PayoutPlan = {
 };
 
 // ── Season pass reimbursement ─────────────────────────────────────────────────
-// The commissioner pays for the league's season pass; it's paid back out of the five tournament
-// pots, an equal share from each, before the places are paid. An upgrade bought mid-season is
-// spread over the events that haven't started yet, and a share an event can't cover (no entry
-// fee, or a tiny pot) rolls on to the next ones. Shares are whole dollars (the pass total is
-// rounded up, so $49.99 comes back as five $10 shares).
+// The commissioner pays for the league's season pass; it's paid back out of the pots of the
+// tournaments the league plays, the same amount from each, before the places are paid. The price
+// is rounded up to whole dollars, then split evenly and each share rounded up to whole dollars:
+// $44.99 over 5 events is $9 from each ($45 / 5), over 4 events $12 from each ($45 / 4 = $11.25).
+// An upgrade bought mid-season is split the same way over the events that haven't started yet,
+// and a share an event can't cover (no entry fee, or a tiny pot) rolls on to the next ones.
 //
 // `passes`: each pass or upgrade bought for the season, its price and when it was bought.
-// `events`: the season's tournaments in order, with when each locks and its pot (entry fee ×
-// entries). An event's share counts only passes bought before it locked, so it never changes
-// once the event is under way. Returns each event's share.
+// `events`: the season's tournaments the league plays, in order, with when each locks and its pot
+// (entry fee × entries). A pass counts only toward events that hadn't locked when it was bought,
+// so an event's share never changes once it's under way. Returns each event's share.
 export function seasonPassShares(
   passes: { usd: number; at: number }[],
   events: { lockAt: number; pot: number }[],
-  now = Date.now(),
 ): number[] {
-  let taken = 0;
+  // Passes bought at the same point in the season (before the same event) are split together.
+  const owedFrom = new Map<number, number>();
+  for (const pass of passes) {
+    const first = events.findIndex((event) => pass.at < event.lockAt);
+    if (first >= 0) owedFrom.set(first, (owedFrom.get(first) ?? 0) + pass.usd);
+  }
+  const perEvent = events.map(() => 0);
+  for (const [first, usd] of owedFrom) {
+    const share = Math.ceil(Math.ceil(usd - 0.001) / (events.length - first));
+    for (let i = first; i < events.length; i += 1) perEvent[i] += share;
+  }
+  let carry = 0;
   return events.map((event, i) => {
-    const cutoff = now >= event.lockAt ? event.lockAt : Infinity;
-    const cost = Math.ceil(passes.filter((p) => p.at < cutoff).reduce((sum, p) => sum + p.usd, 0) - 0.001);
-    const owed = Math.max(0, cost - taken);
-    const left = events.length - i;
-    const want = left > 1 ? Math.round(owed / left) : owed;
-    const share = Math.max(0, Math.min(want, Math.floor(event.pot)));
-    taken += share;
+    const due = perEvent[i] + carry;
+    const share = Math.max(0, Math.min(due, Math.floor(event.pot)));
+    carry = due - share;
     return share;
   });
 }

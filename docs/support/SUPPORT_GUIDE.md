@@ -463,14 +463,18 @@ Golf Majors Pool for every league at once, not by commissioners.
      per member), the green "You get it back" note, then **Pay and create league · $price**. A back
      arrow in the header returns to step 1. "Have a promo code?" and unused passes are on this step.
   After the league is created the app opens straight to its **Commish** tab, on the "Get ready" checklist.
-- Prices by league size: up to 6 members $8.99 · 12 $24.99 · 25 $49.99 · 50 $79.99 · 100 $99.99.
-  Upgrading to a bigger size costs only the difference. 100 members is the largest size: there's no
-  bigger pass, and the "Upgrade" button doesn't show on a 100-member league.
+- Prices by league size: up to 8 members $9.99 · 15 $24.99 · 30 $44.99 · 50 $79.99 · 100 $99.99.
+  Upgrading to a bigger size costs only the difference. (Until December 2026 the sizes were 6 $8.99,
+  12 $24.99 and 25 $49.99. Leagues on those were moved up to 8, 15 and 30 members for free, and an
+  old pass bought but not yet used gives the new size: 6 → 8, 12 → 15, 25 → 30.)
+  100 members is the largest size: there's no bigger pass, and the "Upgrade" button doesn't show on a 100-member league.
 - Buying or using a pass needs a confirmed email ("Confirm your email first. Enter the code we emailed
   you."), §5.
 - **The commissioner gets the pass cost back** (leagues with entry fees): it comes out of the
-  tournament pots evenly, before winners are paid, rounded up to whole dollars, split over only the
-  tournaments the league plays this season (skip The Players → split 4 ways, not 5). Every payout
+  tournament pots in equal shares, before winners are paid, split over only the tournaments the
+  league plays this season (skip The Players → split 4 ways, not 5). The price is rounded up to whole
+  dollars first, and each share is rounded up to whole dollars too: $44.99 → $45 → $9 from each of 5
+  tournaments, or $12 from each of 4 ($11.25 rounded up, $48 in all). Every payout
   amount already takes it out. If a pot is too small for its share, the rest comes out of the next
   tournament. A pass bought mid-season is split over the tournaments that haven't locked yet.
   Commissioners see the plan in Commish → "Entry Fees" (the "Your season pass is paid back to you" box,
@@ -937,26 +941,26 @@ if `app/lib/league-passes.ts` says otherwise, work the example again with the re
     (league started mid-season) tournaments get no share.
   - A pass or upgrade counts only toward tournaments that lock **after** it was bought. A tournament
     already under way keeps the share it had.
-  - Whole dollars: the total is rounded **up** to the next dollar, then split as evenly as possible.
-    Each tournament takes the amount still owed ÷ the tournaments left, rounded to the nearest dollar
-    (a half rounds up). The last one takes whatever is still owed, so the shares always add up to the
-    rounded total.
+  - Whole dollars, equal shares: the price is rounded **up** to the next dollar, divided by the
+    tournaments it's split over, and each share is rounded **up** to a whole dollar. Every tournament
+    takes the same amount, so the commissioner can get back a few dollars more than the price.
   - A pot too small for its share (no entry fee, very few entries) pays what it can, and the rest
     rolls on to the later tournaments.
   - Founder leagues ("Free for life") paid nothing, so nothing comes out.
 - **Why:** so running a league costs the commissioner nothing; members share the cost through the
   pots. Splitting over played tournaments only means the commissioner is always paid back in full.
-- **Examples** ($49.99 pass for 25 members → $50 to pay back):
-  - All 5 played: $10 from each pot.
-  - The Players skipped (4 played): $13, $12, $13, $12.
-  - League created after The Players locked (it's "missed", so 4 played): the same, $13, $12, $13, $12.
-  - Only 3 played: $17, $17, $16.
-  - $24.99 (12 members) bought before the season, then upgraded to 25 ($25.00, the difference) after
-    two tournaments had locked: the first two keep $5 each (from the $25 total), then the remaining
-    $40 is spread over the last three: $13, $14, $13. Total $50.
-  - A first-tournament pot of only $4: it gives $4, and the rest rolls on: $4, $12, $11, $12, $11.
-  - Other sizes, all 5 played: $8.99 → $2, $2, $2, $2, $1 · $24.99 → $5 each · $79.99 → $16 each ·
-    $99.99 → $20 each.
+- **Examples** ($44.99 pass for 30 members → $45):
+  - All 5 played: $9 from each pot.
+  - The Players skipped (4 played): $45 ÷ 4 = $11.25 → $12 from each pot ($48 in all).
+  - League created after The Players locked (it's "missed", so 4 played): the same, $12 each.
+  - Only 3 played: $15 each.
+  - $24.99 (15 members) bought before the season ($25 → $5 from each of 5), then upgraded to 30
+    ($19.99 → $20) after two tournaments had locked: the upgrade is split over the last three,
+    $20 ÷ 3 → $7 each. Pots give $5, $5, $12, $12, $12 ($46 in all).
+  - A first-tournament pot of only $4 (with $9 due): it gives $4, and the $5 rolls on: $4, $14, $9, $9, $9.
+  - Other sizes, all 5 played: $9.99 → $2 each · $24.99 → $5 each · $79.99 → $16 each ·
+    $99.99 → $20 each. A pass bought at an old size (before December 2026) is paid back at the price
+    it was sold for ($8.99, $24.99 or $49.99).
 - **Edge cases:**
   - Exact amounts typed in for a tournament (§15.3) replace the plan, but the pass share **still comes
     out of the pot first**, the same as with the plan. The exact-amounts box says "$X still comes out of

@@ -476,6 +476,12 @@ begin
   end if;
 end $$;
 
+-- December 2026 sizes: 8, 15 and 30 members replaced 6, 12 and 25. Leagues on an old size move up
+-- to the next new one at no cost (the founder league has no limit and is untouched).
+update leagues set member_limit = 8, plan = 'eight' where member_limit = 6 and plan <> 'founder';
+update leagues set member_limit = 15, plan = 'fifteen' where member_limit = 12 and plan <> 'founder';
+update leagues set member_limit = 30, plan = 'thirty' where member_limit = 25 and plan <> 'founder';
+
 -- The founder league didn't play The Players in 2026: mark it skipped, like any league that skips a
 -- tournament (its tab says so, and it's left out of season standings and reports).
 do $$

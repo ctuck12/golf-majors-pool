@@ -25,8 +25,8 @@ export async function POST(request: Request) {
     // on the smallest tier until the paid upgrade flow exists.
     await createLeague(session.user.id, {
       name: body.name ?? '',
-      plan: session.isAppAdmin ? 'founder' : 'six',
-      memberLimit: session.isAppAdmin ? null : 6,
+      plan: session.isAppAdmin ? 'founder' : 'eight',
+      memberLimit: session.isAppAdmin ? null : 8,
       venmoEnabled: body.venmoEnabled !== false,
     });
     return NextResponse.json(await getSessionContext(token));

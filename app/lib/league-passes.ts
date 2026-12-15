@@ -5,14 +5,23 @@
 // league mid-season buys an "upgrade" product priced at the difference between the two tiers.
 // The App Store Connect products must use exactly these IDs.
 
-export type LeagueTier = 6 | 12 | 25 | 50 | 100;
+export type LeagueTier = 8 | 15 | 30 | 50 | 100;
 
 export const LEAGUE_TIERS: { tier: LeagueTier; plan: string; label: string; priceUsd: number }[] = [
-  { tier: 6, plan: 'six', label: 'Up to 6 members', priceUsd: 8.99 },
-  { tier: 12, plan: 'small', label: 'Up to 12 members', priceUsd: 24.99 },
-  { tier: 25, plan: 'standard', label: 'Up to 25 members', priceUsd: 49.99 },
+  { tier: 8, plan: 'eight', label: 'Up to 8 members', priceUsd: 9.99 },
+  { tier: 15, plan: 'fifteen', label: 'Up to 15 members', priceUsd: 24.99 },
+  { tier: 30, plan: 'thirty', label: 'Up to 30 members', priceUsd: 44.99 },
   { tier: 50, plan: 'large', label: 'Up to 50 members', priceUsd: 79.99 },
   { tier: 100, plan: 'xl', label: 'Up to 100 members', priceUsd: 99.99 },
+];
+
+// The sizes sold before December 2026 (6, 12 and 25 members), no longer offered. Leagues on them
+// were moved up to the next new size for free (see db-schema.ts), and a pass bought at one of them
+// but not yet used gives that new size. Their prices still count when paying a pass back.
+const LEGACY_TIERS: { tier: number; becomes: LeagueTier; priceUsd: number }[] = [
+  { tier: 6, becomes: 8, priceUsd: 8.99 },
+  { tier: 12, becomes: 15, priceUsd: 24.99 },
+  { tier: 25, becomes: 30, priceUsd: 49.99 },
 ];
 
 export function seasonPassProductId(tier: LeagueTier) {
@@ -27,9 +36,17 @@ export type ParsedPassProduct =
   | { kind: 'season'; tier: LeagueTier }
   | { kind: 'upgrade'; from: LeagueTier; to: LeagueTier };
 
+// The size a product id's number gives today (a legacy size gives its replacement).
 function asTier(value: string | undefined): LeagueTier | null {
   const tier = Number(value);
-  return LEAGUE_TIERS.some((item) => item.tier === tier) ? (tier as LeagueTier) : null;
+  if (LEAGUE_TIERS.some((item) => item.tier === tier)) return tier as LeagueTier;
+  return LEGACY_TIERS.find((item) => item.tier === tier)?.becomes ?? null;
+}
+
+// The price a product id's number was sold at (legacy sizes keep their old price).
+function priceAt(value: string | undefined): number | null {
+  const tier = Number(value);
+  return LEAGUE_TIERS.find((item) => item.tier === tier)?.priceUsd ?? LEGACY_TIERS.find((item) => item.tier === tier)?.priceUsd ?? null;
 }
 
 export function parsePassProduct(productId: string): ParsedPassProduct | null {
@@ -56,25 +73,40 @@ export function tierForLimit(memberLimit: number | null): LeagueTier | null {
   return LEAGUE_TIERS.find((item) => item.tier === memberLimit)?.tier ?? null;
 }
 
-// Difference between two tiers, which is what an upgrade costs. App Store prices come from App
-// Store Connect; these are the planned amounts, used as a fallback label.
+// What an upgrade between today's sizes costs in the App Store: the difference between the two
+// sizes, one cent under (Apple has no whole-dollar prices here), except where Apple's price points
+// forced another amount. Keep these equal to App Store Connect: the payback uses them.
+const UPGRADE_PRICE_OVERRIDES: Record<string, number> = { '15.50': 49.99, '15.100': 69.99, '30.100': 49.99 };
+
 export function upgradePriceUsd(from: LeagueTier, to: LeagueTier) {
-  return Math.round((tierInfo(to).priceUsd - tierInfo(from).priceUsd) * 100) / 100;
+  const override = UPGRADE_PRICE_OVERRIDES[`${from}.${to}`];
+  if (override !== undefined) return override;
+  return Math.round((tierInfo(to).priceUsd - tierInfo(from).priceUsd - 0.01) * 100) / 100;
 }
 
-// What a pass or upgrade costs, by product id (0 if it isn't one). Used to pay the commissioner
-// back out of the tournament pots.
+// What a pass or upgrade cost, by product id (0 if it isn't one), at the price its size was sold
+// at. Used to pay the commissioner back out of the tournament pots.
 export function passPriceUsd(productId: string) {
-  const product = parsePassProduct(productId);
-  if (!product) return 0;
-  return product.kind === 'season' ? tierInfo(product.tier).priceUsd : upgradePriceUsd(product.from, product.to);
+  const season = productId.match(/^gmp\.season\.(\d+)$/);
+  if (season) return priceAt(season[1]) ?? 0;
+  const upgrade = productId.match(/^gmp\.upgrade\.(\d+)\.(\d+)$/);
+  if (upgrade) {
+    const product = parsePassProduct(productId);
+    const current = (n: string) => LEAGUE_TIERS.some((item) => item.tier === Number(n));
+    if (product?.kind === 'upgrade' && current(upgrade[1]) && current(upgrade[2])) return upgradePriceUsd(product.from, product.to);
+    // A legacy upgrade: the difference between the old prices.
+    const from = priceAt(upgrade[1]);
+    const to = priceAt(upgrade[2]);
+    return from !== null && to !== null && to > from ? Math.round((to - from) * 100) / 100 : 0;
+  }
+  return 0;
 }
 
+// Every pass product, current and legacy (a legacy one bought but not yet used still counts).
+const ALL_SIZES = [...LEAGUE_TIERS.map((item) => item.tier as number), ...LEGACY_TIERS.map((item) => item.tier)].sort((a, b) => a - b);
 export const ALL_PASS_PRODUCT_IDS: string[] = [
-  ...LEAGUE_TIERS.map((item) => seasonPassProductId(item.tier)),
-  ...LEAGUE_TIERS.flatMap((from) =>
-    LEAGUE_TIERS.filter((to) => to.tier > from.tier).map((to) => upgradeProductId(from.tier, to.tier)),
-  ),
+  ...ALL_SIZES.map((tier) => `gmp.season.${tier}`),
+  ...ALL_SIZES.flatMap((from) => ALL_SIZES.filter((to) => to > from).map((to) => `gmp.upgrade.${from}.${to}`)),
 ];
 
 // A season covers The Players through The Open. From September on, passes are for next year's
