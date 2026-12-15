@@ -367,12 +367,11 @@ export const TOURNAMENT_CARD_LOGOS: Partial<Record<TournamentId, string>> = {
   open: '/the-open-card-logo.png',
 };
 
-// The art on a tournament's pre-tournament Standings card. Official event art (the green jacket, the
-// Players trophy) shows only in the founder league; other leagues get the gold Players trophy from the
-// Golf Majors Pool logo, an azalea for the Masters and The Open's lettering without the jug or ® mark.
+// The art on a tournament's pre-tournament Standings card. The Players trophy is the same in every
+// league; other official event art (the green jacket) shows only in the founder league, and other
+// leagues get an azalea for the Masters and The Open's lettering without the jug or ® mark.
 export function cardArtSrc(tid: string, founder: boolean): string | undefined {
   if (!founder) {
-    if (tid === 'players') return '/gmp-players-trophy.png';
     if (tid === 'masters') return '/azalea-card.png';
     if (tid === 'open') return '/open-card-plain.png';
   }
