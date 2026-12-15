@@ -546,7 +546,10 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                 {/* This week first: what a commissioner does every tournament (check payouts, collect fees,
                     send the week's text, watch picks come in, pay winners). */}
                 {toolGroup(
-                  <>This Week{TOURNAMENT_TAB_LOGOS[entriesTournamentId] ? (p.isFounderPool ? <TournamentWordmark id={entriesTournamentId} alt={entriesTournament.name} width={110} height={26} /> : <TournamentNameText id={entriesTournamentId} size={17} />) : null}</>,
+                  <>This Week{TOURNAMENT_TAB_LOGOS[entriesTournamentId] ? (p.isFounderPool ? (FOUNDER_TAB_FULL_LOGOS[entriesTournamentId]
+                    // Founder league: the same full logo as the tournament tab (The Players' golfer, The Open's jug).
+                    ? <img src={FOUNDER_TAB_FULL_LOGOS[entriesTournamentId]} alt={entriesTournament.name} style={{ display: 'block', height: entriesTournamentId === 'open' ? 36 : 30, width: 'auto', margin: '-6px 0' }} />
+                    : <TournamentWordmark id={entriesTournamentId} alt={entriesTournament.name} width={110} height={26} />) : <TournamentNameText id={entriesTournamentId} size={17} />) : null}</>,
                   [
                     { key: 'payouts', title: 'Payouts', sub: payoutsSub, Icon: Trophy, open: () => setPayoutPlanOpen(true), tip: 'commish-payouts' },
                     { key: 'feeTracker', title: 'Entry Fee Tracker', sub: nextSkipped ?? feeTrackerSub, Icon: CheckCircle2, open: () => (nextSkipped ? setSeasonEventsOpen(true) : setFeeTrackerOpen(true)), tip: 'commish-tracker' },
