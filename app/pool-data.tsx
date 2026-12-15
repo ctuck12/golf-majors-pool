@@ -367,14 +367,15 @@ export const TOURNAMENT_CARD_LOGOS: Partial<Record<TournamentId, string>> = {
   open: '/the-open-card-logo.png',
 };
 
-// The art on a tournament's pre-tournament Standings card. The Players trophy is the same in every
-// league except the founder league, whose copy keeps the lettering on its base; other official event art
-// (the green jacket) shows only in the founder league, and other leagues get an azalea for the Masters
-// and The Open's lettering without the jug or ® mark.
+// The art on a tournament's pre-tournament Standings card (and beside the pick sheet's heading). The founder
+// league shows the official event art (the Players trophy with its lettered base, the green jacket); other
+// leagues get an all-gold golfer trophy for The Players, an azalea for the Masters and The Open's lettering
+// without the jug or ® mark.
 export function cardArtSrc(tid: string, founder: boolean): string | undefined {
   // The founder league's Players trophy keeps "THE PLAYERS" lettering on its base.
   if (founder && tid === 'players') return '/players-trophy.png';
   if (!founder) {
+    if (tid === 'players') return '/players-trophy-gmp.png';
     if (tid === 'masters') return '/azalea-card.png';
     if (tid === 'open') return '/open-card-plain.png';
   }
@@ -453,7 +454,7 @@ export function pickSheetFieldName(tid: string, fallback: string): string {
 // heading's longer line and the box's right edge, drawn over the padding so the header doesn't grow.
 // top keeps a gap below the box's top border; dx nudges right so wide art clears the search box.
 const PICK_ART: Record<string, { h: number; top: number; dx?: number; scale?: number }> = {
-  players: { h: 88, top: 2 },
+  players: { h: 74, top: 4 },
   masters: { h: 70, top: 0 },
   pga: { h: 78, top: 2, dx: 14 },
   'us-open': { h: 78, top: 2, dx: 24 },
@@ -482,7 +483,7 @@ export function PickSheetArt({ tid, isLandscapePhone, gap, padRight }: { tid: st
 export function pickSheetTrophyStyle(tid: string): CSSProperties {
   return {
     transform: tid === 'open' ? 'scale(1.5)' : undefined,
-    height: 92,
+    height: tid === 'players' ? 80 : 92,
     width: 'auto',
     maxWidth: 150,
     objectFit: 'contain',

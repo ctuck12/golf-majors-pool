@@ -89,7 +89,7 @@ export function ExcludedEventCard({ p, tournamentId, season, status }: { p: Pool
                   height: artH * (tournamentId === 'pga' ? 0.86 : tournamentId === 'us-open' ? 0.9 : 1),
                   objectFit: 'contain',
                   display: 'block',
-                  transform: tournamentId === 'players' && !isFounder ? 'translateY(10px) scale(1.12)' : tournamentId === 'open' ? 'scale(1.18)' : tournamentId === 'masters' && !isFounder ? 'scale(0.7)' : undefined,
+                  transform: tournamentId === 'players' && !isFounder ? 'scale(0.9)' : tournamentId === 'open' ? 'scale(1.18)' : tournamentId === 'masters' && !isFounder ? 'scale(0.7)' : undefined,
                 }}
               />
             ) : (
