@@ -412,10 +412,10 @@ export const PGA_CLUB_PROFESSIONALS = new Set<string>([
 
 // Event/venue logos shown in the pick-sheet header (transparent PNGs on file).
 export const TOURNAMENT_EVENT_LOGOS: Partial<Record<string, string>> = {
-  open: '/open-tab-logo.png',
-  masters: '/masters-tab-logo.png',
-  'us-open': '/us-open-tab-logo.png',
-  pga: '/pga-seal-gold.png',
+  open: '/open-155-pick-logo.png',
+  masters: '/masters-map-logo.png',
+  'us-open': '/us-open-pebble-beach-2027-logo.png',
+  pga: '/pga-frisco-2027-logo.png',
   players: '/players-trophy.png',
 };
 
@@ -426,10 +426,10 @@ export const TOURNAMENT_EVENT_LOGOS: Partial<Record<string, string>> = {
 export type EventLogoLayout = { mTop: number; mRight: number; mH: number; lTop: number; lRight: number; lH: number; dH: number; dCentered?: boolean };
 export const DEFAULT_EVENT_LOGO_LAYOUT: EventLogoLayout = { mTop: -10, mRight: 28, mH: 132, lTop: 2, lRight: 72, lH: 206, dH: 140 };
 export const TOURNAMENT_EVENT_LOGO_LAYOUTS: Partial<Record<string, EventLogoLayout>> = {
-  open: { mTop: 14, mRight: 28, mH: 68, lTop: 42, lRight: 72, lH: 106, dH: 72, dCentered: true },
-  masters: { mTop: 26, mRight: 14, mH: 27, lTop: 50, lRight: 84, lH: 60, dH: 34, dCentered: true },
-  'us-open': { mTop: 13, mRight: 28, mH: 52, lTop: 38, lRight: 84, lH: 84, dH: 52, dCentered: true },
-  pga: { mTop: 12, mRight: 18, mH: 102, lTop: 20, lRight: 100, lH: 148, dH: 140, dCentered: true },
+  open: { mTop: 20, mRight: 18, mH: 56, lTop: 42, lRight: 72, lH: 80, dH: 60, dCentered: true },
+  masters: { mTop: 10, mRight: 26, mH: 76, lTop: 20, lRight: 90, lH: 110, dH: 100, dCentered: true },
+  'us-open': { mTop: 8, mRight: 24, mH: 92, lTop: 8, lRight: 90, lH: 140, dH: 120, dCentered: true },
+  pga: { mTop: 8, mRight: 26, mH: 96, lTop: 8, lRight: 100, lH: 150, dH: 130, dCentered: true },
   players: { mTop: 12, mRight: 28, mH: 132, lTop: 2, lRight: 150, lH: 180, dH: 140, dCentered: true },
 };
 

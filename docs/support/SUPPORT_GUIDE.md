@@ -266,7 +266,9 @@ The agent can also send a new code to the account's own address (§17).
 - **Where:** the "My Entry" tab → "Manage Entry" → "Make picks" (or "Edit picks" once submitted).
   The pick sheet is headed "<tournament> Tournament Field" in every league, without a leading "The"
   (Players Championship, Masters Tournament, PGA Championship, The U.S. Open, Open Championship), with
-  the tournament's art on the right (the founder league shows each event's own logo instead). The PGA's
+  the tournament's art on the right (the founder league shows its own logos instead: the Players trophy,
+  the yellow Masters map, the 2027 PGA Frisco logo, the 127th U.S. Open Pebble Beach logo and the 155th
+  Open St. Andrews logo). The PGA's
   course shows as "PGA Frisco" there.
   Tap the plus sign to add a golfer and the minus sign to remove one; "Remaining Salary" shows what's
   left. Enter the tiebreaker (a 3-digit number: the winner's 4-round total strokes, e.g. 278; the box
