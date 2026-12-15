@@ -344,7 +344,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                   style={{
                     marginTop: isMobile ? 14 : 28,
                     display: 'grid',
-                    gridTemplateColumns: isMobile ? 'minmax(0, 1fr)' : selectedTournament === 'players' && !p.isFounderPool ? 'minmax(260px, 430px) minmax(0, 1fr)' : 'minmax(240px, 320px) minmax(0, 1fr)',
+                    gridTemplateColumns: isMobile ? 'minmax(0, 1fr)' : 'minmax(240px, 320px) minmax(0, 1fr)',
                     gap: isMobile ? 14 : 28,
                     alignItems: 'start',
                   }}
@@ -368,7 +368,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                           height: artH * (selectedTournament === 'pga' ? 0.86 : selectedTournament === 'us-open' ? 0.9 : 1),
                           objectFit: 'contain',
                           display: 'block',
-                          transform: selectedTournament === 'players' && p.isFounderPool ? 'translateY(10px) scale(1.12)' : selectedTournament === 'open' ? 'scale(1.18)' : selectedTournament === 'masters' && !p.isFounderPool ? 'scale(0.7)' : undefined,
+                          transform: selectedTournament === 'players' ? 'translateY(10px) scale(1.12)' : selectedTournament === 'open' ? 'scale(1.18)' : selectedTournament === 'masters' && !p.isFounderPool ? 'scale(0.7)' : undefined,
                         }}
                       />
                     ) : null}

@@ -336,8 +336,10 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                         const lh = p.isFounderPool ? (isMobile ? 12 : 17) : isMobile ? 20 : 24;
                         const hgt = (PICKS_HEADER_LOGO_H[entriesTournamentId] ?? [26, 32])[isMobile ? 0 : 1];
                         if (p.isFounderPool) {
-                          // Founder league only: the full tournament logo (golfer, seal, trophy, jug).
-                          return <img src={TOURNAMENT_TAB_LOGOS[entriesTournamentId]} alt={TOURNAMENT_PICKS_HEADER[entriesTournamentId] ?? `${entriesTournament.name} Picks`} style={{ height: hgt, margin: `${-(hgt - lh) / 2}px auto`, width: 'auto', maxWidth: 120, objectFit: 'contain', display: 'block' }} />;
+                          // Founder league only: the full tournament logo (golfer, seal, trophy, jug), drawn a
+                          // third larger; the negative margins still keep the row at the text line's height.
+                          const fh = Math.round(hgt * 1.35);
+                          return <img src={TOURNAMENT_TAB_LOGOS[entriesTournamentId]} alt={TOURNAMENT_PICKS_HEADER[entriesTournamentId] ?? `${entriesTournament.name} Picks`} style={{ height: fh, margin: `${-(fh - lh) / 2}px auto`, width: 'auto', maxWidth: 165, objectFit: 'contain', display: 'block' }} />;
                         }
                         // Other leagues: the name exactly as on its Standings tournament tab, held to the
                         // text line's height (it can overhang a little without growing the row).

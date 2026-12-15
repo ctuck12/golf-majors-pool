@@ -697,38 +697,19 @@ export default function Page() {
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'center' }}>
-            {isFounderPool ? (
-              // The founder league keeps the logo with the five trophies on the top line. It's taller
-              // for its width, so it's drawn narrower in the same space: the header stays the same height.
-              <img
-                src="/gmp-logo-trophies.webp"
-                alt="Golf Majors Pool"
-                style={{
-                  display: 'block',
-                  // Drawn at a fixed size (the file is 1000 × 395) so the header keeps its height.
-                  width: isMobile ? 258 : 385,
-                  height: isMobile ? 102 : 152,
-                  flexShrink: 0,
-                  objectFit: 'contain',
-                  background: 'transparent',
-                  margin: isMobile ? '14px 0 12px' : '18px 0 16px',
-                }}
-              />
-            ) : (
-              <img
-                src="/golf-majors-pool-logo.png"
-                alt="Golf Majors Pool"
-                style={{
-                  display: 'block',
-                  // The logo file is cropped tight (no trophies), so it runs wider than the old one.
-                  width: isMobile ? 'min(100%, 320px)' : 'min(100%, 460px)',
-                  height: 'auto',
-                  objectFit: 'contain',
-                  background: 'transparent',
-                  margin: isMobile ? '18px 0 14px' : '22px 0 18px',
-                }}
-              />
-            )}
+            <img
+              src="/golf-majors-pool-logo.png"
+              alt="Golf Majors Pool"
+              style={{
+                display: 'block',
+                // The logo file is cropped tight (no trophies), so it runs wider than the old one.
+                width: isMobile ? 'min(100%, 320px)' : 'min(100%, 460px)',
+                height: 'auto',
+                objectFit: 'contain',
+                background: 'transparent',
+                margin: isMobile ? '18px 0 14px' : '22px 0 18px',
+              }}
+            />
           </div>
 
           {/* No tabs until the user is in a league (the join gate is all there is to do). */}
