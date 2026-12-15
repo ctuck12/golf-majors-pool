@@ -285,7 +285,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                   </div>
                 ) : null}
                 {/* Every other league: each major's trophy from the Golf Majors Pool logo (the Masters' is the silver
-                    clubhouse; The Players' is the polished gold golfer). Same box and bottom line for all five; on
+                    clubhouse; The Players' is the all-gold golfer trophy). Same box and bottom line for all five; on
                     phones the four tall trophies sit a few px lower so their tops stay clear of the payout chips. */}
                 {!p.isFounderPool && (selectedTournament === 'open' || selectedTournament === 'us-open' || selectedTournament === 'pga' || selectedTournament === 'masters' || selectedTournament === 'players') && showLivePayoutStrip && (
                   <img src={`/trophies/${selectedTournament}.png`} alt="" style={{ position: 'absolute', left: '54%', top: (isTournamentFinal && !showFutureTournamentView) ? (isMobile ? '78%' : '70%') : (isMobile ? '108%' : '75%'), transform: `translate(-50%, calc(-50% + ${isMobile && selectedTournament !== 'masters' ? 5 : 0}px))`, width: isMobile ? 70 : 96, height: isMobile ? 54 : 76, objectFit: 'contain', objectPosition: 'center bottom', pointerEvents: 'none' }} />
@@ -368,7 +368,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                           height: artH * (selectedTournament === 'pga' ? 0.86 : selectedTournament === 'us-open' ? 0.9 : 1),
                           objectFit: 'contain',
                           display: 'block',
-                          transform: selectedTournament === 'players' ? 'translateY(10px) scale(1.12)' : selectedTournament === 'open' ? 'scale(1.18)' : selectedTournament === 'masters' && !p.isFounderPool ? 'scale(0.7)' : undefined,
+                          transform: selectedTournament === 'players' && !p.isFounderPool ? 'scale(0.9)' : selectedTournament === 'open' ? 'scale(1.18)' : selectedTournament === 'masters' && !p.isFounderPool ? 'scale(0.7)' : undefined,
                         }}
                       />
                     ) : null}
@@ -688,7 +688,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                         {founderLb ? (
                           // Founder league only: the golfer between "THE" and "PLAYERS". The image has a lot of
                           // empty space above and below, so negative margins keep the heading its normal height.
-                          <img src="/tpc.webp" alt="The Players" style={{ height: isMobile ? 106 : 116, objectFit: 'contain', flexShrink: 0, margin: isMobile ? '-38px 0' : '-42px 0' }} />
+                          <img src="/tpc.webp" alt="The Players" style={{ height: isMobile ? 127 : 155, objectFit: 'contain', flexShrink: 0, margin: isMobile ? '-43px 0 -51px' : '-53px 0 -62px', transform: `translateY(${isMobile ? -8.7 : -10}px)` }} />
                         ) : (
                           <TournamentNameText id="players" size={isMobile ? 19 : 23} />
                         )}

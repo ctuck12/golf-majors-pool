@@ -552,7 +552,9 @@ Golf Majors Pool for every league at once, not by commissioners.
   Claret Jug inside the O). The app admin's "Standings view" switches use those two full logos too.
 - The Standings card for each tournament shows that major's trophy (from the Golf Majors Pool logo; the
   Masters' is the silver clubhouse) in every league except the founder league, which shows the original
-  tournament emblems. The Players card shows the gold Players trophy in every league.
+  tournament emblems. Before The Players, its card (and the art beside its pick sheet) shows an all-gold
+  golfer trophy, the same golfer that sits in the Standings header during the event; the founder league
+  instead shows the official Players trophy with "THE PLAYERS" lettering on the base.
 - The first time someone opens the app (after confirming their email, and in a Venmo league after the
   Venmo step) they see a "Welcome to GMP!" popup
   offering the video and the tips.
