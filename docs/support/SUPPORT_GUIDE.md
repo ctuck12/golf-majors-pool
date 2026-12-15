@@ -561,6 +561,13 @@ Golf Majors Pool for every league at once, not by commissioners.
   tournament emblems (except for The Open, where it shows the same Claret Jug as every other league). Before The Players, its card (and the art beside its pick sheet) shows an all-gold
   golfer trophy, the same golfer that sits in the Standings header during the event; the founder league
   instead shows the official Players trophy with "THE PLAYERS" lettering on the base.
+- **Player info pop-up loading:** tapping a golfer's ⓘ opens their pop-up (Bio, Season Stats, Season
+  Results and a tournament-history tab such as "USOPEN"). Results come from ESPN and can take a few
+  seconds the first time, so each tab shows a small spinner with "Loading player info", "Loading
+  stats", "Loading season results" or "Loading career results" until they arrive. Tapping the ⓘ next to
+  "PGA Tour Wins" or "Major Wins" lists each win by year.
+  **Q:** "The open history tab is blank, is it broken?" **A:** No, it's still loading; you'll see
+  "Loading career results" at the top. Give it a few seconds; there's no need to close the pop-up.
 - **PGA club professionals:** at the PGA Championship, the 20 PGA of America club pros in the field
   get a small gold **PGA** pill (white PGA lettering) right after their name on the PGA leaderboard and
   after the ⓘ in the PGA pick sheet; their player bio shows it too. The founder league shows the PGA
@@ -676,8 +683,8 @@ setup card (only until every required step is done), then the tools grouped by w
   and as a notification for everyone, any time.
 
 - "Member Management" — everyone in the league: a list with "Display Name", "Email", Venmo (Venmo
-  leagues), "# of Tourn. Submitted Picks" and "Edit", a "C" badge on the commissioner, and a "Search"
-  box. So the commissioner can see each member's sign-in email (and, in Message Your Pool, their mobile
+  leagues), "# of Tourn. Submitted Picks" and "Edit", a "C" badge on the commissioner, and a "Search
+  members" box. So the commissioner can see each member's sign-in email (and, in Message Your Pool, their mobile
   number and Venmo). Tap a member's pencil: under Profile, "Display name" ("Save display name")
   and Venmo (a commissioner can add a Venmo for a member who has none, but can't change one the member
   added themselves: "<Name> added their own Venmo, so only they can change it…"); under Picks, "Manage
@@ -688,6 +695,12 @@ setup card (only until every required step is done), then the tools grouped by w
   commissioner?", "Make <name> a co-commissioner?", "Delete <name>?" (or "Remove yourself from
   <league>?") and "Clear <name>'s picks?". The pop-up's top line says "Commissioner", "Co-commissioner"
   or "Member"; in the list, the commissioner has a "C" badge and co-commissioners a "CO" badge.
+  The screen opens at the top (header, member count, "Search members" box) wherever the Commish tab
+  was scrolled. On a phone the table scrolls sideways: a blue "Swipe the table for email, Venmo & picks"
+  line with an arrow sits above it (it fades to gray once the table has been swiped), and the name and
+  Edit columns stay put while the rest slides.
+  **Q:** "I can't see members' emails or Venmo in Member Management on my phone." **A:** Swipe the
+  table left; Email, Venmo and the picks count are to the right of the names.
 - "Add member" (top right of Member Management) — opens an "Add a member" popup to make an account for
   someone who won't sign up themselves, so the commissioner can enter their picks. Name, email and
   password (8+ characters) are required; the commissioner shares the email and password with them.

@@ -8,6 +8,17 @@ import { TournamentWordmark } from '../tournament-wordmark';
 import { GmpBadge } from '../gmp-badge';
 
 // Moved out of app/page.tsx unchanged. `p` is the page's state (usePoolPage()).
+// Shown above the placeholder rows while a section's data loads (it can take a few seconds), so the
+// pop-up reads as loading rather than blank or broken.
+function LoadingNote({ label = 'Loading' }: { label?: string }) {
+  return (
+    <div role="status" aria-live="polite" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '2px 2px 8px', color: '#4a5b6b', fontSize: 13, fontWeight: 700 }}>
+      <span aria-hidden style={{ width: 14, height: 14, borderRadius: '50%', border: '2px solid #cfd9e3', borderTopColor: '#1f5f99', animation: 'phSpin 0.8s linear infinite', flexShrink: 0 }} />
+      {label}…
+    </div>
+  );
+}
+
 export function PlayerInfoPopup({ p }: { p: PoolPage }) {
   const {
     pickHistoryPlayerPopup,
@@ -37,7 +48,7 @@ export function PlayerInfoPopup({ p }: { p: PoolPage }) {
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              style={{ width: 'min(440px, calc(100vw - 32px))', maxHeight: 'calc(100vh - 32px - var(--safe-y))', background: '#fff', borderRadius: 20, boxShadow: '0 24px 60px rgba(9,34,51,0.35)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
+              style={{ width: 'min(440px, calc(100vw - 32px))', maxHeight: 'calc(100vh - 32px - var(--safe-y))', background: '#fff', borderRadius: 20, boxShadow: '0 0 0 1px rgba(255,255,255,0.22), 0 24px 70px rgba(0,0,0,0.55)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
             >
               {/* Header — vertically center the name/flag when the player has no rank bubbles */}
               {(() => {
@@ -48,7 +59,7 @@ export function PlayerInfoPopup({ p }: { p: PoolPage }) {
                 const isPgaClubPro = PGA_CLUB_PROFESSIONALS.has(pickHistoryPlayerPopup.player.name) || clubProKeys.has(canonicalNameKey(pickHistoryPlayerPopup.player.name));
                 const stackAbbr = false; // the country code always stays beside the flag
                 return (
-              <div style={{ background: '#0f1720', borderRadius: '20px 20px 0 0', padding: '14px 16px 12px', display: 'flex', justifyContent: 'space-between', alignItems: hasBubbles ? 'flex-start' : 'center', gap: 12, flexShrink: 0 }}>
+              <div style={{ background: 'linear-gradient(135deg, #0f1720, #24384b)', borderRadius: '20px 20px 0 0', borderBottom: '3px solid #c9a227', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.14)', padding: '14px 16px 12px', display: 'flex', justifyContent: 'space-between', alignItems: hasBubbles ? 'flex-start' : 'center', gap: 12, flexShrink: 0 }}>
                 <div style={{ minWidth: 0, flex: 1 }}>
                   {/* Name + flag */}
                   {/* One line always: the name shrinks to fit beside the flag (and the GMP logo), and for very
@@ -232,6 +243,7 @@ export function PlayerInfoPopup({ p }: { p: PoolPage }) {
                   ];
                   return (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+                      {loading && <LoadingNote label="Loading player info" />}
                       {/* Top section: photo left, personal info right */}
                       <div style={{ display: 'flex', alignItems: 'stretch', gap: 0, borderRadius: 12, overflow: 'hidden', border: '1.5px solid #e2e8ef', marginBottom: 10 }}>
                         {/* Photo column */}
@@ -411,6 +423,7 @@ export function PlayerInfoPopup({ p }: { p: PoolPage }) {
                     return (
                       <div key="stats-loading" style={{ display: 'grid', gap: 10 }}>
                         {subToggle}
+                        <LoadingNote label="Loading stats" />
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
                           {[0,1,2,3].map((i) => (
                             <div key={i} style={{ background: '#fff', borderRadius: 8, border: '1px solid #e2e8ef', padding: '8px 10px', textAlign: 'center' }}>
@@ -487,7 +500,7 @@ export function PlayerInfoPopup({ p }: { p: PoolPage }) {
                 {pickHistoryView === 'season' && (
                   pickHistoryPlayerPopup.fullResultsLoading ? (
                     <div key="full-loading" className="ph-fade-in" style={{ display: 'grid', gap: 6 }}>
-                      <div className="ph-skeleton" style={{ height: 13, width: 160, marginBottom: 4 }} />
+                      <LoadingNote label="Loading season results" />
                       {Array.from({ length: 7 }).map((_, i) => (
                         <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 13px', borderRadius: 10, border: '1px solid #e2e8ef', background: '#fff', gap: 10 }}>
                           <div style={{ flex: 1, display: 'grid', gap: 5 }}>
@@ -561,7 +574,7 @@ export function PlayerInfoPopup({ p }: { p: PoolPage }) {
                 {pickHistoryView === 'career' && (
                   pickHistoryPlayerPopup.careerResultsLoading ? (
                     <div key="career-loading" className="ph-fade-in" style={{ display: 'grid', gap: 6 }}>
-                      <div className="ph-skeleton" style={{ height: 13, width: 140, marginBottom: 4 }} />
+                      <LoadingNote label="Loading career results" />
                       {Array.from({ length: 6 }).map((_, i) => (
                         <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 13px', borderRadius: 10, border: '1px solid #e2e8ef', background: '#fff', gap: 10 }}>
                           <div style={{ flex: 1, display: 'grid', gap: 5 }}>
