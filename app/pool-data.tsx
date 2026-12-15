@@ -701,7 +701,7 @@ export const photoOnError = (e: { currentTarget: HTMLImageElement }) => {
 // and, if even the minimum size cannot fit with the abbreviation inline, hangs the
 // abbreviation below the flag (where allowed) and re-grows the name. Decisions come from
 // real DOM measurements — no font/device estimate can cause truncation.
-export function HeaderNameFlag({ name, flagSrc, abbr, base, min, allowStack, initialStacked }: { name: string; flagSrc: string | null; abbr: string | null; base: number; min: number; allowStack: boolean; initialStacked: boolean }) {
+export function HeaderNameFlag({ name, flagSrc, abbr, base, min, allowStack, initialStacked, stackCode }: { name: string; flagSrc: string | null; abbr: string | null; base: number; min: number; allowStack: boolean; initialStacked: boolean; stackCode?: boolean }) {
   const outerRef = useRef<HTMLSpanElement>(null);
   const flagRef = useRef<HTMLSpanElement>(null);
   const [size, setSize] = useState(base);
@@ -736,6 +736,10 @@ export function HeaderNameFlag({ name, flagSrc, abbr, base, min, allowStack, ini
     const avail = row.clientWidth;
     const need = outer.offsetWidth + flagW;
     if (avail <= 0 || need <= avail + 0.5) return;
+    // stackCode (player info header, where the PGA pill shares the row): once the name has shrunk a
+    // couple of points, the country code moves under the flag (the row grows to hold it) before the
+    // name shrinks any further.
+    if (stackCode && abbr && !stacked && size <= base - 2) { setStacked(true); return; }
     const floorSize = Math.max(11, min - 2);
     if (size > floorSize) {
       const nameRoom = Math.max(1, avail - flagW);
@@ -753,9 +757,11 @@ export function HeaderNameFlag({ name, flagSrc, abbr, base, min, allowStack, ini
         {name}
       </span>
       {flagSrc && (
-        <span ref={flagRef} style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', marginLeft: 8, verticalAlign: 'middle', flexShrink: 0 }}>
+        <span ref={flagRef} style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', marginLeft: 8, verticalAlign: 'middle', flexShrink: 0, ...(stacked && stackCode ? { flexDirection: 'column' as const } : {}) }}>
           <img src={flagSrc} alt="" style={{ height: flagH, display: 'block', borderRadius: 3 }} />
-          {abbr && (stacked
+          {abbr && (stacked && stackCode
+            ? <span style={{ marginTop: 3, color: '#fff', fontWeight: 400, fontSize: 10, lineHeight: 1 }}>{abbr}</span>
+            : stacked
             ? <span style={{ position: 'absolute', top: '100%', left: '50%', transform: 'translateX(-50%)', marginTop: 2, color: '#fff', fontWeight: 400, fontSize: 10, lineHeight: 1 }}>{abbr}</span>
             : <span style={{ marginLeft: 5, color: '#fff', fontWeight: 400, fontSize: 13, lineHeight: 1 }}>{abbr}</span>)}
         </span>

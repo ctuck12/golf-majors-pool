@@ -561,6 +561,20 @@ Golf Majors Pool for every league at once, not by commissioners.
   tournament emblems (except for The Open, where it shows the same Claret Jug as every other league). Before The Players, its card (and the art beside its pick sheet) shows an all-gold
   golfer trophy, the same golfer that sits in the Standings header during the event; the founder league
   instead shows the official Players trophy with "THE PLAYERS" lettering on the base.
+- **PGA club professionals:** at the PGA Championship, the 20 PGA of America club pros in the field
+  get a small gold **PGA** pill (white PGA lettering) right after their name on the PGA leaderboard and
+  after the ⓘ in the PGA pick sheet; their player bio shows it too. The founder league shows the PGA
+  seal in their pop-ups instead. Nobody has to mark them: from a month before the PGA Championship the
+  app checks the PGA Tour field every 6 hours and picks out the players with no world ranking, no PGA
+  Tour win and under 200 PGA Tour starts (exactly the 20 club pros in 2024, 2025 and 2026; unranked past
+  champions like John Daly have wins). Code: `app/lib/club-pro-detect.ts`, run by the
+  `warm-stat-caches` cron. If one is ever missed, the app admin adds the name on the Salary Pick List
+  page ("PGA Professionals", PGA Championship only).
+  - **Q:** What does the gold PGA tag next to a golfer mean? **A:** He's a PGA club professional (a
+    golf pro who works at a club and qualified through the PGA Professional Championship), not a
+    touring pro.
+  - **Q:** A club pro is missing the PGA tag. **A:** The list fills in automatically once the PGA
+    Tour posts the field; tell us the name and we'll add it.
 - The first time someone opens the app (after confirming their email, and in a Venmo league after the
   Venmo step) they see a "Welcome to GMP!" popup
   offering the video and the tips.
