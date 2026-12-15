@@ -427,11 +427,23 @@ export type EventLogoLayout = { mTop: number; mRight: number; mH: number; lTop: 
 export const DEFAULT_EVENT_LOGO_LAYOUT: EventLogoLayout = { mTop: -10, mRight: 28, mH: 132, lTop: 2, lRight: 72, lH: 206, dH: 140 };
 export const TOURNAMENT_EVENT_LOGO_LAYOUTS: Partial<Record<string, EventLogoLayout>> = {
   open: { mTop: 14, mRight: 28, mH: 68, lTop: 42, lRight: 72, lH: 106, dH: 72, dCentered: true },
-  masters: { mTop: 18, mRight: 28, mH: 38, lTop: 50, lRight: 84, lH: 60, dH: 34, dCentered: true },
+  masters: { mTop: 26, mRight: 14, mH: 27, lTop: 50, lRight: 84, lH: 60, dH: 34, dCentered: true },
   'us-open': { mTop: 13, mRight: 28, mH: 52, lTop: 38, lRight: 84, lH: 84, dH: 52, dCentered: true },
   pga: { mTop: 12, mRight: 18, mH: 102, lTop: 20, lRight: 100, lH: 148, dH: 140, dCentered: true },
   players: { mTop: 12, mRight: 28, mH: 132, lTop: 2, lRight: 150, lH: 180, dH: 140, dCentered: true },
 };
+
+// The pick sheet's heading line above "Tournament Field" — the same in every league.
+const PICK_SHEET_FIELD_NAMES: Record<string, string> = {
+  players: 'Players Championship',
+  masters: 'Masters Tournament',
+  pga: 'PGA Championship',
+  'us-open': 'The U.S. Open',
+  open: 'Open Championship',
+};
+export function pickSheetFieldName(tid: string, fallback: string): string {
+  return PICK_SHEET_FIELD_NAMES[tid] ?? fallback.replace(/^The /, '');
+}
 
 // Leagues other than the founder league: the tournament's art (as on its pre-tournament card) beside the
 // pick sheet's "<name> / Tournament Field" heading. On a phone it sits centered between the end of the
