@@ -1,6 +1,7 @@
 'use client';
 
 import { canonicalNameKey } from '@/app/lib/name-match';
+import { PgaProPill } from '../pga-pro-pill';
 import { HeaderNameFlag, TOURNAMENTS, TOURNAMENT_CAREER_RESULTS_HEADER, canonicalName, getPlayerFlag, getFlagSrc, getCountryLabel, TOURNAMENT_TAB_LOGOS, fitPopupHeader, PGA_CLUB_PROFESSIONALS, pgaPhoto, formatCollege, majorTint, PGA_PHOTO_ONLY, playerPhotoSrc, photoOnError, readJson, ordinal } from '../pool-data';
 import type { PoolPage } from '../pool-page-state';
 import { TournamentWordmark } from '../tournament-wordmark';
@@ -61,12 +62,15 @@ export function PlayerInfoPopup({ p }: { p: PoolPage }) {
                       allowStack={true}
                       initialStacked={stackAbbr}
                     />
-                    {/* PGA club professionals (not touring pros): PGA seal directly right of the country code.
+                    {/* PGA club professionals (not touring pros): PGA seal (founder league) or PGA pill directly right of the country code.
                         Flagged either by the static set or automatically from the commissioner's upload. */}
                     {(PGA_CLUB_PROFESSIONALS.has(pickHistoryPlayerPopup.player.name) || clubProKeys.has(canonicalNameKey(pickHistoryPlayerPopup.player.name))) && (
                       // Rendered larger than the name row, but negative vertical margins keep its layout
                       // footprint at ~22px so the header height doesn't grow (overflow sits in the padding).
-                      <img src="/pga-seal-gold.png" alt="PGA" style={{ height: 38, objectFit: 'contain', flexShrink: 0, marginTop: -8, marginBottom: -8 }} />
+                      // Other leagues: the gold "PGA" pill instead of the PGA of America seal.
+                      p.isFounderPool
+                        ? <img src="/pga-seal-gold.png" alt="PGA" style={{ height: 38, objectFit: 'contain', flexShrink: 0, marginTop: -8, marginBottom: -8 }} />
+                        : <PgaProPill h={11} />
                     )}
                   </div>
                   {/* Ranking bubbles */}

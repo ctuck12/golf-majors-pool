@@ -6,6 +6,7 @@ import { knownEspnEvents } from '@/app/lib/espn-event-ids';
 import { resolveMissingPlayerIds } from '@/app/lib/dynamic-pool-store';
 import { getPgaDirectoryResolver } from '@/app/lib/pga-directory';
 import { getEspnIdStrict } from '@/app/lib/espn-player-season';
+import { refreshClubProsIfDue } from '@/app/lib/club-pro-detect';
 
 // Cron job: keep the stat-leaderboard caches warm WITHOUT hammering the upstream PGA/ESPN APIs.
 //
@@ -76,6 +77,14 @@ export async function GET(request: Request) {
     }
   } catch (e) {
     results['player-ids'] = `err:${String(e)}`;
+  }
+
+  // Around PGA Championship week: find that year's club professionals from the PGA Tour field (they
+  // get the "PGA" pill). At most every 6 hours; a no-op the rest of the year.
+  try {
+    results['club-pros'] = (await refreshClubProsIfDue()) ?? 'not due';
+  } catch (e) {
+    results['club-pros'] = `err:${String(e)}`;
   }
 
   // Build sequentially, one stat at a time. Each build hits PGA GQL plus ~216 ESPN calls, so even

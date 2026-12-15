@@ -2,6 +2,7 @@
 
 // Inside the iPhone app, sends this page's /api calls to the live site (no-op on the web).
 import '../native-bridge';
+import { PgaProPill } from '../pga-pro-pill';
 
 import { useEffect, useRef, useState } from 'react';
 import { getHeaderTournament, TOURNAMENT_OPTIONS } from '@/app/lib/tournament-logo';
@@ -243,7 +244,7 @@ export default function CommissionerSalaryPage() {
       const data = await res.json();
       if (!res.ok) setProMsg({ kind: 'err', text: data.error ?? 'Upload failed.' });
       else {
-        setProMsg({ kind: 'ok', text: `${data.submitted} name(s) flagged as PGA Professionals — they now show the PGA seal in their bio. ${data.clubProCount} club pro(s) flagged in total.` });
+        setProMsg({ kind: 'ok', text: `${data.submitted} name(s) flagged as PGA Professionals — they now show the PGA pill. ${data.clubProCount} club pro(s) flagged in total.` });
         setProNames(Array.isArray(data.names) ? data.names : []);
         setProText('');
         if (proFileRef.current) proFileRef.current.value = '';
@@ -383,15 +384,15 @@ export default function CommissionerSalaryPage() {
               )}
             </div>
 
-            {/* ── PGA Professionals (PGA Championship only) — plain name list, each gets the PGA seal ── */}
+            {/* ── PGA Professionals (PGA Championship only) — found automatically; this list adds anyone missed ── */}
             {isPgaChampionship && (
               <div style={{ border: '1px solid #e6dcc2', borderRadius: 12, padding: 14, display: 'grid', gap: 10, background: '#fbf8f0' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <img src="/pga-seal-gold.png" alt="PGA" style={{ height: 26, objectFit: 'contain', flexShrink: 0 }} />
+                  <PgaProPill h={11} />
                   <div style={{ fontSize: 14, fontWeight: 900, color: '#0f1720' }}>PGA Professionals</div>
                 </div>
                 <div style={{ fontSize: 12.5, color: '#6b5f43', lineHeight: 1.5 }}>
-                  Upload just the <b>PGA Club Professionals</b> — one name per line (a leading number is fine). Each name gets the <b>PGA seal</b> in their bio header automatically, so you don&apos;t have to mark <code>(c)</code> in the field or salary uploads. Additive — re-uploading is safe.
+                  The <b>PGA Club Professionals</b> in the field are found automatically each year from the PGA Tour field (from a month before the PGA Championship), and get the <b>PGA</b> pill. Only upload names here if someone is missing: one name per line (a leading number is fine). Additive — re-uploading is safe.
                   {proCount != null && proCount > 0 && <span> Currently <b>{proCount}</b> club pro(s) flagged.</span>}
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>

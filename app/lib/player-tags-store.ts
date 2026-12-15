@@ -1,6 +1,7 @@
 import redis from './redis';
 import { canonicalNameKey } from './name-match';
 import { applyNameAlias } from './name-aliases';
+import { storedClubProKeys } from './club-pro-detect';
 
 // Amateur / PGA-club-professional flags detected from uploaded fields & salary lists.
 //
@@ -24,7 +25,8 @@ export type PlayerTags = {
 // show the AMATEUR badge. Filtered at read time so a re-upload can't reintroduce the flag.
 const NEVER_AMATEUR = new Set([canonicalNameKey('Johnny Keefer'), canonicalNameKey('John Keefer'), canonicalNameKey('Jack Buchanan')]);
 
-export async function getPlayerTags(): Promise<PlayerTags> {
+// The flags stored from uploads only.
+async function getUploadedTags(): Promise<PlayerTags> {
   try {
     const raw = await redis.get(STORE_KEY);
     if (!raw) return { amateur: [], clubPro: [] };
@@ -38,10 +40,17 @@ export async function getPlayerTags(): Promise<PlayerTags> {
   }
 }
 
+// Uploaded flags plus each year's PGA Championship club pros found automatically (club-pro-detect.ts).
+export async function getPlayerTags(): Promise<PlayerTags> {
+  const uploaded = await getUploadedTags();
+  const auto = await storedClubProKeys().catch(() => [] as string[]);
+  return { amateur: uploaded.amateur, clubPro: [...new Set([...uploaded.clubPro, ...auto])] };
+}
+
 // Merge newly-detected amateur / club-pro names (raw names, canonicalized here) into the store.
 // Returns the updated, deduped tag lists.
 export async function mergePlayerTags(amateurNames: string[], clubProNames: string[]): Promise<PlayerTags> {
-  const current = await getPlayerTags();
+  const current = await getUploadedTags();
   const amateur = new Set(current.amateur);
   const clubPro = new Set(current.clubPro);
   let changed = false;
