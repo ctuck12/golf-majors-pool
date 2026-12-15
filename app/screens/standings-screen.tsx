@@ -286,12 +286,13 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                     </span>
                   </div>
                 ) : null}
-                {/* Each major's trophy from the Golf Majors Pool logo (the Masters' is the silver clubhouse; The Players'
+                {/* Each major's trophy from the Golf Majors Pool logo (the Masters shows the azalea from its pre-tournament
+                    card instead of the clubhouse, to stay clear of Augusta National's marks; The Players'
                     is the all-gold golfer trophy) in every league but the founder league, which uses it only for The
                     Open's Claret Jug. Same box and bottom line for all five; on phones the four tall trophies sit a few px
                     lower so their tops stay clear of the payout chips. */}
                 {(!p.isFounderPool || selectedTournament === 'open') && (selectedTournament === 'open' || selectedTournament === 'us-open' || selectedTournament === 'pga' || selectedTournament === 'masters' || selectedTournament === 'players') && showLivePayoutStrip && (
-                  <img src={`/trophies/${selectedTournament}.png`} alt="" style={{ position: 'absolute', left: '54%', top: (isTournamentFinal && !showFutureTournamentView) ? (isMobile ? '78%' : '70%') : (isMobile ? '108%' : '75%'), transform: `translate(-50%, calc(-50% + ${isMobile && selectedTournament !== 'masters' ? 5 : 0}px))`, width: isMobile ? 70 : 96, height: isMobile ? 54 : 76, objectFit: 'contain', objectPosition: 'center bottom', pointerEvents: 'none' }} />
+                  <img src={!p.isFounderPool && selectedTournament === 'masters' ? '/azalea-card.png' : `/trophies/${selectedTournament}.png`} alt="" style={{ position: 'absolute', left: '54%', top: (isTournamentFinal && !showFutureTournamentView) ? (isMobile ? '78%' : '70%') : (isMobile ? '108%' : '75%'), transform: `translate(-50%, calc(-50% + ${isMobile && selectedTournament !== 'masters' ? 5 : 0}px))`, width: isMobile ? 70 : 96, height: isMobile ? 54 : 76, objectFit: 'contain', objectPosition: 'center bottom', pointerEvents: 'none' }} />
                 )}
                 {/* The founder league keeps the original emblems for the other four. */}
                 {p.isFounderPool && (selectedTournament === 'us-open' || selectedTournament === 'pga' || selectedTournament === 'masters' || selectedTournament === 'players') && showLivePayoutStrip && (
