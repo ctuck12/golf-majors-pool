@@ -173,6 +173,11 @@ export function DetailsScreen({ p }: { p: PoolPage }) {
                   </div>
                 </section>
 
+                {/* Same statement as the Terms page (#independent), where every member sees it. */}
+                <p style={{ gridColumn: isMobile ? undefined : '1 / -1', order: 5, margin: isMobile ? '2px 6px 0' : '4px 12px 0', fontSize: isMobile ? 10.5 : 11.5, lineHeight: 1.45, color: '#7a8794', textAlign: 'center' }}>
+                  Golf Majors Pool is an independent app. It is not affiliated with, endorsed by or sponsored by the PGA TOUR, Augusta National Golf Club (the Masters), the PGA of America, the USGA, The R&amp;A or any tournament, player or broadcaster. Tournament and player names are used only to identify the events and golfers.
+                </p>
+
             </div>
           </main>
   );
