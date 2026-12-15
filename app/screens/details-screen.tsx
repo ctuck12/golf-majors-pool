@@ -73,7 +73,7 @@ export function DetailsScreen({ p }: { p: PoolPage }) {
   ].filter(Boolean);
   return (
     <main style={{ marginTop: isMobile ? 12 : 24 }}>
-            <HowToVideoCard isMobile={isMobile} gold={selectedTournament === 'open'} accent={headerSolid} venmo={venmoOn} places={plan && !pool?.payoutInfo?.[selectedTournament]?.manual ? plan.places.length : paid.length || 3} buttonRef={introTip} />
+            <HowToVideoCard isMobile={isMobile} gold={selectedTournament === 'open'} accent={headerSolid} venmo={venmoOn && fee > 0} places={plan && !pool?.payoutInfo?.[selectedTournament]?.manual ? plan.places.length : paid.length || 3} free={fee <= 0 && paid.length === 0} buttonRef={introTip} />
             {tipsSettings ? (
               <div style={{ textAlign: 'right', marginTop: isMobile ? -4 : -8, marginBottom: isMobile ? 8 : 12, fontSize: 12 }}>
                 <button type="button" onClick={tipsSettings.tipsOff ? tipsSettings.showTipsAgain : () => tipsSettings.setTipsOff(true)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: selectedTournament === 'open' ? '#1a1a1a' : '#4b5d70', fontWeight: 600, fontSize: 12, textDecoration: 'underline' }}>

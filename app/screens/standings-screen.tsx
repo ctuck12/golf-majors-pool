@@ -117,6 +117,8 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
   // with no payouts set still gets medals for the top three.
   const payoutByPlace = [selectedTournamentPayouts?.first ?? 0, selectedTournamentPayouts?.second ?? 0, selectedTournamentPayouts?.third ?? 0];
   const medalPlace = (place: number) => !payoutByPlace.some((amount) => amount > 0) || payoutByPlace[place - 1] > 0;
+  // A tournament with no entry fee and no payouts plays for bragging rights: no 1st/2nd/3rd bubbles.
+  const showPayoutBubbles = (p.pool?.entryFees?.[selectedTournament] ?? 0) > 0 || payoutByPlace.some((amount) => amount > 0);
   // Founder league only: the leaderboard headings show each major's full mark (trophy, seal, golfer, jug).
   const founderLb = p.isFounderPool;
   // Founder league: each tournament's "<Event> Leaderboard ⓘ" heading is centered over the search bar as a whole:
@@ -244,7 +246,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                 </div>
                 {showLivePayoutStrip ? (
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: isMobile ? 4 : 6, flexShrink: 0 }}>
-                    <div style={{ display: 'flex', gap: isSmallMobile ? 5 : 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                    {showPayoutBubbles && <div style={{ display: 'flex', gap: isSmallMobile ? 5 : 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                       <div style={{ borderRadius: 999, background: selectedTournament === 'masters' ? '#2c6449' : selectedTournament === 'pga' ? '#B09963' : selectedTournament === 'us-open' ? '#BE3436' : '#173b63', padding: isSmallMobile ? '3px 7px' : isMobile ? '4px 9px' : isLandscapePhone ? '3px 7px' : '6px 10px', fontSize: isSmallMobile ? 10 : isMobile ? 11 : isLandscapePhone ? 10 : 13, fontWeight: 800, color: '#fff', border: selectedTournament === 'masters' ? '1.5px solid #1a4a33' : selectedTournament === 'pga' ? '1.5px solid #8a7040' : selectedTournament === 'us-open' ? '1.5px solid #7b1a13' : '1.5px solid #0f2448', boxShadow: selectedTournament === 'masters' ? '0 2px 8px rgba(30,80,50,0.45)' : selectedTournament === 'pga' ? '0 2px 8px rgba(140,112,64,0.4)' : selectedTournament === 'us-open' ? '0 2px 8px rgba(160,40,30,0.4)' : '0 2px 8px rgba(14,45,100,0.4)' }}>
                         1st: <span style={{ color: '#fff' }}>{formatPayoutAmount(selectedTournamentPayouts?.first)}</span>
                       </div>
@@ -258,7 +260,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                         3rd: <span style={{ color: '#fff' }}>{formatPayoutAmount(selectedTournamentPayouts?.third)}</span>
                       </div>
                       )}
-                    </div>
+                    </div>}
                     <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                         <button
                           ref={bonusTip}

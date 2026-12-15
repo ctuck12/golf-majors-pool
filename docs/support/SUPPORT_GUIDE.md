@@ -378,7 +378,9 @@ same rules with the deciding step highlighted. The why and examples are in §15.
 
 The full scoring table is on the Details tab in the app ("Scoring System"); "Bonus Points" and "Final
 Results" on the Standings tab break points down. Scores update automatically during play; the leaderboard
-can switch between "Picked Only" and "Full Leaderboard". Cut lines (the ⓘ next to "Leaderboard"): The Players top 65
+can switch between "Picked Only" and "Full Leaderboard". During and after the event, the Standings card shows
+the payouts as "1st / 2nd / 3rd" bubbles (only the places that get paid); a tournament with no entry fee
+and no payouts shows no bubbles, and the top 3 still get medals when it's final. Cut lines (the ⓘ next to "Leaderboard"): The Players top 65
 & ties, the Masters top 50 & ties, PGA Championship top 70 & ties, U.S. Open top 60 & ties, The Open
 top 70 & ties. The commissioner has the final say on their league's standings, tiebreaks and payouts.
 
@@ -558,9 +560,20 @@ Golf Majors Pool for every league at once, not by commissioners.
 - The first time someone opens the app (after confirming their email, and in a Venmo league after the
   Venmo step) they see a "Welcome to GMP!" popup
   offering the video and the tips.
-- The how-to video matches the league: there's a version for Venmo leagues (shows "Submit & pay") and
-  one for other leagues. If the commissioner turns Venmo on or off, members get the matching version
-  next time the app refreshes (coming back to it, or within a few minutes); no update needed.
+- The how-to video (Details tab, "Watch the How-To Video") matches the league's setup for the
+  tournament selected: Venmo leagues see "Submit & pay" and Venmo; other leagues see the entry fee
+  card and "I paid". The payout bubbles, medals and Details screen match how many places get paid
+  (winner takes all, top 2 or top 3). A tournament with no entry fee and no payouts gets a version
+  with no fee or payout steps ("bragging rights only"). If the commissioner changes Venmo, the
+  entry fee or the payout plan, members get the matching version next time the app refreshes
+  (coming back to it, or within a few minutes); no update needed. The video lives on the website,
+  so it works in the app without an app update.
+  - **Q:** Our league is free, but the video talks about paying an entry fee. **A:** The video
+    follows the entry fee for the tournament you have selected. Once the commissioner sets that
+    tournament's entry fee to $0 (and no payouts), the video drops the fee steps. Refresh the app.
+  - **Q:** We only pay 1st place, but the video showed 2nd and 3rd. **A:** The video follows the
+    league's payouts. Check Commish tab → Payouts → Payout Plan card; with "winner takes all"
+    the video shows just the 1st place payout and a gold medal.
 - **Tips** are small pop-ups pointing at a feature the first time it's on screen, one at a time ("Got
   it" or "Turn off tips"; tapping the button the tip points at also counts as "Got it", so it won't
   come back). A tip sits next to its button and scrolls with the page; it never dims, covers or
