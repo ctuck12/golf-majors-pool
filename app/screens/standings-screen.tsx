@@ -688,7 +688,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                         {founderLb ? (
                           // Founder league only: the golfer between "THE" and "PLAYERS". The image has a lot of
                           // empty space above and below, so negative margins keep the heading its normal height.
-                          <img src="/tpc.webp" alt="The Players" style={{ height: isMobile ? 106 : 116, objectFit: 'contain', flexShrink: 0, margin: isMobile ? '-38px 0' : '-42px 0' }} />
+                          <img src="/tpc.webp" alt="The Players" style={{ height: isMobile ? 106 : 116, objectFit: 'contain', flexShrink: 0, margin: isMobile ? '-38px 0' : '-42px 0', transform: `translateY(${isMobile ? -2.7 : -2}px)` }} />
                         ) : (
                           <TournamentNameText id="players" size={isMobile ? 19 : 23} />
                         )}
