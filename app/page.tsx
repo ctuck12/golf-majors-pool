@@ -2,40 +2,34 @@
 
 // Inside the iPhone app, sends this page's /api calls to the live site (no-op on the web).
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { settleViewAfterKeyboard } from './native-bridge';
 import { DeleteAccountForm, LeagueGate, LeagueModal, PhoneForm } from './league-panel';
 import { PaywallModal } from './paywall';
 import { formatPhone, formatPhoneInput } from './lib/phone';
 import { PhoneStep, VenmoSetupStep, VerifyEmailGate } from './onboarding';
-import { AdminLeaguesModal } from './admin-leagues';
 import { VenmoMark } from './venmo-mark';
-import { PoolMessageModal } from './pool-message';
 import { ResetCodeStep } from './reset-code';
 import { MESSAGE_TOURNAMENT_NAMES } from './lib/pool-message';
 import { AnnouncementPopup, PoolAnnouncementModal } from './pool-announcement';
+import { UnpaidFeePrompt } from './popups/unpaid-fee-prompt';
 import { FounderPopupLogo } from './founder-popup-logo';
-import { PayoutPlanModal } from './payout-plan-ui';
-import { CommissionerGuide } from './commissioner-guide';
 import { PushAskSheet, PushPrompt, usePushAskPending } from './push-client';
-import { EntryFeeTracker } from './entry-fee-tracker';
-import { SeasonSettingsModal } from './season-settings';
 import { currentTournamentMeta, effectiveLockTime } from '@/app/lib/tournament-config';
 import { EntryFeesModal, ModalHeaderContext, PayWinnersModal, VenmoFallbackNotice, VenmoModal, VenmoPrompt } from './venmo-ui';
 import { formatVenmo } from '@/app/lib/venmo';
 import { AlertCircle, CircleUserRound, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Eye, EyeOff, KeyRound, Layers, LogIn, LogOut, Mail, Settings, Smartphone, Trash2, Trophy, UserPlus, UserRound, Wallet } from 'lucide-react';
 import { FounderLeagueContext, TournamentTabName } from './tournament-wordmark';
-import { REGISTRATION_OPEN, SALARY_CAP, REQUIRED_GOLFERS, TOURNAMENTS, TOURNAMENT_TAB_LOGOS, TOURNAMENT_TAB_WORDMARKS, KNOCKOUT_TAB_LOGOS, TOURNAMENT_TAB_LOGO_HEIGHTS, TOURNAMENT_CARD_WIDTH, TOURNAMENT_CARD_HEIGHT, MAIN_TABS, REPORT_OPTIONS, REPORT_TOURNAMENT_SOLID, fieldStyle, type TournamentId, type ReportType, type PoolInfo, type SessionPayload } from './pool-data';
+import { useEscapeClosesPopups } from './escape-close';
+import { REGISTRATION_OPEN, SALARY_CAP, REQUIRED_GOLFERS, TOURNAMENTS, TOURNAMENT_TAB_LOGOS, TOURNAMENT_TAB_WORDMARKS, FOUNDER_TAB_FULL_LOGOS, KNOCKOUT_TAB_LOGOS, TOURNAMENT_TAB_LOGO_HEIGHTS, TOURNAMENT_CARD_WIDTH, TOURNAMENT_CARD_HEIGHT, MAIN_TABS, REPORT_OPTIONS, REPORT_TOURNAMENT_SOLID, fieldStyle, type TournamentId, type ReportType, type PoolInfo, type SessionPayload } from './pool-data';
 import { usePoolPage } from './pool-page-state';
 import { usePopupScrollLock } from './popup-scroll-lock';
 import { OPEN_HOW_TO_EVENT, TipSpot, TipsProvider } from './tips';
 import { DetailsScreen } from './screens/details-screen';
 import { ReportsScreen } from './screens/reports-screen';
 import { MyEntryScreen } from './screens/my-entry-screen';
-import { CommissionerScreen } from './screens/commissioner-screen';
 import { StandingsScreen } from './screens/standings-screen';
 import { PlayerInfoPopup } from './popups/player-info-popup';
-import { MemberEditModal } from './popups/member-edit-modal';
-import { AddMemberModal } from './popups/add-member-modal';
 import { BonusPointsPopup } from './popups/bonus-points-popup';
 import { EntryBreakdownPopup } from './popups/entry-breakdown-popup';
 import { ScorecardPopup } from './popups/scorecard-popup';
@@ -55,6 +49,29 @@ import { ConfirmPopup } from './confirm-popup';
 import { PoweredBy } from './powered-by';
 import { primeSupportInfo, reportSupportTap, SUPPORT_EMAIL, supportMailto, useSupportRef } from './contact-us';
 
+// Commissioner and admin screens load only for people who can open them (members never download
+// them). They're fetched in the background right after the app starts (see the effect in Page),
+// so they're ready before anyone taps into them.
+const AdminLeaguesModal = dynamic(() => import('./admin-leagues').then((m) => m.AdminLeaguesModal)) as typeof import('./admin-leagues').AdminLeaguesModal;
+const PoolMessageModal = dynamic(() => import('./pool-message').then((m) => m.PoolMessageModal)) as typeof import('./pool-message').PoolMessageModal;
+const PayoutPlanModal = dynamic(() => import('./payout-plan-ui').then((m) => m.PayoutPlanModal)) as typeof import('./payout-plan-ui').PayoutPlanModal;
+const CommissionerGuide = dynamic(() => import('./commissioner-guide').then((m) => m.CommissionerGuide)) as typeof import('./commissioner-guide').CommissionerGuide;
+const EntryFeeTracker = dynamic(() => import('./entry-fee-tracker').then((m) => m.EntryFeeTracker)) as typeof import('./entry-fee-tracker').EntryFeeTracker;
+const SeasonSettingsModal = dynamic(() => import('./season-settings').then((m) => m.SeasonSettingsModal)) as typeof import('./season-settings').SeasonSettingsModal;
+const CommissionerScreen = dynamic(() => import('./screens/commissioner-screen').then((m) => m.CommissionerScreen)) as typeof import('./screens/commissioner-screen').CommissionerScreen;
+const MemberEditModal = dynamic(() => import('./popups/member-edit-modal').then((m) => m.MemberEditModal)) as typeof import('./popups/member-edit-modal').MemberEditModal;
+const AddMemberModal = dynamic(() => import('./popups/add-member-modal').then((m) => m.AddMemberModal)) as typeof import('./popups/add-member-modal').AddMemberModal;
+const COMMISSIONER_CHUNKS = [
+  () => import('./screens/commissioner-screen'),
+  () => import('./popups/member-edit-modal'),
+  () => import('./popups/add-member-modal'),
+  () => import('./entry-fee-tracker'),
+  () => import('./payout-plan-ui'),
+  () => import('./commissioner-guide'),
+  () => import('./season-settings'),
+  () => import('./pool-message'),
+];
+
 // How each event reads in "It's ___ week!".
 const WEEK_NAMES: Record<TournamentId, string> = {
   players: 'Players Championship',
@@ -67,6 +84,7 @@ const WEEK_NAMES: Record<TournamentId, string> = {
 // The app's one page. Its state and logic live in usePoolPage() (app/pool-page-state.tsx).
 export default function Page() {
   const p = usePoolPage();
+  useEscapeClosesPopups();
   usePopupScrollLock();
   const {
     mainTab,
@@ -79,6 +97,8 @@ export default function Page() {
     showBonusPoints,
     showTiebreakerRules,
     setShowTiebreakerRules,
+    tiebreakFocus,
+    setTiebreakFocus,
     historyPopup,
     historyRoster,
     reportsMenuOpen,
@@ -183,10 +203,8 @@ export default function Page() {
     setAccountPreferencesView,
     accountPassword,
     setAccountPassword,
-    offlineSince,
     serverUnreachable,
     retrySession,
-    retrySync,
     accountCurrentPassword,
     setAccountCurrentPassword,
     showAccountPassword,
@@ -233,6 +251,15 @@ export default function Page() {
     entriesTournamentBg,
     headerTabActiveColor,
   } = p;
+  // Commissioners: fetch the commissioner screens in the background once the app has settled, so the
+  // Commish tab and its tools open instantly.
+  useEffect(() => {
+    if (!canManagePool) return;
+    const run = () => COMMISSIONER_CHUNKS.forEach((load) => void load().catch(() => {}));
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: 3000 });
+    else window.setTimeout(run, 1500);
+  }, [canManagePool]);
   // First time in the app (email confirmed): Apple's notification prompt comes before the welcome card.
   const pushAskPending = usePushAskPending(sessionUser && !needsEmailCode ? sessionUser.id : null);
 
@@ -379,19 +406,260 @@ export default function Page() {
     );
   }
 
+  // The account button and its menu. Members have it in the tab row; commissioners above the divider.
+  const accountChip = (accountSpot: React.CSSProperties) => sessionUser ? (
+            <div style={{ position: 'absolute', zIndex: 30, ...accountSpot }}>
+      {accountMenuOpen ? (
+        <button
+          type="button"
+          aria-label="Close account menu"
+          onClick={() => setAccountMenuOpen(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            border: 'none',
+            background: 'transparent',
+            cursor: 'default',
+            padding: 0,
+            margin: 0,
+            zIndex: 10,
+            WebkitTapHighlightColor: 'transparent',
+            outline: 'none',
+          }}
+        />
+      ) : null}
+
+      <button
+        className="tap-target"
+        aria-label="Account"
+        aria-expanded={accountMenuOpen}
+        onClick={() => {
+          setAccountMenuOpen((current) => !current);
+          setAccountMessage('');
+          setAccountPreferencesView('root');
+          setAccountPassword('');
+          setAccountCurrentPassword('');
+          setAccountDisplayName(sessionUser.displayName);
+        }}
+        style={{
+          position: 'relative',
+          zIndex: 20,
+          width: isMobile ? 30 : 34,
+          height: isMobile ? 30 : 34,
+          borderRadius: 999,
+          // The chip takes the header's tournament color (navy, Masters green, PGA gold, U.S. Open red).
+          border: '1px solid rgba(255,255,255,0.35)',
+          background: headerBg,
+          color: '#fff',
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          cursor: 'pointer',
+        }}
+      >
+        <CircleUserRound size={isMobile ? 16 : 18} />
+      </button>
+
+      {accountMenuOpen ? (
+        <div
+          onClick={(event) => event.stopPropagation()}
+          style={{
+            // Opens downward below the button (the header clips anything above it).
+            position: isMobile ? 'fixed' : 'absolute',
+            right: isMobile ? 10 : 0,
+            // Commissioners' button sits higher (above the divider), so their menu starts just below it.
+                top: isMobile ? (canManagePool ? 122 : 100) : 44,
+            bottom: 'auto',
+            width: isMobile ? 'min(310px, calc(100vw - 20px))' : 360,
+            borderRadius: 22,
+            background: '#fff',
+            color: '#0f1720',
+            overflow: 'hidden',
+            border: '1px solid rgba(23, 59, 99, 0.10)',
+            boxShadow: '0 24px 60px rgba(9, 34, 51, 0.28), 0 4px 14px rgba(9, 34, 51, 0.10)',
+            zIndex: 20,
+            textAlign: 'left',
+          }}
+        >
+          {/* Profile header: initials, name, email, league. */}
+          <div style={{ position: 'relative', background: 'linear-gradient(135deg, #10294a 0%, #173b63 45%, #2f5f96 100%)', color: '#fff', padding: isMobile ? '16px' : '18px' }}>
+            <div style={{ position: 'absolute', right: -40, top: -50, width: 150, height: 150, borderRadius: '50%', background: 'radial-gradient(circle, rgba(90,190,255,0.28) 0%, rgba(90,190,255,0) 70%)', pointerEvents: 'none' }} />
+            <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div style={{ width: 48, height: 48, borderRadius: '50%', flexShrink: 0, display: 'grid', placeItems: 'center', background: 'linear-gradient(135deg, #5abeff 0%, #2f7fd0 100%)', border: '2px solid rgba(255,255,255,0.55)', boxShadow: '0 6px 16px rgba(0,0,0,0.25)', fontSize: 17, fontWeight: 900, letterSpacing: '0.02em' }}>
+                {(sessionUser.displayName || sessionUser.email || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('')}
+              </div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: isMobile ? 17 : 18, fontWeight: 900, lineHeight: 1.15, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sessionUser.displayName}</div>
+                <div style={{ marginTop: 3, fontSize: 12.5, color: 'rgba(255,255,255,0.72)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sessionUser.email}</div>
+              </div>
+            </div>
+          </div>
+
+          <div style={{ padding: isMobile ? 10 : 12 }}>
+            {accountPreferencesView !== 'root' ? (
+              <button
+                type="button"
+                onClick={() => { setAccountPreferencesView(accountPreferencesView === 'preferences' ? 'root' : 'preferences'); setAccountMessage(''); }}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 2, padding: '4px 6px 8px 2px', background: 'none', border: 'none', cursor: 'pointer', color: '#2f5f96', fontSize: 13.5, fontWeight: 800 }}
+              >
+                <ChevronLeft size={17} />
+                {accountPreferencesView === 'preferences' ? 'Account' : 'Settings'}
+              </button>
+            ) : null}
+
+            {accountPreferencesView === 'root' || accountPreferencesView === 'preferences' ? (
+              <div style={{ border: '1px solid #e4ebf2', borderRadius: 16, overflow: 'hidden', background: '#fff' }}>
+                {(accountPreferencesView === 'root'
+                  ? [
+                      { key: 'leagues', Icon: Layers, title: 'Leagues', sub: pool ? `Current: ${pool.name}` : 'Switch, join or invite', onClick: () => { setAccountMenuOpen(false); setLeagueModalOpen(true); } },
+                      { key: 'settings', Icon: Settings, title: 'Settings', sub: 'Name, password, mobile, delete account', onClick: () => { setAccountPreferencesView('preferences'); setAccountMessage(''); } },
+                      ...(pool?.venmoEnabled !== false
+                        ? [{ key: 'venmo', Icon: Wallet, title: 'Venmo', sub: sessionUser.venmo ? formatVenmo(sessionUser.venmo) : 'Add your username', onClick: () => { setAccountMenuOpen(false); setVenmoModalOpen(true); } }]
+                        : []),
+                      { key: 'contact', Icon: Mail, title: 'Contact us', sub: SUPPORT_EMAIL, href: supportMailto(supportRef), onClick: () => reportSupportTap(mainTab === 'My Entries' ? 'My Entry' : mainTab === 'Commissioner Hub' ? 'Commish Hub' : mainTab) },
+                    ]
+                  : [
+                      { key: 'password', Icon: KeyRound, title: 'Change password', sub: 'Pick a new password', onClick: () => { setAccountPreferencesView('password'); setAccountMessage(''); } },
+                      { key: 'name', Icon: UserRound, title: 'Display name', sub: sessionUser.displayName, onClick: () => { setAccountPreferencesView('displayName'); setAccountMessage(''); } },
+                      { key: 'phone', Icon: Smartphone, title: 'Mobile number', sub: sessionUser.phone ? formatPhone(sessionUser.phone) : 'Not added (optional)', onClick: () => { setAccountPreferencesView('phone'); setAccountMessage(''); } },
+                      { key: 'delete', Icon: Trash2, title: 'Delete account', sub: 'Remove your account and picks for good', onClick: () => { setAccountPreferencesView('delete'); setAccountMessage(''); } },
+                    ]
+                ).map((row, i) => {
+                  const inner = (
+                    <>
+                      <span style={{ width: 34, height: 34, borderRadius: 10, flexShrink: 0, display: 'grid', placeItems: 'center', background: row.key === 'venmo' ? '#e6f3ff' : row.key === 'delete' ? '#fef3f2' : '#edf3fa', color: row.key === 'venmo' ? '#008CFF' : row.key === 'delete' ? '#b42318' : '#173b63' }}>
+                        <row.Icon size={17} />
+                      </span>
+                      <span style={{ flex: 1, minWidth: 0 }}>
+                        <span style={{ display: 'block', fontSize: 14.5, fontWeight: 800, color: row.key === 'delete' ? '#b42318' : '#0f1720' }}>{row.title}</span>
+                        <span style={{ display: 'block', marginTop: 1, fontSize: 12, color: '#5f6f7c', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.sub}</span>
+                      </span>
+                      <ChevronRight size={16} style={{ flexShrink: 0, color: '#a3b1bf' }} />
+                    </>
+                  );
+                  const rowStyle: React.CSSProperties = { width: '100%', boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 12, padding: '11px 12px', background: '#fff', border: 'none', borderTop: i ? '1px solid #eef2f6' : 'none', cursor: 'pointer', textAlign: 'left', textDecoration: 'none', font: 'inherit' };
+                  return 'href' in row && row.href
+                    ? <a key={row.key} href={row.href} onClick={'onClick' in row ? row.onClick : undefined} style={rowStyle}>{inner}</a>
+                    : <button key={row.key} type="button" onClick={'onClick' in row ? row.onClick : undefined} style={rowStyle}>{inner}</button>;
+                })}
+              </div>
+            ) : null}
+
+            {accountPreferencesView === 'password' ? (
+              <>
+                <div style={{ fontSize: 15, fontWeight: 900, color: '#0f1720' }}>Change password</div>
+                <input
+                  type={showAccountPassword ? 'text' : 'password'}
+                  value={accountCurrentPassword}
+                  onChange={(event) => setAccountCurrentPassword(event.target.value)}
+                  placeholder="Current password"
+                  autoComplete="current-password"
+                  style={{ ...fieldStyle(), marginTop: 10 }}
+                />
+                <div style={{ position: 'relative', marginTop: 8 }}>
+                  <input
+                    type={showAccountPassword ? 'text' : 'password'}
+                    value={accountPassword}
+                    onChange={(event) => setAccountPassword(event.target.value)}
+                    placeholder="New password (8+ characters)"
+                    autoComplete="new-password"
+                    style={{ ...fieldStyle(), marginTop: 0, paddingRight: 40 }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowAccountPassword((v) => !v)}
+                    style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: '#5f6f7c', display: 'flex', alignItems: 'center' }}
+                  >
+                    {showAccountPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+                <div style={{ marginTop: 8, fontSize: 12, color: '#5f6f7c', lineHeight: 1.4 }}>
+                  Saving signs you out on your other devices. Forgot your current one? Sign out and tap “Forgot password?” on the sign-in screen.
+                </div>
+              </>
+            ) : null}
+
+            {accountPreferencesView === 'delete' ? (
+              <DeleteAccountForm
+                onCancel={() => setAccountPreferencesView('preferences')}
+                onDeleted={handleSignedOutElsewhere}
+                onHandedOver={() => void refreshCurrentSession()}
+              />
+            ) : null}
+
+            {accountPreferencesView === 'phone' ? (
+              <>
+                <div style={{ fontSize: 15, fontWeight: 900, color: '#0f1720', marginBottom: 10 }}>Mobile number</div>
+                <PhoneForm onSession={applySession} phone={sessionUser.phone ?? null} />
+              </>
+            ) : null}
+
+            {accountPreferencesView === 'displayName' ? (
+              <>
+                <div style={{ fontSize: 15, fontWeight: 900, color: '#0f1720' }}>Display name</div>
+                <input
+                  value={accountDisplayName}
+                  onChange={(event) => setAccountDisplayName(event.target.value)}
+                  placeholder="Display name"
+                  style={{ ...fieldStyle(), marginTop: 10 }}
+                />
+              </>
+            ) : null}
+
+            {accountPreferencesView === 'password' || accountPreferencesView === 'displayName' ? (
+              <button
+                type="button"
+                onClick={accountPreferencesView === 'password' ? handleUpdateOwnPassword : handleUpdateOwnDisplayName}
+                disabled={accountBusy}
+                style={{ marginTop: 10, width: '100%', border: 'none', borderRadius: 12, padding: '12px 14px', background: 'linear-gradient(135deg, #173b63 0%, #2f5f96 100%)', color: '#fff', fontSize: 15, fontWeight: 800, cursor: accountBusy ? 'wait' : 'pointer', boxShadow: '0 6px 14px rgba(23,59,99,0.22)' }}
+              >
+                {accountPreferencesView === 'password' ? 'Save password' : 'Save name'}
+              </button>
+            ) : null}
+
+            {accountMessage ? (
+              <div
+                style={{
+                  marginTop: 10,
+                  fontSize: 12.5,
+                  fontWeight: 600,
+                  color:
+                    accountMessage === 'Password updated.' || accountMessage === 'Display name updated.'
+                      ? '#2f5f96'
+                      : '#a61b1b',
+                }}
+              >
+                {accountMessage}
+              </div>
+            ) : null}
+
+            {accountPreferencesView === 'root' ? (
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={authBusy}
+                style={{ marginTop: 10, width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, border: '1px solid #e4ebf2', borderRadius: 14, padding: '11px 14px', background: '#f7f9fc', color: '#b42318', fontSize: 14.5, fontWeight: 800, cursor: authBusy ? 'wait' : 'pointer' }}
+              >
+                <LogOut size={16} />
+                Sign out
+              </button>
+            ) : null}
+
+            {accountPreferencesView === 'root' ? (
+              <div style={{ marginTop: 10, display: 'flex', justifyContent: 'center', gap: 16, fontSize: 12.5 }}>
+                <a href="https://golfmajorspool.com/privacy.html" target="_blank" rel="noreferrer" style={{ color: '#5a6876' }}>Privacy Policy</a>
+                <a href="https://golfmajorspool.com/terms.html" target="_blank" rel="noreferrer" style={{ color: '#5a6876' }}>Terms of Use</a>
+                {/* The "not affiliated with the PGA TOUR, the Masters…" statement lives on the Terms page. */}
+                <a href="https://golfmajorspool.com/terms.html#independent" target="_blank" rel="noreferrer" style={{ color: '#5a6876' }}>Disclaimer</a>
+              </div>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  ) : null;
   return (
     <FounderLeagueContext.Provider value={isFounderPool}>
-    {offlineSince && sessionUser ? (
-      <button
-        type="button"
-        role="status"
-        onClick={retrySync}
-        aria-label="Offline. Tap to retry."
-        style={{ position: 'fixed', top: 'calc(env(safe-area-inset-top, 0px) + 8px)', left: '50%', transform: 'translateX(-50%)', zIndex: 1300, border: 'none', borderRadius: 999, padding: '8px 14px', background: 'rgba(15,23,32,0.88)', color: '#fff', fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap', boxShadow: '0 8px 20px rgba(9,34,51,0.25)', cursor: 'pointer' }}
-      >
-        Offline · showing data from {new Date(offlineSince).toLocaleString([], new Date(offlineSince).toDateString() === new Date().toDateString() ? { hour: 'numeric', minute: '2-digit' } : { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} · <span style={{ textDecoration: 'underline' }}>Retry</span>
-      </button>
-    ) : null}
     <TipsProvider
       // No welcome or tips until the sign-up steps are done (email code, mobile number, Venmo in a
       // Venmo league), so nothing covers them, and the notification question is answered.
@@ -414,7 +682,7 @@ export default function Page() {
       {showHeaderCutInfo && <div onClick={() => setShowHeaderCutInfo(false)} style={{ position: 'fixed', inset: 0, zIndex: 9 }} />}
       {/* On the pre-tournament card the page is short: stretch it to the screen so the
           "Powered by" mark sits near the bottom instead of right under the card. */}
-      <div style={{ maxWidth: 1280, margin: '0 auto', padding: isMobile ? `2px 10px ${showFooter ? 32 : 6}px` : '32px 20px 40px', ...(fillScreen ? { display: 'flex', flexDirection: 'column', minHeight: 'calc(100dvh / var(--app-zoom, 1) - var(--app-pad-y, 0px))', boxSizing: 'border-box' as const, ...(isMobile ? { paddingBottom: signedOutFill ? 36 : 18 } : {}) } : {}) }}>
+      <div style={{ maxWidth: 1280, margin: '0 auto', padding: isMobile ? `2px 10px ${showFooter ? 16 : 6}px` : '32px 20px 40px', ...(fillScreen ? { display: 'flex', flexDirection: 'column', minHeight: 'calc(100dvh / var(--app-zoom, 1) - var(--app-pad-y, 0px))', boxSizing: 'border-box' as const, ...(isMobile ? { paddingBottom: signedOutFill ? 36 : 18 } : {}) } : {}) }}>
         <header
           style={{
             background: headerBg,
@@ -446,6 +714,10 @@ export default function Page() {
 
           {/* No tabs until the user is in a league (the join gate is all there is to do). */}
           {sessionUser && (pool || sessionLoading) ? (
+            <div style={{ position: 'relative' }}>
+            {/* Commissioners: the account button sits just above the divider at the right edge, over the
+                Commish tab, in the empty space beside the logo (the header doesn't get taller). */}
+            {canManagePool ? accountChip({ right: isMobile ? 0 : 4, bottom: isMobile ? 'calc(100% + 5px)' : 'calc(100% + 8px)' }) : null}
             <div
               ref={tabRowRef}
               style={{
@@ -531,260 +803,12 @@ export default function Page() {
                   );
                 })}
             </div>
+            </div>
           ) : null}
 
           {sessionUser && !canManagePool ? (
             // Sized and placed to sit inside the tab row, below the divider line above it.
-            <div style={{ position: 'absolute', right: isMobile ? 10 : 22, bottom: isMobile ? 4 : 9, zIndex: 30 }}>
-              {accountMenuOpen ? (
-                <button
-                  type="button"
-                  aria-label="Close account menu"
-                  onClick={() => setAccountMenuOpen(false)}
-                  style={{
-                    position: 'fixed',
-                    inset: 0,
-                    border: 'none',
-                    background: 'transparent',
-                    cursor: 'default',
-                    padding: 0,
-                    margin: 0,
-                    zIndex: 10,
-                    WebkitTapHighlightColor: 'transparent',
-                    outline: 'none',
-                  }}
-                />
-              ) : null}
-
-              <button
-                className="tap-target"
-                aria-label="Account"
-                aria-expanded={accountMenuOpen}
-                onClick={() => {
-                  setAccountMenuOpen((current) => !current);
-                  setAccountMessage('');
-                  setAccountPreferencesView('root');
-                  setAccountPassword('');
-                  setAccountCurrentPassword('');
-                  setAccountDisplayName(sessionUser.displayName);
-                }}
-                style={{
-                  position: 'relative',
-                  zIndex: 20,
-                  width: isMobile ? 30 : 34,
-                  height: isMobile ? 30 : 34,
-                  borderRadius: 999,
-                  // Outside the founder league the chip takes the header's tournament color.
-                  border: isFounderPool ? '1px solid rgba(255,255,255,0.2)' : '1px solid rgba(255,255,255,0.35)',
-                  background: isFounderPool ? '#173b63' : headerBg,
-                  color: '#fff',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                }}
-              >
-                <CircleUserRound size={isMobile ? 16 : 18} />
-              </button>
-
-              {accountMenuOpen ? (
-                <div
-                  onClick={(event) => event.stopPropagation()}
-                  style={{
-                    // Opens downward below the button (the header clips anything above it).
-                    position: isMobile ? 'fixed' : 'absolute',
-                    right: isMobile ? 10 : 0,
-                    top: isMobile ? 100 : 44,
-                    bottom: 'auto',
-                    width: isMobile ? 'min(310px, calc(100vw - 20px))' : 360,
-                    borderRadius: 22,
-                    background: '#fff',
-                    color: '#0f1720',
-                    overflow: 'hidden',
-                    border: '1px solid rgba(23, 59, 99, 0.10)',
-                    boxShadow: '0 24px 60px rgba(9, 34, 51, 0.28), 0 4px 14px rgba(9, 34, 51, 0.10)',
-                    zIndex: 20,
-                    textAlign: 'left',
-                  }}
-                >
-                  {/* Profile header: initials, name, email, league. */}
-                  <div style={{ position: 'relative', background: 'linear-gradient(135deg, #10294a 0%, #173b63 45%, #2f5f96 100%)', color: '#fff', padding: isMobile ? '16px' : '18px' }}>
-                    <div style={{ position: 'absolute', right: -40, top: -50, width: 150, height: 150, borderRadius: '50%', background: 'radial-gradient(circle, rgba(90,190,255,0.28) 0%, rgba(90,190,255,0) 70%)', pointerEvents: 'none' }} />
-                    <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 12 }}>
-                      <div style={{ width: 48, height: 48, borderRadius: '50%', flexShrink: 0, display: 'grid', placeItems: 'center', background: 'linear-gradient(135deg, #5abeff 0%, #2f7fd0 100%)', border: '2px solid rgba(255,255,255,0.55)', boxShadow: '0 6px 16px rgba(0,0,0,0.25)', fontSize: 17, fontWeight: 900, letterSpacing: '0.02em' }}>
-                        {(sessionUser.displayName || sessionUser.email || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('')}
-                      </div>
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: isMobile ? 17 : 18, fontWeight: 900, lineHeight: 1.15, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sessionUser.displayName}</div>
-                        <div style={{ marginTop: 3, fontSize: 12.5, color: 'rgba(255,255,255,0.72)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sessionUser.email}</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div style={{ padding: isMobile ? 10 : 12 }}>
-                    {accountPreferencesView !== 'root' ? (
-                      <button
-                        type="button"
-                        onClick={() => { setAccountPreferencesView(accountPreferencesView === 'preferences' ? 'root' : 'preferences'); setAccountMessage(''); }}
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: 2, padding: '4px 6px 8px 2px', background: 'none', border: 'none', cursor: 'pointer', color: '#2f5f96', fontSize: 13.5, fontWeight: 800 }}
-                      >
-                        <ChevronLeft size={17} />
-                        {accountPreferencesView === 'preferences' ? 'Account' : 'Settings'}
-                      </button>
-                    ) : null}
-
-                    {accountPreferencesView === 'root' || accountPreferencesView === 'preferences' ? (
-                      <div style={{ border: '1px solid #e4ebf2', borderRadius: 16, overflow: 'hidden', background: '#fff' }}>
-                        {(accountPreferencesView === 'root'
-                          ? [
-                              { key: 'leagues', Icon: Layers, title: 'Leagues', sub: pool ? `Current: ${pool.name}` : 'Switch, join or invite', onClick: () => { setAccountMenuOpen(false); setLeagueModalOpen(true); } },
-                              { key: 'settings', Icon: Settings, title: 'Settings', sub: 'Name, password, mobile, delete account', onClick: () => { setAccountPreferencesView('preferences'); setAccountMessage(''); } },
-                              ...(pool?.venmoEnabled !== false
-                                ? [{ key: 'venmo', Icon: Wallet, title: 'Venmo', sub: sessionUser.venmo ? formatVenmo(sessionUser.venmo) : 'Add your username', onClick: () => { setAccountMenuOpen(false); setVenmoModalOpen(true); } }]
-                                : []),
-                              { key: 'contact', Icon: Mail, title: 'Contact us', sub: SUPPORT_EMAIL, href: supportMailto(supportRef), onClick: () => reportSupportTap(mainTab === 'My Entries' ? 'My Entry' : mainTab === 'Commissioner Hub' ? 'Commish Hub' : mainTab) },
-                            ]
-                          : [
-                              { key: 'password', Icon: KeyRound, title: 'Change password', sub: 'Pick a new password', onClick: () => { setAccountPreferencesView('password'); setAccountMessage(''); } },
-                              { key: 'name', Icon: UserRound, title: 'Display name', sub: sessionUser.displayName, onClick: () => { setAccountPreferencesView('displayName'); setAccountMessage(''); } },
-                              { key: 'phone', Icon: Smartphone, title: 'Mobile number', sub: sessionUser.phone ? formatPhone(sessionUser.phone) : 'Not added (optional)', onClick: () => { setAccountPreferencesView('phone'); setAccountMessage(''); } },
-                              { key: 'delete', Icon: Trash2, title: 'Delete account', sub: 'Remove your account and picks for good', onClick: () => { setAccountPreferencesView('delete'); setAccountMessage(''); } },
-                            ]
-                        ).map((row, i) => {
-                          const inner = (
-                            <>
-                              <span style={{ width: 34, height: 34, borderRadius: 10, flexShrink: 0, display: 'grid', placeItems: 'center', background: row.key === 'venmo' ? '#e6f3ff' : row.key === 'delete' ? '#fef3f2' : '#edf3fa', color: row.key === 'venmo' ? '#008CFF' : row.key === 'delete' ? '#b42318' : '#173b63' }}>
-                                <row.Icon size={17} />
-                              </span>
-                              <span style={{ flex: 1, minWidth: 0 }}>
-                                <span style={{ display: 'block', fontSize: 14.5, fontWeight: 800, color: row.key === 'delete' ? '#b42318' : '#0f1720' }}>{row.title}</span>
-                                <span style={{ display: 'block', marginTop: 1, fontSize: 12, color: '#6b7b88', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.sub}</span>
-                              </span>
-                              <ChevronRight size={16} style={{ flexShrink: 0, color: '#a3b1bf' }} />
-                            </>
-                          );
-                          const rowStyle: React.CSSProperties = { width: '100%', boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 12, padding: '11px 12px', background: '#fff', border: 'none', borderTop: i ? '1px solid #eef2f6' : 'none', cursor: 'pointer', textAlign: 'left', textDecoration: 'none', font: 'inherit' };
-                          return 'href' in row && row.href
-                            ? <a key={row.key} href={row.href} onClick={'onClick' in row ? row.onClick : undefined} style={rowStyle}>{inner}</a>
-                            : <button key={row.key} type="button" onClick={'onClick' in row ? row.onClick : undefined} style={rowStyle}>{inner}</button>;
-                        })}
-                      </div>
-                    ) : null}
-
-                    {accountPreferencesView === 'password' ? (
-                      <>
-                        <div style={{ fontSize: 15, fontWeight: 900, color: '#0f1720' }}>Change password</div>
-                        <input
-                          type={showAccountPassword ? 'text' : 'password'}
-                          value={accountCurrentPassword}
-                          onChange={(event) => setAccountCurrentPassword(event.target.value)}
-                          placeholder="Current password"
-                          autoComplete="current-password"
-                          style={{ ...fieldStyle(), marginTop: 10 }}
-                        />
-                        <div style={{ position: 'relative', marginTop: 8 }}>
-                          <input
-                            type={showAccountPassword ? 'text' : 'password'}
-                            value={accountPassword}
-                            onChange={(event) => setAccountPassword(event.target.value)}
-                            placeholder="New password (8+ characters)"
-                            autoComplete="new-password"
-                            style={{ ...fieldStyle(), marginTop: 0, paddingRight: 40 }}
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowAccountPassword((v) => !v)}
-                            style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: '#6b7b88', display: 'flex', alignItems: 'center' }}
-                          >
-                            {showAccountPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                          </button>
-                        </div>
-                        <div style={{ marginTop: 8, fontSize: 12, color: '#6b7b88', lineHeight: 1.4 }}>
-                          Saving signs you out on your other devices. Forgot your current one? Sign out and tap “Forgot password?” on the sign-in screen.
-                        </div>
-                      </>
-                    ) : null}
-
-                    {accountPreferencesView === 'delete' ? (
-                      <DeleteAccountForm
-                        onCancel={() => setAccountPreferencesView('preferences')}
-                        onDeleted={handleSignedOutElsewhere}
-                      />
-                    ) : null}
-
-                    {accountPreferencesView === 'phone' ? (
-                      <>
-                        <div style={{ fontSize: 15, fontWeight: 900, color: '#0f1720', marginBottom: 10 }}>Mobile number</div>
-                        <PhoneForm onSession={applySession} phone={sessionUser.phone ?? null} />
-                      </>
-                    ) : null}
-
-                    {accountPreferencesView === 'displayName' ? (
-                      <>
-                        <div style={{ fontSize: 15, fontWeight: 900, color: '#0f1720' }}>Display name</div>
-                        <input
-                          value={accountDisplayName}
-                          onChange={(event) => setAccountDisplayName(event.target.value)}
-                          placeholder="Display name"
-                          style={{ ...fieldStyle(), marginTop: 10 }}
-                        />
-                      </>
-                    ) : null}
-
-                    {accountPreferencesView === 'password' || accountPreferencesView === 'displayName' ? (
-                      <button
-                        type="button"
-                        onClick={accountPreferencesView === 'password' ? handleUpdateOwnPassword : handleUpdateOwnDisplayName}
-                        disabled={accountBusy}
-                        style={{ marginTop: 10, width: '100%', border: 'none', borderRadius: 12, padding: '12px 14px', background: 'linear-gradient(135deg, #173b63 0%, #2f5f96 100%)', color: '#fff', fontSize: 15, fontWeight: 800, cursor: accountBusy ? 'wait' : 'pointer', boxShadow: '0 6px 14px rgba(23,59,99,0.22)' }}
-                      >
-                        {accountPreferencesView === 'password' ? 'Save password' : 'Save name'}
-                      </button>
-                    ) : null}
-
-                    {accountMessage ? (
-                      <div
-                        style={{
-                          marginTop: 10,
-                          fontSize: 12.5,
-                          fontWeight: 600,
-                          color:
-                            accountMessage === 'Password updated.' || accountMessage === 'Display name updated.'
-                              ? '#2f5f96'
-                              : '#a61b1b',
-                        }}
-                      >
-                        {accountMessage}
-                      </div>
-                    ) : null}
-
-                    {accountPreferencesView === 'root' ? (
-                      <button
-                        type="button"
-                        onClick={handleLogout}
-                        disabled={authBusy}
-                        style={{ marginTop: 10, width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, border: '1px solid #e4ebf2', borderRadius: 14, padding: '11px 14px', background: '#f7f9fc', color: '#b42318', fontSize: 14.5, fontWeight: 800, cursor: authBusy ? 'wait' : 'pointer' }}
-                      >
-                        <LogOut size={16} />
-                        Sign out
-                      </button>
-                    ) : null}
-
-                    {accountPreferencesView === 'root' ? (
-                      <div style={{ marginTop: 10, display: 'flex', justifyContent: 'center', gap: 16, fontSize: 12.5 }}>
-                        <a href="https://golfmajorspool.com/privacy.html" target="_blank" rel="noreferrer" style={{ color: '#5a6876' }}>Privacy Policy</a>
-                        <a href="https://golfmajorspool.com/terms.html" target="_blank" rel="noreferrer" style={{ color: '#5a6876' }}>Terms of Use</a>
-                      </div>
-                    ) : null}
-                    {accountPreferencesView === 'root' ? (
-                      <div style={{ marginTop: 8, textAlign: 'center', fontSize: 11, lineHeight: 1.4, color: '#8794a1' }}>
-                        Golf Majors Pool is not affiliated with or endorsed by the PGA TOUR, the Masters, the PGA of America, the USGA or The R&amp;A.
-                      </div>
-                    ) : null}
-                  </div>
-                </div>
-              ) : null}
-            </div>
+            accountChip({ right: isMobile ? 10 : 22, bottom: isMobile ? 4 : 9 })
           ) : null}
         </header>
 
@@ -889,7 +913,7 @@ export default function Page() {
                     type="button"
                     onClick={() => setShowAuthPassword((v) => !v)}
                     aria-label={showAuthPassword ? 'Hide password' : 'Show password'}
-                    style={{ padding: '0 12px', background: 'none', border: 'none', cursor: 'pointer', color: '#6b7b88', display: 'flex', alignItems: 'center', flexShrink: 0 }}
+                    style={{ padding: '0 12px', background: 'none', border: 'none', cursor: 'pointer', color: '#5f6f7c', display: 'flex', alignItems: 'center', flexShrink: 0 }}
                   >
                     {showAuthPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
@@ -924,7 +948,7 @@ export default function Page() {
                   {authBusy ? (authMode === 'login' ? 'Signing in…' : 'Creating your account…') : authMode === 'login' ? 'Sign in' : 'Create account'}
                 </button>
                 {authMode === 'register' ? (
-                  <div style={{ fontSize: 12, color: '#6b7b88', lineHeight: 1.45, textAlign: 'center' }}>
+                  <div style={{ fontSize: 12, color: '#5f6f7c', lineHeight: 1.45, textAlign: 'center' }}>
                     By creating an account you agree to the{' '}
                     <a href="https://golfmajorspool.com/terms.html" target="_blank" rel="noreferrer" style={{ color: '#2f5f96' }}>Terms of Use</a>
                     {' '}and{' '}
@@ -938,7 +962,7 @@ export default function Page() {
                   onClick={() => { setAuthMode('login'); setAuthError(''); }}
                   style={{ marginTop: 14, border: 'none', background: 'transparent', color: '#2f5f96', fontSize: 13, fontWeight: 700, cursor: 'pointer', padding: 0 }}
                 >
-                  Already have an account? Click here to sign in
+                  Already have an account? Tap here to sign in
                 </button>
               )}
 
@@ -958,7 +982,7 @@ export default function Page() {
                     }}
                     style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: '#2f5f96', fontSize: 13, fontWeight: 700, textDecoration: 'underline' }}
                   >
-                    Forgot Password?
+                    Forgot password?
                   </button>
                   {REGISTRATION_OPEN && (
                     <>
@@ -1051,7 +1075,7 @@ export default function Page() {
                           <button
                             type="button"
                             onClick={() => setShowForgotNewPassword((v) => !v)}
-                            style={{ padding: '0 12px', background: 'none', border: 'none', cursor: 'pointer', color: '#6b7b88', display: 'flex', alignItems: 'center', flexShrink: 0 }}
+                            style={{ padding: '0 12px', background: 'none', border: 'none', cursor: 'pointer', color: '#5f6f7c', display: 'flex', alignItems: 'center', flexShrink: 0 }}
                           >
                             {showForgotNewPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                           </button>
@@ -1087,7 +1111,7 @@ export default function Page() {
                           }}
                           style={{ marginTop: 14, width: '100%', border: 'none', borderRadius: 14, padding: '13px 16px', background: 'linear-gradient(135deg, #315f95 0%, #284f7d 100%)', color: '#fff', fontSize: 15, fontWeight: 900, cursor: forgotBusy ? 'wait' : 'pointer' }}
                         >
-                          {forgotBusy ? 'Updating…' : 'Update Password'}
+                          {forgotBusy ? 'Updating…' : 'Update password'}
                         </button>
                       </>
                     )}
@@ -1217,6 +1241,7 @@ export default function Page() {
         ) : null}
 
         <FinalResultsPopup p={p} />
+        <UnpaidFeePrompt p={p} />
         <AnnouncementPopup announcement={pool?.announcement} onSeen={() => setPool((current) => (current ? { ...current, announcement: null } : current))} />
         {announcementOpen && pool && pool.role === 'commissioner' ? (
           <ModalHeaderContext.Provider value={commishBg}>
@@ -1339,7 +1364,7 @@ export default function Page() {
             venmoHandle={pool.venmoEnabled !== false ? pool.venmo?.handle ?? null : null}
             payoutPlan={pool.payoutPlan ?? null}
             payouts={pool.payouts ?? {}}
-            passShares={Object.fromEntries(Object.entries(pool.payoutInfo ?? {}).map(([id, info]) => [id, info?.manual ? 0 : info?.passShare ?? 0]))}
+            passShares={Object.fromEntries(Object.entries(pool.payoutInfo ?? {}).map(([id, info]) => [id, info?.passShare ?? 0]))}
             paymentNote={pool.paymentNote ?? null}
             commissionerName={sessionUser?.displayName ?? null}
             rosterSize={REQUIRED_GOLFERS}
@@ -1415,7 +1440,7 @@ export default function Page() {
           </div>
         ) : null}
         {/* Commissioners add their Venmo from the setup checklist on Admin instead. */}
-        {pool.venmoEnabled !== false && pool.role !== 'commissioner' ? (
+        {pool.venmoEnabled !== false && (pool.role !== 'commissioner' || pool.coCommissioner) ? (
         <VenmoPrompt
           userId={sessionUser.id}
           hasVenmo={!!sessionUser.venmo || sessionUser.venmoDeclined === true}
@@ -1488,6 +1513,21 @@ export default function Page() {
                   >
                     {!isFounderPool ? (
                       <TournamentTabName id={item.id} isMobile={isMobile} style={exclusion ? { opacity: 0.4, filter: 'grayscale(1)' } : undefined} />
+                    ) : FOUNDER_TAB_FULL_LOGOS[item.id] ? (
+                      // The Players (with the golfer) and The Open (with the jug in the O) as their full logos.
+                      <img
+                        src={FOUNDER_TAB_FULL_LOGOS[item.id]}
+                        alt={item.name}
+                        style={{
+                          maxWidth: '100%',
+                          width: item.id === 'players' ? '96%' : '100%',
+                          height: isMobile ? 30 : (item.id === 'open' ? 40 : 36),
+                          objectFit: 'contain',
+                          display: 'block',
+                          margin: '0 auto',
+                          ...(exclusion ? { opacity: 0.4, filter: 'grayscale(1)' } : {}),
+                        }}
+                      />
                     ) : TOURNAMENT_TAB_WORDMARKS[item.id] ?? TOURNAMENT_TAB_LOGOS[item.id] ? (
                       <img
                         src={TOURNAMENT_TAB_WORDMARKS[item.id] ?? TOURNAMENT_TAB_LOGOS[item.id]}
@@ -1543,14 +1583,15 @@ export default function Page() {
         {mainTab === 'Commissioner Hub' && <ModalHeaderContext.Provider value={commishBg}><CommissionerScreen p={p} /></ModalHeaderContext.Provider>}
 
         {showFooter ? (
-          // Extra room underneath on phones so the line clears the home bar at the end of every page.
-          <div style={{ marginTop: fillScreen ? 'auto' : (isMobile ? 26 : 36), paddingTop: fillScreen ? (isMobile ? 26 : 36) : 0, paddingBottom: isMobile ? 18 : 0 }}>
+          // On phones the page ends just past the line: enough room to clear the home bar, no more
+          // (with the page's 16px and the safe-area padding, about the height of the home bar).
+          <div style={{ marginTop: fillScreen ? 'auto' : (isMobile ? 26 : 36), paddingTop: fillScreen ? (isMobile ? 26 : 36) : 0, paddingBottom: isMobile && fillScreen ? 18 : 0 }}>
             <PoweredBy size={isMobile ? 0.85 : 0.95} />
           </div>
         ) : null}
 
         {commissionerMemberModalOpen && selectedCommissionerMember ? <MemberEditModal p={p} /> : null}
-        <AddMemberModal p={p} />
+        {canManagePool ? <AddMemberModal p={p} /> : null}
 
         {activeStandingEntry ? <EntryBreakdownPopup p={p} /> : null}
 
@@ -1633,38 +1674,46 @@ export default function Page() {
 
         {showTiebreakerRules && (
           <div
-            onClick={() => setShowTiebreakerRules(false)}
-            style={{ position: 'fixed', inset: 0, background: 'rgba(9,20,34,0.62)', backdropFilter: 'blur(7px)', WebkitBackdropFilter: 'blur(7px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, zIndex: 1000 }}
+            onClick={() => { setShowTiebreakerRules(false); setTiebreakFocus(null); }}
+            style={{ position: 'fixed', inset: 0, background: 'rgba(9,20,34,0.62)', backdropFilter: 'blur(7px)', WebkitBackdropFilter: 'blur(7px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: isMobile ? 10 : 16, zIndex: 1000 }}
           >
-            <div onClick={(e) => e.stopPropagation()} style={{ width: 'min(480px, calc(100vw - 32px))', maxHeight: '86vh', display: 'flex', flexDirection: 'column', background: selectedTournament === 'open' ? '#F4BC41' : '#fff', borderRadius: 18, boxShadow: '0 24px 60px rgba(9,34,51,0.35)', overflow: 'hidden' }}>
-              <div style={{ background: headerSolid, padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+            <div onClick={(e) => e.stopPropagation()} style={{ width: isMobile ? 'calc(100vw - 20px)' : 'min(480px, calc(100vw - 32px))', maxHeight: 'calc(100dvh - 20px)', display: 'flex', flexDirection: 'column', background: selectedTournament === 'open' ? '#F4BC41' : '#fff', borderRadius: 18, boxShadow: '0 24px 60px rgba(9,34,51,0.35)', overflow: 'hidden' }}>
+              <div style={{ background: headerSolid, padding: isMobile ? '10px 14px' : '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexShrink: 0 }}>
                 <div style={{ color: '#fff', fontSize: 17, fontWeight: 900, letterSpacing: '0.01em' }}>Tiebreaker Rules</div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
                   {(KNOCKOUT_TAB_LOGOS[selectedTournament] ?? TOURNAMENT_TAB_LOGOS[selectedTournament]) && (
-                    <GmpBadge height={36} />
+                    <GmpBadge height={isMobile ? 30 : 36} />
                   )}
-                  <button onClick={() => setShowTiebreakerRules(false)} style={{ background: 'rgba(255,255,255,0.2)', border: 'none', color: '#fff', borderRadius: 8, width: 30, height: 30, cursor: 'pointer', fontSize: 15, flexShrink: 0 }}>&#10005;</button>
+                  <button aria-label="Close" onClick={() => { setShowTiebreakerRules(false); setTiebreakFocus(null); }} style={{ background: 'rgba(255,255,255,0.2)', border: 'none', color: '#fff', borderRadius: 8, width: 30, height: 30, cursor: 'pointer', fontSize: 15, flexShrink: 0 }}>&#10005;</button>
                 </div>
               </div>
-              <div style={{ padding: isMobile ? '16px 18px 20px' : '20px 24px 24px', overflowY: 'auto' }}>
-                <div style={{ fontSize: isMobile ? 13 : 14, color: selectedTournament === 'open' ? '#000000' : '#374151', lineHeight: 1.6, marginBottom: 16 }}>
-                  Final standings are ranked by <strong>total points</strong>. When two or more entries are tied on points, the tie is broken in the order below — each step is used only if the previous one leaves them still tied.
+              <div style={{ padding: isMobile ? '12px 16px 16px' : '16px 22px 20px', overflowY: 'auto' }}>
+                <div style={{ fontSize: isMobile ? 12.5 : 13.5, color: selectedTournament === 'open' ? '#000000' : '#374151', lineHeight: 1.45, marginBottom: 10 }}>
+                  Ranked by <strong>total points</strong>. Ties go to these steps, in order. (During play, fewest holes left goes first.)
                 </div>
-                <div style={{ display: 'grid', gap: 12 }}>
+                {tiebreakFocus ? (
+                  <div style={{ marginBottom: 10, borderRadius: 10, background: '#fff7e6', border: '1px solid #f5c76b', padding: '7px 10px', fontSize: isMobile ? 12.5 : 13.5, color: '#5c3d00', lineHeight: 1.4 }}>
+                    <strong>{tiebreakFocus.winner}</strong> over <strong>{tiebreakFocus.other}</strong> at {tiebreakFocus.points % 1 === 0 ? tiebreakFocus.points : tiebreakFocus.points.toFixed(1)} pts{tiebreakFocus.detail ? <>: {tiebreakFocus.detail}</> : null}
+                  </div>
+                ) : null}
+                <div style={{ display: 'grid', gap: 10 }}>
                   {([
-                    ['Closest Tiebreaker Prediction', <>Each entry submits a predicted score — the winning golfer&rsquo;s 4-round <strong>total strokes</strong> (not score to par). Whoever&rsquo;s prediction lands <strong>closest to the champion&rsquo;s actual total strokes</strong> wins. Example: if the champion finishes at 274, a guess of 272 (off by 2) beats a guess of 277 (off by 3).</>],
-                    ['Picked the Champion', <>If still tied — because the predictions were equally close, or exactly the same — the entry that had the <strong>tournament&rsquo;s winning golfer</strong> on their roster wins. If both entries had the champion, or neither did, move on.</>],
-                    ['Fewest Missed Cuts', <>The entry with the <strong>fewest golfers who missed the cut</strong> wins the tiebreak.</>],
-                    ['Best Individual Golfers', <>Compare each entry&rsquo;s <strong>highest-scoring golfer</strong> by points. If those are equal, compare the second-highest, then the third-highest, and so on down the roster until one entry&rsquo;s golfer out-points the other&rsquo;s at the same spot.</>],
-                  ] as const).map(([title, body], i) => (
-                    <div key={i} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-                      <div style={{ flexShrink: 0, width: 26, height: 26, borderRadius: '50%', background: headerSolid, color: '#fff', fontWeight: 900, fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{i + 1}</div>
+                    ['tiebreak', 'Closest Tiebreaker Prediction', <>Closest guess to the champion&rsquo;s 4-round <strong>total strokes</strong>, not score to par. If the champion shoots 274, 272 beats 277.</>],
+                    ['champion', 'Picked the Champion', <>The entry with the <strong>tournament winner</strong> on its roster.</>],
+                    ['cuts', 'Fewest Missed Cuts', <>Fewest golfers who <strong>missed the cut</strong> (WD and DQ count).</>],
+                    ['golfers', 'Best Individual Golfers', <>Higher <strong>best golfer&rsquo;s points</strong>, then 2nd best, and so on.</>],
+                  ] as const).map(([step, title, body], i) => {
+                    const decided = tiebreakFocus?.step === step;
+                    return (
+                    <div key={step} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', ...(decided ? { background: '#fff7e6', border: '2px solid #f59e0b', borderRadius: 10, padding: '6px 8px', margin: '-6px -8px' } : tiebreakFocus ? { opacity: 0.55 } : {}) }}>
+                      <div style={{ flexShrink: 0, width: 24, height: 24, borderRadius: '50%', background: headerSolid, color: '#fff', fontWeight: 900, fontSize: 12.5, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{i + 1}</div>
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: isMobile ? 13.5 : 14.5, fontWeight: 800, color: '#0f1720', marginBottom: 3 }}>{title}</div>
-                        <div style={{ fontSize: isMobile ? 12.5 : 13.5, color: selectedTournament === 'open' ? '#1a1a1a' : '#4b5563', lineHeight: 1.55 }}>{body}</div>
+                        <div style={{ fontSize: isMobile ? 13.5 : 14.5, fontWeight: 800, color: '#0f1720', marginBottom: 2 }}>{title}{decided ? <span style={{ marginLeft: 6, fontSize: 10.5, fontWeight: 900, color: '#fff', background: '#d97706', borderRadius: 999, padding: '2px 7px', verticalAlign: 'middle', whiteSpace: 'nowrap' }}>Decided it</span> : null}</div>
+                        <div style={{ fontSize: isMobile ? 12.5 : 13.5, color: selectedTournament === 'open' ? '#1a1a1a' : '#4b5563', lineHeight: 1.45 }}>{body}</div>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             </div>

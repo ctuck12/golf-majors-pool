@@ -180,6 +180,25 @@ await check('picks save for the current season', async () => {
   assert.deepEqual(r.json.user.rosters.open, [1, 2, 3, 4, 5, 6]);
 });
 
+await check('other members can\'t see your picks or tiebreak until picks lock', async () => {
+  const saved = await call('admin', '/api/roster', 'POST', { tournamentId: 'open', roster: [1, 2, 3, 4, 5, 6], tieBreak: 277 });
+  if (saved.status === 403) return; // the event is in progress or locked right now
+  assert.equal(saved.status, 200, JSON.stringify(saved.json));
+  const adminId = saved.json.user.id;
+  await call('admin', '/api/commissioner/lineup-lock', 'PATCH', { tournamentId: 'open', picksOpen: true });
+  let r = await call('bob', '/api/auth/session');
+  let entry = r.json.entries.find((e) => e.id === adminId);
+  assert.ok(entry, 'bob sees the entry');
+  assert.equal(entry.tieBreaks.open, undefined, 'tiebreak hidden while picks are open');
+  assert.ok((entry.rosters.open ?? []).every((id) => id === 0), 'roster hidden while picks are open');
+  r = await call('admin', '/api/auth/session');
+  assert.equal(r.json.entries.find((e) => e.id === adminId).tieBreaks.open, 277, 'your own tiebreak is still yours');
+  await call('admin', '/api/commissioner/lineup-lock', 'PATCH', { tournamentId: 'open', picksOpen: false });
+  r = await call('bob', '/api/auth/session');
+  entry = r.json.entries.find((e) => e.id === adminId);
+  assert.equal(entry.tieBreaks.open, 277, 'shown again once picks aren\'t open');
+});
+
 await check('payout plan: checked, saved, and works out the amounts', async () => {
   let r = await call('admin', '/api/commissioner/payout-plan', 'PATCH', { plan: { places: [{ mode: 'percent', value: 60 }, { mode: 'percent', value: 30 }], roundTo: 5 } });
   assert.equal(r.status, 400, 'percentages must add up to 100 or leave "the rest"');
@@ -674,6 +693,18 @@ if (SUPPORT_TOKEN) {
       await register('pip', 'Pip', 'Pitch', league.code);
       r = await call('pip', '/api/auth/session');
       assert.equal(r.json.pool.passPayback, undefined);
+      // The support lookup sees the league as its commissioner does: pass payback, played
+      // tournaments, per-tournament pot and pass share, and a list of what's missing.
+      r = await support(`?email=${encodeURIComponent(ADMIN_EMAIL)}`);
+      assert.equal(r.status, 200, JSON.stringify(r.json));
+      const seen = r.json.leagues.find((l) => l.name === `Payback ${unique}`)?.league;
+      assert.ok(seen, 'the lookup includes the league report');
+      assert.equal(seen.seasonPassPayback.paid, 24.99);
+      assert.ok(Array.isArray(seen.checks) && seen.checks.some((c) => /Season-long pool/.test(c)), JSON.stringify(seen.checks));
+      if (res.status === 200) assert.ok(!seen.tournamentsPlayedThisSeason.includes(skip), 'skipped tournament left out');
+      assert.equal(seen.tournaments.length, 5);
+      assert.ok(seen.tournaments.every((t) => 'pot' in t && 'seasonPassShare' in t && 'potAfterPass' in t));
+      assert.ok(seen.memberList.every((m) => !('email' in m) && !('phone' in m)), 'no member emails or phone numbers');
     });
 
     if (REVENUECAT_MOCK_PORT) {

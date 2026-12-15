@@ -48,7 +48,7 @@ export function DetailsScreen({ p }: { p: PoolPage }) {
   const amounts = pool?.payouts?.[selectedTournament];
   const paid = amounts ? [amounts.first, amounts.second, amounts.third].filter((n) => n > 0) : [];
   const plan = pool?.payoutPlan ?? null;
-  const passShare = !pool?.payoutInfo?.[selectedTournament]?.manual ? pool?.payoutInfo?.[selectedTournament]?.passShare ?? 0 : 0;
+  const passShare = pool?.payoutInfo?.[selectedTournament]?.passShare ?? 0;
   const venmoOn = pool?.venmoEnabled !== false && !!pool?.venmo;
   const season = pool?.poolSeason;
   const seasonPool = season ? pool?.seasonPools?.[season] : undefined;
@@ -57,14 +57,14 @@ export function DetailsScreen({ p }: { p: PoolPage }) {
       ? <>{fee > 0 ? <>Entry fee for <TournamentNameInline id={selectedTournament} fallback={tournamentName} />: <strong>{formatMoney(fee)}</strong>. </> : null}{plan && !pool?.payoutInfo?.[selectedTournament]?.manual
           ? <><strong>{plan.places.length === 1 ? 'Winner takes all' : `Top ${plan.places.length} paid`}</strong>: {describePlan(plan, 'entry fee')}.</>
           : paid.length ? <><strong>{paid.length === 1 ? 'Winner takes all' : `Top ${paid.length} paid`}.</strong></> : <>Your commissioner will set the payouts.</>}
-          {passShare > 0 ? <> <strong>{formatMoney(passShare)}</strong> from each pot pays your commissioner back for the league&apos;s season pass, split evenly across the 5 tournaments.</> : null}
+          {passShare > 0 ? <> <strong>{formatMoney(passShare)}</strong> from each pot pays your commissioner back for the league&apos;s season pass, split evenly across the tournaments your league plays.</> : null}
           </>
       : <>No entry fee for <TournamentNameInline id={selectedTournament} fallback={tournamentName} />: <strong>bragging rights only.</strong></>,
     fee > 0
       ? venmoOn
         ? <>Pay with one tap on <VenmoMark tone="blue" height="0.9em" /> when you submit your picks<br />(paid to commissioner)</>
         : pool?.paymentNote
-          ? <>How to pay: <strong>{pool.paymentNote}</strong></>
+          ? <>How to pay: <strong>{pool.paymentNote}</strong> (paid to your commissioner)</>
           : <>Ask your commissioner how to pay.</>
       : null,
     seasonPool?.enabled && seasonPool.fee
@@ -73,7 +73,7 @@ export function DetailsScreen({ p }: { p: PoolPage }) {
   ].filter(Boolean);
   return (
     <main style={{ marginTop: isMobile ? 12 : 24 }}>
-            <HowToVideoCard isMobile={isMobile} gold={selectedTournament === 'open'} accent={headerSolid} venmo={venmoOn} places={plan && !pool?.payoutInfo?.[selectedTournament]?.manual ? plan.places.length : paid.length || 3} buttonRef={introTip} />
+            <HowToVideoCard isMobile={isMobile} gold={selectedTournament === 'open'} accent={headerSolid} venmo={venmoOn && fee > 0} places={plan && !pool?.payoutInfo?.[selectedTournament]?.manual ? plan.places.length : paid.length || 3} free={fee <= 0 && paid.length === 0} buttonRef={introTip} />
             {tipsSettings ? (
               <div style={{ textAlign: 'right', marginTop: isMobile ? -4 : -8, marginBottom: isMobile ? 8 : 12, fontSize: 12 }}>
                 <button type="button" onClick={tipsSettings.tipsOff ? tipsSettings.showTipsAgain : () => tipsSettings.setTipsOff(true)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: selectedTournament === 'open' ? '#1a1a1a' : '#4b5d70', fontWeight: 600, fontSize: 12, textDecoration: 'underline' }}>

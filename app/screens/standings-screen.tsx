@@ -73,6 +73,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
     tournamentStartLabel,
     tournamentFieldMondayLabel,
     lineupDeadlineLabel,
+    lineupTimeLeft,
     userLabel,
     openPlayerPopup,
     standings,
@@ -90,18 +91,34 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
     entriesTournamentSolid,
     showPayWinnersPrompt,
     pool,
+    openTiebreakFor,
+    showTieStar,
   } = p;
+  // Your own entry: a thin bar on the row's left edge, in the tournament's color (a whole-row
+  // highlight already means "picked the selected golfer").
+  const youBarColor = selectedTournament === 'masters' ? '#2c6449' : selectedTournament === 'pga' ? '#B09963' : selectedTournament === 'us-open' ? '#BE3436' : '#173b63';
   // First-time tips (see app/tips.tsx).
   const makePicksTip = useTip<HTMLButtonElement>('standings-make-picks', !p.hasSubmittedRoster);
   const liveMemberTip = useTip<HTMLTableRowElement>('live-member');
+  // First time a member sees a tie asterisk, a one-time tip bubble points at it.
+  const firstTieStar = p.standings.find(p.showTieStar);
+  const tieStarTip = useTip<HTMLButtonElement>('tie-star', !!firstTieStar);
   const bonusTip = useTip<HTMLButtonElement>('live-bonus');
   const cutTip = useTip<HTMLDivElement>('live-cut');
   const pickedOnlyTip = useTip<HTMLButtonElement>('lb-picked');
   const totalTip = useTip<HTMLTableCellElement>('lb-total', !p.feed?.tournamentComplete);
+  // The same left-edge bar marks your own golfers on the tournament leaderboard (only yours: you
+  // never see anyone else's). Each bar gets a one-time tip the first time it shows.
+  const myEntry = sessionUser ? standings.find((entry) => entry.id === sessionUser.id) : undefined;
+  const myGolferIds = new Set<string | number>((myEntry?.golfers ?? []).map((golfer) => golfer.id));
+  const youStripeTip = useTip<HTMLTableCellElement>('you-stripe', !!myEntry);
+  const myGolfersTip = useTip<HTMLTableCellElement>('lb-mine', myGolferIds.size > 0);
   // Final results: medals mark the places that get paid (1st only for winner-take-all). A league
   // with no payouts set still gets medals for the top three.
   const payoutByPlace = [selectedTournamentPayouts?.first ?? 0, selectedTournamentPayouts?.second ?? 0, selectedTournamentPayouts?.third ?? 0];
   const medalPlace = (place: number) => !payoutByPlace.some((amount) => amount > 0) || payoutByPlace[place - 1] > 0;
+  // A tournament with no entry fee and no payouts plays for bragging rights: no 1st/2nd/3rd bubbles.
+  const showPayoutBubbles = (p.pool?.entryFees?.[selectedTournament] ?? 0) > 0 || payoutByPlace.some((amount) => amount > 0);
   // Founder league only: the leaderboard headings show each major's full mark (trophy, seal, golfer, jug).
   const founderLb = p.isFounderPool;
   // Founder league: each tournament's "<Event> Leaderboard ⓘ" heading is centered over the search bar as a whole:
@@ -229,7 +246,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                 </div>
                 {showLivePayoutStrip ? (
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: isMobile ? 4 : 6, flexShrink: 0 }}>
-                    <div style={{ display: 'flex', gap: isSmallMobile ? 5 : 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                    {showPayoutBubbles && <div style={{ display: 'flex', gap: isSmallMobile ? 5 : 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                       <div style={{ borderRadius: 999, background: selectedTournament === 'masters' ? '#2c6449' : selectedTournament === 'pga' ? '#B09963' : selectedTournament === 'us-open' ? '#BE3436' : '#173b63', padding: isSmallMobile ? '3px 7px' : isMobile ? '4px 9px' : isLandscapePhone ? '3px 7px' : '6px 10px', fontSize: isSmallMobile ? 10 : isMobile ? 11 : isLandscapePhone ? 10 : 13, fontWeight: 800, color: '#fff', border: selectedTournament === 'masters' ? '1.5px solid #1a4a33' : selectedTournament === 'pga' ? '1.5px solid #8a7040' : selectedTournament === 'us-open' ? '1.5px solid #7b1a13' : '1.5px solid #0f2448', boxShadow: selectedTournament === 'masters' ? '0 2px 8px rgba(30,80,50,0.45)' : selectedTournament === 'pga' ? '0 2px 8px rgba(140,112,64,0.4)' : selectedTournament === 'us-open' ? '0 2px 8px rgba(160,40,30,0.4)' : '0 2px 8px rgba(14,45,100,0.4)' }}>
                         1st: <span style={{ color: '#fff' }}>{formatPayoutAmount(selectedTournamentPayouts?.first)}</span>
                       </div>
@@ -243,7 +260,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                         3rd: <span style={{ color: '#fff' }}>{formatPayoutAmount(selectedTournamentPayouts?.third)}</span>
                       </div>
                       )}
-                    </div>
+                    </div>}
                     <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                         <button
                           ref={bonusTip}
@@ -269,15 +286,17 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                     </span>
                   </div>
                 ) : null}
-                {/* Every other league: each major's trophy from the Golf Majors Pool logo (the Masters' is the silver
-                    clubhouse; The Players' is the polished gold golfer). Same box and bottom line for all five; on
-                    phones the four tall trophies sit a few px lower so their tops stay clear of the payout chips. */}
-                {!p.isFounderPool && (selectedTournament === 'open' || selectedTournament === 'us-open' || selectedTournament === 'pga' || selectedTournament === 'masters' || selectedTournament === 'players') && showLivePayoutStrip && (
-                  <img src={`/trophies/${selectedTournament}.png`} alt="" style={{ position: 'absolute', left: '54%', top: (isTournamentFinal && !showFutureTournamentView) ? (isMobile ? '78%' : '70%') : (isMobile ? '108%' : '75%'), transform: `translate(-50%, calc(-50% + ${isMobile && selectedTournament !== 'masters' ? 5 : 0}px))`, width: isMobile ? 70 : 96, height: isMobile ? 54 : 76, objectFit: 'contain', objectPosition: 'center bottom', pointerEvents: 'none' }} />
+                {/* Each major's trophy from the Golf Majors Pool logo (the Masters shows the azalea from its pre-tournament
+                    card instead of the clubhouse, to stay clear of Augusta National's marks; The Players'
+                    is the all-gold golfer trophy) in every league but the founder league, which uses it only for The
+                    Open's Claret Jug. Same box and bottom line for all five; on phones the four tall trophies sit a few px
+                    lower so their tops stay clear of the payout chips. */}
+                {(!p.isFounderPool || selectedTournament === 'open') && (selectedTournament === 'open' || selectedTournament === 'us-open' || selectedTournament === 'pga' || selectedTournament === 'masters' || selectedTournament === 'players') && showLivePayoutStrip && (
+                  <img src={!p.isFounderPool && selectedTournament === 'masters' ? '/azalea-card.png' : `/trophies/${selectedTournament}.png`} alt="" style={{ position: 'absolute', left: '54%', top: (isTournamentFinal && !showFutureTournamentView) ? (isMobile ? '78%' : '70%') : (isMobile ? '108%' : '75%'), transform: `translate(-50%, calc(-50% + ${isMobile && selectedTournament !== 'masters' ? 5 : 0}px))`, width: isMobile ? 70 : 96, height: isMobile ? 54 : 76, objectFit: 'contain', objectPosition: 'center bottom', pointerEvents: 'none' }} />
                 )}
-                {/* The founder league keeps the original tournament emblems. */}
-                {p.isFounderPool && (selectedTournament === 'open' || selectedTournament === 'us-open' || selectedTournament === 'pga' || selectedTournament === 'masters' || selectedTournament === 'players') && showLivePayoutStrip && (
-                  <img src={selectedTournament === 'open' ? '/open-o-logo.png' : selectedTournament === 'us-open' ? '/us-open-trophy-logo.png' : selectedTournament === 'masters' ? '/masters-map-logo.png' : selectedTournament === 'players' ? '/players-golfer-logo.png' : '/pga-seal-gold.png'} alt="" style={{ position: 'absolute', left: selectedTournament === 'us-open' ? '54.5%' : '54%', top: (isTournamentFinal && !showFutureTournamentView) ? (selectedTournament === 'us-open' ? (isMobile ? '83%' : '72%') : selectedTournament === 'players' ? (isMobile ? '85%' : '75%') : (isMobile ? '80%' : '70%')) : (isMobile ? '108%' : '75%'), transform: 'translate(-50%, -50%)', height: selectedTournament === 'us-open' ? (isMobile ? 57 : 85) : selectedTournament === 'pga' ? (isMobile ? 46 : 60) : selectedTournament === 'masters' ? (isMobile ? 46 : 60) : selectedTournament === 'players' ? (isMobile ? 63 : 86) : (isMobile ? 40 : 54), width: 'auto', objectFit: 'contain', pointerEvents: 'none' }} />
+                {/* The founder league keeps the original emblems for the other four. */}
+                {p.isFounderPool && (selectedTournament === 'us-open' || selectedTournament === 'pga' || selectedTournament === 'masters' || selectedTournament === 'players') && showLivePayoutStrip && (
+                  <img src={selectedTournament === 'us-open' ? '/us-open-trophy-logo.png' : selectedTournament === 'masters' ? '/masters-map-logo.png' : selectedTournament === 'players' ? '/players-golfer-logo.png' : '/pga-seal-gold.png'} alt="" style={{ position: 'absolute', left: selectedTournament === 'us-open' ? '54.5%' : '54%', top: (isTournamentFinal && !showFutureTournamentView) ? (selectedTournament === 'us-open' ? (isMobile ? '83%' : '72%') : selectedTournament === 'players' ? (isMobile ? '85%' : '75%') : (isMobile ? '80%' : '70%')) : (isMobile ? '108%' : '75%'), transform: 'translate(-50%, -50%)', height: selectedTournament === 'us-open' ? (isMobile ? 57 : 85) : selectedTournament === 'pga' ? (isMobile ? 46 : 60) : selectedTournament === 'masters' ? (isMobile ? 46 : 60) : selectedTournament === 'players' ? (isMobile ? 63 : 86) : (isMobile ? 40 : 54), width: 'auto', objectFit: 'contain', pointerEvents: 'none' }} />
                 )}
               </div>
               {!feed?.tournamentComplete && (feed?.currentRound ?? 0) > 0 && (
@@ -329,7 +348,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                   style={{
                     marginTop: isMobile ? 14 : 28,
                     display: 'grid',
-                    gridTemplateColumns: isMobile ? 'minmax(0, 1fr)' : selectedTournament === 'players' && !p.isFounderPool ? 'minmax(260px, 430px) minmax(0, 1fr)' : 'minmax(240px, 320px) minmax(0, 1fr)',
+                    gridTemplateColumns: isMobile ? 'minmax(0, 1fr)' : 'minmax(240px, 320px) minmax(0, 1fr)',
                     gap: isMobile ? 14 : 28,
                     alignItems: 'start',
                   }}
@@ -353,7 +372,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                           height: artH * (selectedTournament === 'pga' ? 0.86 : selectedTournament === 'us-open' ? 0.9 : 1),
                           objectFit: 'contain',
                           display: 'block',
-                          transform: selectedTournament === 'players' && p.isFounderPool ? 'translateY(10px) scale(1.12)' : selectedTournament === 'open' ? 'scale(1.18)' : selectedTournament === 'masters' && !p.isFounderPool ? 'scale(0.7)' : undefined,
+                          transform: selectedTournament === 'players' && !p.isFounderPool ? 'scale(0.9)' : selectedTournament === 'open' ? 'scale(1.18)' : selectedTournament === 'masters' && !p.isFounderPool ? 'scale(0.7)' : undefined,
                         }}
                       />
                     ) : null}
@@ -378,7 +397,12 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                     />
                     <div style={{ marginTop: 14 }}>
                       {picksOpenForTournament
-                        ? `The field has been finalized and picks are now open in the pool. Build your lineup before ${lineupDeadlineLabel}.`
+                        ? <>
+                            The field has been finalized and picks are now open in the pool. Build your lineup before {lineupDeadlineLabel}.
+                            {lineupTimeLeft ? (
+                              <span style={{ marginLeft: 6, whiteSpace: 'nowrap', fontWeight: 800, color: lineupTimeLeft.urgent ? '#b42318' : 'inherit' }}>({lineupTimeLeft.label})</span>
+                            ) : null}
+                          </>
                         : `Picks can not be entered until the tournament field has been finalized and entered in our system on ${tournamentFieldMondayLabel}.`}
                     </div>
 
@@ -404,7 +428,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                           }}
                         >
                           <Pencil size={isMobile ? 13 : 14} />
-                          {hasSubmittedRoster ? 'Edit Picks' : 'Make Picks'}
+                          {hasSubmittedRoster ? 'Edit picks' : 'Make picks'}
                         </button>
                         <div style={{ color: selectedTournament === 'open' ? '#000000' : '#5b6b79', fontSize: isMobile ? 14 : 19, fontWeight: 600 }}>
                           Members with submitted picks:{' '}
@@ -455,7 +479,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                             cursor: 'pointer',
                           }}
                         >
-                          <td style={{ padding: isMobile ? '10px 8px 10px 4px' : '10px 12px 10px 8px', fontSize: isMobile ? 12 : 13, textAlign: 'center' }}>{entry.place}</td>
+                          <td ref={sessionUser && entry.id === sessionUser.id ? youStripeTip : undefined} style={{ padding: isMobile ? '10px 8px 10px 4px' : '10px 12px 10px 8px', fontSize: isMobile ? 12 : 13, textAlign: 'center', boxShadow: sessionUser && entry.id === sessionUser.id ? `inset 4px 0 0 ${youBarColor}` : undefined }}>{entry.place}</td>
                           <td style={{ padding: isMobile ? '10px 8px' : '10px 12px' }}>
                             <div
                               style={{
@@ -474,12 +498,26 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                             </div>
                           </td>
                           <td style={{ padding: isMobile ? '10px 8px' : '10px 12px', textAlign: 'center', fontSize: isMobile ? 12 : 14 }}>
+                            <span style={{ position: 'relative', display: 'inline-block' }}>
                             {selectedTournament === 'open' ? <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: (selectedLeaderboardPlayerId && entry.golfers.some((golfer) => golfer.id === selectedLeaderboardPlayerId)) ? '#BFDBFE' : '#FBD96F', color: '#0f1720', borderRadius: 4, padding: '2px 5px', width: 52, fontWeight: 600 }}>{entry.rosterPoints % 1 === 0 ? entry.rosterPoints : entry.rosterPoints.toFixed(1)}</span> : entry.rosterPoints % 1 === 0 ? entry.rosterPoints : entry.rosterPoints.toFixed(1)}
+                            {showTieStar(entry) ? (
+                              <button
+                                ref={entry === firstTieStar ? tieStarTip : undefined}
+                                type="button"
+                                aria-label={`Tied on points: ${entry.name} placed ahead on a tiebreaker. See how.`}
+                                title="Won a tiebreaker: tap to see how"
+                                onClick={(e) => { e.stopPropagation(); openTiebreakFor(entry); }}
+                                style={{ position: 'absolute', left: '100%', top: -2, background: 'none', border: 'none', padding: '0 4px 6px 1px', color: '#b45309', fontWeight: 900, fontSize: isMobile ? 15 : 17, lineHeight: 1, cursor: 'pointer' }}
+                              >
+                                *
+                              </button>
+                            ) : null}
+                            </span>
                           </td>
                           <td style={{ padding: isMobile ? '10px 8px' : '10px 12px', textAlign: 'center', fontSize: isMobile ? 12 : 14 }}>
                             {selectedTournament === 'open' ? <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: (selectedLeaderboardPlayerId && entry.golfers.some((golfer) => golfer.id === selectedLeaderboardPlayerId)) ? '#BFDBFE' : '#FBD96F', color: '#0f1720', borderRadius: 4, padding: '2px 5px', minWidth: 28, fontWeight: 600 }}>{entry.holesRemaining}</span> : entry.holesRemaining}
                           </td>
-                          <td style={{ padding: isMobile ? '10px 8px 10px 4px' : '10px 8px', textAlign: 'center', fontSize: isMobile ? 12 : 14 }}>{selectedTournament === 'open' ? <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: (selectedLeaderboardPlayerId && entry.golfers.some((golfer) => golfer.id === selectedLeaderboardPlayerId)) ? '#BFDBFE' : '#FBD96F', color: '#0f1720', borderRadius: 4, padding: '2px 5px', minWidth: 28, fontWeight: 600 }}>{entry.tieBreakValue}</span> : entry.tieBreakValue}</td>
+                          <td style={{ padding: isMobile ? '10px 8px 10px 4px' : '10px 8px', textAlign: 'center', fontSize: isMobile ? 12 : 14 }}>{selectedTournament === 'open' ? <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: (selectedLeaderboardPlayerId && entry.golfers.some((golfer) => golfer.id === selectedLeaderboardPlayerId)) ? '#BFDBFE' : '#FBD96F', color: '#0f1720', borderRadius: 4, padding: '2px 5px', minWidth: 28, fontWeight: 600 }}>{entry.tieBreakValue ?? "—"}</span> : (entry.tieBreakValue ?? "—")}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -525,7 +563,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                             cursor: 'pointer',
                           }}
                         >
-                          <td style={{ padding: isMobile ? '10px 8px 10px 4px' : '10px 12px 10px 8px', fontSize: isMobile ? 12 : 13, textAlign: 'center' }}>{entry.place}</td>
+                          <td ref={sessionUser && entry.id === sessionUser.id ? youStripeTip : undefined} style={{ padding: isMobile ? '10px 8px 10px 4px' : '10px 12px 10px 8px', fontSize: isMobile ? 12 : 13, textAlign: 'center', boxShadow: sessionUser && entry.id === sessionUser.id ? `inset 4px 0 0 ${youBarColor}` : undefined }}>{entry.place}</td>
                           <td style={{ padding: isMobile ? '10px 8px' : '10px 12px' }}>
                             <div style={{ fontSize: isMobile ? 13 : 14, color: '#0f1720', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 4 }}>
                               {entry.name}
@@ -535,12 +573,26 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                             </div>
                           </td>
                           <td style={{ padding: isMobile ? '10px 8px' : '10px 12px', textAlign: 'center', fontSize: isMobile ? 12 : 14 }}>
+                            <span style={{ position: 'relative', display: 'inline-block' }}>
                             {selectedTournament === 'open' ? <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: (selectedLeaderboardPlayerId && entry.golfers.some((golfer) => golfer.id === selectedLeaderboardPlayerId)) ? '#BFDBFE' : '#FBD96F', color: '#0f1720', borderRadius: 4, padding: '2px 5px', width: 52, fontWeight: 600 }}>{entry.rosterPoints % 1 === 0 ? entry.rosterPoints : entry.rosterPoints.toFixed(1)}</span> : entry.rosterPoints % 1 === 0 ? entry.rosterPoints : entry.rosterPoints.toFixed(1)}
+                            {showTieStar(entry) ? (
+                              <button
+                                ref={entry === firstTieStar ? tieStarTip : undefined}
+                                type="button"
+                                aria-label={`Tied on points: ${entry.name} placed ahead on a tiebreaker. See how.`}
+                                title="Won a tiebreaker: tap to see how"
+                                onClick={(e) => { e.stopPropagation(); openTiebreakFor(entry); }}
+                                style={{ position: 'absolute', left: '100%', top: -2, background: 'none', border: 'none', padding: '0 4px 6px 1px', color: '#b45309', fontWeight: 900, fontSize: isMobile ? 15 : 17, lineHeight: 1, cursor: 'pointer' }}
+                              >
+                                *
+                              </button>
+                            ) : null}
+                            </span>
                           </td>
                           <td style={{ padding: isMobile ? '10px 8px' : '10px 12px', textAlign: 'center', fontSize: isMobile ? 12 : 14 }}>
                             {selectedTournament === 'open' ? <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: (selectedLeaderboardPlayerId && entry.golfers.some((golfer) => golfer.id === selectedLeaderboardPlayerId)) ? '#BFDBFE' : '#FBD96F', color: '#0f1720', borderRadius: 4, padding: '2px 5px', minWidth: 28, fontWeight: 600 }}>{entry.holesRemaining}</span> : entry.holesRemaining}
                           </td>
-                          <td style={{ padding: isMobile ? '10px 8px 10px 4px' : '10px 8px', textAlign: 'center', fontSize: isMobile ? 12 : 14 }}>{selectedTournament === 'open' ? <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: (selectedLeaderboardPlayerId && entry.golfers.some((golfer) => golfer.id === selectedLeaderboardPlayerId)) ? '#BFDBFE' : '#FBD96F', color: '#0f1720', borderRadius: 4, padding: '2px 5px', minWidth: 28, fontWeight: 600 }}>{entry.tieBreakValue}</span> : entry.tieBreakValue}</td>
+                          <td style={{ padding: isMobile ? '10px 8px 10px 4px' : '10px 8px', textAlign: 'center', fontSize: isMobile ? 12 : 14 }}>{selectedTournament === 'open' ? <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: (selectedLeaderboardPlayerId && entry.golfers.some((golfer) => golfer.id === selectedLeaderboardPlayerId)) ? '#BFDBFE' : '#FBD96F', color: '#0f1720', borderRadius: 4, padding: '2px 5px', minWidth: 28, fontWeight: 600 }}>{entry.tieBreakValue ?? "—"}</span> : (entry.tieBreakValue ?? "—")}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -640,7 +692,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                         {founderLb ? (
                           // Founder league only: the golfer between "THE" and "PLAYERS". The image has a lot of
                           // empty space above and below, so negative margins keep the heading its normal height.
-                          <img src="/tpc.webp" alt="The Players" style={{ height: isMobile ? 106 : 116, objectFit: 'contain', flexShrink: 0, margin: isMobile ? '-38px 0' : '-42px 0' }} />
+                          <img src="/tpc.webp" alt="The Players" style={{ height: isMobile ? 127 : 155, objectFit: 'contain', flexShrink: 0, margin: isMobile ? '-43px 0 -51px' : '-53px 0 -62px', transform: `translateY(${isMobile ? -8.7 : -10}px)` }} />
                         ) : (
                           <TournamentNameText id="players" size={isMobile ? 19 : 23} />
                         )}
@@ -761,8 +813,8 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                       </div>
                     );
                   })()}
-                  <div data-leaderboard-scroll="true" style={{ overflowX: 'auto', overflowY: 'auto', ...(isMobile ? {} : { flex: 1, minHeight: 0, overscrollBehavior: 'contain' }) }}>
-                    <div data-leaderboard-table="true" style={{ borderRadius: 10, overflow: isMobile ? 'auto' : 'clip', maxHeight: isMobile ? 726 : undefined, WebkitOverflowScrolling: isMobile ? 'touch' : undefined, border: (selectedTournament === 'players' || selectedTournament === 'open') ? '1px solid rgba(0,0,0,0.1)' : '1px solid #d1dae3' } as React.CSSProperties}>
+                  <div data-leaderboard-scroll="true" style={{ overflowX: 'hidden', overflowY: 'auto', ...(isMobile ? {} : { flex: 1, minHeight: 0, overscrollBehavior: 'contain' }) }}>
+                    <div data-leaderboard-table="true" style={{ borderRadius: 10, overflowX: isMobile ? 'hidden' : 'clip', overflowY: isMobile ? 'auto' : 'clip', touchAction: isMobile ? 'pan-y' : undefined, maxHeight: isMobile ? 726 : undefined, WebkitOverflowScrolling: isMobile ? 'touch' : undefined, border: (selectedTournament === 'players' || selectedTournament === 'open') ? '1px solid rgba(0,0,0,0.1)' : '1px solid #d1dae3' } as React.CSSProperties}>
                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: isMobile ? 12 : 12 }}>
                       <thead>
                         {(() => {
@@ -803,7 +855,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                         {leaderboardViewMode === 'full'
                           ? (() => {
                               if (currentFullLeaderboardRows === null) {
-                                return <tr><td colSpan={6} style={{ padding: '28px 16px', textAlign: 'center', color: '#6b7b88', fontSize: isMobile ? 12 : 13 }}>Loading leaderboard…</td></tr>;
+                                return <tr><td colSpan={6} style={{ padding: '28px 16px', textAlign: 'center', color: '#5f6f7c', fontSize: isMobile ? 12 : 13 }}>Loading leaderboard…</td></tr>;
                               }
                               const filteredFullRaw = currentFullLeaderboardRows.filter((player) => player.name.toLowerCase().includes(leaderboardSearch.toLowerCase()));
                               const CUT_SCORE_SET_FL = new Set(['CUT', 'WD', 'DQ', 'MDF', 'MC']);
@@ -856,7 +908,10 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                               const r34CutLineFL = leaderboardSortMode === 'default' && (espnRoundFL >= 3 || (espnRoundFL === 2 && currentRoundComplete && cutAssigned)) && effectiveCutScoreFL
                                 ? filteredFull.reduce((last, p, i) => CUT_SCORE_SET_FL.has(p.score.toUpperCase()) ? last : i, -1)
                                 : -1;
+                              const firstMineFL = filteredFull.find((row) => row.poolPlayerId !== null && myGolferIds.has(row.poolPlayerId));
                               return filteredFull.map((player, rowIndex) => {
+                                const isMine = player.poolPlayerId !== null && myGolferIds.has(player.poolPlayerId);
+                                const mineRef = player === firstMineFL ? myGolfersTip : undefined;
                                 const timesPicked = player.poolPlayerId !== null
                                   ? standings.reduce((sum, entry) => sum + entry.golfers.filter((g) => g.id === player.poolPlayerId).length, 0)
                                   : 0;
@@ -889,7 +944,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                                       }}
                                       style={{ background: rowBg, borderBottom: (selectedTournament === 'players' || selectedTournament === 'open') ? '1px solid rgba(0,0,0,0.1)' : '1px solid #e2e8ef', cursor: 'pointer' }}
                                     >
-                                      <td style={{ padding: isMobile ? '6px 4px' : '7px 8px', textAlign: 'center', fontWeight: 600, color: selectedTournament === 'open' ? '#0f1720' : '#374151' }}>{notStartedR1 ? '—' : (player.score === 'WD' || player.score === 'DQ') ? <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: '#cc2944', color: '#fff', borderRadius: 4, padding: '2px 5px', minWidth: 28, fontWeight: 700 }}>{player.score}</span> : formatLeaderboardPosition(player.position)}</td>
+                                      <td ref={mineRef} style={{ padding: isMobile ? '6px 4px' : '7px 8px', textAlign: 'center', fontWeight: 600, color: selectedTournament === 'open' ? '#0f1720' : '#374151', boxShadow: isMine ? `inset 4px 0 0 ${youBarColor}` : undefined }}>{notStartedR1 ? '—' : (player.score === 'WD' || player.score === 'DQ') ? <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: '#cc2944', color: '#fff', borderRadius: 4, padding: '2px 5px', minWidth: 28, fontWeight: 700 }}>{player.score}</span> : formatLeaderboardPosition(player.position)}</td>
                                       <td style={{ padding: isMobile ? '6px 4px' : '7px 8px', fontWeight: activePlayer ? 800 : 500, color: '#0f1720' }}>{player.name}</td>
                                       {/* eslint-disable-next-line react-hooks/refs -- the tap handler reads its timer ref when tapped, not while rendering */}
                                       <td style={{ padding: isMobile ? '6px 4px' : '7px 8px', textAlign: 'center', fontWeight: colIsCut ? 600 : 700, color: colUnderPar && !useRedBadge ? '#dc2626' : (useNavyBadge ? '#0f1720' : (colVal === 'E' ? '#16a34a' : (colIsCut ? '#374151' : '#0f1720'))) }}>{notStartedR1 ? '—' : player.score === 'CUT' && player.originalScore && leaderboardSortMode === 'default' ? <span onClick={(e) => handleCutTotalTap(String(player.playerId), player.name, e)} style={{ cursor: 'pointer', display: 'inline-block', minWidth: 34, textAlign: 'center', WebkitTapHighlightColor: 'transparent', userSelect: 'none', touchAction: 'manipulation' }}>{expandedCutIds.has(String(player.playerId)) ? player.originalScore : 'CUT'}</span> : (() => { const valNode = useRedBadge ? <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: '#dc2626', color: '#fff', borderRadius: 4, padding: '2px 5px', minWidth: 28, fontWeight: 700 }}>{colVal}</span> : useNavyBadge ? <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: '#1e3a5f', color: '#fff', borderRadius: 4, padding: '2px 5px', minWidth: 28, fontWeight: 700 }}>{colVal}</span> : (colIsCut && colVal !== 'CUT') ? <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: '#cc2944', color: '#fff', borderRadius: 4, padding: '2px 5px', minWidth: 28, fontWeight: 700 }}>{colVal}</span> : colVal; return (player.poolPlayerId !== null && timesPicked > 0) ? <span onClick={(e) => { e.stopPropagation(); openLiveScorecard(player.name, player.teeTime ?? null, player.thru, player.backNineStart ?? false); }} style={{ cursor: 'pointer', display: 'inline-block', WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}>{valNode}</span> : valNode; })()}</td>
@@ -1006,7 +1061,10 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                               const r34CutLinePO = leaderboardSortMode === 'default' && leaderboardPickedSort === 'default' && (espnRoundPO >= 3 || (espnRoundPO === 2 && currentRoundComplete && cutAssigned)) && effectiveCutScorePO
                                 ? filteredPicked.reduce((last, p, i) => CUT_SCORE_SET_PO.has(p.score.toUpperCase()) ? last : i, -1)
                                 : -1;
+                              const firstMinePO = filteredPicked.find((row) => myGolferIds.has(row.id));
                               return filteredPicked.map((player, rowIndex) => {
+                                const isMine = myGolferIds.has(player.id);
+                                const mineRef = player === firstMinePO ? myGolfersTip : undefined;
                                 const timesPicked = pickedCountMap.get(player.id) ?? 0;
                                 const activePlayer = selectedLeaderboardPlayerId === player.id;
                                 const notStartedR1 = (feed?.currentRound ?? 1) === 1 && player.thru === '--';
@@ -1033,7 +1091,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                                         cursor: 'pointer',
                                       }}
                                     >
-                                      <td style={{ padding: isMobile ? '6px 4px' : '7px 8px', textAlign: 'center', fontWeight: 600, color: selectedTournament === 'open' ? '#0f1720' : '#374151' }}>{notStartedR1 ? '—' : (player.score === 'WD' || player.score === 'DQ') ? <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: '#cc2944', color: '#fff', borderRadius: 4, padding: '2px 5px', minWidth: 28, fontWeight: 700 }}>{player.score}</span> : formatLeaderboardPosition(player.position)}</td>
+                                      <td ref={mineRef} style={{ padding: isMobile ? '6px 4px' : '7px 8px', textAlign: 'center', fontWeight: 600, color: selectedTournament === 'open' ? '#0f1720' : '#374151', boxShadow: isMine ? `inset 4px 0 0 ${youBarColor}` : undefined }}>{notStartedR1 ? '—' : (player.score === 'WD' || player.score === 'DQ') ? <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: '#cc2944', color: '#fff', borderRadius: 4, padding: '2px 5px', minWidth: 28, fontWeight: 700 }}>{player.score}</span> : formatLeaderboardPosition(player.position)}</td>
                                       <td style={{ padding: isMobile ? '6px 4px' : '7px 8px', fontWeight: activePlayer ? 800 : 500, color: '#0f1720' }}>{player.name}</td>
                                       <td style={{ padding: isMobile ? '6px 4px' : '7px 8px', textAlign: 'center', fontWeight: colIsCut ? 600 : 700, color: colUnderPar && !useRedBadge ? '#dc2626' : (useNavyBadge ? '#0f1720' : (colVal === 'E' ? '#16a34a' : (colIsCut ? '#374151' : '#0f1720'))) }}>{notStartedR1 ? '—' : player.score === 'CUT' && player.originalScore && leaderboardSortMode === 'default' ? <span onClick={(e) => handleCutTotalTap(String(player.id), player.name, e)} style={{ cursor: 'pointer', display: 'inline-block', minWidth: 34, textAlign: 'center', WebkitTapHighlightColor: 'transparent', userSelect: 'none', touchAction: 'manipulation' }}>{expandedCutIds.has(String(player.id)) ? player.originalScore : 'CUT'}</span> : (() => { const valNode = useRedBadge ? <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: '#dc2626', color: '#fff', borderRadius: 4, padding: '2px 5px', minWidth: 28, fontWeight: 700 }}>{colVal}</span> : useNavyBadge ? <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: '#1e3a5f', color: '#fff', borderRadius: 4, padding: '2px 5px', minWidth: 28, fontWeight: 700 }}>{colVal}</span> : (colIsCut && colVal !== 'CUT') ? <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: '#cc2944', color: '#fff', borderRadius: 4, padding: '2px 5px', minWidth: 28, fontWeight: 700 }}>{colVal}</span> : colVal; return (timesPicked > 0) ? <span onClick={(e) => { e.stopPropagation(); openLiveScorecard(player.name, player.teeTime ?? null, player.thru, player.backNineStart ?? false); }} style={{ cursor: 'pointer', display: 'inline-block', WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}>{valNode}</span> : valNode; })()}</td>
                                       <td style={{ padding: isMobile ? '6px 4px' : '7px 8px', textAlign: 'center', whiteSpace: 'nowrap', color: selectedTournament === 'open' ? '#000000' : '#374151' }}>{(() => {
@@ -1110,7 +1168,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                       My entry
                     </div>
                     <h3 style={{ margin: '6px 0 0', fontSize: 24 }}>{userLabel}</h3>
-                    <div style={{ marginTop: 4, color: '#6b7b88', fontSize: 13 }}>
+                    <div style={{ marginTop: 4, color: '#5f6f7c', fontSize: 13 }}>
                       {sessionUser ? 'Saved to your account' : 'Guest mode until you sign in'}
                     </div>
                   </div>
@@ -1187,7 +1245,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                     gap: 8,
                   }}
                 >
-                  {sessionUser ? 'Submit Roster' : 'Sign in to save'}
+                  {sessionUser ? 'Submit roster' : 'Sign in to save'}
                 </button>
               </section>
               ) : null}
@@ -1232,7 +1290,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                           <div>
                             <div style={{ fontWeight: 800, color: disabled ? '#748391' : '#0f1720' }}>{player.name}</div>
                             <div style={{ marginTop: 4, color: disabled ? '#8a97a3' : '#6b7b88', fontSize: 13 }}>
-                              OWGR {player.worldRank} | {player.odds}
+                              OWGR {player.worldRank}
                             </div>
                           </div>
                           <div style={{ textAlign: 'right' }}>

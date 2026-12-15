@@ -229,7 +229,7 @@ function TextedMark({ member, onUndo }: { member: OutreachMember; onUndo: (ids: 
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
       <span style={{ fontSize: 12, color: '#1f7a4a', fontWeight: 700 }}>{`Texted ${shortTime(member.textedAt!)}`}</span>
-      <button type="button" onClick={() => { if (window.confirm(`Undo the text to ${member.name}? Use this if you never actually sent it. They'll show as not texted again.`)) onUndo([member.id]); }} style={{ ...link, fontSize: 12, color: '#6b7b88', fontWeight: 700 }}>Undo</button>
+      <button type="button" onClick={() => { if (window.confirm(`Undo the text to ${member.name}? Use this if you never actually sent it. They'll show as not texted again.`)) onUndo([member.id]); }} style={{ ...link, fontSize: 12, color: '#5f6f7c', fontWeight: 700 }}>Undo</button>
     </span>
   );
 }
@@ -316,7 +316,7 @@ export function AddNumber<S>({ member, onSession, onSaved, onCancel }: { member:
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
         <span style={{ fontSize: 12, color: error ? '#a61b1b' : '#6b7b88' }}>{error || (canPick ? 'Type it, or tap the book to pick from your contacts.' : 'Saved to their account.')}</span>
-        <button type="button" onClick={onCancel} style={{ ...link, color: '#6b7b88', fontWeight: 700, fontSize: 12 }}>Cancel</button>
+        <button type="button" onClick={onCancel} style={{ ...link, color: '#5f6f7c', fontWeight: 700, fontSize: 12 }}>Cancel</button>
       </div>
     </div>
   );
@@ -355,7 +355,7 @@ export function OutreachCards({
   const accent = useModalAccent();
   const { status } = outreach;
   if (!status) {
-    return <div style={{ fontSize: 13, color: '#6b7b88', padding: '8px 0' }}>{outreach.error || 'Loading…'}</div>;
+    return <div style={{ fontSize: 13, color: '#5f6f7c', padding: '8px 0' }}>{outreach.error || 'Loading…'}</div>;
   }
   const { need: members, picked } = split(status.members);
   const withPhone = members.filter((m) => m.phone);
@@ -434,7 +434,7 @@ export function OutreachCards({
 export function GroupTextView<S>({ outreach, message, onSession, onOneByOne }: { outreach: Outreach; message: string; onSession: (payload: S) => void; onOneByOne: () => void }) {
   const accent = useModalAccent();
   const status = outreach.status;
-  if (!status) return <div style={{ fontSize: 13, color: '#6b7b88' }}>{outreach.error || 'Loading…'}</div>;
+  if (!status) return <div style={{ fontSize: 13, color: '#5f6f7c' }}>{outreach.error || 'Loading…'}</div>;
   const { need, picked } = split(status.members);
   // The group is whoever still needs to pick and hasn't been texted yet.
   const texted = need.filter((m) => m.phone && m.textedAt);
@@ -453,7 +453,7 @@ export function GroupTextView<S>({ outreach, message, onSession, onOneByOne }: {
             <div style={{ fontSize: 14, fontWeight: 800, color: '#14532d' }}>Everyone who still needs to pick has been texted.</div>
           </div>
         ) : need.length ? (
-          <div style={{ fontSize: 13.5, color: '#6b7b88' }}>No one has a number yet. Add numbers below.</div>
+          <div style={{ fontSize: 13.5, color: '#5f6f7c' }}>No one has a number yet. Add numbers below.</div>
         ) : (
           <div style={{ fontSize: 13.5, color: '#14532d', fontWeight: 700 }}>Everyone has made their picks.</div>
         )
@@ -471,7 +471,7 @@ export function GroupTextView<S>({ outreach, message, onSession, onOneByOne }: {
         ))
       )}
       {groups.length > 1 ? (
-        <div style={{ fontSize: 12.5, color: '#6b7b88', lineHeight: 1.4, marginTop: -6 }}>Big group texts get messy, so your pool is split into {groups.length} groups. Open each one and tap Send.</div>
+        <div style={{ fontSize: 12.5, color: '#5f6f7c', lineHeight: 1.4, marginTop: -6 }}>Big group texts get messy, so your pool is split into {groups.length} groups. Open each one and tap Send.</div>
       ) : null}
       {need.length ? (
         <div style={listBox}>
@@ -485,7 +485,7 @@ export function GroupTextView<S>({ outreach, message, onSession, onOneByOne }: {
                   onClick={() => {
                     if (window.confirm(`Undo all ${texted.length}? Use this if the group text was opened but never sent.`)) outreach.undoText(texted.map((m) => m.id));
                   }}
-                  style={{ ...link, fontSize: 12, color: '#6b7b88', fontWeight: 700 }}
+                  style={{ ...link, fontSize: 12, color: '#5f6f7c', fontWeight: 700 }}
                 >
                   Undo all
                 </button>
@@ -497,7 +497,7 @@ export function GroupTextView<S>({ outreach, message, onSession, onOneByOne }: {
               <div key={m.id} style={{ ...row, padding: '9px 12px', background: m.textedAt ? '#f4fbf7' : '#fff' }}>
                 {m.textedAt ? <CheckCircle2 size={18} color="#1f7a4a" /> : <Circle size={18} color="#c3cfda" strokeWidth={2.4} />}
                 <div style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 700, color: '#0f1720', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.name}</div>
-                {m.textedAt ? <TextedMark member={m} onUndo={outreach.undoText} /> : <span style={{ fontSize: 12, fontWeight: 700, color: '#6b7b88', flexShrink: 0 }}>In the group text</span>}
+                {m.textedAt ? <TextedMark member={m} onUndo={outreach.undoText} /> : <span style={{ fontSize: 12, fontWeight: 700, color: '#5f6f7c', flexShrink: 0 }}>In the group text</span>}
               </div>
             ) : (
               <MissingRow<S> key={m.id} member={m} onSession={onSession} onSaved={() => void outreach.refresh()} />
@@ -506,7 +506,7 @@ export function GroupTextView<S>({ outreach, message, onSession, onOneByOne }: {
         </div>
       ) : null}
       <PickedSection picked={picked} />
-      <div style={{ fontSize: 12, color: '#6b7b88', lineHeight: 1.4 }}>
+      <div style={{ fontSize: 12, color: '#5f6f7c', lineHeight: 1.4 }}>
         Replies go to the whole group. Want private texts instead? Use{' '}
         <button type="button" onClick={onOneByOne} style={{ ...link, fontSize: 12, fontWeight: 700 }}>Text one by one</button>.
       </div>
@@ -518,7 +518,7 @@ export function GroupTextView<S>({ outreach, message, onSession, onOneByOne }: {
 
 export function OneByOneView<S>({ outreach, message, onSession }: { outreach: Outreach; message: string; onSession: (payload: S) => void }) {
   const status = outreach.status;
-  if (!status) return <div style={{ fontSize: 13, color: '#6b7b88' }}>{outreach.error || 'Loading…'}</div>;
+  if (!status) return <div style={{ fontSize: 13, color: '#5f6f7c' }}>{outreach.error || 'Loading…'}</div>;
   const { need, picked } = split(status.members);
   const withPhone = need.filter((m) => m.phone);
   const done = withPhone.filter((m) => m.textedAt);
@@ -532,7 +532,7 @@ export function OneByOneView<S>({ outreach, message, onSession }: { outreach: Ou
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
           <div style={{ fontSize: 15, fontWeight: 900, color: '#0f1720' }}>{done.length} of {withPhone.length} texted</div>
-          <div style={{ fontSize: 12.5, color: '#6b7b88' }}>Saved if you leave</div>
+          <div style={{ fontSize: 12.5, color: '#5f6f7c' }}>Saved if you leave</div>
         </div>
         <div style={{ height: 8, borderRadius: 999, background: '#e8eef4', overflow: 'hidden' }}>
           <div style={{ width: `${pct}%`, height: '100%', background: '#1f7a4a', borderRadius: 999, transition: 'width 300ms ease' }} />
@@ -551,7 +551,7 @@ export function OneByOneView<S>({ outreach, message, onSession }: { outreach: Ou
             </div>
             <MessageCircle size={22} />
           </a>
-          <div style={{ fontSize: 12.5, color: '#6b7b88', lineHeight: 1.4, marginTop: -4 }}>
+          <div style={{ fontSize: 12.5, color: '#5f6f7c', lineHeight: 1.4, marginTop: -4 }}>
             Opens Messages to {firstName(next.name)} with the message filled in. Tap Send, come back, and the next one is ready.
           </div>
         </>
@@ -561,7 +561,7 @@ export function OneByOneView<S>({ outreach, message, onSession }: { outreach: Ou
           <div style={{ fontSize: 14, fontWeight: 800, color: '#14532d' }}>Everyone who still needs to pick has been texted.</div>
         </div>
       ) : need.length ? (
-        <div style={{ fontSize: 13.5, color: '#6b7b88' }}>No one has a number yet. Add numbers below.</div>
+        <div style={{ fontSize: 13.5, color: '#5f6f7c' }}>No one has a number yet. Add numbers below.</div>
       ) : (
         <div style={{ fontSize: 13.5, color: '#14532d', fontWeight: 700 }}>Everyone has made their picks.</div>
       )}
@@ -595,7 +595,7 @@ export function OneByOneView<S>({ outreach, message, onSession }: { outreach: Ou
             onClick={() => {
               if (window.confirm('Start over? Everyone goes back to not texted for this tournament.')) void outreach.startOver();
             }}
-            style={{ ...link, fontSize: 13, fontWeight: 700, color: '#6b7b88' }}
+            style={{ ...link, fontSize: 13, fontWeight: 700, color: '#5f6f7c' }}
           >
             Start over
           </button>

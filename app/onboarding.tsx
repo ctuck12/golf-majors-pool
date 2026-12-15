@@ -210,12 +210,12 @@ export function VerifyEmailGate<T>({
       <div style={{ marginTop: 18, fontSize: 14, color: '#5b6b79', display: 'grid', gap: 6, justifyItems: 'center' }}>
         <span>Didn’t get it? Check your spam folder.</span>
         {resendIn > 0 ? (
-          <span style={{ color: '#8a99a6', fontWeight: 700 }}>Resend code in {resendIn}s</span>
+          <span style={{ color: '#627280', fontWeight: 700 }}>Resend code in {resendIn}s</span>
         ) : (
           <button type="button" onClick={() => void resend()} style={{ ...link, fontSize: 14 }}>Resend code</button>
         )}
       </div>
-      <button type="button" onClick={onSignOut} style={{ ...link, marginTop: 10, fontSize: 13, color: '#6b7b88', fontWeight: 600 }}>
+      <button type="button" onClick={onSignOut} style={{ ...link, marginTop: 10, fontSize: 13, color: '#5f6f7c', fontWeight: 600 }}>
         Use a different email
       </button>
     </section>
@@ -281,7 +281,7 @@ export function PhoneStep<T>({ onSession, onSignOut }: { onSession: (payload: T)
         </button>
       </form>
       <button type="button" disabled={busy} onClick={() => void skip()} style={{ ...link, textAlign: 'center', fontSize: 14 }}>Skip for now</button>
-      <button type="button" onClick={onSignOut} style={{ ...link, textAlign: 'center', fontSize: 13, color: '#6b7b88' }}>Sign out</button>
+      <button type="button" onClick={onSignOut} style={{ ...link, textAlign: 'center', fontSize: 13, color: '#5f6f7c' }}>Sign out</button>
     </section>
   );
 }
@@ -389,7 +389,7 @@ export function VenmoSetupStep<T>({
         <button type="button" onClick={onDone} style={{ width: '100%', border: '1px solid #d7e0e8', borderRadius: 14, padding: '12px 16px', background: '#fff', color: '#0f1720', fontSize: 15, fontWeight: 800, cursor: 'pointer' }}>
           Skip for now
         </button>
-        <button type="button" disabled={busy} onClick={() => void noVenmo()} style={{ ...link, fontSize: 13, color: '#6b7b88', textAlign: 'center', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+        <button type="button" disabled={busy} onClick={() => void noVenmo()} style={{ ...link, fontSize: 13, color: '#5f6f7c', textAlign: 'center', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
           I don&apos;t use <VenmoMark tone="blue" height="0.8em" />
         </button>
       </section>
@@ -442,7 +442,7 @@ export function VenmoSetupStep<T>({
           <button type="button" onClick={() => setWarning(true)} style={{ ...link, textAlign: 'center', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5 }}>
             I don&apos;t use <VenmoMark tone="blue" height="0.85em" />
           </button>
-          {onSignOut ? <button type="button" onClick={onSignOut} style={{ ...link, textAlign: 'center', fontSize: 13, color: '#6b7b88' }}>Sign out</button> : null}
+          {onSignOut ? <button type="button" onClick={onSignOut} style={{ ...link, textAlign: 'center', fontSize: 13, color: '#5f6f7c' }}>Sign out</button> : null}
         </>
       ) : (
         <button type="button" onClick={() => setWarning(true)} style={{ ...link, textAlign: 'center' }}>

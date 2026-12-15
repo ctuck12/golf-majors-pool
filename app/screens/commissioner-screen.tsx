@@ -4,8 +4,8 @@ import { useState, type CSSProperties, type ReactNode } from 'react';
 import { VenmoMark } from '../venmo-mark';
 import { formatVenmo } from '@/app/lib/venmo';
 import { currentTournamentMeta, effectiveLockTime } from '@/app/lib/tournament-config';
-import { AlertCircle, ArrowLeft, ArrowUpDown, Award, Layers, BookOpen, ChevronDown, ChevronRight, Calendar, CircleUserRound, CheckCircle2, DollarSign, Eye, Lock, LogOut, Mail, Megaphone, MessageSquareText, Pencil, RefreshCw, Save, Search, Send, ShieldCheck, Trophy, Users, Flag } from 'lucide-react';
-import { SALARY_CAP, REQUIRED_GOLFERS, totalParFor, TOURNAMENTS, getFlagSrc, getCountryLabel, TOURNAMENT_TAB_LOGOS, TOURNAMENT_EVENT_LOGOS, eventLogoStyle, pickSheetTrophyStyle, PickSheetArt, cardArtSrc, pgaPhoto, playerPhotoSrc, photoOnError, MOBILE_TWO_LINE_NAMES, MOBILE_CUSTOM_SPLITS, utcToCentralInput, shouldShowPreTournamentView, fieldStyle } from '../pool-data';
+import { AlertCircle, ArrowLeft, ArrowUpDown, Award, BarChart3, ClipboardList, Layers, BookOpen, ChevronDown, ChevronRight, Calendar, CircleUserRound, CheckCircle2, DollarSign, Eye, Lock, LogOut, Mail, Megaphone, MessageSquareText, Pencil, RefreshCw, Save, Search, Send, ShieldCheck, Trophy, UserPlus, Users, Flag } from 'lucide-react';
+import { SALARY_CAP, REQUIRED_GOLFERS, totalParFor, TOURNAMENTS, getFlagSrc, getCountryLabel, TOURNAMENT_TAB_LOGOS, FOUNDER_TAB_FULL_LOGOS, TOURNAMENT_EVENT_LOGOS, eventLogoStyle, pickSheetTrophyStyle, PickSheetArt, pickSheetFieldName, cardArtSrc, pgaPhoto, playerPhotoSrc, photoOnError, MOBILE_TWO_LINE_NAMES, MOBILE_CUSTOM_SPLITS, utcToCentralInput, shouldShowPreTournamentView, fieldStyle } from '../pool-data';
 import type { PoolPage } from '../pool-page-state';
 import { TournamentNameText, TournamentWordmark } from '../tournament-wordmark';
 import { GmpBadge } from '../gmp-badge';
@@ -139,6 +139,8 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
   const footerShadow = footerFounder ? '0 8px 20px rgba(23, 59, 99, 0.14), inset 0 1px 0 #fff' : '0 8px 20px rgba(15, 23, 42, 0.12), inset 0 1px 0 #fff';
   // Pick Submissions: both columns start collapsed (just the counts); one tap opens both.
   const [submissionsOpen, setSubmissionsOpen] = useState(false);
+  // Pick Submissions / Pick Popularity open as pop-ups from their rows under "This Week".
+  const [weekPanel, setWeekPanel] = useState<'submissions' | 'popularity' | null>(null);
   const [seasonEventsOpen, setSeasonEventsOpen] = useState(false);
   const [pendingSort, setPendingSort] = useState<'az' | 'za'>('az');
   // Member Management: a Venmo column between Email and # of tournaments, only when the league uses Venmo.
@@ -179,10 +181,10 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
     // First visit to the hub: tips point commissioners at their most important tools.
     return t.tip && isCommissioner && !isAppAdmin ? <TipSpot key={t.key} id={t.tip} style={{ display: 'grid' }}>{tile}</TipSpot> : tile;
   };
-  const toolGroup = (title: string, tools: Parameters<typeof toolTile>[0][], note?: string) => (
-    <section key={title} style={{ background: '#fff', borderRadius: 20, padding: isMobile ? '12px 14px 6px' : 20, boxShadow: '0 18px 40px rgba(9, 34, 51, 0.08)' }}>
-      <div style={sectionHeading}>{title}</div>
-      {note ? <div style={{ fontSize: 12, color: '#8a99a6', marginTop: 2 }}>{note}</div> : null}
+  const toolGroup = (title: ReactNode, tools: Parameters<typeof toolTile>[0][], note?: string, key = String(title)) => (
+    <section key={key} style={{ background: '#fff', borderRadius: 20, padding: isMobile ? '12px 14px 6px' : 20, boxShadow: '0 18px 40px rgba(9, 34, 51, 0.08)' }}>
+      <div style={{ ...sectionHeading, display: 'flex', alignItems: 'center', gap: 8 }}>{title}</div>
+      {note ? <div style={{ fontSize: 12, color: '#627280', marginTop: 2 }}>{note}</div> : null}
       <div style={{ marginTop: isMobile ? 4 : 12, display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fill, minmax(280px, 1fr))', gap: isMobile ? 0 : 12 }}>
         {tools.map((t, index) => toolTile(t, index))}
       </div>
@@ -222,6 +224,154 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
   // The next event's tools have nothing to do when the league isn't playing it.
   const nextSkipped = p.entriesExclusion ? `${eventName(entriesTournamentId, true)} isn't in your season` : null;
   const seasonPoolNow = seasonNow ? pool?.seasonPools?.[seasonNow] : undefined;
+  // Live status under the This Week / Season Setup rows, so the hub answers "where am I?" at a glance.
+  const weekFee = pool?.entryFees?.[entriesTournamentId] ?? 0;
+  const weekInfo = pool?.payoutInfo?.[entriesTournamentId];
+  const weekPayouts = pool?.payouts?.[entriesTournamentId];
+  const weekPaid = Object.keys(pool?.entryPayments?.[entriesTournamentId] ?? {}).length;
+  const feeTrackerSub = !weekFee ? 'No entry fee set yet' : weekInfo?.entries ? `${weekPaid} of ${weekInfo.entries} paid` : 'Who has paid their entry fee';
+  const payoutsSub = weekPayouts && weekPayouts.first > 0
+    ? `1st ${'$'}${weekPayouts.first} · 2nd ${'$'}${weekPayouts.second} · 3rd ${'$'}${weekPayouts.third}`
+    : pool?.payoutPlan ? 'How the pot is split' : 'Set how the pot is split';
+  const weekPickedCount = new Set(commissionerMembers.flatMap((m) => m.rosters[entriesTournamentId] ?? [])).size;
+  // Golfers picked for this week's tournament, most picked first (Pick Popularity).
+  const popularityRows = (() => {
+    const counts = new Map<number, number>();
+    for (const member of commissionerMembers) {
+      for (const pid of member.rosters[entriesTournamentId] ?? []) counts.set(pid, (counts.get(pid) ?? 0) + 1);
+    }
+    return [...counts.entries()]
+      .map(([pid, count]) => ({ player: playersById[pid], count }))
+      .filter((r): r is { player: (typeof playersById)[number]; count: number } => !!r.player)
+      .sort((a, b) => b.count - a.count || a.player.name.localeCompare(b.player.name));
+  })();
+  // For commissioners, Pick Submissions / Pick Popularity live under "This Week" and open in a pop-up
+  // styled like the app's other pop-ups (tournament-colored header, logo, close button). Anyone else
+  // on this screen still sees them as cards.
+  const weekPopupView = () => {
+    if (!isCommissioner || !weekPanel) return null;
+    const close = () => setWeekPanel(null);
+    const total = submittedCommissionerMembers.length + pendingCommissionerMembers.length;
+    const sortChip = (label: string, onClick: () => void) => (
+      <button type="button" onClick={onClick} style={{ display: 'inline-flex', alignItems: 'center', gap: 3, background: '#fff', border: '1px solid #d7e0e8', borderRadius: 999, padding: '2px 8px', cursor: 'pointer', fontSize: 11, fontWeight: 700, color: '#4b5d70', flexShrink: 0, whiteSpace: 'nowrap', fontFamily: 'inherit' }}>
+        <ArrowUpDown size={11} /> {label}
+      </button>
+    );
+    // Top of the body: the tournament in its tab font, and the count on the right.
+    const eventLine = (stat: ReactNode) => (
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+        {p.isFounderPool && TOURNAMENT_TAB_LOGOS[entriesTournamentId] ? (
+          <TournamentWordmark id={entriesTournamentId} alt={entriesTournament.name} width={isMobile ? 150 : 190} height={isMobile ? 34 : 42} />
+        ) : (
+          <TournamentNameText id={entriesTournamentId} size={isMobile ? 21 : 24} />
+        )}
+        <span style={{ fontSize: 12.5, fontWeight: 800, color: '#36485a', background: '#eef3f8', borderRadius: 999, padding: '4px 10px', whiteSpace: 'nowrap' }}>{stat}</span>
+      </div>
+    );
+    const column: CSSProperties = { flex: '1 1 0', minWidth: 0, border: '1px solid #d7e0e8', borderRadius: 14, padding: isMobile ? 10 : 14, background: '#f8fbfd', display: 'grid', gap: 6, alignContent: 'start' };
+    const columnHead = (label: string, n: number, tone: { bg: string; fg: string }, chip: ReactNode) => (
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2, minWidth: 0 }}>
+        <span style={{ fontSize: isMobile ? 13 : 15, fontWeight: 900, color: '#0f1720', whiteSpace: 'nowrap' }}>{label}</span>
+        <span style={{ fontSize: 11.5, fontWeight: 800, color: tone.fg, background: tone.bg, borderRadius: 999, padding: '1px 7px', lineHeight: 1.45 }}>{n}</span>
+        <span style={{ marginLeft: 'auto' }}>{chip}</span>
+      </div>
+    );
+    const chipRow: CSSProperties = { display: 'flex', alignItems: 'center', gap: 6, width: '100%', boxSizing: 'border-box', borderRadius: 9, background: '#fff', border: '1px solid #e6edf2', padding: isMobile ? '7px 8px' : '9px 12px', color: '#0f1720', fontWeight: 700, fontSize: isMobile ? 12.5 : 14, textAlign: 'left', fontFamily: 'inherit' };
+    const ellipsis: CSSProperties = { minWidth: 0, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
+    let title: string;
+    let body: ReactNode;
+    if (weekPanel === 'submissions') {
+      title = 'Pick Submissions';
+      const pct = total ? Math.round((submittedCommissionerMembers.length / total) * 100) : 0;
+      const pending = pendingSort === 'az' ? pendingCommissionerMembers : [...pendingCommissionerMembers].reverse();
+      body = (
+        <div style={{ display: 'grid', gap: 14 }}>
+          <div style={{ display: 'grid', gap: 8 }}>
+            {eventLine(`${submittedCommissionerMembers.length} of ${total} in`)}
+            <div style={{ height: 6, borderRadius: 999, background: '#eef2f6', overflow: 'hidden' }}>
+              <div style={{ width: `${pct}%`, height: '100%', background: entriesTournamentSolid, borderRadius: 999 }} />
+            </div>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: isMobile ? 8 : 14 }}>
+            <div style={column}>
+              {columnHead('Submitted', submittedCommissionerMembers.length, { bg: '#e3f1e8', fg: '#1f6b40' }, submittedCommissionerMembers.length > 1 ? sortChip(commissionerPicksSort === 'alpha' ? 'A–Z' : 'Newest', () => setCommissionerPicksSort((v) => (v === 'alpha' ? 'newest' : 'alpha'))) : null)}
+              {submittedCommissionerMembers.length ? submittedCommissionerMembers.map((m) => (
+                <button key={`submitted-${m.id}`} type="button" onClick={() => setSubmittedRosterMemberId(m.id)} style={{ ...chipRow, cursor: 'pointer' }}>
+                  <span style={ellipsis}>{m.displayName}</span>
+                  <ChevronRight size={14} color="#9aa9b6" style={{ flexShrink: 0 }} />
+                </button>
+              )) : <div style={{ fontSize: 12.5, color: '#5f6f7c', padding: '4px 2px' }}>No one yet.</div>}
+            </div>
+            <div style={column}>
+              {columnHead('Still need', pendingCommissionerMembers.length, pendingCommissionerMembers.length ? { bg: '#fbeedd', fg: '#9a5212' } : { bg: '#eef2f6', fg: '#5b6b79' }, pendingCommissionerMembers.length > 1 ? sortChip(pendingSort === 'az' ? 'A–Z' : 'Z–A', () => setPendingSort((v) => (v === 'az' ? 'za' : 'az'))) : null)}
+              {pending.length ? pending.map((m) => (
+                <div key={`pending-${m.id}`} style={chipRow}>
+                  <span style={ellipsis}>{m.displayName}</span>
+                </div>
+              )) : <div style={{ fontSize: 12.5, color: '#5f6f7c', padding: '4px 2px' }}>Everyone&apos;s in.</div>}
+            </div>
+          </div>
+          {submittedCommissionerMembers.length ? <div style={{ fontSize: 12, color: '#5f6f7c' }}>Tap a submitted name to see their picks.</div> : null}
+        </div>
+      );
+    } else {
+      title = 'Pick Popularity';
+      const teams = submittedCommissionerMembers.length;
+      const maxCount = popularityRows[0]?.count ?? 0;
+      body = (
+        <div style={{ display: 'grid', gap: 12 }}>
+          {eventLine(popularityRows.length ? `${popularityRows.length} golfer${popularityRows.length === 1 ? '' : 's'} · ${teams} team${teams === 1 ? '' : 's'}` : 'No picks yet')}
+          {popularityRows.length ? (
+            <>
+              <div style={{ border: '1px solid #e6edf2', borderRadius: 14, overflow: 'hidden' }}>
+                {popularityRows.map(({ player, count }, index) => (
+                  <div key={`pop-${player.id}`} style={{ display: 'grid', gridTemplateColumns: isMobile ? '16px 28px minmax(0, 1fr) 64px 20px' : '20px 30px minmax(0, 1fr) 160px 26px', alignItems: 'center', gap: isMobile ? 8 : 10, padding: isMobile ? '7px 10px' : '8px 14px', background: index % 2 ? '#fbfcfe' : '#fff', borderTop: index ? '1px solid #eef2f6' : 'none' }}>
+                    <span style={{ fontSize: 11.5, fontWeight: 800, color: '#9aa9b6', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{index + 1}</span>
+                    <img
+                      src={playerPhotoSrc(player.name, player.pgaTourId, player.photoUrl)} data-fb={player.photoUrl ?? pgaPhoto(player.pgaTourId)} onError={photoOnError}
+                      alt={player.name}
+                      onClick={() => openPlayerPopup({ id: player.id, name: player.name, pgaTourId: player.pgaTourId, photoUrl: player.photoUrl, worldRank: player.worldRank })}
+                      style={{ width: isMobile ? 28 : 30, height: isMobile ? 28 : 30, borderRadius: '50%', objectFit: 'cover', background: '#f0f4f8', cursor: 'pointer' }}
+                    />
+                    <button type="button" onClick={() => setPickPopularityPlayer({ id: player.id, name: player.name })} style={{ background: 'none', border: 'none', padding: 0, fontFamily: 'inherit', fontSize: isMobile ? 13 : 14, fontWeight: 700, color: '#0f1720', textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', cursor: 'pointer', minWidth: 0 }}>{player.name}</button>
+                    <div style={{ background: '#eef2f6', borderRadius: 999, height: 8, overflow: 'hidden' }}>
+                      <div style={{ width: `${maxCount > 0 ? Math.max(8, Math.round((count / maxCount) * 100)) : 0}%`, height: '100%', background: entriesTournamentSolid, borderRadius: 999 }} />
+                    </div>
+                    <span style={{ fontSize: 13.5, fontWeight: 900, color: entriesTournamentSolid, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{count}</span>
+                  </div>
+                ))}
+              </div>
+              <div style={{ fontSize: 12, color: '#5f6f7c' }}>Tap a name to see who picked them, or a photo for the golfer card.</div>
+            </>
+          ) : (
+            <div style={{ border: '1px dashed #d7e0e8', borderRadius: 14, padding: '18px 14px', textAlign: 'center', background: '#fafcfd' }}>
+              <BarChart3 size={22} color={entriesTournamentSolid} style={{ marginBottom: 6 }} />
+              <div style={{ fontSize: 13.5, color: '#5b6b79', lineHeight: 1.5 }}>Once members submit their picks, the most-picked golfers show here.</div>
+            </div>
+          )}
+        </div>
+      );
+    }
+    const header = (
+      <div style={{ background: entriesTournamentSolid, padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+        <div style={{ color: '#fff', fontSize: 18, fontWeight: 900, minWidth: 0 }}>{title}</div>
+        <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0, marginLeft: 'auto' }}>
+          {p.isFounderPool ? <FounderPopupLogo id={entriesTournamentId} isMobile={isMobile} /> : <GmpBadge height={34} />}
+        </div>
+        <button type="button" aria-label="Close" onClick={close} style={{ background: 'rgba(255,255,255,0.2)', border: 'none', color: '#fff', borderRadius: 8, width: 30, height: 30, cursor: 'pointer', fontSize: 15, flexShrink: 0 }}>&#10005;</button>
+      </div>
+    );
+    return (
+      <div onClick={close} style={{ position: 'fixed', inset: 0, background: 'rgba(9,20,34,0.62)', backdropFilter: 'blur(7px)', WebkitBackdropFilter: 'blur(7px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: isMobile ? 10 : 16, zIndex: 120 }}>
+        <div onClick={(e) => e.stopPropagation()} style={{ width: isMobile ? 'calc(100vw - 20px)' : 'min(640px, calc(100vw - 32px))', maxHeight: 'calc(100vh - 40px - var(--safe-y))', background: '#fff', borderRadius: 18, boxShadow: '0 24px 60px rgba(9,34,51,0.35)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+          {header}
+          <div style={{ padding: isMobile ? 12 : 18, overflowY: 'auto', minHeight: 0 }}>{body}</div>
+        </div>
+      </div>
+    );
+  };
+  const feeText = weekFee ? `${'$'}${weekFee} per tournament` : 'No fee set yet';
+  const entryFeesSub = pool?.venmoEnabled !== false && pool?.venmo ? `${feeText} · pay ${formatVenmo(pool.venmo.handle)}` : feeText;
   return (
     <main style={{ marginTop: isMobile ? 12 : 24, display: 'grid', gap: isMobile ? 12 : 20 }}>
             {commissionerConsoleView === 'dashboard' ? (
@@ -243,7 +393,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                   </span>
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: 'block', fontSize: 14.5, fontWeight: 800, color: '#0f1720' }}>See it as other leagues do</span>
-                    <span style={{ display: 'block', fontSize: 12, color: '#6b7b88', marginTop: 1 }}>{p.standardLook ? 'On: the look every other league has' : 'Off: the founder league look'}</span>
+                    <span style={{ display: 'block', fontSize: 12, color: '#5f6f7c', marginTop: 1 }}>{p.standardLook ? 'On: the look every other league has' : 'Off: the founder league look'}</span>
                   </span>
                   <span style={{ width: 46, height: 28, borderRadius: 999, background: p.standardLook ? '#2c9a5a' : '#cfd8e2', position: 'relative', flexShrink: 0, transition: 'background 0.15s' }}>
                     <span style={{ position: 'absolute', top: 3, left: p.standardLook ? 21 : 3, width: 22, height: 22, borderRadius: 999, background: '#fff', boxShadow: '0 1px 3px rgba(0,0,0,0.25)', transition: 'left 0.15s' }} />
@@ -258,7 +408,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                     <Trophy size={isMobile ? 18 : 20} />
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#7a8a99' }}>Viewing league</div>
+                    <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#627280' }}>Viewing league</div>
                     <div style={{ marginTop: 1, fontSize: isMobile ? 16 : 17, fontWeight: 900, color: '#173b63', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{pool.name}</div>
                   </div>
                   {/* Leagues: switch, invite (code and link), join, create, and Delete League. */}
@@ -291,7 +441,16 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                   </button>
                 </TipSpot>
               ) : null}
-              {isCommissioner && pool && !isAppAdmin ? (
+              {/* A co-commissioner: who owns the league (the setup checklist is the commissioner's). */}
+              {isCommissioner && pool?.coCommissioner && !isAppAdmin ? (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, background: '#fff', border: '1px solid #d7e0e8', borderRadius: 16, padding: isMobile ? '12px 14px' : '14px 18px' }}>
+                  <div style={{ width: 36, height: 36, borderRadius: 11, background: '#e3edf8', color: '#2d5e94', display: 'grid', placeItems: 'center', flexShrink: 0 }}><ShieldCheck size={19} /></div>
+                  <div style={{ minWidth: 0, fontSize: 13.5, color: '#31424f', lineHeight: 1.45 }}>
+                    <b style={{ color: '#0f1720' }}>You&apos;re a co-commissioner.</b> {pool.commissioners?.[0]?.name ?? 'The commissioner'} is the commissioner: entry fees go to their Venmo, and only they can pay winners, hand over the league, buy passes or delete it.
+                  </div>
+                </div>
+              ) : null}
+              {isCommissioner && pool && !isAppAdmin && !pool.coCommissioner ? (
                 <AdminSetupCard
                   pool={pool}
                   isMobile={isMobile}
@@ -315,9 +474,10 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                 <div onClick={(e) => e.stopPropagation()} style={{ width: 'min(430px, calc(100vw - 32px))', background: '#fff', borderRadius: 18, boxShadow: '0 24px 60px rgba(9,34,51,0.35)', overflow: 'hidden' }}>
                   <div style={{ background: entriesTournamentSolid, padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
                     <div style={{ color: '#fff', fontSize: 16, fontWeight: 900 }}>Pool Lock Time</div>
-                    {/* App admin tools show the event's white tournament lettering. */}
+                    {/* The event's white tournament lettering in the founder league; the Golf Majors Pool badge
+                        in every other league (and with "See it as other leagues do" on). */}
                     <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0, marginLeft: 'auto' }}>
-                      <FounderPopupLogo id={entriesTournamentId} isMobile={isMobile} />
+                      {p.isFounderPool ? <FounderPopupLogo id={entriesTournamentId} isMobile={isMobile} /> : <GmpBadge height={34} />}
                     </div>
                     <button onClick={() => setPoolLockModalOpen(false)} style={{ background: 'rgba(255,255,255,0.2)', border: 'none', color: '#fff', borderRadius: 8, width: 30, height: 30, cursor: 'pointer', fontSize: 15, flexShrink: 0 }}>&#10005;</button>
                   </div>
@@ -383,27 +543,24 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
             {/* League tools, grouped in the order a season runs. */}
             {isCommissioner ? (
               <>
-                {toolGroup('Members', [
-                  { key: 'members', title: 'Member Management', sub: 'Everyone in the league, their picks and payments', Icon: Users, open: openMembers },
-                  { key: 'message', title: 'Message Your Pool', sub: nextSkipped ?? `Tournament-week text for ${entriesTournament.name}`, Icon: MessageSquareText, open: () => (nextSkipped ? setSeasonEventsOpen(true) : setPoolMessageOpen(true)), tip: 'commish-message' },
-                  { key: 'announce', title: 'Pool Announcement', sub: 'Send everyone a quick update, any time', Icon: Megaphone, open: () => setAnnouncementOpen(true) },
-                ])}
-                {toolGroup('Season', [
-                  {
-                    key: 'seasonEvents',
-                    title: 'Tournaments This Season',
-                    sub: skippedNames.length === 0 ? `Playing all 5 majors in ${seasonNow ?? ''}` : `Playing ${playedNow.length} of 5 · not ${skippedNames.join(', ')}`,
-                    Icon: Calendar,
-                    open: () => setSeasonEventsOpen(true),
-                  },
-                ])}
-                {toolGroup('Money', [
-                  { key: 'entryFees', title: pool?.venmoEnabled === false ? 'Entry Fees' : <span>Entry Fees &amp; <VenmoMark tone="blue" /></span>, sub: pool?.venmoEnabled === false ? 'Fees and how members pay you' : pool?.venmo ? `Members pay ${formatVenmo(pool.venmo.handle)}` : 'Fees and who collects them', Icon: DollarSign, open: () => setEntryFeesOpen(true), tip: 'commish-fees' },
-                  { key: 'feeTracker', title: 'Entry Fee Tracker', sub: nextSkipped ?? 'Who has paid their entry fee', Icon: CheckCircle2, open: () => (nextSkipped ? setSeasonEventsOpen(true) : setFeeTrackerOpen(true)), tip: 'commish-tracker' },
-                  { key: 'payouts', title: 'Payouts', sub: pool?.payoutPlan ? 'How the pot is split' : 'Set how the pot is split', Icon: Trophy, open: () => setPayoutPlanOpen(true), tip: 'commish-payouts' },
-                  { key: 'season', title: 'Season Pool', sub: seasonPoolNow === undefined ? `Running one in ${seasonNow ?? ''}? Not set yet` : seasonPoolNow.enabled && pool?.seasonFee ? `${seasonNow} buy-in ${'$'}${pool.seasonFee}` : `No season pool in ${seasonNow ?? ''}`, Icon: Award, open: () => setSeasonSettingsOpen(true) },
-                  { key: 'payWinners', title: 'Pay Winners', sub: pool?.venmoEnabled === false ? 'Mark winners paid once final' : <>Send winnings on <VenmoMark tone="blue" /> once final</>, Icon: Send, open: () => setPayWinnersOpen(true) },
-                ])}
+                {/* This week first: what a commissioner does every tournament (check payouts, collect fees,
+                    send the week's text, watch picks come in, pay winners). */}
+                {toolGroup(
+                  <>This Week{TOURNAMENT_TAB_LOGOS[entriesTournamentId] ? (p.isFounderPool ? (FOUNDER_TAB_FULL_LOGOS[entriesTournamentId]
+                    // Founder league: the same full logo as the tournament tab (The Players' golfer, The Open's jug).
+                    ? <img src={FOUNDER_TAB_FULL_LOGOS[entriesTournamentId]} alt={entriesTournament.name} style={{ display: 'block', height: entriesTournamentId === 'open' ? 36 : 30, width: 'auto', margin: '-6px 0' }} />
+                    : <TournamentWordmark id={entriesTournamentId} alt={entriesTournament.name} width={110} height={26} />) : <TournamentNameText id={entriesTournamentId} size={17} />) : null}</>,
+                  [
+                    { key: 'payouts', title: 'Payouts', sub: payoutsSub, Icon: Trophy, open: () => setPayoutPlanOpen(true), tip: 'commish-payouts' },
+                    { key: 'feeTracker', title: 'Entry Fee Tracker', sub: nextSkipped ?? feeTrackerSub, Icon: CheckCircle2, open: () => (nextSkipped ? setSeasonEventsOpen(true) : setFeeTrackerOpen(true)), tip: 'commish-tracker' },
+                    { key: 'message', title: 'Message Your Pool', sub: nextSkipped ?? 'Ready-to-send group text: lock time, fee, link', Icon: MessageSquareText, open: () => (nextSkipped ? setSeasonEventsOpen(true) : setPoolMessageOpen(true)), tip: 'commish-message' },
+                    { key: 'submissions', title: 'Pick Submissions', sub: `${submittedCommissionerMembers.length} submitted · ${pendingCommissionerMembers.length} still need`, Icon: ClipboardList, open: () => { setSubmissionsOpen(true); setWeekPanel('submissions'); } },
+                    { key: 'popularity', title: 'Pick Popularity', sub: weekPickedCount > 0 ? `${weekPickedCount} golfer${weekPickedCount === 1 ? '' : 's'} picked · most picked first` : 'No picks submitted yet', Icon: BarChart3, open: () => { setPickPopularityOpen(true); setWeekPanel('popularity'); } },
+                    ...(pool?.coCommissioner ? [] : [{ key: 'payWinners', title: 'Pay Winners', sub: pool?.venmoEnabled === false ? 'Mark winners paid once final' : <>Send winnings on <VenmoMark tone="blue" /> once final</>, Icon: Send, open: () => setPayWinnersOpen(true) }]),
+                  ],
+                  undefined,
+                  'This Week',
+                )}
               </>
             ) : pool ? null : (
               // (With a league, the "Leagues" button on the Viewing league card opens this.)
@@ -425,9 +582,10 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                     <div style={{ color: '#fff', fontSize: 16, fontWeight: 900, minWidth: 0 }}>
                       {poolToolModal === 'payouts' ? 'Tournament Payouts' : poolToolModal === 'tiebreak' ? 'Tiebreak Score' : poolToolModal === 'roundLeader' ? 'Round Leader Tools' : 'Mark WD / DQ / MDF'}
                     </div>
-                    {/* App admin tools show the event's white tournament lettering. */}
+                    {/* The event's white tournament lettering in the founder league; the Golf Majors Pool badge
+                        in every other league (and with "See it as other leagues do" on). */}
                     <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0, marginLeft: 'auto' }}>
-                      <FounderPopupLogo id={tournament.id} isMobile={isMobile} />
+                      {p.isFounderPool ? <FounderPopupLogo id={tournament.id} isMobile={isMobile} /> : <GmpBadge height={34} />}
                     </div>
                     <button onClick={() => { setPoolToolModal(null); setPoolToolConfirm(null); }} style={{ background: 'rgba(255,255,255,0.2)', border: 'none', color: '#fff', borderRadius: 8, width: 30, height: 30, cursor: 'pointer', fontSize: 15, flexShrink: 0 }}>&#10005;</button>
                   </div>
@@ -473,7 +631,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                               disabled={!canManagePool || clearLeaderBusy}
                               style={{ border: '1.5px solid #dc2626', borderRadius: 10, padding: '10px 14px', background: '#fff', color: '#dc2626', fontWeight: 800, fontSize: 13, cursor: (!canManagePool || clearLeaderBusy) ? 'not-allowed' : 'pointer', opacity: (!canManagePool || clearLeaderBusy) ? 0.5 : 1 }}
                             >
-                              Clear Rnd {rnd} Leader
+                              Clear round {rnd} leader
                             </button>
                           ))}
                         </div>
@@ -522,6 +680,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
               </div>
             )}
 
+            {isCommissioner ? weekPopupView() : (
             <section
               style={{
                 background: '#fff',
@@ -530,7 +689,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                 boxShadow: '0 18px 40px rgba(9, 34, 51, 0.08)',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 8 : 12, flexWrap: 'wrap', marginBottom: isMobile ? 16 : 22 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 8 : 12, flexWrap: 'wrap', marginBottom: isMobile ? 16 : 22, paddingRight: isCommissioner ? 36 : 0 }}>
                 <div style={sectionHeading}>
                   Pick Submissions
                 </div>
@@ -577,7 +736,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                               </button>
                             ))
                           ) : (
-                            <div style={{ color: '#6b7b88', fontSize: isMobile ? 11 : 14 }}>No one has submitted picks yet.</div>
+                            <div style={{ color: '#5f6f7c', fontSize: isMobile ? 11 : 14 }}>No one has submitted picks yet.</div>
                           )}
                         </>
                       ) : null}
@@ -603,7 +762,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                           ))}
                           </>
                         ) : (
-                          <div style={{ color: '#6b7b88', fontSize: isMobile ? 11 : 14 }}>Everyone has submitted picks.</div>
+                          <div style={{ color: '#5f6f7c', fontSize: isMobile ? 11 : 14 }}>Everyone has submitted picks.</div>
                         )
                       ) : null}
                     </div>
@@ -611,6 +770,29 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                 );
               })()}
             </section>
+            )}
+
+            {isCommissioner ? (
+              <>
+                {toolGroup('Members', [
+                  { key: 'members', title: 'Member Management', sub: 'Everyone in the league, their picks and payments', Icon: Users, open: openMembers },
+                  { key: 'invites', title: 'Invites', sub: pool?.joinCode ? `League code ${pool.joinCode} · share the invite link` : 'Share your league code or invite link', Icon: UserPlus, open: () => setLeagueModalOpen(true) },
+                  { key: 'announce', title: 'Pool Announcement', sub: 'A pop-up and notification for everyone, any time', Icon: Megaphone, open: () => setAnnouncementOpen(true) },
+                ])}
+                {/* Set once a season (the setup card above flags anything missing). */}
+                {toolGroup('Season Setup', [
+                  {
+                    key: 'seasonEvents',
+                    title: 'Tournaments This Season',
+                    sub: skippedNames.length === 0 ? `Playing all 5 majors in ${seasonNow ?? ''}` : `Playing ${playedNow.length} of 5 · not ${skippedNames.join(', ')}`,
+                    Icon: Calendar,
+                    open: () => setSeasonEventsOpen(true),
+                  },
+                  { key: 'entryFees', title: pool?.venmoEnabled === false ? 'Entry Fees' : <span>Entry Fees &amp; <VenmoMark tone="blue" /></span>, sub: entryFeesSub, Icon: DollarSign, open: () => setEntryFeesOpen(true), tip: 'commish-fees' },
+                  { key: 'season', title: 'Season Pool', sub: seasonPoolNow === undefined ? `Running one in ${seasonNow ?? ''}? Not set yet` : seasonPoolNow.enabled && pool?.seasonFee ? `${seasonNow} buy-in ${'$'}${pool.seasonFee}` : `No season pool in ${seasonNow ?? ''}`, Icon: Award, open: () => setSeasonSettingsOpen(true) },
+                ])}
+              </>
+            ) : null}
 
             {/* ── Pick Popularity: how many teams picked each player ── */}
             {(() => {
@@ -625,19 +807,28 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                 .filter((r): r is { player: (typeof playersById)[number]; count: number } => !!r.player)
                 .sort((a, b) => b.count - a.count || a.player.name.localeCompare(b.player.name));
               const maxCount = rows[0]?.count ?? 0;
+              if (isCommissioner) return null;
               return (
                 <section style={{ background: '#fff', borderRadius: 24, padding: isMobile ? 14 : 22, boxShadow: '0 18px 40px rgba(9, 34, 51, 0.08)' }}>
                   <button
                     onClick={() => setPickPopularityOpen((v) => !v)}
-                    style={{ width: '100%', background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, textAlign: 'left' }}
+                    style={{ width: '100%', background: 'none', border: 'none', padding: 0, paddingRight: isCommissioner ? 36 : 0, cursor: isCommissioner ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, textAlign: 'left' }}
+                    disabled={isCommissioner}
                   >
                     <div>
-                      <div style={sectionHeading}>Pick Popularity</div>
-                      <div style={{ marginTop: 2, fontSize: isMobile ? 11 : 12, color: '#8a99a6' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 8 : 12, flexWrap: 'wrap' }}>
+                        <div style={sectionHeading}>Pick Popularity</div>
+                        {TOURNAMENT_TAB_LOGOS[entriesTournamentId] && (p.isFounderPool ? (
+                          <TournamentWordmark id={entriesTournamentId} alt={entriesTournament.name} width={isMobile ? 150 : 200} height={isMobile ? 34 : 44} />
+                        ) : (
+                          <TournamentNameText id={entriesTournamentId} size={isMobile ? 19 : 23} />
+                        ))}
+                      </div>
+                      <div style={{ marginTop: 2, fontSize: isMobile ? 11 : 12, color: '#627280' }}>
                         {rows.length > 0 ? `${rows.length} player${rows.length === 1 ? '' : 's'} picked across ${submittedCommissionerMembers.length} submitted team${submittedCommissionerMembers.length === 1 ? '' : 's'}` : 'No picks submitted yet'}
                       </div>
                     </div>
-                    <span style={{ fontSize: 14, color: '#5b6b79', flexShrink: 0 }}>{pickPopularityOpen ? '\u25B2' : '\u25BC'}</span>
+                    {isCommissioner ? null : <span style={{ fontSize: 14, color: '#5b6b79', flexShrink: 0 }}>{pickPopularityOpen ? '\u25B2' : '\u25BC'}</span>}
                   </button>
                   {pickPopularityOpen && rows.length > 0 && (
                     <div style={{ marginTop: isMobile ? 12 : 16, display: 'grid', gap: isMobile ? 7 : 8 }}>
@@ -714,7 +905,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                           {name}
                         </div>
                       )) : (
-                        <div style={{ color: '#6b7b88', fontSize: 13 }}>No entries have this player.</div>
+                        <div style={{ color: '#5f6f7c', fontSize: 13 }}>No entries have this player.</div>
                       )}
                     </div>
                   </div>
@@ -767,7 +958,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                           </div>
                         </div>
                       )) : (
-                        <div style={{ color: '#6b7b88', fontSize: 13 }}>No roster found for this tournament.</div>
+                        <div style={{ color: '#5f6f7c', fontSize: 13 }}>No roster found for this tournament.</div>
                       )}
                       {roster.length > 0 && (
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, borderTop: '1px solid #e2e8ef', paddingTop: 10, marginTop: 2 }}>
@@ -838,7 +1029,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                   <div style={{ marginTop: isMobile ? 4 : 8, fontSize: isMobile ? 11 : 13, color: '#5b6b79' }}>
                     {!isAppAdmin
                       ? (locked ? 'Picks are locked for this tournament' : 'Locks automatically at the first tee time')
-                      : locked ? 'Click to unlock roster editing' : 'Click to lock roster editing'}
+                      : locked ? 'Tap to unlock roster editing' : 'Tap to lock roster editing'}
                   </div>
                 </button>
                 <button
@@ -864,7 +1055,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                   <div style={{ marginTop: isMobile ? 4 : 8, fontSize: isMobile ? 11 : 13, color: '#5b6b79' }}>
                     {!isAppAdmin
                       ? (pool?.picksOpen?.[selectedTournament] ? 'Members can make picks now' : 'Opens once the field is set')
-                      : pool?.picksOpen?.[selectedTournament] ? 'Click to hide pick sheet' : 'Click to show pick sheet'}
+                      : pool?.picksOpen?.[selectedTournament] ? 'Tap to hide pick sheet' : 'Tap to show pick sheet'}
                   </div>
                 </button>
               </div>
@@ -878,7 +1069,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                 <div style={{ fontSize: 11, textTransform: 'uppercase', fontWeight: 800, color: '#5b6b79' }}>
                   Standings view
                 </div>
-                <div style={{ fontSize: 11.5, color: '#8a99a6', marginTop: 1, marginBottom: isMobile ? 8 : 10 }}>Each tournament on its own · tap to switch</div>
+                <div style={{ fontSize: 11.5, color: '#627280', marginTop: 1, marginBottom: isMobile ? 8 : 10 }}>Each tournament on its own · tap to switch</div>
                 <div style={isMobile ? { border: '1px solid #e2e9ef', borderRadius: 12, overflow: 'hidden', display: 'grid' } : { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
                   {(() => {
                     void preTournamentTick; // re-read module maps when any override changes
@@ -908,7 +1099,9 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                           }}
                         >
                           <span style={{ width: isMobile ? 86 : 74, height: isMobile ? 40 : 46, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: isMobile ? 'flex-start' : 'center' }}>
-                            {logo && <TournamentWordmark id={t.id} alt={t.name} width={isMobile ? 86 : 74} height={isMobile ? 32 : 40} />}
+                            {p.isFounderPool && FOUNDER_TAB_FULL_LOGOS[t.id]
+                              ? <img src={FOUNDER_TAB_FULL_LOGOS[t.id]} alt={t.name} style={{ display: 'block', maxWidth: '100%', height: t.id === 'open' ? (isMobile ? 34 : 38) : (isMobile ? 28 : 26), objectFit: 'contain' }} />
+                              : logo && <TournamentWordmark id={t.id} alt={t.name} width={isMobile ? 86 : 74} height={isMobile ? 32 : 40} />}
                           </span>
                           {isMobile ? (
                             <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 6, borderRadius: 999, padding: '5px 11px', fontSize: 12.5, fontWeight: 800, whiteSpace: 'nowrap', background: isPre ? '#eef4fb' : '#f1f4f7', color: isPre ? '#234d80' : '#3a4a58', border: `1px solid ${isPre ? '#a9c2e0' : '#d9e2ea'}` }}>
@@ -1013,7 +1206,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                     cursor: 'pointer',
                   }}
                 >
-                  Add Member
+                  Add member
                 </button>
               </div>
 
@@ -1078,15 +1271,17 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                     placeholder="Search"
                     style={{ ...fieldStyle(), border: 'none', outline: 'none', padding: 0, fontSize: isMobile ? 16 : 15 }}
                   />
-                  {commissionerMemberSearch && (
+                  {/* Always takes its space (hidden while the box is empty) so the box never changes width. */}
                     <button
+                      type="button"
+                      tabIndex={commissionerMemberSearch ? undefined : -1}
+                      aria-hidden={commissionerMemberSearch ? undefined : true}
                       onMouseDown={(e) => { e.preventDefault(); setCommissionerMemberSearch(''); }}
-                      style={{ background: '#9ca3af', border: 'none', borderRadius: '50%', width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0, flexShrink: 0, touchAction: 'manipulation' }}
+                      style={{ visibility: commissionerMemberSearch ? 'visible' : 'hidden', background: '#9ca3af', border: 'none', borderRadius: '50%', width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0, flexShrink: 0, touchAction: 'manipulation' }}
                       aria-label="Clear search"
                     >
                       <span style={{ color: '#fff', fontSize: 11, fontWeight: 700, lineHeight: 1 }}>✕</span>
                     </button>
-                  )}
                 </div>
               </div>
 
@@ -1153,9 +1348,9 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                 </div>
 
                 {commissionerBusy && commissionerMembers.length === 0 ? (
-                  <div style={{ padding: isMobile ? 14 : 24, color: '#6b7b88', fontSize: isMobile ? 12 : 14 }}>Loading members...</div>
+                  <div style={{ padding: isMobile ? 14 : 24, color: '#5f6f7c', fontSize: isMobile ? 12 : 14 }}>Loading members...</div>
                 ) : filteredCommissionerMembers.length === 0 ? (
-                  <div style={{ padding: isMobile ? 14 : 24, color: '#6b7b88', fontSize: isMobile ? 12 : 14 }}>No members matched your search.</div>
+                  <div style={{ padding: isMobile ? 14 : 24, color: '#5f6f7c', fontSize: isMobile ? 12 : 14 }}>No members matched your search.</div>
                 ) : (
                   filteredCommissionerMembers.map((member) => (
                     <div
@@ -1173,6 +1368,9 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                         {member.displayName}
                         {(pool?.commissioners ?? []).some((c) => c.id === member.id) && (
                           <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: '#2d5e94', color: '#fff', borderRadius: 4, width: isMobile ? 16 : 20, height: isMobile ? 16 : 20, fontSize: isMobile ? 10 : 12, fontWeight: 900, flexShrink: 0 }}>C</span>
+                        )}
+                        {(pool?.coCommissioners ?? []).some((c) => c.id === member.id) && (
+                          <span title="Co-commissioner" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: '#e3edf8', color: '#2d5e94', border: '1px solid #b9cfe6', borderRadius: 4, padding: '0 4px', height: isMobile ? 16 : 20, fontSize: isMobile ? 9 : 11, fontWeight: 900, flexShrink: 0 }}>CO</span>
                         )}
                       </div>
                       <div style={{ fontSize: isMobile ? 11 : 15, color: '#31424f', textAlign: isMobile ? 'left' : 'center' }}>{member.email}</div>
@@ -1276,25 +1474,25 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                       }}
                     >
                       <div style={{ flexBasis: isLandscapePhone || (isMobile && !p.isFounderPool) ? '100%' : undefined }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 12 : 18 }}>
+                        <div style={{ display: 'flex', alignItems: 'flex-start', gap: isMobile ? 12 : 18 }}>
                           <div>
-                            <div style={{ fontSize: isMobile ? 20 : 28, fontWeight: 900, color: '#0f1720' }}>{p.isFounderPool ? entriesTournamentDisplayName : entriesTournamentId === 'us-open' ? 'The U.S. Open' : entriesTournamentDisplayName.replace(/^The /, '')}</div>
+                            <div style={{ fontSize: isMobile ? 20 : 28, fontWeight: 900, color: '#0f1720' }}>{pickSheetFieldName(entriesTournamentId, entriesTournamentDisplayName)}</div>
                             <div style={{ fontSize: isMobile ? 20 : 28, fontWeight: 900, color: '#0f1720' }}>Tournament Field</div>
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'baseline',
+                              gap: 8,
+                              flexWrap: 'wrap',
+                              marginTop: 8,
+                              color: entriesTournamentId === 'open' ? '#000000' : '#5b6b79',
+                            }}
+                          >
+                            <span style={{ fontSize: isMobile ? 13 : 16, fontWeight: 500 }}>{entriesTournamentId === 'pga' ? 'PGA Frisco' : entriesTournamentCourseName}</span>
+                            <span style={{ fontSize: isMobile ? 12 : 14, fontStyle: 'italic' }}>Par: {entriesTournamentPar}</span>
+                          </div>
                           </div>
                           {!p.isFounderPool && (isMobile || isLandscapePhone) && <PickSheetArt tid={entriesTournamentId} isLandscapePhone={isLandscapePhone} gap={isMobile ? 12 : 18} padRight={isMobile ? 12 : 22} />}
-                        </div>
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'baseline',
-                            gap: 8,
-                            flexWrap: 'wrap',
-                            marginTop: 8,
-                            color: entriesTournamentId === 'open' ? '#000000' : '#5b6b79',
-                          }}
-                        >
-                          <span style={{ fontSize: isMobile ? 13 : 16, fontWeight: 500 }}>{!p.isFounderPool && entriesTournamentId === 'pga' ? 'PGA Frisco' : entriesTournamentCourseName}</span>
-                          <span style={{ fontSize: isMobile ? 12 : 14, fontStyle: 'italic' }}>Par: {entriesTournamentPar}</span>
                         </div>
                       </div>
                       {p.isFounderPool && TOURNAMENT_EVENT_LOGOS[entriesTournamentId] && (
@@ -1330,15 +1528,17 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                             color: '#0f1720',
                           }}
                         />
-                        {commissionerPlayerSearch && (
+                        {/* Always takes its space (hidden while the box is empty) so the box never changes width. */}
                           <button
+                            type="button"
+                            tabIndex={commissionerPlayerSearch ? undefined : -1}
+                            aria-hidden={commissionerPlayerSearch ? undefined : true}
                             onMouseDown={(e) => { e.preventDefault(); setCommissionerPlayerSearch(''); }}
-                            style={{ background: '#9ca3af', border: 'none', borderRadius: '50%', width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0, flexShrink: 0, touchAction: 'manipulation' }}
+                            style={{ visibility: commissionerPlayerSearch ? 'visible' : 'hidden', background: '#9ca3af', border: 'none', borderRadius: '50%', width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0, flexShrink: 0, touchAction: 'manipulation' }}
                             aria-label="Clear search"
                           >
                             <span style={{ color: '#fff', fontSize: 11, fontWeight: 700, lineHeight: 1 }}>✕</span>
                           </button>
-                        )}
                       </label>
                     </div>
 
@@ -1418,7 +1618,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                     <div style={{ fontSize: isMobile ? 22 : 28, fontWeight: 900, color: '#0f1720' }}>Your Roster</div>
 
                     <div style={{ fontSize: isMobile ? 12 : 13, color: entriesTournamentId === 'open' ? '#000000' : '#607282', marginTop: -4 }}>
-                      Click the plus sign to add a golfer or the minus sign to remove them.
+                      Tap the plus sign to add a golfer or the minus sign to remove them.
                     </div>
 
                     {Array.from({ length: REQUIRED_GOLFERS }, (_, index) => {
@@ -1521,7 +1721,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                         cursor: !canSaveCommissionerRoster || commissionerBusy ? 'not-allowed' : 'pointer',
                       }}
                     >
-                      Submit Roster
+                      Submit roster
                     </button>
 
                     <div style={{ fontSize: 13, color: entriesTournamentId === 'open' ? '#000000' : '#607282', marginTop: 4 }}>

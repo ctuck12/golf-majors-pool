@@ -4,10 +4,10 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { useTip } from '../tips';
 import { latestStartedSeason, picksSeason } from '@/app/lib/tournament-config';
 import { ArrowLeft, CircleUserRound, CheckCircle2, History, MoreHorizontal, MoreVertical, Pencil, Search } from 'lucide-react';
-import { SALARY_CAP, REQUIRED_GOLFERS, totalParFor, TOURNAMENTS, TOURNAMENT_PICKS_HEADER, PICKS_HEADER_LOGO_H, TOURNAMENT_ENTRIES_INTRO, TOURNAMENT_TAB_LOGOS, TOURNAMENT_EVENT_LOGOS, eventLogoStyle, pickSheetTrophyStyle, PickSheetArt, cardArtSrc, PICK_HISTORY_NAMES, pgaPhoto, playerPhotoSrc, photoOnError, MOBILE_TWO_LINE_NAMES, MOBILE_CUSTOM_SPLITS, rosterInSeason, fieldStyle } from '../pool-data';
+import { SALARY_CAP, REQUIRED_GOLFERS, totalParFor, TOURNAMENTS, TOURNAMENT_PICKS_HEADER, PICKS_HEADER_LOGO_H, TOURNAMENT_ENTRIES_INTRO, TOURNAMENT_TAB_LOGOS, TOURNAMENT_EVENT_LOGOS, eventLogoStyle, pickSheetTrophyStyle, PickSheetArt, pickSheetFieldName, cardArtSrc, PICK_HISTORY_NAMES, pgaPhoto, playerPhotoSrc, photoOnError, MOBILE_TWO_LINE_NAMES, MOBILE_CUSTOM_SPLITS, rosterInSeason, fieldStyle } from '../pool-data';
 import { EntryFeeStatus } from '../entry-fee-status';
 import type { PoolPage } from '../pool-page-state';
-import { TournamentTabName } from '../tournament-wordmark';
+import { TournamentNameText, TournamentTabName } from '../tournament-wordmark';
 import { ExcludedEventCard } from '../excluded-event-card';
 
 // Moved out of app/page.tsx unchanged. `p` is the page's state (usePoolPage()).
@@ -37,7 +37,6 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
     entriesTournament,
     entriesPreFieldView,
     salaryListFailed,
-    retrySalaryList,
     entriesLocked,
     entriesTournamentCourseName,
     entriesTournamentPar,
@@ -89,6 +88,16 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
   const picksCellRef = useRef<HTMLDivElement>(null);
   // How far the roster box's middle is below the top of its grid row (the picks cell's top).
   const [rosterMid, setRosterMid] = useState<number | null>(null);
+  // Tapping "Submit roster" before the roster is ready says what's still missing.
+  const [submitHint, setSubmitHint] = useState('');
+  const missingForSubmit = () => {
+    const missing: string[] = [];
+    const left = REQUIRED_GOLFERS - selectedRoster.length;
+    if (left > 0) missing.push(`pick ${left} more golfer${left === 1 ? '' : 's'} (you need all ${REQUIRED_GOLFERS})`);
+    if (salaryRemaining < 0) missing.push(`get back under the $${SALARY_CAP.toLocaleString()} salary cap`);
+    if (!/^\d{3}$/.test(tieBreakInput)) missing.push("enter your tiebreak: the winner's 4-round total strokes, 3 digits (e.g. 278)");
+    return missing;
+  };
   useLayoutEffect(() => {
     const el = rosterRef.current;
     const cell = picksCellRef.current;
@@ -194,7 +203,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                           }}
                         >
                           <Pencil size={15} />
-                          <span>{hasSubmittedRoster ? 'Edit Picks' : 'Make Picks'}</span>
+                          <span>{hasSubmittedRoster ? 'Edit picks' : 'Make picks'}</span>
                         </button>
                         <button
                           onClick={() => {
@@ -216,7 +225,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                           }}
                         >
                           <History size={15} />
-                          <span>View Pick History</span>
+                          <span>View pick history</span>
                         </button>
                         <button
                           onClick={() => {
@@ -239,7 +248,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                           }}
                         >
                           <CircleUserRound size={15} />
-                          <span>Rename Entry</span>
+                          <span>Rename entry</span>
                         </button>
                       </div>
                     ) : null}
@@ -327,8 +336,10 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                         const lh = p.isFounderPool ? (isMobile ? 12 : 17) : isMobile ? 20 : 24;
                         const hgt = (PICKS_HEADER_LOGO_H[entriesTournamentId] ?? [26, 32])[isMobile ? 0 : 1];
                         if (p.isFounderPool) {
-                          // Founder league only: the full tournament logo (golfer, seal, trophy, jug).
-                          return <img src={TOURNAMENT_TAB_LOGOS[entriesTournamentId]} alt={TOURNAMENT_PICKS_HEADER[entriesTournamentId] ?? `${entriesTournament.name} Picks`} style={{ height: hgt, margin: `${-(hgt - lh) / 2}px auto`, width: 'auto', maxWidth: 120, objectFit: 'contain', display: 'block' }} />;
+                          // Founder league only: the full tournament logo (golfer, seal, trophy, jug), drawn a
+                          // third larger; the negative margins still keep the row at the text line's height.
+                          const fh = Math.round(hgt * 1.35);
+                          return <img src={TOURNAMENT_TAB_LOGOS[entriesTournamentId]} alt={TOURNAMENT_PICKS_HEADER[entriesTournamentId] ?? `${entriesTournament.name} Picks`} style={{ height: fh, margin: `${-(fh - lh) / 2}px auto`, width: 'auto', maxWidth: 165, objectFit: 'contain', display: 'block' }} />;
                         }
                         // Other leagues: the name exactly as on its Standings tournament tab, held to the
                         // text line's height (it can overhang a little without growing the row).
@@ -431,7 +442,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                           }}
                         >
                           <Pencil size={isMobile ? 13 : 14} />
-                          Edit Picks
+                          Edit picks
                         </button>
                           {optionsBesideEdit ? (
                             <div style={{ position: 'relative', textAlign: 'right' }}>
@@ -466,7 +477,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                         }}
                       >
                         <Pencil size={12} />
-                        Make Picks
+                        Make picks
                       </button>
                     )}
                   </div>
@@ -540,7 +551,12 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                             {(() => {
                               return (
                                 <div style={{ height: 22, display: 'flex', alignItems: 'center', gap: 10 }}>
-                                  <div style={{ fontSize: 16, fontWeight: 900, color: '#0f1720' }}>{PICK_HISTORY_NAMES[event.id] ?? event.name}</div>
+                                  {/* The tournament's name as its tab shows it (font and color); the founder league keeps its own look. */}
+                                  {p.isFounderPool || !TOURNAMENT_TAB_LOGOS[event.id] ? (
+                                    <div style={{ fontSize: 16, fontWeight: 900, color: '#0f1720' }}>{PICK_HISTORY_NAMES[event.id] ?? event.name}</div>
+                                  ) : (
+                                    <TournamentNameText id={event.id} size={isMobile ? 19 : 21} />
+                                  )}
                                   {p.isFounderPool && TOURNAMENT_TAB_LOGOS[event.id] ? (() => {
                                     // Founder league only: the tournament's logo after its name. Per-logo heights even out
                                     // the very different shapes; the logo overdraws into the card's padding so the 22px row
@@ -595,7 +611,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                                 })}
                               </div>
                             ) : (
-                              <div style={{ color: '#6b7b88', fontSize: 14 }}>No submitted roster saved for this event yet.</div>
+                              <div style={{ color: '#5f6f7c', fontSize: 14 }}>No submitted roster saved for this event yet.</div>
                             )}
                           </div>
                         );
@@ -645,7 +661,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                           cursor: accountBusy ? 'wait' : 'pointer',
                         }}
                       >
-                        Save Entry Name
+                        Save entry name
                       </button>
                     </div>
                   </div>
@@ -698,25 +714,25 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                         }}
                       >
                         <div style={{ flexBasis: isLandscapePhone || (isMobile && !p.isFounderPool) ? '100%' : undefined }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 12 : 18 }}>
+                          <div style={{ display: 'flex', alignItems: 'flex-start', gap: isMobile ? 12 : 18 }}>
                             <div>
-                              <div style={{ fontSize: isMobile ? 20 : 28, fontWeight: 900, color: '#0f1720' }}>{p.isFounderPool ? entriesTournamentDisplayName : entriesTournamentId === 'us-open' ? 'The U.S. Open' : entriesTournamentDisplayName.replace(/^The /, '')}</div>
+                              <div style={{ fontSize: isMobile ? 20 : 28, fontWeight: 900, color: '#0f1720' }}>{pickSheetFieldName(entriesTournamentId, entriesTournamentDisplayName)}</div>
                               <div style={{ fontSize: isMobile ? 20 : 28, fontWeight: 900, color: '#0f1720' }}>Tournament Field</div>
+                            <div
+                              style={{
+                                display: 'flex',
+                                alignItems: 'baseline',
+                                gap: 8,
+                                flexWrap: 'wrap',
+                                marginTop: 8,
+                                color: entriesTournamentId === 'open' ? '#000000' : '#5b6b79',
+                              }}
+                            >
+                              <span style={{ fontSize: isMobile ? 13 : 16, fontWeight: 500 }}>{entriesTournamentId === 'pga' ? 'PGA Frisco' : entriesTournamentCourseName}</span>
+                              <span style={{ fontSize: isMobile ? 12 : 14, fontStyle: 'italic' }}>Par: {entriesTournamentPar}</span>
+                            </div>
                             </div>
                             {!p.isFounderPool && (isMobile || isLandscapePhone) && <PickSheetArt tid={entriesTournamentId} isLandscapePhone={isLandscapePhone} gap={isMobile ? 12 : 18} padRight={isMobile ? 12 : 22} />}
-                          </div>
-                          <div
-                            style={{
-                              display: 'flex',
-                              alignItems: 'baseline',
-                              gap: 8,
-                              flexWrap: 'wrap',
-                              marginTop: 8,
-                              color: entriesTournamentId === 'open' ? '#000000' : '#5b6b79',
-                            }}
-                          >
-                            <span style={{ fontSize: isMobile ? 13 : 16, fontWeight: 500 }}>{!p.isFounderPool && entriesTournamentId === 'pga' ? 'PGA Frisco' : entriesTournamentCourseName}</span>
-                            <span style={{ fontSize: isMobile ? 12 : 14, fontStyle: 'italic' }}>Par: {entriesTournamentPar}</span>
                           </div>
                         </div>
                         {p.isFounderPool && TOURNAMENT_EVENT_LOGOS[entriesTournamentId] && (
@@ -752,15 +768,17 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                               color: '#0f1720',
                             }}
                           />
-                          {entriesPlayerSearch && (
+                          {/* Always takes its space (hidden while the box is empty) so the box never changes width. */}
                             <button
+                              type="button"
+                              tabIndex={entriesPlayerSearch ? undefined : -1}
+                              aria-hidden={entriesPlayerSearch ? undefined : true}
                               onMouseDown={(e) => { e.preventDefault(); setEntriesPlayerSearch(''); }}
-                              style={{ background: '#9ca3af', border: 'none', borderRadius: '50%', width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0, flexShrink: 0, touchAction: 'manipulation' }}
+                              style={{ visibility: entriesPlayerSearch ? 'visible' : 'hidden', background: '#9ca3af', border: 'none', borderRadius: '50%', width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0, flexShrink: 0, touchAction: 'manipulation' }}
                               aria-label="Clear search"
                             >
                               <span style={{ color: '#fff', fontSize: 11, fontWeight: 700, lineHeight: 1 }}>✕</span>
                             </button>
-                          )}
                         </label>
                       </div>
 
@@ -843,7 +861,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                         cursor: 'not-allowed',
                       }}
                     >
-                      Submit Roster
+                      Submit roster
                     </button>
                     <div style={{ color: entriesTournamentId === 'open' ? '#000000' : '#5b6b79', fontSize: 13, lineHeight: 1.65 }}>
                       * - The tiebreak value is your predicted total score for the winning golfer of this tournament.
@@ -899,25 +917,25 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                         }}
                       >
                         <div style={{ flexBasis: isLandscapePhone || (isMobile && !p.isFounderPool) ? '100%' : undefined }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 12 : 18 }}>
+                          <div style={{ display: 'flex', alignItems: 'flex-start', gap: isMobile ? 12 : 18 }}>
                             <div>
-                              <div style={{ fontSize: isMobile ? 20 : 28, fontWeight: 900, color: '#0f1720' }}>{p.isFounderPool ? entriesTournamentDisplayName : entriesTournamentId === 'us-open' ? 'The U.S. Open' : entriesTournamentDisplayName.replace(/^The /, '')}</div>
+                              <div style={{ fontSize: isMobile ? 20 : 28, fontWeight: 900, color: '#0f1720' }}>{pickSheetFieldName(entriesTournamentId, entriesTournamentDisplayName)}</div>
                               <div style={{ fontSize: isMobile ? 20 : 28, fontWeight: 900, color: '#0f1720' }}>Tournament Field</div>
+                            <div
+                              style={{
+                                display: 'flex',
+                                alignItems: 'baseline',
+                                gap: 8,
+                                flexWrap: 'wrap',
+                                marginTop: 8,
+                                color: entriesTournamentId === 'open' ? '#000000' : '#5b6b79',
+                              }}
+                            >
+                              <span style={{ fontSize: isMobile ? 13 : 16, fontWeight: 500 }}>{entriesTournamentId === 'pga' ? 'PGA Frisco' : entriesTournamentCourseName}</span>
+                              <span style={{ fontSize: isMobile ? 12 : 14, fontStyle: 'italic' }}>Par: {entriesTournamentPar}</span>
+                            </div>
                             </div>
                             {!p.isFounderPool && (isMobile || isLandscapePhone) && <PickSheetArt tid={entriesTournamentId} isLandscapePhone={isLandscapePhone} gap={isMobile ? 12 : 18} padRight={isMobile ? 12 : 22} />}
-                          </div>
-                          <div
-                            style={{
-                              display: 'flex',
-                              alignItems: 'baseline',
-                              gap: 8,
-                              flexWrap: 'wrap',
-                              marginTop: 8,
-                              color: entriesTournamentId === 'open' ? '#000000' : '#5b6b79',
-                            }}
-                          >
-                            <span style={{ fontSize: isMobile ? 13 : 16, fontWeight: 500 }}>{!p.isFounderPool && entriesTournamentId === 'pga' ? 'PGA Frisco' : entriesTournamentCourseName}</span>
-                            <span style={{ fontSize: isMobile ? 12 : 14, fontStyle: 'italic' }}>Par: {entriesTournamentPar}</span>
                           </div>
                         </div>
                         {p.isFounderPool && TOURNAMENT_EVENT_LOGOS[entriesTournamentId] && (
@@ -953,15 +971,17 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                               color: '#0f1720',
                             }}
                           />
-                          {entriesPlayerSearch && (
+                          {/* Always takes its space (hidden while the box is empty) so the box never changes width. */}
                             <button
+                              type="button"
+                              tabIndex={entriesPlayerSearch ? undefined : -1}
+                              aria-hidden={entriesPlayerSearch ? undefined : true}
                               onMouseDown={(e) => { e.preventDefault(); setEntriesPlayerSearch(''); }}
-                              style={{ background: '#9ca3af', border: 'none', borderRadius: '50%', width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0, flexShrink: 0, touchAction: 'manipulation' }}
+                              style={{ visibility: entriesPlayerSearch ? 'visible' : 'hidden', background: '#9ca3af', border: 'none', borderRadius: '50%', width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0, flexShrink: 0, touchAction: 'manipulation' }}
                               aria-label="Clear search"
                             >
                               <span style={{ color: '#fff', fontSize: 11, fontWeight: 700, lineHeight: 1 }}>✕</span>
                             </button>
-                          )}
                         </label>
                       </div>
 
@@ -975,12 +995,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                         {salaryListMissing && (
                           <div style={{ padding: isMobile ? '20px 16px' : '32px 24px' }}>
                             <div style={{ background: entriesWarningPalette.bg, borderRadius: 14, padding: isMobile ? '16px 16px' : '22px 24px', textAlign: 'left', color: entriesWarningPalette.text, fontSize: isMobile ? 13.5 : 15, fontWeight: 700, lineHeight: 1.6 }}>
-                              {salaryListFailed ? (
-                              <>
-                                We couldn’t load this week’s field. Check your connection and try again.{' '}
-                                <button type="button" onClick={retrySalaryList} style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', color: 'inherit', textDecoration: 'underline', cursor: 'pointer' }}>Retry</button>
-                              </>
-                            ) : '*Picks cannot be entered until the tournament field has been finalized and world golf rankings/player odds have been updated for the week (usually by late Monday morning, the week of the tournament).'}
+                              {salaryListFailed ? 'Loading this week’s field…' : '*Picks cannot be entered until the tournament field has been finalized and world golf rankings/player odds have been updated for the week (usually by late Monday morning, the week of the tournament).'}
                             </div>
                           </div>
                         )}
@@ -1150,7 +1165,12 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                       ) : null}
 
                       <button
-                        onClick={() => canSave && setShowRosterConfirm(true)}
+                        aria-disabled={!canSave}
+                        onClick={() => {
+                          if (canSave) { setSubmitHint(''); setShowRosterConfirm(true); return; }
+                          const missing = missingForSubmit();
+                          setSubmitHint(missing.length ? `To submit, ${missing.join(', and ')}.` : '');
+                        }}
                         style={{
                           width: 'fit-content',
                           border: 'none',
@@ -1166,8 +1186,13 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                           gap: 8,
                         }}
                       >
-                        Submit Roster
+                        Submit roster
                       </button>
+                      {submitHint && !canSave ? (
+                        <div role="alert" style={{ fontSize: 13.5, fontWeight: 700, color: '#9a3412', background: '#fff1e6', border: '1px solid #fed7aa', borderRadius: 12, padding: '10px 12px', lineHeight: 1.45 }}>
+                          {submitHint}
+                        </div>
+                      ) : null}
                       <div style={{ color: entriesTournamentId === 'open' ? '#000000' : '#5b6b79', fontSize: 13, lineHeight: 1.65 }}>
                         * - The tiebreak value is your predicted total score for the winning golfer of this tournament.
                         Use their total strokes, NOT score to par. Example: Enter {(totalParFor(entriesTournamentId) ?? 288) - 14} (NOT -14)

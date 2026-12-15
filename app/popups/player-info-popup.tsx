@@ -242,7 +242,7 @@ export function PlayerInfoPopup({ p }: { p: PoolPage }) {
                               {loading
                                 ? <span style={{ width: 90, height: 11, borderRadius: 4, background: '#e2e8ef', marginLeft: 6, display: 'inline-block' }} />
                                 : row.italic
-                                  ? <span style={{ fontSize: 11, color: '#9aabb8', fontStyle: 'italic', textAlign: 'right', marginLeft: 6 }}>*Did not attend college</span>
+                                  ? <span style={{ fontSize: 11, color: '#627280', fontStyle: 'italic', textAlign: 'right', marginLeft: 6 }}>*Did not attend college</span>
                                   : <span style={{ fontSize: 12, color: row.value != null ? '#0f1720' : '#b0bec5', fontWeight: 700, textAlign: 'right', marginLeft: 6 }}>{row.value != null ? String(row.value) : '—'}</span>
                               }
                             </div>
@@ -282,7 +282,7 @@ export function PlayerInfoPopup({ p }: { p: PoolPage }) {
                         const times = [pickHistoryPlayerPopup.bioFetchedAt, pickHistoryPlayerPopup.rankingsChangedAt].filter(Boolean) as string[];
                         const ts = times.length ? times.slice().sort()[times.length - 1] : null;
                         return ts && !loading ? (
-                          <div style={{ fontSize: 10, color: '#a0adb8', textAlign: 'center', marginTop: 8 }}>
+                          <div style={{ fontSize: 10, color: '#627280', textAlign: 'center', marginTop: 8 }}>
                             Last updated: {new Date(ts).toLocaleString()}
                           </div>
                         ) : null;
@@ -434,11 +434,11 @@ export function PlayerInfoPopup({ p }: { p: PoolPage }) {
                               const rank = rankKey ? getRank(rankKey, value) : null;
                               return (
                                 <div key={label} onClick={() => { if (rankKey) { const lbEventId = statsEventId(careerTournamentId); const url = isTournView && lbEventId ? `/api/tournament-stat-leaderboard?statKey=${rankKey}&eventId=${lbEventId}` : `/api/stat-leaderboard?statKey=${rankKey}`; const subtitle = isTournView ? 'Tournament Leaders' : 'Season Leaders'; setStatLeaderboardModal({ label, statKey: rankKey, subtitle, tourAvg: null, avgLabel: isTournView ? 'Field Avg' : 'Tour Avg', playerName: pickHistoryPlayerPopup?.player.name ?? null, entries: null }); fetch(url).then(r => r.json()).then(d => setStatLeaderboardModal(prev => prev?.statKey === rankKey ? { ...prev, tourAvg: d.fieldAvg ?? d.tourAvg ?? null, entries: d.entries ?? [] } : prev)).catch(() => setStatLeaderboardModal(prev => prev?.statKey === rankKey ? { ...prev, entries: [] } : prev)); } }} style={{ background: '#fff', borderRadius: 8, border: '1px solid #e2e8ef', padding: '8px 8px', minWidth: 0, cursor: rankKey ? 'pointer' : 'default' }}>
-                                  <div style={{ fontSize: 'clamp(7.5px, 2.1vw, 9px)', fontWeight: 700, color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.03em', marginBottom: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{label}</div>
+                                  <div style={{ fontSize: 'clamp(7.5px, 2.1vw, 9px)', fontWeight: 700, color: '#627280', textTransform: 'uppercase', letterSpacing: '0.03em', marginBottom: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{label}</div>
                                   <div style={{ fontSize: 13, fontWeight: 800, color: '#0f1720' }}>
                                     {value}{rank && <span style={{ fontSize: 10, fontWeight: 600, color: '#607282', marginLeft: 4 }}>({rank})</span>}
                                   </div>
-                                  {avg && <div style={{ fontSize: 9, color: '#a0adb8', marginTop: 3 }}>{avgLabel}: {avg}</div>}
+                                  {avg && <div style={{ fontSize: 9, color: '#627280', marginTop: 3 }}>{avgLabel}: {avg}</div>}
                                 </div>
                               );
                             })}
@@ -447,13 +447,13 @@ export function PlayerInfoPopup({ p }: { p: PoolPage }) {
                       )}
                       {sgStatCells.length > 0 && !(careerTournamentId === 'masters' && isTournView) && (
                         <div>
-                          <div style={{ fontSize: 10, fontWeight: 700, color: '#7a8c99', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 6 }}>Strokes Gained</div>
+                          <div style={{ fontSize: 10, fontWeight: 700, color: '#627280', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 6 }}>Strokes Gained</div>
                           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
                             {sgStatCells.map(({ label, value, rankKey }) => {
                               const rank = rankKey ? getRank(rankKey, value) : null;
                               return (
                                 <div key={label} onClick={() => { if (rankKey) { const lbEventId = statsEventId(careerTournamentId); const url = isTournView && lbEventId ? `/api/tournament-stat-leaderboard?statKey=${rankKey}&eventId=${lbEventId}` : `/api/stat-leaderboard?statKey=${rankKey}`; const subtitle = isTournView ? 'Tournament Leaders' : 'Season Leaders'; setStatLeaderboardModal({ label: `Strokes Gained: ${label}`, statKey: rankKey, subtitle, tourAvg: null, avgLabel: isTournView ? 'Field Avg' : 'Tour Avg', playerName: pickHistoryPlayerPopup?.player.name ?? null, entries: null }); fetch(url).then(r => r.json()).then(d => setStatLeaderboardModal(prev => prev?.statKey === rankKey ? { ...prev, tourAvg: isTournView ? null : (d.fieldAvg ?? d.tourAvg ?? null), entries: d.entries ?? [] } : prev)).catch(() => setStatLeaderboardModal(prev => prev?.statKey === rankKey ? { ...prev, entries: [] } : prev)); } }} style={{ background: '#fff', borderRadius: 8, border: '1px solid #e2e8ef', padding: '8px 8px', minWidth: 0, cursor: rankKey ? 'pointer' : 'default' }}>
-                                  <div style={{ fontSize: 'clamp(7.5px, 2.1vw, 9px)', fontWeight: 700, color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.03em', marginBottom: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{label}</div>
+                                  <div style={{ fontSize: 'clamp(7.5px, 2.1vw, 9px)', fontWeight: 700, color: '#627280', textTransform: 'uppercase', letterSpacing: '0.03em', marginBottom: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{label}</div>
                                   <div style={{ fontSize: 13, fontWeight: 800, color: '#0f1720' }}>
                                     {value}{rank && <span style={{ fontSize: 10, fontWeight: 600, color: '#607282', marginLeft: 4 }}>({rank})</span>}
                                   </div>
@@ -466,7 +466,7 @@ export function PlayerInfoPopup({ p }: { p: PoolPage }) {
                       {(() => {
                         const ts = isTournView ? pickHistoryPlayerPopup.tournamentStatsFetchedAt : pickHistoryPlayerPopup.seasonStatsFetchedAt;
                         return ts ? (
-                          <div style={{ fontSize: 10, color: '#a0adb8', textAlign: 'center', marginTop: 4 }}>
+                          <div style={{ fontSize: 10, color: '#627280', textAlign: 'center', marginTop: 4 }}>
                             Last updated: {new Date(ts).toLocaleString()}
                           </div>
                         ) : null;
@@ -521,19 +521,19 @@ export function PlayerInfoPopup({ p }: { p: PoolPage }) {
                           <>
                             {pgaResults.length > 0 && (
                               <>
-                                <div style={{ fontSize: 11, fontWeight: 700, color: '#7a8c99', textTransform: 'uppercase', letterSpacing: '0.08em', paddingBottom: 2 }}>2026 PGA Tour Results</div>
+                                <div style={{ fontSize: 11, fontWeight: 700, color: '#627280', textTransform: 'uppercase', letterSpacing: '0.08em', paddingBottom: 2 }}>2026 PGA Tour Results</div>
                                 {pgaResults.map(renderCard)}
                               </>
                             )}
                             {livResults.length > 0 && (
                               <>
-                                <div style={{ fontSize: 11, fontWeight: 700, color: '#7a8c99', textTransform: 'uppercase', letterSpacing: '0.08em', paddingBottom: 2, marginTop: pgaResults.length > 0 ? 10 : 0 }}>2026 LIV Golf Results</div>
+                                <div style={{ fontSize: 11, fontWeight: 700, color: '#627280', textTransform: 'uppercase', letterSpacing: '0.08em', paddingBottom: 2, marginTop: pgaResults.length > 0 ? 10 : 0 }}>2026 LIV Golf Results</div>
                                 {livResults.map(renderCard)}
                               </>
                             )}
                             {eurResults.length > 0 && (
                               <>
-                                <div style={{ fontSize: 11, fontWeight: 700, color: '#7a8c99', textTransform: 'uppercase', letterSpacing: '0.08em', paddingBottom: 2, marginTop: (pgaResults.length > 0 || livResults.length > 0) ? 10 : 0 }}>2025-26 DP World Tour Results</div>
+                                <div style={{ fontSize: 11, fontWeight: 700, color: '#627280', textTransform: 'uppercase', letterSpacing: '0.08em', paddingBottom: 2, marginTop: (pgaResults.length > 0 || livResults.length > 0) ? 10 : 0 }}>2025-26 DP World Tour Results</div>
                                 {eurResults.map(renderCard)}
                               </>
                             )}
@@ -544,7 +544,7 @@ export function PlayerInfoPopup({ p }: { p: PoolPage }) {
                   )
                 )}
                 {pickHistoryView === 'career' && (
-                  <div style={{ fontSize: 11, fontWeight: 700, color: '#7a8c99', textTransform: 'uppercase', letterSpacing: '0.08em', paddingBottom: 10 }}>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: '#627280', textTransform: 'uppercase', letterSpacing: '0.08em', paddingBottom: 10 }}>
                     {TOURNAMENT_CAREER_RESULTS_HEADER[careerTournamentId] ?? 'Career Results'}
                   </div>
                 )}
@@ -572,7 +572,7 @@ export function PlayerInfoPopup({ p }: { p: PoolPage }) {
                           <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 13px', borderRadius: 10, border: '1px solid #e2e8ef', background: '#fff', gap: 10 }}>
                             <div style={{ minWidth: 0, flex: 1 }}>
                               <div style={{ fontSize: 12, fontWeight: 800, color: '#0f1720' }}>{r.year}</div>
-                              <div style={{ fontSize: 11, color: '#7a8c99', marginTop: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.course}</div>
+                              <div style={{ fontSize: 11, color: '#627280', marginTop: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.course}</div>
                             </div>
                             <div style={{ textAlign: 'right', flexShrink: 0 }}>
                               <div style={{ fontSize: 16, fontWeight: 900, color: isCut ? '#cc2944' : '#0f1720', lineHeight: 1 }}>{r.position}</div>

@@ -139,6 +139,8 @@ export const switchActiveLeague = async (userId: string, leagueId: string) =>
   (await postgresOnly()).switchActiveLeague(userId, leagueId);
 export const setMemberRole = async (requestingUserId: string, memberId: string, role: LeagueRole) =>
   (await postgresOnly()).setMemberRole(requestingUserId, memberId, role);
+export const setCoCommissioner = async (requestingUserId: string, memberId: string, on: boolean) =>
+  (await postgresOnly()).setCoCommissioner(requestingUserId, memberId, on);
 // A deleted account's email can sign up again straight away: also drop any password reset code or
 // throttle still stored under it.
 async function forgetDeletedEmail(email: string) {
@@ -150,6 +152,8 @@ export const deleteOwnAccount = async (userId: string, options?: { deleteLeagues
 };
 export const ownAccountDeletionPreview = async (userId: string) =>
   (await postgresOnly()).ownAccountDeletionPreview(userId);
+export const handOverOwnLeague = async (userId: string, leagueId: string, memberId: string) =>
+  (await postgresOnly()).handOverOwnLeague(userId, leagueId, memberId);
 export const deleteLeague = async (userId: string, leagueId: string, options?: { asAdmin?: boolean; deleteAccount?: boolean }) => {
   const result = await (await postgresOnly()).deleteLeague(userId, leagueId, options);
   if (result.deletedEmail) await forgetDeletedEmail(result.deletedEmail);

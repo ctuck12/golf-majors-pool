@@ -295,4 +295,8 @@ export const PLAYER_ESPN_IDS: Record<string, string> = {
   "Zach Bauchou": '10030',
   "Zach Johnson": '686',
   "Zecheng Dou": '8889',
+  // Found by name on ESPN (exact match) with a real headshot; no PGA Tour id for these.
+  "Angel Ayora": '5105333',
+  "Mason Howell": '5289811',
+  "Fifa Laopakdee": '5327297',
 };

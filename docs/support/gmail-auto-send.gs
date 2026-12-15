@@ -2,7 +2,7 @@
  * Support auto-sender (Google Apps Script)
  * ----------------------------------------
  * The support agent (Claude) writes each reply as a Gmail draft and labels the thread
- * "Support/Ready to send". This script runs every 5 minutes and sends those drafts FROM THE ADDRESS
+ * "Support/Ready to send". This script runs every minute and sends those drafts FROM THE ADDRESS
  * THE CUSTOMER WROTE TO (support@golfmajorspool.com, help@…, a future app's address, …) with that
  * address's own Gmail signature, then deletes the draft and relabels the thread "Support/Sent".
  *
@@ -15,7 +15,7 @@
  *  2. Replace everything in Code.gs with this file. Save.
  *  3. Left sidebar → Services (+) → "Gmail API" → Add.
  *  4. Run the function `setup` once (select it at the top, press Run) and approve the permissions.
- *     It creates the labels and a 5-minute trigger.
+ *     It creates the labels and the project's one timer (see "One timer" below).
  *
  * Banner: if a thread labeled "Templates" holds a message sent from the alias's domain (e.g. your
  * "Golf Majors Pool Support Response Template"), the image at the top of that template is added as
@@ -27,8 +27,19 @@
  * run `setup` once more and approve the new "connect to an external service" permission (it checks
  * each picture exists before sending).
  *
- * Instant replies live in a second file, instant.gs (docs/support/gmail-instant.gs); its
- * setupInstant makes this script send every minute and start the agent as soon as mail arrives.
+ * Instant replies live in a second file, instant.gs (docs/support/gmail-instant.gs): it starts the
+ * agent as soon as mail arrives.
+ *
+ * Escalations and the safety net live in a third file, escalation.gs (docs/support/gmail-escalation.gs):
+ * the "we've escalated this" email, the one-hour follow-up, Clayton's reminders, reopening resolved
+ * threads the customer writes back on, and alerts when an email goes unanswered or a send fails.
+ *
+ * One timer: Google gives a gmail.com account about 90 minutes a day of timer run time, shared by the
+ * whole project; past it, every timer stops until the next day. So the project has a single
+ * every-minute timer, `everyMinute`, that runs each job in turn (each skips quickly when there's
+ * nothing to do), and the Gmail "Send mail as" list is read once per run. `setup`, `setupInstant` and
+ * `setupEscalation` all (re)create that one timer and remove any older ones. Check the run time under
+ * Executions in the Apps Script editor.
  *
  * Safety: it only sends a draft when (a) the thread has the "Ready to send" label, (b) the thread's
  * latest real message is still the customer's (nobody replied in the meantime), and (c) the customer
@@ -50,11 +61,38 @@ const MAX_SHOTS = 3; // most help screenshots one reply may carry
 
 function setup() {
   Object.values(LABELS).forEach(labelNamed_);
-  ScriptApp.getProjectTriggers()
-    .filter((t) => t.getHandlerFunction() === 'sendReadyReplies')
-    .forEach((t) => ScriptApp.deleteTrigger(t));
-  ScriptApp.newTrigger('sendReadyReplies').timeBased().everyMinutes(5).create();
+  setupTimer_();
   sendReadyReplies();
+}
+
+// The project's only timer. Older versions had one per job; they're removed here.
+function setupTimer_() {
+  const old = ['sendReadyReplies', 'checkNewSupportMail', 'checkEscalations', 'everyMinute'];
+  ScriptApp.getProjectTriggers()
+    .filter((t) => old.includes(t.getHandlerFunction()))
+    .forEach((t) => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('everyMinute').timeBased().everyMinutes(1).create();
+}
+
+// Runs every job in turn; one job failing never stops the others. Jobs from files that aren't in the
+// project are skipped.
+function everyMinute() {
+  const g = typeof globalThis !== 'undefined' ? globalThis : this;
+  ['sendReadyReplies', 'checkNewSupportMail', 'checkEscalations', 'checkSafetyNet'].forEach((name) => {
+    if (typeof g[name] !== 'function') return;
+    try {
+      g[name]();
+    } catch (err) {
+      console.error(name + ': ' + err);
+    }
+  });
+}
+
+// Gmail's "Send mail as" list, read once per run and shared by every job.
+let SEND_AS_CACHE_ = null;
+function sendAsList_() {
+  if (!SEND_AS_CACHE_) SEND_AS_CACHE_ = Gmail.Users.Settings.SendAs.list('me').sendAs || [];
+  return SEND_AS_CACHE_;
 }
 
 function sendReadyReplies() {
@@ -63,7 +101,7 @@ function sendReadyReplies() {
   const threads = ready.getThreads(0, 50);
   if (!threads.length) return;
 
-  const sendAs = Gmail.Users.Settings.SendAs.list('me').sendAs || [];
+  const sendAs = sendAsList_();
   const ours = new Set(sendAs.map((s) => s.sendAsEmail.toLowerCase()));
   const aliases = sendAs.filter((s) => !s.isPrimary);
   const drafts = GmailApp.getDrafts();

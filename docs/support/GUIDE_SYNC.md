@@ -2,7 +2,8 @@
 
 A scheduled task runs you once a day. Your job is to keep each app's support guide matching the
 app as it is on `main` right now, so the support agent (`AGENT.md`) answers from how things work today.
-You only write documentation. You never change app code.
+You only write documentation. You never change app code. A second nightly run (`LEARNING.md`) learns
+from real email and a weekly self-test; it runs after you and also edits the guide and `LESSONS.md`.
 
 | App | Repository | Guide |
 |---|---|---|
@@ -31,20 +32,36 @@ You only write documentation. You never change app code.
      with where they are and who can use them; remove what's gone;
    - add new error messages to the error table with what they mean, and fix changed ones;
    - document only what the code shows. Unsure what something does → leave it out and list it in
-     your summary.
+     your summary;
+   - for each new feature or changed flow, say **who** can use it (member, commissioner, app admin),
+     **where** it is (tab → button → pop-up, with the real names), **what it changes** for the rest of
+     the league, and add one or two "**Q:** … **A:** …" pairs in the words a customer would use
+     ("how do I…", "why can't I…", "where did … go?"), so the agent can match real questions;
+   - a change to commissioner tools also gets checked against the guide's "Commissioners" section as a
+     whole (steps elsewhere in it may now be out of order or point to a renamed button);
+   - a change to a rule (pot, season-pass payback, payouts, scoring, tiebreaks, standings, locks,
+     skipped or late-start events) updates the guide's "How it works and why" section: the rule, why,
+     a worked example, and the `Code:` line;
+   - a new league setting or commissioner tool the support lookup's league report
+     (`supportLeagueReport`) doesn't show yet: you can't change code, so list it in your summary as
+     "Lookup doesn't show: <setting>" for Clayton.
 6. **Support tooling (Golf Majors Pool).** Keep `AGENT.md`'s "Lookup" field list matching what the
    lookup returns. Do **not** add new actions to `AGENT.md`'s actions list or change what the agent is
    allowed to do: list new or changed actions in your summary for Clayton to approve.
-7. **Help screenshots (Golf Majors Pool).** For each row of the guide's "Help screenshots" table,
+7. **Lessons (`docs/support/LESSONS.md`).** For each *(new)* lesson that states a fact about how the
+   app works, fold it into the guide's right section and mark it *(in guide)*. If a commit since the
+   sync changed what a lesson describes, fix the lesson or mark it *(retired: what changed)*. Never
+   copy customer details into the guide.
+8. **Help screenshots (Golf Majors Pool).** For each row of the guide's "Help screenshots" table,
    check whether a commit since the sync changed what that picture shows (its button or row names,
    their order or place, the steps). If so, add *(out of date)* after the name in its row, so the agent
    stops using it, and list it in your summary ("re-run `scripts/help-shots.mjs`"). When Clayton
    regenerates them he removes the mark.
-8. **Weekly full check (Sundays).** Also check every button, tab, screen name and error message the
+9. **Weekly full check (Sundays).** Also check every button, tab, screen name and error message the
    guide quotes against the code (`grep` each one). Fix any that no longer exist or read differently.
-9. **Mark it synced.** Set the guide's first-line marker to `HEAD`'s short hash and today's date,
+10. **Mark it synced.** Set the guide's first-line marker to `HEAD`'s short hash and today's date,
    even when only skipped commits came in.
-10. **Commit and push** to `main`:
+11. **Commit and push** to `main`:
     - stage only files under `docs/support/` and check `git diff --cached --name-only` lists nothing else;
     - message `Support guide sync: <one line of what changed>`;
     - `git pull --rebase origin main`, then `git push origin main` (retry a network error up to 3 times).

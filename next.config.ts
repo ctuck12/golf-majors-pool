@@ -12,6 +12,7 @@ const BUILD = (process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.GITHUB_SHA ?? ''
 const nextConfig: NextConfig = isMobileBuild
   ? {
       output: 'export',
+      reactCompiler: true,
       // The exported app goes to out/ (Capacitor's webDir) and never disturbs the website build in .next/.
       distDir: 'out',
       pageExtensions: ['tsx'],
@@ -23,6 +24,7 @@ const nextConfig: NextConfig = isMobileBuild
     }
   : {
       env: { NEXT_PUBLIC_BUILD: BUILD },
+      reactCompiler: true,
       async headers() {
         return [
           {

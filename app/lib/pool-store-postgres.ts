@@ -2,10 +2,10 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { db, type Sql, type TxSql } from './db';
 import { normalizeVenmoUsername } from './venmo';
 import { normalizePhone } from './phone';
-import { computePayouts, seasonPassShares, type PayoutPlan } from './payout-plan';
+import { computePayouts, describeRule, ordinal, seasonPassShares, type PayoutPlan } from './payout-plan';
 import type { PaymentStatus } from './pool-store-shared';
 import { getTournamentMeta, latestStartedSeason, picksSeason, POOL_SEASONS } from './tournament-config';
-import { eventName, eventsLockedAt, isExcluded, isSeasonEventStatus, type SeasonEvents, type SeasonEventStatus } from './season-events';
+import { eventName, eventStatus, eventsLockedAt, isExcluded, isSeasonEventStatus, type SeasonEvents, type SeasonEventStatus } from './season-events';
 import { currentSeason, parsePassProduct, passPriceUsd, tierForLimit, tierInfo, type LeagueTier, type PassAction } from './league-passes';
 import { fetchPassPurchases } from './revenuecat';
 import {
@@ -14,6 +14,7 @@ import {
   isAppAdmin,
   hashPassword,
   maskRostersFor,
+  maskTieBreaksFor,
   normalizeEmail,
   normalizeJoinCode,
   resolveRosterSubmittedAt,
@@ -70,11 +71,14 @@ type LeagueRow = {
   venmo_enabled?: boolean;
   is_demo?: boolean;
   demo_salaries?: Record<string, Record<string, number>> | null;
+  // A co-commissioner's `role` reads 'commissioner' (they get the commissioner tools) with `co` set;
+  // owner-only things (handing over, co-commissioners, passes, deleting the league) check `co`.
   role: LeagueRole;
+  co?: boolean;
 };
 
 // league_phone: a number the commissioner filled in for a member who hasn't added their own.
-type MemberRow = UserRow & { role: LeagueRole; league_phone?: string | null; joined_at?: Date };
+type MemberRow = UserRow & { role: LeagueRole; co_commissioner?: boolean; league_phone?: string | null; joined_at?: Date };
 
 type RosterData = {
   rosters: Partial<Record<TournamentId, number[]>>;
@@ -148,7 +152,7 @@ async function findAdminViewedLeague(sql: AnySql, userId: string): Promise<Leagu
   if (!user.active_league_id) return 'admin';
   const [league] = await sql<LeagueRow[]>`
     select l.id, l.name, l.join_code, l.plan, l.member_limit, l.paid_season, l.venmo_collector_id, l.venmo_enabled, l.is_demo, l.demo_salaries,
-      'commissioner'::text as role
+      'commissioner'::text as role, false as co
     from leagues l where l.id = ${user.active_league_id}
       and not exists (select 1 from league_members m where m.league_id = l.id and m.user_id = ${userId})
   `;
@@ -161,7 +165,9 @@ async function findActiveLeague(sql: AnySql, userId: string): Promise<LeagueRow 
   const viewed = await findAdminViewedLeague(sql, userId);
   if (viewed && viewed !== 'admin') return viewed;
   const [league] = await sql<LeagueRow[]>`
-    select l.id, l.name, l.join_code, l.plan, l.member_limit, l.paid_season, l.venmo_collector_id, l.venmo_enabled, l.is_demo, l.demo_salaries, m.role
+    select l.id, l.name, l.join_code, l.plan, l.member_limit, l.paid_season, l.venmo_collector_id, l.venmo_enabled, l.is_demo, l.demo_salaries,
+      case when m.co_commissioner and m.role = 'member' then 'commissioner' else m.role end as role,
+      (m.co_commissioner and m.role = 'member') as co
     from league_members m
     join leagues l on l.id = m.league_id
     join users u on u.id = m.user_id
@@ -169,7 +175,10 @@ async function findActiveLeague(sql: AnySql, userId: string): Promise<LeagueRow 
     order by (l.id = u.active_league_id) desc nulls last, m.joined_at asc, l.id asc
     limit 1
   `;
-  if (league && viewed === 'admin') league.role = 'commissioner';
+  if (league && viewed === 'admin') {
+    league.role = 'commissioner';
+    league.co = false;
+  }
   return league ?? null;
 }
 
@@ -210,52 +219,55 @@ async function assertLeaguePlays(sql: AnySql, league: { id: string; name: string
 }
 
 async function loadPool(sql: AnySql, league: { id: string; name: string; join_code: string }): Promise<PublicPool> {
-  const rows = await sql<{
-    tournament_id: string;
-    picks_open: boolean | null;
-    lineup_locked: boolean | null;
-    payout_first: number | null;
-    payout_second: number | null;
-    payout_third: number | null;
-    winner_score: number | null;
-    entry_fee: number | null;
-    state_season: number | null;
-    payouts_season: number | null;
-  }[]>`
-    select tournament_id, picks_open, lineup_locked, payout_first, payout_second, payout_third, winner_score, entry_fee, state_season, payouts_season
-    from league_tournaments where league_id = ${league.id}
-  `;
-  const [planRow] = await sql<{ payout_plan: PayoutPlan | null; payment_note: string | null; plan: string | null }[]>`select payout_plan, payment_note, plan from leagues where id = ${league.id}`;
-  const seasonRows = await sql<{ season: number; enabled: boolean; fee: number | null; plan: PayoutPlan | null }[]>`
-    select season, enabled, fee, plan from league_season_pools where league_id = ${league.id}
-  `;
+  // Every lookup below depends only on the league, so they run together (this is on the path of
+  // every session refresh).
+  const [rows, [planRow], seasonRows, seasonEvents, entrantRows, paymentRows, allPassRows] = await Promise.all([
+    sql<{
+      tournament_id: string;
+      picks_open: boolean | null;
+      lineup_locked: boolean | null;
+      payout_first: number | null;
+      payout_second: number | null;
+      payout_third: number | null;
+      winner_score: number | null;
+      entry_fee: number | null;
+      state_season: number | null;
+      payouts_season: number | null;
+    }[]>`
+      select tournament_id, picks_open, lineup_locked, payout_first, payout_second, payout_third, winner_score, entry_fee, state_season, payouts_season
+      from league_tournaments where league_id = ${league.id}
+    `,
+    sql<{ payout_plan: PayoutPlan | null; payment_note: string | null; plan: string | null }[]>`select payout_plan, payment_note, plan from leagues where id = ${league.id}`,
+    sql<{ season: number; enabled: boolean; fee: number | null; plan: PayoutPlan | null }[]>`
+      select season, enabled, fee, plan from league_season_pools where league_id = ${league.id}
+    `,
+    loadSeasonEvents(sql, league.id),
+    // Members who have picks in, per tournament and season.
+    sql<{ tournament_id: string; season: number; user_id: string }[]>`
+      select r.tournament_id, r.season, r.user_id
+      from rosters r
+      join league_members m on m.league_id = r.league_id and m.user_id = r.user_id
+      where r.league_id = ${league.id} and r.golfer_ids is not null and cardinality(r.golfer_ids) > 0
+    `,
+    sql<{ tournament_id: string; season: number; user_id: string; status: PaymentStatus; method: string | null }[]>`
+      select tournament_id, season, user_id, status, method from league_entry_payments where league_id = ${league.id}
+    `,
+    sql<{ product_id: string; season: number | null; redeemed_at: Date }[]>`
+      select product_id, season, redeemed_at from league_purchases
+      where league_id = ${league.id} and redeemed_at is not null
+    `,
+  ]);
   const seasonPools: Record<number, SeasonPool> = {};
   for (const r of seasonRows) seasonPools[r.season] = { enabled: r.enabled, fee: r.fee, plan: r.plan };
   const poolSeason = currentSeason();
   const thisSeason = seasonPools[poolSeason];
   const payoutPlan = planRow?.payout_plan ?? null;
-  // Entries per tournament and season: members who have picks in.
-  const counts = await sql<{ tournament_id: string; season: number; entries: number }[]>`
-    select r.tournament_id, r.season, count(*)::int as entries
-    from rosters r
-    join league_members m on m.league_id = r.league_id and m.user_id = r.user_id
-    where r.league_id = ${league.id} and r.golfer_ids is not null and cardinality(r.golfer_ids) > 0
-    group by r.tournament_id, r.season
-  `;
-  const seasonEvents = await loadSeasonEvents(sql, league.id);
+  // Entries per tournament and season.
+  const countMap = new Map<string, number>();
+  for (const r of entrantRows) countMap.set(`${r.tournament_id}:${r.season}`, (countMap.get(`${r.tournament_id}:${r.season}`) ?? 0) + 1);
   // Picks saved for an event the league later skipped are set aside (kept, in case it's un-skipped).
   const entriesFor = (tid: string, season: number) =>
-    isExcluded(seasonEvents, tid, season) ? 0 : counts.find((row) => row.tournament_id === tid && row.season === season)?.entries ?? 0;
-  const entrantRows = await sql<{ tournament_id: string; season: number; user_id: string }[]>`
-    select r.tournament_id, r.season, r.user_id
-    from rosters r
-    join league_members m on m.league_id = r.league_id and m.user_id = r.user_id
-    where r.league_id = ${league.id} and r.golfer_ids is not null and cardinality(r.golfer_ids) > 0
-  `;
-  const paymentRows = await sql<{ tournament_id: string; season: number; user_id: string; status: PaymentStatus; method: string | null }[]>`
-    select tournament_id, season, user_id, status, method from league_entry_payments where league_id = ${league.id}
-  `;
-
+    isExcluded(seasonEvents, tid, season) ? 0 : countMap.get(`${tid}:${season}`) ?? 0;
   const pool: PublicPool = {
     id: league.id,
     name: league.name,
@@ -290,10 +302,7 @@ async function loadPool(sql: AnySql, league: { id: string; name: string; join_co
 
   // The season pass the commissioner paid for comes back out of the pots (see seasonPassShares).
   // Founder leagues are free, so nothing comes out of theirs.
-  const passRows = planRow?.plan === 'founder' ? [] : await sql<{ product_id: string; season: number | null; redeemed_at: Date }[]>`
-    select product_id, season, redeemed_at from league_purchases
-    where league_id = ${league.id} and redeemed_at is not null
-  `;
+  const passRows = planRow?.plan === 'founder' ? [] : allPassRows;
   // Only the tournaments the league plays that season share the cost (skip The Players and the
   // pass is split over the other four), so the commissioner is always paid back in full.
   const playedIds = (season: number) => TOURNAMENT_IDS.filter((id) => !isExcluded(seasonEvents, id, season));
@@ -332,6 +341,12 @@ async function loadPool(sql: AnySql, league: { id: string; name: string; join_co
         season,
         paid: Math.round(passes.reduce((sum, p) => sum + p.usd, 0) * 100) / 100,
         shares: Object.fromEntries(ids.map((id, i) => [id, planned[i]])),
+        excluded: Object.fromEntries(
+          TOURNAMENT_IDS.flatMap((id) => {
+            const status = eventStatus(seasonEvents, id, season);
+            return status ? [[id, status === 'skipped' ? 'skipped' : 'missed']] : [];
+          }),
+        ),
       };
     }
   }
@@ -378,7 +393,7 @@ async function loadRosterData(sql: AnySql, leagueId: string, userIds: string[]) 
   const byUser = new Map<string, RosterData>(userIds.map((id) => [id, emptyRosterData()]));
   if (userIds.length === 0) return byUser;
 
-  const rows = await sql<{
+  const [rows, seasonEvents] = await Promise.all([sql<{
     user_id: string;
     tournament_id: string;
     season: number;
@@ -391,10 +406,9 @@ async function loadRosterData(sql: AnySql, leagueId: string, userIds: string[]) 
     select r.user_id, r.tournament_id, r.season, r.golfer_ids, r.tie_break, r.submitted_at, r.commish_edited_at, u.display_name as commish_edited_by
     from rosters r left join users u on u.id = r.commish_edited_by
     where r.league_id = ${leagueId} and r.user_id in ${sql(userIds)}
-  `;
+  `, loadSeasonEvents(sql, leagueId)]);
 
   const now = new Date();
-  const seasonEvents = await loadSeasonEvents(sql, leagueId);
   for (const row of rows) {
     const data = byUser.get(row.user_id);
     if (!data || !isTournamentId(row.tournament_id)) continue;
@@ -432,7 +446,7 @@ async function loadPoolIds(sql: AnySql, userIds: string[]) {
 async function loadLeagueMembers(sql: AnySql, leagueId: string) {
   return sql<MemberRow[]>`
     select u.id, u.email, u.display_name, u.password_hash, u.password_salt, u.created_at, u.venmo, u.email_verified_at, u.venmo_declined, u.phone, u.phone_declined, u.tips, m.role,
-      m.phone as league_phone, m.joined_at
+      m.co_commissioner, m.phone as league_phone, m.joined_at
     from league_members m
     join users u on u.id = m.user_id
     where m.league_id = ${leagueId}
@@ -675,7 +689,7 @@ export async function getSessionContext(token: string | undefined): Promise<Sess
     return EMPTY_SESSION;
   }
 
-  const [league, leagues] = await Promise.all([findActiveLeague(sql, user.id), loadLeagueSummaries(sql, user.id)]);
+  const [league, leagues, poolIds] = await Promise.all([findActiveLeague(sql, user.id), loadLeagueSummaries(sql, user.id), loadPoolIds(sql, [user.id])]);
   // The app admin viewing a league they aren't in: list it so it shows as the one being viewed.
   if (league && !leagues.some((l) => l.id === league.id)) {
     leagues.push({ id: league.id, name: league.name, role: 'commissioner', adminView: true });
@@ -698,19 +712,17 @@ export async function getSessionContext(token: string | undefined): Promise<Sess
     loadUnseenAnnouncement(sql, league.id, user.id),
   ]);
   const memberIds = members.map((member) => member.id);
-  const [rosterData, poolIds] = await Promise.all([
-    loadRosterData(sql, league.id, memberIds),
-    loadPoolIds(sql, [user.id]),
-  ]);
+  const rosterData = await loadRosterData(sql, league.id, memberIds);
 
   const maskRosters = maskRostersFor(pool, isCommissioner);
+  const maskTieBreaks = maskTieBreaksFor(pool, isCommissioner);
   const entries: PublicPoolEntry[] = members.map((member) => {
     const data = rosterData.get(member.id) ?? emptyRosterData();
     return {
       id: member.id,
       name: member.display_name,
       rosters: maskRosters(data.rosters, member.id === user.id),
-      tieBreaks: data.tieBreaks,
+      tieBreaks: maskTieBreaks(data.tieBreaks, member.id === user.id),
       ...(Object.keys(data.commishEdits).length ? { commishEdits: data.commishEdits } : {}),
       ...(Object.keys(data.pastSeasons).length ? { pastSeasons: data.pastSeasons } : {}),
       ...(isCommissioner ? { venmo: member.venmo ?? null, phone: member.phone ?? member.league_phone ?? null } : {}),
@@ -755,6 +767,8 @@ export async function getSessionContext(token: string | undefined): Promise<Sess
           ),
       entryFees: pool.entryFees,
       role: league.role,
+      // A co-commissioner has the commissioner tools but doesn't own the league (see LeagueRow).
+      coCommissioner: league.co === true,
       plan: league.plan,
       memberLimit: league.member_limit,
       paidSeason: league.paid_season,
@@ -763,6 +777,9 @@ export async function getSessionContext(token: string | undefined): Promise<Sess
       commissioners: members
         .filter((member) => member.role === 'commissioner')
         .map((member) => ({ id: member.id, name: member.display_name, email: member.email, venmo: member.venmo ?? null })),
+      coCommissioners: members
+        .filter((member) => member.role === 'member' && member.co_commissioner)
+        .map((member) => ({ id: member.id, name: member.display_name })),
       // A league that doesn't use Venmo has no Venmo to pay: every Venmo feature keys off this.
       venmoEnabled: league.venmo_enabled !== false,
       isDemo: league.is_demo === true,
@@ -780,7 +797,7 @@ export async function getSessionContext(token: string | undefined): Promise<Sess
 
 async function loadLeagueSummaries(sql: AnySql, userId: string): Promise<LeagueSummary[]> {
   return sql<LeagueSummary[]>`
-    select l.id, l.name, m.role
+    select l.id, l.name, m.role, (m.co_commissioner and m.role = 'member') as "coCommissioner"
     from league_members m join leagues l on l.id = m.league_id
     where m.user_id = ${userId}
     order by m.joined_at asc, l.id asc
@@ -1107,6 +1124,9 @@ export async function deletePoolMember(
         exists (select 1 from league_members where league_id = ${league.id} and user_id = ${memberId} and role = 'commissioner') as "memberIsCommissioner"
     `;
     const soleCommissioner = memberIsCommissioner && commissioners <= 1;
+    if (memberIsCommissioner && league.co && !options.asAdmin) {
+      throw new Error("A co-commissioner can't remove the commissioner.");
+    }
 
     if (soleCommissioner && options.deleteLeague) {
       if (league.id === ORIGINAL_LEAGUE_ID || (!options.asAdmin && league.is_demo)) {
@@ -1118,11 +1138,11 @@ export async function deletePoolMember(
         const [next] = await sql<{ user_id: string }[]>`
           select user_id from league_members
           where league_id = ${league.id} and user_id <> ${memberId}
-          order by joined_at asc, user_id asc
+          order by co_commissioner desc, joined_at asc, user_id asc
           limit 1
         `;
         if (next) {
-          await sql`update league_members set role = 'commissioner' where league_id = ${league.id} and user_id = ${next.user_id}`;
+          await sql`update league_members set role = 'commissioner', co_commissioner = false where league_id = ${league.id} and user_id = ${next.user_id}`;
         }
       }
       await sql`delete from league_members where league_id = ${league.id} and user_id = ${memberId}`;
@@ -1454,10 +1474,27 @@ export async function setMemberRole(requestingUserId: string, memberId: string, 
   }
   await db().begin(async (sql) => {
     const league = await requireActiveLeague(sql, requestingUserId);
-    if (league.role !== 'commissioner') {
+    if (league.role !== 'commissioner' || league.co) {
       throw new Error('Only the commissioner can hand over the role.');
     }
     await transferCommissionerTx(sql, league.id, memberId);
+  });
+}
+
+// The commissioner makes a member a co-commissioner (the commissioner tools, without owning the
+// league) or takes it away. Only the commissioner (or the app admin viewing the league) can.
+export async function setCoCommissioner(requestingUserId: string, memberId: string, on: boolean) {
+  await db().begin(async (sql) => {
+    const league = await requireActiveLeague(sql, requestingUserId);
+    if (league.role !== 'commissioner' || league.co) {
+      throw new Error('Only the commissioner can choose co-commissioners.');
+    }
+    const [member] = await sql<{ role: LeagueRole }[]>`
+      select role from league_members where league_id = ${league.id} and user_id = ${memberId} for update
+    `;
+    if (!member) throw new Error('That person is not in this league.');
+    if (member.role === 'commissioner') throw new Error("That's the commissioner.");
+    await sql`update league_members set co_commissioner = ${on} where league_id = ${league.id} and user_id = ${memberId}`;
   });
 }
 
@@ -1471,7 +1508,7 @@ async function transferCommissionerTx(sql: TxSql, leagueId: string, memberId: st
     throw new Error('That person is not in this league.');
   }
   await sql`update league_members set role = 'member' where league_id = ${leagueId} and role = 'commissioner' and user_id <> ${memberId}`;
-  await sql`update league_members set role = 'commissioner' where league_id = ${leagueId} and user_id = ${memberId}`;
+  await sql`update league_members set role = 'commissioner', co_commissioner = false where league_id = ${leagueId} and user_id = ${memberId}`;
 }
 
 // Leagues the user is the only commissioner of, with how many members each has. Deleting the
@@ -1551,14 +1588,41 @@ export async function deleteOwnAccount(userId: string, options: { deleteLeagues?
 
 // What the Delete account screen needs to say: leagues the user runs alone (deleted with the
 // account) and leagues they run that have other members (deleted only if they choose to).
+// Each shared league lists its other members, so the screen can hand the league over in place.
 export async function ownAccountDeletionPreview(userId: string) {
   const leagues = await soleCommissionerLeagues(db(), userId);
+  const shared = leagues.filter((league) => league.members > 1);
+  const others = shared.length
+    ? await db()<{ league_id: string; id: string; name: string }[]>`
+        select m.league_id, u.id, u.display_name as name
+        from league_members m join users u on u.id = m.user_id
+        where m.league_id = any(${shared.map((league) => league.id)}) and m.user_id <> ${userId}
+        order by lower(u.display_name)
+      `
+    : [];
   return {
     soloLeagues: leagues.filter((league) => league.members <= 1).map((league) => league.name),
-    sharedLeagues: leagues
-      .filter((league) => league.members > 1)
-      .map((league) => ({ name: league.name, members: league.members, canDelete: !league.protected })),
+    sharedLeagues: shared.map((league) => ({
+      id: league.id,
+      name: league.name,
+      members: league.members,
+      canDelete: !league.protected,
+      otherMembers: others.filter((m) => m.league_id === league.id).map((m) => ({ id: m.id, name: m.name })),
+    })),
   };
+}
+
+// From the Delete account screen: the commissioner makes another member commissioner of one of
+// their leagues (any league they run, not only the one they're viewing), so the account can go.
+export async function handOverOwnLeague(userId: string, leagueId: string, memberId: string) {
+  if (memberId === userId) throw new Error('Pick another member.');
+  await db().begin(async (sql) => {
+    const [me] = await sql<{ role: LeagueRole }[]>`
+      select role from league_members where league_id = ${leagueId} and user_id = ${userId} for update
+    `;
+    if (!me || me.role !== 'commissioner') throw new Error("You're not the commissioner of that league.");
+    await transferCommissionerTx(sql, leagueId, memberId);
+  });
 }
 
 // Deletes a league and everything in it (picks, standings, payouts, messages: all cascade).
@@ -2664,4 +2728,172 @@ export async function markAnnouncementSeen(userId: string, announcementId: strin
     select id, ${userId} from league_announcements where id = ${announcementId} and ${userId} = any(recipients)
     on conflict do nothing
   `;
+}
+
+// ── Support: one league as its commissioner (and the app admin) sees it ─────────────────────
+// For the support agent's lookup (app/lib/support-ref.ts). Built from loadPool, so the pot,
+// season-pass share and payouts are exactly what the app shows. `checks` lists what's missing or
+// worth knowing, in words the agent can pass on. Members are listed by name only (no emails or
+// phone numbers); who has paid is commissioner-level detail (see docs/support/AGENT.md).
+function describePlanForSupport(plan: PayoutPlan | null | undefined) {
+  if (!plan?.places?.length) return null;
+  const hasFixed = plan.places.some((p) => p.mode === 'fixed' || p.mode === 'fee');
+  return `${plan.places.map((p, i) => `${ordinal(i + 1)}: ${describeRule(p, hasFixed)}`).join(', ')}; rounded to the nearest $${plan.roundTo}`;
+}
+
+export async function supportLeagueReport(leagueId: string) {
+  const sql = db();
+  const [league] = await sql<{
+    id: string; name: string; join_code: string; plan: string; member_limit: number | null;
+    paid_season: number | null; venmo_enabled: boolean; created_at: Date;
+  }[]>`
+    select id, name, join_code, plan, member_limit, paid_season, venmo_enabled, created_at from leagues where id = ${leagueId}
+  `;
+  if (!league) return null;
+  const [pool, members, sent, archives, announcements, rosterRows] = await Promise.all([
+    loadPool(sql, league),
+    loadLeagueMembers(sql, leagueId),
+    loadPayoutsSent(sql, leagueId),
+    sql<{ tournament_id: string; season: number; standings: { place: number; name: string; points: number; tieBreak?: number | null }[] }[]>`
+      select tournament_id, season, standings from league_standings_archive where league_id = ${leagueId}
+    `,
+    sql<{ title: string; sent_at: Date; recipients: string[]; seen: number }[]>`
+      select a.title, a.sent_at, a.recipients,
+        (select count(*)::int from league_announcement_seen s where s.announcement_id = a.id) as seen
+      from league_announcements a where a.league_id = ${leagueId} order by a.sent_at desc limit 3
+    `,
+    sql<{ user_id: string; tournament_id: string; season: number }[]>`
+      select user_id, tournament_id, season from rosters
+      where league_id = ${leagueId} and golfer_ids is not null and cardinality(golfer_ids) > 0
+    `,
+  ]);
+  const season = currentSeason();
+  const nameOf = new Map(members.map((m) => [m.id, m.display_name]));
+  const names = (ids: string[]) => ids.map((id) => nameOf.get(id) ?? '(left the league)');
+  const commissioner = members.find((m) => m.role === 'commissioner') ?? null;
+  const venmoOn = league.venmo_enabled;
+  const founder = league.plan === 'founder';
+  const expired = !founder && (league.paid_season ?? 0) < season;
+  const now = Date.now();
+  const checks: string[] = [];
+  if (expired) {
+    checks.push(`The season pass covers ${league.paid_season ?? 'no'} season, not ${season}: members can't make picks or join until the commissioner renews (Commish → "Leagues" → "Renew for this season").`);
+  }
+  if (!founder && league.member_limit && members.length >= league.member_limit) {
+    checks.push(`The league is full (${members.length} of ${league.member_limit}): nobody new can join until the commissioner upgrades (Commish → "Leagues" → "Upgrade").`);
+  }
+  if (pool.seasonPools?.[season] === undefined) {
+    checks.push(`The commissioner hasn't answered "Season-long pool?" for ${season} (the Get ready checklist on the Commish tab).`);
+  }
+  const fees = Object.values(pool.entryFees ?? {}).filter((n): n is number => !!n && n > 0);
+  if (fees.length) {
+    if (venmoOn && !commissioner?.venmo) {
+      checks.push('Entry fees are paid on Venmo but the commissioner has no Venmo added, so "Pay on Venmo" has nowhere to go (Commish → "Entry Fees & Venmo" → "Add Venmo").');
+    }
+    if (!venmoOn && !pool.paymentNote?.trim()) {
+      checks.push('Venmo is off and there is no note telling members how to pay (Commish → "Entry Fees").');
+    }
+    if (!pool.payoutPlan) {
+      checks.push('Entry fees are set but there is no payout plan, so amounts only show where the commissioner typed exact amounts for a tournament (Commish → "Payouts").');
+    }
+  }
+  const tournaments = TOURNAMENT_IDS.map((tid) => {
+    const info = pool.payoutInfo?.[tid];
+    const shownSeason = info?.season ?? picksSeason(tid);
+    const status = pool.seasonEvents?.[shownSeason]?.[tid] ?? 'played';
+    const lock = getTournamentMeta(tid, shownSeason)?.lockAtUtc ?? null;
+    const lockMs = lock ? Date.parse(lock) : null;
+    const locked = pool.lineupLocks[tid] === true || (lockMs !== null && lockMs <= now);
+    const fee = pool.entryFees?.[tid] ?? 0;
+    const pot = info?.pot ?? 0;
+    const passShare = info?.passShare ?? 0;
+    const payouts = pool.payouts[tid] ?? null;
+    const withPicks = new Set(rosterRows.filter((r) => r.tournament_id === tid && r.season === shownSeason).map((r) => r.user_id));
+    const payments = pool.entryPayments?.[tid] ?? {};
+    const entrants = info?.entrants ?? [];
+    const unpaid = entrants.filter((id) => !payments[id]);
+    const paidOut = sent[tid] ?? [];
+    const archive = archives.find((a) => a.tournament_id === tid && a.season === shownSeason);
+    const name = `${eventName(tid, true)} ${shownSeason}`;
+    if (status === 'played' && fee > 0) {
+      if (!payouts && entrants.length) {
+        checks.push(`${name}: no payout amounts (no payout plan and no exact amounts, or the pot after the season-pass share is too small to pay anyone).`);
+      }
+      if (info?.manual && payouts && payouts.first + payouts.second + payouts.third > Math.max(0, pot - passShare)) {
+        checks.push(`${name}: the exact amounts typed in add up to $${payouts.first + payouts.second + payouts.third}, more than the $${Math.max(0, pot - passShare)} in the pot after the season-pass share (Commish → "Payouts").`);
+      }
+      if (locked && unpaid.length) {
+        checks.push(`${name}: ${unpaid.length} of ${entrants.length} entries aren't marked paid in the Entry Fee Tracker.`);
+      }
+      if (archive && payouts && paidOut.length === 0) {
+        checks.push(`${name} has final results but no winners are marked paid (Standings → that tournament's tab → "Pay Winners").`);
+      }
+    }
+    return {
+      tournament: tid,
+      name,
+      // 'played', 'skipped' (the commissioner isn't playing it) or 'before_start' (the league began after it locked).
+      leagueStatus: status,
+      lockAtUtc: lock,
+      picksOpen: pool.picksOpen[tid] ?? false,
+      locked,
+      entryFee: fee,
+      membersWithPicks: withPicks.size,
+      membersWithoutPicks: members.filter((m) => !withPicks.has(m.id)).map((m) => m.display_name),
+      // pot = entry fee × members with picks in, paid or not. The season-pass share comes out first,
+      // then the payouts are worked out from what's left.
+      pot,
+      seasonPassShare: passShare,
+      potAfterPass: Math.max(0, pot - passShare),
+      payoutsFrom: info?.manual ? 'exact amounts the commissioner typed in' : pool.payoutPlan ? 'the payout plan' : 'none set',
+      payouts,
+      entryFees: fee > 0
+        ? {
+          confirmedPaid: names(entrants.filter((id) => payments[id] === 'confirmed')),
+          saysPaid: names(entrants.filter((id) => payments[id] === 'reported')),
+          notMarked: names(unpaid),
+        }
+        : null,
+      winnersPaid: paidOut.map((p) => ({ place: p.place, to: p.userId ? nameOf.get(p.userId) ?? '(left the league)' : null, amount: p.amount, at: p.sentAt })),
+      winnerScore: pool.winnerScores[tid] ?? null,
+      finalResults: archive
+        ? archive.standings.slice(0, 5).map((s) => ({ place: s.place, name: s.name, points: s.points, tieBreak: s.tieBreak ?? null }))
+        : null,
+    };
+  });
+  const seasonPool = pool.seasonPools?.[season];
+  return {
+    name: league.name,
+    createdAt: league.created_at.toISOString(),
+    commissioner: commissioner ? { name: commissioner.display_name, hasVenmo: !!commissioner.venmo } : null,
+    // Members the commissioner gave the commissioner tools (not the league itself; see §15).
+    coCommissioners: members.filter((m) => m.role === 'member' && m.co_commissioner).map((m) => m.display_name),
+    plan: founder ? 'Free for life' : `Up to ${league.member_limit ?? '?'} members`,
+    passPaidForSeason: founder ? null : league.paid_season,
+    passExpired: expired,
+    members: members.length,
+    memberLimit: founder ? null : league.member_limit,
+    // This season's pass cost and the planned payback from each tournament the league plays.
+    seasonPassPayback: pool.passPayback ?? null,
+    venmo: venmoOn ? "on (entry fees go to the commissioner's Venmo)" : 'off',
+    paymentNote: venmoOn ? null : pool.paymentNote ?? null,
+    payoutPlan: describePlanForSupport(pool.payoutPlan),
+    seasonPool: seasonPool === undefined
+      ? 'not decided yet'
+      : seasonPool.enabled
+        ? { buyIn: seasonPool.fee, payoutPlan: describePlanForSupport(seasonPool.plan) }
+        : 'no season pool this season',
+    tournamentsPlayedThisSeason: TOURNAMENT_IDS.filter((tid) => !isExcluded(pool.seasonEvents, tid, season)),
+    tournaments,
+    recentAnnouncements: announcements.map((a) => ({ title: a.title, sentAt: a.sent_at.toISOString(), seenBy: `${a.seen} of ${a.recipients.length}` })),
+    memberList: members.map((m) => ({
+      name: m.display_name,
+      role: m.role,
+      joinedAt: m.joined_at?.toISOString() ?? null,
+      hasVenmo: !!m.venmo,
+      hasMobileNumber: !!(m.phone || m.league_phone),
+      emailVerified: m.email_verified_at !== null,
+    })),
+    checks,
+  };
 }

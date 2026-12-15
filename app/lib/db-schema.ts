@@ -192,6 +192,9 @@ update league_members m set role = 'member'
 from ranked r
 where r.league_id = m.league_id and r.user_id = m.user_id and r.rn > 1;
 create unique index if not exists league_members_one_commissioner on league_members(league_id) where role = 'commissioner';
+-- Co-commissioners: members the commissioner lets use the commissioner tools. The role stays
+-- 'member' (there's still one commissioner, who owns the league, its Venmo and its passes).
+alter table league_members add column if not exists co_commissioner boolean not null default false;
 
 -- Accounts confirm their email with a code (accounts from before this are counted as confirmed),
 -- and can say they don't use Venmo so they aren't asked again.
@@ -479,6 +482,36 @@ update leagues set member_limit = 8, plan = 'eight' where member_limit = 6 and p
 update leagues set member_limit = 15, plan = 'fifteen' where member_limit = 12 and plan <> 'founder';
 update leagues set member_limit = 30, plan = 'thirty' where member_limit = 25 and plan <> 'founder';
 
+-- The founder league didn't play The Players in 2026: mark it skipped, like any league that skips a
+-- tournament (its tab says so, and it's left out of season standings and reports).
+do $$
+declare applied integer;
+begin
+  insert into app_migrations (name) values ('founder-skipped-players-2026') on conflict do nothing;
+  get diagnostics applied = row_count;
+  if applied = 1 and exists (select 1 from leagues where id = 'golf-majors-pool') then
+    insert into league_season_events (league_id, season, tournament_id, status)
+    values ('golf-majors-pool', 2026, 'players', 'skipped')
+    on conflict (league_id, season, tournament_id) do update set status = 'skipped', updated_at = now();
+  end if;
+end $$;
+
+-- Every player ever uploaded who isn't in the built-in list (player-pool.ts): the permanent copy of
+-- Redis "dynamic-pool:v1" (see dynamic-pool-store.ts). Rosters store these ids, so rows are never
+-- deleted; ids, PGA Tour ids and ESPN ids are filled in and updated in place.
+create table if not exists pool_players (
+  id integer primary key,
+  name text not null,
+  canon text not null,
+  pga_tour_id integer not null default 0,
+  espn_id text,
+  world_rank integer,
+  updated_at timestamptz not null default now()
+);
+create index if not exists pool_players_canon_idx on pool_players(canon);
+-- Pass paybacks are read per league on every pool load.
+create index if not exists league_purchases_league_idx on league_purchases(league_id);
+
 alter table users enable row level security;
 alter table sessions enable row level security;
 alter table leagues enable row level security;
@@ -504,4 +537,5 @@ alter table support_contacts enable row level security;
 alter table support_actions enable row level security;
 alter table support_confirmations enable row level security;
 alter table league_season_events enable row level security;
+alter table pool_players enable row level security;
 `;

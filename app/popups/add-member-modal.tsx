@@ -96,7 +96,7 @@ export function AddMemberModal({ p }: { p: PoolPage }) {
                   type="button"
                   aria-label={showMemberPassword ? 'Hide password' : 'Show password'}
                   onClick={() => setShowMemberPassword((v) => !v)}
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4, color: '#6b7b88', display: 'flex' }}
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4, color: '#5f6f7c', display: 'flex' }}
                 >
                   {showMemberPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
@@ -177,7 +177,7 @@ const inputStyle = {
 function Section({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <div style={{ margin: '0 4px 7px', fontSize: 11.5, fontWeight: 900, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#6b7b88' }}>{label}</div>
+      <div style={{ margin: '0 4px 7px', fontSize: 11.5, fontWeight: 900, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#5f6f7c' }}>{label}</div>
       <div className="add-member-fields" style={{ background: '#fff', border: '1px solid #e3e9ef', borderRadius: 18, overflow: 'hidden', boxShadow: '0 2px 8px rgba(15,42,74,0.05)' }}>
         <style>{'.add-member-fields > label + label { border-top: 1px solid #eef2f6; } .add-member-fields > label:focus-within { background: #f4f9ff; }'}</style>
         {children}
@@ -191,7 +191,7 @@ function Field({ icon, label, prefix, end, children }: { icon: ReactNode; label:
     <label style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', cursor: 'text' }}>
       <span style={{ width: 36, height: 36, flexShrink: 0, borderRadius: 11, display: 'grid', placeItems: 'center', background: '#eaf2fb', color: '#1f4f82' }}>{icon}</span>
       <span style={{ flex: 1, minWidth: 0, display: 'grid' }}>
-        <span style={{ fontSize: 11.5, fontWeight: 800, color: '#6b7b88', padding: '1px 0 2px' }}>{label}</span>
+        <span style={{ fontSize: 11.5, fontWeight: 800, color: '#5f6f7c', padding: '1px 0 2px' }}>{label}</span>
         <span style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           {prefix ? <span style={{ fontSize: 16, fontWeight: 800, color: '#607282' }}>{prefix}</span> : null}
           {children}

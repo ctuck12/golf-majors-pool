@@ -257,11 +257,11 @@ export function ReportsScreen({ p }: { p: PoolPage }) {
                                   );
                                 })()}
                                 {eventStatus(pool?.seasonEvents, event.id, reportYear) ? (
-                                  <div style={{ color: '#8a99a6', fontSize: 14 }}>— {eventStatus(pool?.seasonEvents, event.id, reportYear) === 'skipped' ? `Skipped by your league in ${reportYear}.` : 'Before your league started.'}</div>
+                                  <div style={{ color: '#627280', fontSize: 14 }}>— {eventStatus(pool?.seasonEvents, event.id, reportYear) === 'skipped' ? `Skipped by your league in ${reportYear}.` : 'Before your league started.'}</div>
                                 ) : !picksRevealedForYear(event.id, reportYear) ? (
-                                  <div style={{ color: '#6b7b88', fontSize: 14, lineHeight: 1.5 }}>Picks are hidden until this tournament begins.</div>
+                                  <div style={{ color: '#5f6f7c', fontSize: 14, lineHeight: 1.5 }}>Picks are hidden until this tournament begins.</div>
                                 ) : entry.joinedAt && joinedAfterEvent(entry.joinedAt, event.id, reportYear) && historyPlayers.length === 0 ? (
-                                  <div style={{ color: '#8a99a6', fontSize: 14 }}>— Joined after this event.</div>
+                                  <div style={{ color: '#627280', fontSize: 14 }}>— Joined after this event.</div>
                                 ) : historyPlayers.length > 0 ? (
                                   <div style={isMobile ? { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6 } : { display: 'flex', flexWrap: 'wrap', gap: '10px 12px' }}>
                                     {historyPlayers.map((player) => {
@@ -291,7 +291,7 @@ export function ReportsScreen({ p }: { p: PoolPage }) {
                                     })}
                                   </div>
                                 ) : (
-                                  <div style={{ color: '#6b7b88', fontSize: 14 }}>No submitted roster saved for this event yet.</div>
+                                  <div style={{ color: '#5f6f7c', fontSize: 14 }}>No submitted roster saved for this event yet.</div>
                                 )}
                               </div>
                             );

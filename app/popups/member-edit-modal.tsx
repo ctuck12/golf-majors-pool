@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight, ClipboardList, Crown, Eraser, Mail, Trash2, UserRound, Wallet, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ClipboardList, Crown, Eraser, Mail, ShieldCheck, ShieldOff, Trash2, UserRound, Wallet, X } from 'lucide-react';
 import { fieldStyle } from '../pool-data';
 import { formatVenmo } from '../lib/venmo';
 import { VenmoMark } from '../venmo-mark';
@@ -22,6 +22,7 @@ export function MemberEditModal({ p }: { p: PoolPage }) {
     handleSaveCommissionerMember,
     handleDeleteCommissionerMember,
     handleHandOverCommissioner,
+    handleSetCoCommissioner,
     handleClearCommissionerMemberPicks,
     selectedCommissionerMember,
     entriesTournamentBg,
@@ -34,7 +35,7 @@ export function MemberEditModal({ p }: { p: PoolPage }) {
   } = p;
   const venmoOn = pool?.venmoEnabled !== false;
   // Which confirmation popup is up (hand over the role, delete the member, clear their picks).
-  const [confirm, setConfirm] = useState<null | 'handover' | 'delete' | 'clear'>(null);
+  const [confirm, setConfirm] = useState<null | 'handover' | 'delete' | 'clear' | 'co'>(null);
   // Deleting the league's only commissioner (or its only member) asks whether the league goes too.
   const [deleteLeagueToo, setDeleteLeagueToo] = useState(false);
   // Shown only when this is true (checked in app/page.tsx too).
@@ -42,7 +43,12 @@ export function MemberEditModal({ p }: { p: PoolPage }) {
   const m = selectedCommissionerMember;
   const initials = (m.displayName || m.email || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('');
   const memberIsCommissioner = (pool?.commissioners ?? []).some((c) => c.id === m.id);
-  const canHandOver = !memberIsCommissioner && pool?.role === 'commissioner';
+  // The commissioner (not a co-commissioner) hands over the role and picks co-commissioners.
+  const isOwner = pool?.role === 'commissioner' && !pool?.coCommissioner;
+  const canHandOver = !memberIsCommissioner && isOwner;
+  const memberIsCo = (pool?.coCommissioners ?? []).some((c) => c.id === m.id);
+  // A co-commissioner can't remove the commissioner.
+  const canDelete = !(memberIsCommissioner && pool?.coCommissioner && !isAppAdmin);
   const leagueName = pool?.name ?? 'this league';
   const memberCount = pool?.memberCount ?? commissionerMembers.length;
   const isSelf = m.id === sessionUser?.id;
@@ -98,7 +104,7 @@ export function MemberEditModal({ p }: { p: PoolPage }) {
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.65)' }}>
-                {memberIsCommissioner ? 'Commissioner' : 'Member'}
+                {memberIsCommissioner ? 'Commissioner' : memberIsCo ? 'Co-commissioner' : 'Member'}
               </div>
               <div style={{ marginTop: 2, fontSize: 20, fontWeight: 900, lineHeight: 1.15, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.displayName}</div>
               <div style={{ marginTop: 2, fontSize: 13, color: 'rgba(255,255,255,0.75)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.email}</div>
@@ -155,7 +161,16 @@ export function MemberEditModal({ p }: { p: PoolPage }) {
                 {canHandOver ? (
                   <Row icon={<Crown size={17} />} title="Make commissioner" sub="Hand over the commissioner role" disabled={commissionerBusy} onClick={() => setConfirm('handover')} />
                 ) : null}
-                <Row icon={<Trash2 size={17} />} tone="red" title="Delete member" sub="Remove them from this league" disabled={commissionerBusy} onClick={() => { setDeleteLeagueToo(soleCommissioner && othersCount === 0); setConfirm('delete'); }} />
+                {canHandOver ? (
+                  memberIsCo ? (
+                    <Row icon={<ShieldOff size={17} />} title="Remove co-commissioner" sub="Back to a regular member" disabled={commissionerBusy} onClick={() => setConfirm('co')} />
+                  ) : (
+                    <Row icon={<ShieldCheck size={17} />} title="Make co-commissioner" sub="Help run the league with you" disabled={commissionerBusy} onClick={() => setConfirm('co')} />
+                  )
+                ) : null}
+                {canDelete ? (
+                  <Row icon={<Trash2 size={17} />} tone="red" title="Delete member" sub="Remove them from this league" disabled={commissionerBusy} onClick={() => { setDeleteLeagueToo(soleCommissioner && othersCount === 0); setConfirm('delete'); }} />
+                ) : null}
               </Group>
             </>
               ) : commissionerMemberModalView === 'displayName' ? (
@@ -186,7 +201,7 @@ export function MemberEditModal({ p }: { p: PoolPage }) {
                         cursor: commissionerBusy ? 'wait' : 'pointer',
                       }}
                     >
-                      Save Display Name
+                      Save display name
                     </button>
                   </div>
                 </div>
@@ -275,7 +290,7 @@ export function MemberEditModal({ p }: { p: PoolPage }) {
                         cursor: commissionerBusy ? 'wait' : 'pointer',
                       }}
                     >
-                      Save Email
+                      Save email
                     </button>
                   </div>
                 </div>
@@ -286,16 +301,20 @@ export function MemberEditModal({ p }: { p: PoolPage }) {
       {confirm ? (
         <ConfirmDialog
           tone={confirm === 'clear' ? 'amber' : confirm === 'delete' ? 'red' : 'navy'}
-          icon={confirm === 'handover' ? <Crown size={22} /> : confirm === 'delete' ? <Trash2 size={22} /> : <Eraser size={22} />}
-          title={confirm === 'handover' ? `Make ${m.displayName} commissioner?` : confirm === 'delete' ? (isSelf ? `Remove yourself from ${leagueName}?` : `Delete ${m.displayName}?`) : `Clear ${m.displayName}'s picks?`}
+          icon={confirm === 'handover' ? <Crown size={22} /> : confirm === 'co' ? (memberIsCo ? <ShieldOff size={22} /> : <ShieldCheck size={22} />) : confirm === 'delete' ? <Trash2 size={22} /> : <Eraser size={22} />}
+          title={confirm === 'handover' ? `Make ${m.displayName} commissioner?` : confirm === 'co' ? (memberIsCo ? `Remove ${m.displayName} as co-commissioner?` : `Make ${m.displayName} a co-commissioner?`) : confirm === 'delete' ? (isSelf ? `Remove yourself from ${leagueName}?` : `Delete ${m.displayName}?`) : `Clear ${m.displayName}'s picks?`}
           message={
             confirm === 'handover'
               ? `${m.displayName} takes over the league's commissioner tools. You become a regular member and can't undo this yourself.`
+              : confirm === 'co'
+                ? memberIsCo
+                  ? `${m.displayName} goes back to being a regular member and loses the Commish tab.`
+                  : `${m.displayName} gets the Commish tab: picks, payouts, entry fees, messages and members. You stay the commissioner: only you can hand over the league, choose co-commissioners, buy passes or delete the league, and entry fees still go to your Venmo.`
               : confirm === 'delete'
                 ? deleteMessageFull
                 : `Their submitted roster for ${entriesTournamentDisplayName.replace(/ Championship$/, '')} is removed. They can make new picks until lock.`
           }
-          confirmLabel={confirm === 'handover' ? 'Make commissioner' : confirm === 'delete' ? (deleteLeagueToo ? 'Delete League' : 'Delete member') : 'Clear picks'}
+          confirmLabel={confirm === 'handover' ? 'Make commissioner' : confirm === 'co' ? (memberIsCo ? 'Remove' : 'Make co-commissioner') : confirm === 'delete' ? (deleteLeagueToo ? 'Delete league' : 'Delete member') : 'Clear picks'}
           extra={confirm === 'delete' && soleCommissioner ? (
             <label style={{ marginTop: 14, display: 'flex', alignItems: 'flex-start', gap: 8, textAlign: 'left', fontSize: 13.5, fontWeight: 700, color: '#b42318', cursor: 'pointer', lineHeight: 1.4, border: '1px solid #f4d4d0', background: '#fef6f5', borderRadius: 12, padding: '10px 12px' }}>
               <input type="checkbox" checked={deleteLeagueToo} disabled={commissionerBusy} onChange={(event) => setDeleteLeagueToo(event.target.checked)} style={{ marginTop: 2, width: 16, height: 16, flexShrink: 0 }} />
@@ -308,6 +327,7 @@ export function MemberEditModal({ p }: { p: PoolPage }) {
             const which = confirm;
             setConfirm(null);
             if (which === 'handover') await handleHandOverCommissioner(m.id, m.displayName);
+            else if (which === 'co') await handleSetCoCommissioner(m.id, m.displayName, !memberIsCo);
             else if (which === 'delete') await handleDeleteCommissionerMember({ deleteLeague: soleCommissioner && deleteLeagueToo });
             else await handleClearCommissionerMemberPicks();
           }}
@@ -370,7 +390,7 @@ const TONES: Record<Tone, { bg: string; fg: string; title: string }> = {
 function Group({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <div style={{ padding: '0 4px 6px', fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#6b7b88' }}>{label}</div>
+      <div style={{ padding: '0 4px 6px', fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#5f6f7c' }}>{label}</div>
       <div style={{ border: '1px solid #e4ebf2', borderRadius: 16, overflow: 'hidden', background: '#fff', boxShadow: '0 1px 3px rgba(15,23,32,0.05)' }}>
         {children}
       </div>
@@ -398,7 +418,7 @@ function Row({ icon, title, sub, onClick, tone = 'navy', disabled }: {
       <span style={{ width: 34, height: 34, borderRadius: 10, flexShrink: 0, display: 'grid', placeItems: 'center', background: t.bg, color: t.fg }}>{icon}</span>
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{ display: 'flex', alignItems: 'center', fontSize: 14.5, fontWeight: 800, color: t.title }}>{title}</span>
-        <span style={{ display: 'block', marginTop: 1, fontSize: 12, color: '#6b7b88', lineHeight: 1.35, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sub}</span>
+        <span style={{ display: 'block', marginTop: 1, fontSize: 12, color: '#5f6f7c', lineHeight: 1.35, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sub}</span>
       </span>
       <ChevronRight size={16} style={{ flexShrink: 0, color: '#a3b1bf' }} />
     </button>

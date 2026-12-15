@@ -34,13 +34,13 @@ export function espnEventIdFor(tournamentId: string, season: number): string | u
 
 export const STORAGE_PREFIX = 'golf-pool-live';
 export const DEFAULT_JOIN_CODE = 'MAJORS2026';
-// The founder pool's history counts the founder's own entry by name (The Players, below).
+// The founder's own entry, matched by name (the founder league's default picks, below).
 // Who may use the app-wide admin tools is the server's call (isAppAdmin), sent with the session.
 export const COMMISSIONER_DISPLAY_NAME = 'Clayton Tucker';
 // Set to true to re-enable the self-serve registration option on the login screen
 export const REGISTRATION_OPEN = true;
 // The original pool: free for life, and home to a few pool-specific touches (contact card, The
-// Players history) that other leagues don't get.
+// Players trophy) that other leagues don't get.
 export const FOUNDER_POOL_ID = 'golf-majors-pool';
 
 // Tournament names in schedule order. Dates, first tee times and courses for each season are in
@@ -367,12 +367,15 @@ export const TOURNAMENT_CARD_LOGOS: Partial<Record<TournamentId, string>> = {
   open: '/the-open-card-logo.png',
 };
 
-// The art on a tournament's pre-tournament Standings card. Official event art (the green jacket, the
-// Players trophy) shows only in the founder league; other leagues get the gold Players trophy from the
-// Golf Majors Pool logo, an azalea for the Masters and The Open's lettering without the jug or ® mark.
+// The art on a tournament's pre-tournament Standings card (and beside the pick sheet's heading). The founder
+// league shows the official event art (the Players trophy with its lettered base, the green jacket); other
+// leagues get an all-gold golfer trophy for The Players, an azalea for the Masters and The Open's lettering
+// without the jug or ® mark.
 export function cardArtSrc(tid: string, founder: boolean): string | undefined {
+  // The founder league's Players trophy keeps "THE PLAYERS" lettering on its base.
+  if (founder && tid === 'players') return '/players-trophy.png';
   if (!founder) {
-    if (tid === 'players') return '/gmp-players-trophy.png';
+    if (tid === 'players') return '/players-trophy-gmp.png';
     if (tid === 'masters') return '/azalea-card.png';
     if (tid === 'open') return '/open-card-plain.png';
   }
@@ -413,10 +416,10 @@ export const PGA_CLUB_PROFESSIONALS = new Set<string>([
 
 // Event/venue logos shown in the pick-sheet header (transparent PNGs on file).
 export const TOURNAMENT_EVENT_LOGOS: Partial<Record<string, string>> = {
-  open: '/open-tab-logo.png',
-  masters: '/masters-tab-logo.png',
-  'us-open': '/us-open-tab-logo.png',
-  pga: '/pga-seal-gold.png',
+  open: '/open-155-pick-logo.png',
+  masters: '/masters-map-logo.png',
+  'us-open': '/us-open-pebble-beach-2027-logo.png',
+  pga: '/pga-frisco-2027-logo.png',
   players: '/players-trophy.png',
 };
 
@@ -427,19 +430,31 @@ export const TOURNAMENT_EVENT_LOGOS: Partial<Record<string, string>> = {
 export type EventLogoLayout = { mTop: number; mRight: number; mH: number; lTop: number; lRight: number; lH: number; dH: number; dCentered?: boolean };
 export const DEFAULT_EVENT_LOGO_LAYOUT: EventLogoLayout = { mTop: -10, mRight: 28, mH: 132, lTop: 2, lRight: 72, lH: 206, dH: 140 };
 export const TOURNAMENT_EVENT_LOGO_LAYOUTS: Partial<Record<string, EventLogoLayout>> = {
-  open: { mTop: 14, mRight: 28, mH: 68, lTop: 42, lRight: 72, lH: 106, dH: 72, dCentered: true },
-  masters: { mTop: 18, mRight: 28, mH: 38, lTop: 50, lRight: 84, lH: 60, dH: 34, dCentered: true },
-  'us-open': { mTop: 13, mRight: 28, mH: 52, lTop: 38, lRight: 84, lH: 84, dH: 52, dCentered: true },
-  pga: { mTop: 12, mRight: 18, mH: 102, lTop: 20, lRight: 100, lH: 148, dH: 140, dCentered: true },
+  open: { mTop: 20, mRight: 18, mH: 56, lTop: 42, lRight: 72, lH: 80, dH: 60, dCentered: true },
+  masters: { mTop: 10, mRight: 26, mH: 76, lTop: 20, lRight: 90, lH: 110, dH: 100, dCentered: true },
+  'us-open': { mTop: 8, mRight: 24, mH: 92, lTop: 8, lRight: 90, lH: 140, dH: 120, dCentered: true },
+  pga: { mTop: 8, mRight: 26, mH: 96, lTop: 8, lRight: 100, lH: 150, dH: 130, dCentered: true },
   players: { mTop: 12, mRight: 28, mH: 132, lTop: 2, lRight: 150, lH: 180, dH: 140, dCentered: true },
 };
+
+// The pick sheet's heading line above "Tournament Field" — the same in every league.
+const PICK_SHEET_FIELD_NAMES: Record<string, string> = {
+  players: 'Players Championship',
+  masters: 'Masters Tournament',
+  pga: 'PGA Championship',
+  'us-open': 'The U.S. Open',
+  open: 'Open Championship',
+};
+export function pickSheetFieldName(tid: string, fallback: string): string {
+  return PICK_SHEET_FIELD_NAMES[tid] ?? fallback.replace(/^The /, '');
+}
 
 // Leagues other than the founder league: the tournament's art (as on its pre-tournament card) beside the
 // pick sheet's "<name> / Tournament Field" heading. On a phone it sits centered between the end of the
 // heading's longer line and the box's right edge, drawn over the padding so the header doesn't grow.
 // top keeps a gap below the box's top border; dx nudges right so wide art clears the search box.
 const PICK_ART: Record<string, { h: number; top: number; dx?: number; scale?: number }> = {
-  players: { h: 88, top: 2 },
+  players: { h: 74, top: 4 },
   masters: { h: 70, top: 0 },
   pga: { h: 78, top: 2, dx: 14 },
   'us-open': { h: 78, top: 2, dx: 24 },
@@ -451,8 +466,11 @@ export function PickSheetArt({ tid, isLandscapePhone, gap, padRight }: { tid: st
   const a = PICK_ART[tid];
   if (!src || !a) return null;
   const k = isLandscapePhone ? 0.9 : 1;
+  // The art's lowest point (a scale grows it around its center), so its row is always tall enough
+  // to hold it and the search box below never sits under it.
+  const bottom = (a.top + (a.h * (1 + (a.scale ?? 1))) / 2) * k;
   return (
-    <div style={{ flex: 1, alignSelf: 'stretch', position: 'relative', minWidth: 0, marginLeft: -gap, marginRight: -padRight }}>
+    <div style={{ flex: 1, alignSelf: 'stretch', position: 'relative', minWidth: 0, minHeight: Math.ceil(bottom), marginLeft: -gap, marginRight: -padRight }}>
       <img
         src={src}
         alt=""
@@ -465,7 +483,7 @@ export function PickSheetArt({ tid, isLandscapePhone, gap, padRight }: { tid: st
 export function pickSheetTrophyStyle(tid: string): CSSProperties {
   return {
     transform: tid === 'open' ? 'scale(1.5)' : undefined,
-    height: 92,
+    height: tid === 'players' ? 80 : 92,
     width: 'auto',
     maxWidth: 150,
     objectFit: 'contain',
@@ -540,6 +558,13 @@ export const TOURNAMENT_TAB_WORDMARKS: Partial<Record<TournamentId, string>> = {
   pga: '/tab-wordmarks/pga.png',
   'us-open': '/tab-wordmarks/us-open.png',
   open: '/tab-wordmarks/open.png',
+};
+
+// The founder league's tabs show The Players and The Open as their full logos (the golfer between
+// THE and PLAYERS, the Claret Jug inside the O); the other three keep the name-only lettering.
+export const FOUNDER_TAB_FULL_LOGOS: Partial<Record<TournamentId, string>> = {
+  players: '/tab-full/players.png',
+  open: '/tab-full/open.png',
 };
 
 export const TOURNAMENT_TAB_LOGO_HEIGHTS: Partial<Record<TournamentId, number>> = {
@@ -646,13 +671,20 @@ export const MANUAL_PHOTO_FILES: Record<string, string> = {
 export const normPhotoName = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z ]/g, '').trim();
 export const MANUAL_PHOTO_BY_NORM: Record<string, string> = {};
 for (const [k, v] of Object.entries(MANUAL_PHOTO_FILES)) MANUAL_PHOTO_BY_NORM[normPhotoName(k)] = v;
+// ESPN ids for uploaded players (not in the built-in PLAYER_ESPN_IDS list), filled from
+// /api/salary-overrides as soon as it loads, so a new player gets their ESPN headshot everywhere
+// instead of a blank silhouette (the server looks the id up at upload and again every hour).
+const RUNTIME_ESPN_IDS: Record<string, string> = {};
+export const registerPlayerEspnIds = (players: Array<{ name: string; espnId?: string }>) => {
+  for (const p of players) if (p.espnId) RUNTIME_ESPN_IDS[canonicalName(p.name)] = p.espnId;
+};
 export const playerPhotoSrc = (rawName: string, pgaTourId: number, photoUrl?: string) => {
   const name = canonicalName(rawName);
   const manualFile = MANUAL_PHOTO_BY_NORM[normPhotoName(name)];
   if (manualFile) return manualFile;
   if (PGA_PHOTO_ONLY.has(name)) return pgaPhoto(pgaTourId);
   if (isManualPhoto(photoUrl)) return photoUrl;
-  const espnId = PLAYER_ESPN_IDS[name];
+  const espnId = PLAYER_ESPN_IDS[name] ?? RUNTIME_ESPN_IDS[name];
   return espnId
     ? `https://a.espncdn.com/i/headshots/golf/players/full/${espnId}.png`
     : (photoUrl ?? pgaPhoto(pgaTourId));
@@ -687,6 +719,8 @@ export function HeaderNameFlag({ name, flagSrc, abbr, base, min, allowStack, ini
     if (!row || typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(() => setMeasureTick((v) => v + 1));
     ro.observe(row);
+    // The flag (and its country code) widens when its image finishes loading: measure again then too.
+    if (flagRef.current) ro.observe(flagRef.current);
     void document.fonts?.ready.then(() => setMeasureTick((v) => v + 1));
     return () => ro.disconnect();
   }, []);
@@ -1002,6 +1036,9 @@ export type PoolInfo = {
   seasonExpired?: boolean;
   memberCount?: number;
   commissioners?: { id: string; name: string; email: string; venmo?: string | null }[];
+  // Co-commissioner: the commissioner tools without owning the league (role reads 'commissioner').
+  coCommissioner?: boolean;
+  coCommissioners?: { id: string; name: string }[];
   // Entry fee per tournament and the Venmo that collects it (null until a commissioner adds one).
   entryFees?: Partial<Record<TournamentId, number>>;
   venmoEnabled?: boolean;
@@ -1071,9 +1108,15 @@ export type StandingEntry = PoolEntry & {
   golfers: StandingGolfer[];
   rosterPoints: number;
   holesRemaining: number;
-  tieBreakValue: number;
+  tieBreakValue: number | null;
   place: number;
+  // Tied on points with the entry just below and placed ahead by this tiebreaker step.
+  tieWonBy?: TiebreakStep;
 };
+
+// The tiebreaker steps, in order (see the standings sort in pool-page-state.tsx).
+export type TiebreakStep = 'holes' | 'tiebreak' | 'champion' | 'cuts' | 'golfers';
+export const TIEBREAK_STEP_ORDER: TiebreakStep[] = ['holes', 'tiebreak', 'champion', 'cuts', 'golfers'];
 
 export const STATIC_ENTRIES: PoolEntry[] = [
   { id: 'static-2', name: 'Brady S.', rosters: { pga: [1, 3, 5, 7, 9, 11] }, tieBreaks: {} },
@@ -1426,6 +1469,21 @@ export function getTournamentEventWindow(tournament: (typeof TOURNAMENTS)[number
     concludeAt,
     startDate,
   };
+}
+
+// Whether a tournament's rounds may be under way right now: from 2 hours before the first tee time
+// until a day and a half after the scheduled finish (rain delays, Monday finishes). Used to refresh
+// scores every minute only while they can change.
+export function tournamentMayBeLive(id: TournamentId, now = new Date()) {
+  const t = TOURNAMENTS.find((item) => item.id === id);
+  if (!t) return false;
+  const w = getTournamentEventWindow(t, now.getFullYear());
+  const ms = now.getTime();
+  return ms >= w.inProgressAt.getTime() - 2 * 3600_000 && ms <= w.concludeAt.getTime() + 36 * 3600_000;
+}
+
+export function anyTournamentMayBeLive(now = new Date()) {
+  return TOURNAMENTS.some((t) => tournamentMayBeLive(t.id, now));
 }
 
 export function getDisplayTournamentWindow(tournament: (typeof TOURNAMENTS)[number], now = new Date()) {

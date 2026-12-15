@@ -170,3 +170,24 @@ export function seasonPassShares(
     return share;
   });
 }
+
+// ── Ties for a paid place ─────────────────────────────────────────────────────
+// Players tied for a place share the prize money of every place they take up, split evenly (the
+// usual golf rule): two tied for 2nd each get (2nd + 3rd) ÷ 2, three tied for 1st split all three.
+// `ranks` is each row's shared rank in order (1, 2, 2, 4, ...); `amounts` is 1st, 2nd, 3rd...
+// Returns each row's winnings, to the cent (any odd cent stays with the commissioner).
+export function splitPrizesForTies(ranks: number[], amounts: number[]): number[] {
+  const out = ranks.map(() => 0);
+  let i = 0;
+  while (i < ranks.length) {
+    let j = i;
+    while (j + 1 < ranks.length && ranks[j + 1] === ranks[i]) j++;
+    const group = j - i + 1;
+    let total = 0;
+    for (let k = i; k <= j; k++) total += amounts[k] ?? 0;
+    const each = Math.floor((total * 100) / group) / 100;
+    for (let k = i; k <= j; k++) out[k] = each;
+    i = j + 1;
+  }
+  return out;
+}

@@ -3,6 +3,9 @@ export const maxDuration = 60;
 
 import redis from '@/app/lib/redis';
 import { knownEspnEvents } from '@/app/lib/espn-event-ids';
+import { resolveMissingPlayerIds } from '@/app/lib/dynamic-pool-store';
+import { getPgaDirectoryResolver } from '@/app/lib/pga-directory';
+import { getEspnIdStrict } from '@/app/lib/espn-player-season';
 
 // Cron job: keep the stat-leaderboard caches warm WITHOUT hammering the upstream PGA/ESPN APIs.
 //
@@ -59,6 +62,21 @@ export async function GET(request: Request) {
   const baseUrl = prodUrl ? `https://${prodUrl}` : 'http://localhost:3000';
 
   const results: Record<string, string> = {};
+
+  // Once an hour: fill in PGA Tour / ESPN ids for uploaded players still missing one (photos, stats
+  // and bios key off these), and keep the permanent pool_players copy in step. Cheap: the PGA
+  // directory is cached for 6h and ESPN lookups are capped per run.
+  try {
+    const due = await redis.set('player-id-resolve:due', '1', 'EX', 3600, 'NX');
+    if (due) {
+      const r = await resolveMissingPlayerIds(await getPgaDirectoryResolver(), getEspnIdStrict);
+      results['player-ids'] = `players ${r.total}, +pga ${r.pgaFilled}, +espn ${r.espnFilled}`;
+    } else {
+      results['player-ids'] = 'not due';
+    }
+  } catch (e) {
+    results['player-ids'] = `err:${String(e)}`;
+  }
 
   // Build sequentially, one stat at a time. Each build hits PGA GQL plus ~216 ESPN calls, so even
   // two concurrent builds overload the upstream APIs and return empty (the cron failure mode that

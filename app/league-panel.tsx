@@ -20,7 +20,7 @@ const LAYOUT_MIN = 350;
 // "Leagues" panel (switch, join, create, invite, delete account). Both talk to the API and hand
 // the refreshed session back through onSession.
 
-export type LeagueSummary = { id: string; name: string; role: 'member' | 'commissioner'; adminView?: boolean };
+export type LeagueSummary = { id: string; name: string; role: 'member' | 'commissioner'; coCommissioner?: boolean; adminView?: boolean };
 
 type SessionLike = { error?: string };
 
@@ -63,7 +63,7 @@ function ActionRow({ icon, title, sub, open, onToggle, children, compact = false
         <span style={{ width: compact ? 30 : 34, height: compact ? 30 : 34, borderRadius: compact ? 9 : 10, background: '#edf3fa', color: navy, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{icon}</span>
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: 'block', fontSize: 14.5, fontWeight: 800, color: '#0f1720' }}>{title}</span>
-          <span style={{ display: 'block', fontSize: 12, color: '#6b7b88', marginTop: 1 }}>{sub}</span>
+          <span style={{ display: 'block', fontSize: 12, color: '#5f6f7c', marginTop: 1 }}>{sub}</span>
         </span>
         <ChevronDown size={17} color="#a3b1bf" style={{ flexShrink: 0, transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s ease' }} />
       </button>
@@ -87,7 +87,7 @@ const sectionLabel: CSSProperties = {
   fontSize: 11,
   textTransform: 'uppercase',
   fontWeight: 800,
-  color: '#7a8a99',
+  color: '#627280',
   letterSpacing: '0.08em',
   margin: '0 0 6px 4px',
 };
@@ -153,7 +153,7 @@ export function PhoneForm<T extends SessionLike>({ phone, onSession }: { phone: 
 function JoinForm<T extends SessionLike>({
   initialCode,
   onSession,
-  submitLabel = 'Join League',
+  submitLabel = 'Join league',
 }: {
   initialCode?: string;
   onSession: (payload: T) => void;
@@ -249,11 +249,11 @@ function CreateForm<T extends SessionLike>({ onSession }: { onSession: (payload:
             </button>
           );
         })}
-        <div style={{ fontSize: 11.5, color: '#7a8896' }}>You can change this any time in Commish → Entry Fees.</div>
+        <div style={{ fontSize: 11.5, color: '#627280' }}>You can change this any time in Commish → Entry Fees.</div>
       </div>
       {error ? <div style={{ fontSize: 13, color: '#a61b1b' }}>{error}</div> : null}
       <button type="submit" disabled={busy || name.trim().length < 3 || venmo === null} style={primaryButton(busy, name.trim().length < 3 || venmo === null)}>
-        {busy ? 'Creating…' : 'Create League'}
+        {busy ? 'Creating…' : 'Create league'}
       </button>
     </form>
   );
@@ -264,6 +264,16 @@ function CreateForm<T extends SessionLike>({ onSession }: { onSession: (payload:
 // stays for anyone who installs the app from the store first.
 export function inviteTextFor(joinCode: string, leagueName: string) {
   return ['Golf Majors Pool', `${DOWNLOAD_LINK}?join=${encodeURIComponent(joinCode)}`, `League Code: ${joinCode}`, `League Name: ${leagueName}`].join('\n');
+}
+
+// For the phone's share sheet: the link goes in `url` (not inside the text) so the sheet shows the
+// site's name and GMP icon at the top instead of a generic text icon; Messages turns it into a link card.
+export function inviteShareFor(joinCode: string, leagueName: string): ShareData {
+  return {
+    title: 'Golf Majors Pool',
+    text: ['Golf Majors Pool', `League Code: ${joinCode}`, `League Name: ${leagueName}`].join('\n'),
+    url: `${DOWNLOAD_LINK}?join=${encodeURIComponent(joinCode)}`,
+  };
 }
 
 // A random league code: 6 characters, leaving out ones that are easy to misread (0/O, 1/I/L).
@@ -289,7 +299,7 @@ function InviteBox<T extends SessionLike>({ joinCode, leagueName, onSession }: {
   const copy = async () => {
     if (canShare) {
       try {
-        await navigator.share({ text: inviteTextFor(joinCode, leagueName) });
+        await navigator.share(inviteShareFor(joinCode, leagueName));
         return;
       } catch (err) {
         if (err instanceof Error && err.name === 'AbortError') return; // they closed the sheet
@@ -406,7 +416,7 @@ function NewCodeCard<T extends SessionLike>({ currentCode, onSession, onCancel, 
         </span>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 14.5, fontWeight: 900, color: '#0f1720' }}>Change league code</div>
-          <div style={{ fontSize: 11.5, color: '#7a8a99', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Random, or pick your own</div>
+          <div style={{ fontSize: 11.5, color: '#627280', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Random, or pick your own</div>
         </div>
         <button type="button" aria-label="Close" onClick={onCancel} style={{ width: 28, height: 28, flexShrink: 0, borderRadius: '50%', border: '1px solid #e4ebf2', background: '#f7f9fc', color: '#5b6b79', display: 'grid', placeItems: 'center', cursor: 'pointer' }}>
           <X size={14} />
@@ -752,8 +762,8 @@ export function LeagueModal<T extends SessionLike>({
                       </span>
                       <span style={{ flex: 1, minWidth: 0 }}>
                         <span style={{ display: 'block', fontSize: 14.5, fontWeight: 800, color: '#0f1720', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{league.name}</span>
-                        <span style={{ display: 'block', fontSize: 12, color: '#6b7b88', marginTop: 1 }}>
-                          {league.adminView ? 'Admin view (not a member)' : league.role === 'commissioner' ? 'Commissioner' : 'Member'}
+                        <span style={{ display: 'block', fontSize: 12, color: '#5f6f7c', marginTop: 1 }}>
+                          {league.adminView ? 'Admin view (not a member)' : league.role === 'commissioner' ? 'Commissioner' : league.coCommissioner ? 'Co-commissioner' : 'Member'}
                         </span>
                       </span>
                       {active ? (
@@ -806,7 +816,7 @@ export function LeagueModal<T extends SessionLike>({
                   >
                     <span style={{ width: 30, height: 30, borderRadius: 9, background: '#edf3fa', color: navy, display: 'grid', placeItems: 'center' }}>{tile.icon}</span>
                     <span style={{ fontSize: 12.5, fontWeight: 800, color: '#0f1720', lineHeight: 1.2 }}>{tile.title}</span>
-                    <span style={{ fontSize: 11, color: '#6b7b88', lineHeight: 1.2, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tile.sub}</span>
+                    <span style={{ fontSize: 11, color: '#5f6f7c', lineHeight: 1.2, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tile.sub}</span>
                   </button>
                 );
               })}
@@ -831,7 +841,7 @@ export function LeagueModal<T extends SessionLike>({
                 }}
                 style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, border: '1px solid #f1d0cc', borderRadius: 14, padding: '10px 14px', background: '#fef6f5', color: '#b42318', fontSize: 14.5, fontWeight: 800, cursor: 'pointer' }}
               >
-                {canDelete ? <><Trash2 size={16} /> Delete League</> : <><LogOut size={16} /> Leave League</>}
+                {canDelete ? <><Trash2 size={16} /> Delete league</> : <><LogOut size={16} /> Leave league</>}
               </button>
             </div>
           ) : null}
@@ -845,7 +855,7 @@ export function LeagueModal<T extends SessionLike>({
           title={`Leave ${activeLeague.name}?`}
           icon={<LogOut size={18} />}
           message="Your picks in this league are removed. You can rejoin later with its code."
-          confirmLabel="Leave League"
+          confirmLabel="Leave league"
           busyLabel="Leaving…"
           busy={leaveBusy}
           danger
@@ -879,7 +889,7 @@ export function LeagueModal<T extends SessionLike>({
                   <Trophy size={17} />
                 </span>
                 <span style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{ display: 'block', fontSize: 11, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#7a8a99' }}>You&apos;re viewing</span>
+                  <span style={{ display: 'block', fontSize: 11, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#627280' }}>You&apos;re viewing</span>
                   <span style={{ display: 'block', fontSize: 15, fontWeight: 900, color: '#0f1720', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{activeLeague.name}</span>
                 </span>
                 <span style={{ fontSize: 12, fontWeight: 700, color: '#5b6b79', flexShrink: 0 }}>
@@ -895,7 +905,7 @@ export function LeagueModal<T extends SessionLike>({
               </div>
             </div>
           }
-          confirmLabel="Delete League"
+          confirmLabel="Delete league"
           busyLabel="Deleting…"
           busy={deleteBusy}
           danger
@@ -936,9 +946,12 @@ export function LeagueModal<T extends SessionLike>({
 }
 
 // Permanently deletes the signed-in account (from the account menu's Settings). Asks for DELETE first.
-type DeletionPreview = { soloLeagues: string[]; sharedLeagues: { name: string; members: number; canDelete: boolean }[] };
+type DeletionPreview = {
+  soloLeagues: string[];
+  sharedLeagues: { id: string; name: string; members: number; canDelete: boolean; otherMembers: { id: string; name: string }[] }[];
+};
 
-export function DeleteAccountForm({ onCancel, onDeleted }: { onCancel: () => void; onDeleted: () => void }) {
+export function DeleteAccountForm({ onCancel, onDeleted, onHandedOver }: { onCancel: () => void; onDeleted: () => void; onHandedOver?: () => void }) {
   const [deleteText, setDeleteText] = useState('');
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState('');
@@ -946,6 +959,22 @@ export function DeleteAccountForm({ onCancel, onDeleted }: { onCancel: () => voi
   const [preview, setPreview] = useState<DeletionPreview | null>(null);
   const [deleteLeagues, setDeleteLeagues] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  // Hand a league over right here: the member picked for each league, and the one being saved.
+  const [handOverPick, setHandOverPick] = useState<Record<string, string>>({});
+  const [handOverBusy, setHandOverBusy] = useState('');
+  const [handOverError, setHandOverError] = useState('');
+  const [handedOver, setHandedOver] = useState<string[]>([]);
+  const [previewNonce, setPreviewNonce] = useState(0);
+  // Refresh the session (your role changed) once you leave this screen, not straight away: the
+  // refresh moves the account button, which would close this screen mid-way.
+  const handedOverRef = useRef(false);
+  const onHandedOverRef = useRef(onHandedOver);
+  useEffect(() => {
+    onHandedOverRef.current = onHandedOver;
+  });
+  useEffect(() => () => {
+    if (handedOverRef.current) onHandedOverRef.current?.();
+  }, []);
   useEffect(() => {
     let live = true;
     fetch('/api/account')
@@ -957,7 +986,30 @@ export function DeleteAccountForm({ onCancel, onDeleted }: { onCancel: () => voi
     return () => {
       live = false;
     };
-  }, []);
+  }, [previewNonce]);
+  const handOver = async (league: DeletionPreview['sharedLeagues'][number]) => {
+    const memberId = handOverPick[league.id];
+    const member = league.otherMembers.find((m) => m.id === memberId);
+    if (!member) return;
+    setHandOverBusy(league.id);
+    setHandOverError('');
+    try {
+      const res = await fetch('/api/account/hand-over', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ leagueId: league.id, memberId }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) throw new Error(data.error || 'Unable to hand over the league.');
+      setHandedOver((list) => [...list, `${member.name} is now the commissioner of ${league.name}.`]);
+      setPreviewNonce((n) => n + 1);
+      handedOverRef.current = true;
+    } catch (err) {
+      setHandOverError(err instanceof Error ? err.message : 'Unable to hand over the league.');
+    } finally {
+      setHandOverBusy('');
+    }
+  };
   const shared = preview?.sharedLeagues ?? [];
   const deletable = shared.filter((league) => league.canDelete);
   const stuck = shared.filter((league) => !league.canDelete);
@@ -973,24 +1025,51 @@ export function DeleteAccountForm({ onCancel, onDeleted }: { onCancel: () => voi
           <> Your league{preview.soloLeagues.length > 1 ? 's' : ''} <b>{names(preview.soloLeagues)}</b> (just you) {preview.soloLeagues.length > 1 ? 'are' : 'is'} deleted too.</>
         ) : null}
       </div>
-      {deletable.length > 0 ? (
-        <div style={{ border: '1px solid #f1b9b3', background: '#fef3f2', borderRadius: 12, padding: 12, display: 'grid', gap: 8 }}>
+      {handedOver.map((line) => (
+        <div key={line} style={{ fontSize: 13.5, fontWeight: 700, color: '#166534', background: '#ecfdf3', border: '1px solid #abefc6', borderRadius: 10, padding: '8px 10px' }}>
+          {line}
+        </div>
+      ))}
+      {shared.map((league) => (
+        <div key={league.id} style={{ border: '1px solid #f1b9b3', background: '#fef3f2', borderRadius: 12, padding: 12, display: 'grid', gap: 8 }}>
           <div style={{ fontSize: 13.5, color: '#0f1720', lineHeight: 1.45 }}>
-            You&apos;re the commissioner of <b>{names(deletable.map((league) => league.name))}</b>. Delete {deletable.length > 1 ? 'those leagues' : 'the league'} too, or
-            make another member commissioner first (Commish → Member Management).
+            You&apos;re the commissioner of <b>{league.name}</b> ({league.members} members).{' '}
+            {league.canDelete
+              ? 'Before you go, make someone else commissioner, or delete the league too.'
+              : "It can't be deleted, so make someone else commissioner before you go."}
           </div>
-          <label style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 13.5, fontWeight: 700, color: '#b42318', cursor: 'pointer', lineHeight: 1.4 }}>
-            <input type="checkbox" checked={deleteLeagues} onChange={(event) => setDeleteLeagues(event.target.checked)} style={{ marginTop: 2, width: 16, height: 16, flexShrink: 0 }} />
-            <span>
-              Also delete {names(deletable.map((league) => league.name))} for all {memberCount} member{memberCount === 1 ? '' : 's'} (their picks, standings and payouts; they keep their accounts)
-            </span>
-          </label>
+          <div style={{ fontSize: 12.5, fontWeight: 800, color: '#0f1720' }}>Make someone else commissioner</div>
+          <div style={{ display: 'grid', gap: 8 }}>
+            <select
+              aria-label={`New commissioner of ${league.name}`}
+              value={handOverPick[league.id] ?? ''}
+              onChange={(event) => setHandOverPick((picks) => ({ ...picks, [league.id]: event.target.value }))}
+              style={{ ...inputStyle, width: '100%', padding: '10px 12px' }}
+            >
+              <option value="">Pick a member…</option>
+              {league.otherMembers.map((m) => (
+                <option key={m.id} value={m.id}>{m.name}</option>
+              ))}
+            </select>
+            <button
+              type="button"
+              disabled={!handOverPick[league.id] || handOverBusy !== ''}
+              onClick={() => void handOver(league)}
+              style={{ ...primaryButton(handOverBusy === league.id), padding: '10px 14px', opacity: handOverPick[league.id] ? 1 : 0.5 }}
+            >
+              {handOverBusy === league.id ? 'Saving…' : 'Make commissioner'}
+            </button>
+          </div>
         </div>
-      ) : null}
-      {stuck.length > 0 ? (
-        <div style={{ fontSize: 13, color: '#a61b1b', lineHeight: 1.45 }}>
-          You&apos;re the commissioner of {names(stuck.map((league) => league.name))}, which can&apos;t be deleted. Make another member commissioner first.
-        </div>
+      ))}
+      {handOverError ? <div style={{ fontSize: 13, color: '#a61b1b' }}>{handOverError}</div> : null}
+      {deletable.length > 0 ? (
+        <label style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 13.5, fontWeight: 700, color: '#b42318', cursor: 'pointer', lineHeight: 1.4 }}>
+          <input type="checkbox" checked={deleteLeagues} onChange={(event) => setDeleteLeagues(event.target.checked)} style={{ marginTop: 2, width: 16, height: 16, flexShrink: 0 }} />
+          <span>
+            Or delete {names(deletable.map((league) => league.name))} for all {memberCount} member{memberCount === 1 ? '' : 's'} (their picks, standings and payouts; they keep their accounts)
+          </span>
+        </label>
       ) : null}
       <div style={{ fontSize: 14, color: '#0f1720' }}>Type <b>DELETE</b> to confirm.</div>
       <input value={deleteText} onChange={(event) => setDeleteText(event.target.value)} placeholder="DELETE" autoCapitalize="characters" style={inputStyle} />

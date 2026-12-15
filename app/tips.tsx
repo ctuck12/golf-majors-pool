@@ -17,6 +17,7 @@ import { PlayCircle, Sparkles } from 'lucide-react';
 
 export type TipId =
   | 'standings-make-picks'
+  | 'tie-star'
   | 'pick-info'
   | 'pick-add'
   | 'pick-tiebreak'
@@ -24,6 +25,8 @@ export type TipId =
   | 'entry-paid'
   | 'details-intro'
   | 'live-member'
+  | 'you-stripe'
+  | 'lb-mine'
   | 'roster-card'
   | 'roster-photo'
   | 'roster-round'
@@ -51,11 +54,14 @@ const TIPS: { id: TipId; text: ReactNode }[] = [
   { id: 'pick-info', text: <>Tap the <b>i</b> next to any golfer to scout them: bio, stats and how they&apos;ve played this course.</> },
   { id: 'pick-add', text: <>Tap <b>+</b> to add a golfer. Your 6 must fit under the <b>$50,000</b> cap.</> },
   { id: 'pick-tiebreak', text: <>Tiebreaker: guess the <b>winner&apos;s total strokes</b> (like 274), then submit.</> },
-  { id: 'standings-make-picks', text: <>Picks are open! Tap <b>Make Picks</b> to build your team.</> },
+  { id: 'tie-star', text: <>Tied on points! The <b>*</b> means a tiebreaker decided who gets the paid place. Tap it to see how.</> },
+  { id: 'standings-make-picks', text: <>Picks are open! Tap <b>Make picks</b> to build your team.</> },
   { id: 'live-member', text: <>Points update <b>live</b>, bonus points included. Tap any member to see their roster.</> },
+  { id: 'you-stripe', text: <>The <b>stripe</b> on the left marks <b>your entry</b>, so you can always find yourself in the standings.</> },
   { id: 'live-bonus', text: <>Tap <b>Bonus Points</b> to see who&apos;s earned extra points.</> },
   { id: 'live-cut', text: <>That&apos;s the <b>projected cut line</b>. Golfers who miss the cut lose 10 points.</> },
   { id: 'lb-picked', text: <>Tap <b>Picked Only</b> to see just the golfers someone in your pool picked.</> },
+  { id: 'lb-mine', text: <>The <b>stripe</b> on the left marks <b>your golfers</b>. Only you see it.</> },
   { id: 'lb-total', text: <>Hidden tip: tap <b>Total</b> to sort by today&apos;s round and see who&apos;s going low.</> },
   { id: 'entry-history', text: <>Tap <b>Options</b> (<b>⋮</b>) to see your pick history or rename your entry.</> },
   { id: 'entry-paid', text: <>Already paid your commissioner? Tap <b>I paid</b> (or <b>Already paid another way?</b>) so they know.</> },
@@ -64,9 +70,9 @@ const TIPS: { id: TipId; text: ReactNode }[] = [
   // Commissioners, the first time they open their hub: their most important tools, one after another.
   { id: 'commish-message', text: <>Tournament week: <b>Message Your Pool</b> gives you a ready-made <b>text</b> for your members, with the lock time, fee, payouts, download link and league code.</> },
   { id: 'commish-invite', text: <>Add members here: tap <b>Leagues</b> to share your <b>invite</b> and league code.</> },
-  { id: 'commish-fees', text: <>Set your <b>entry fee</b> and how members pay you.</> },
   { id: 'commish-tracker', text: <>See <b>who has paid</b> their entry fee, and mark people paid.</> },
   { id: 'commish-payouts', text: <>Choose how the pot is split. Members see the <b>payouts</b> live on the leaderboard.</> },
+  { id: 'commish-fees', text: <>Under <b>Season Setup</b>: set your <b>entry fee</b> and how members pay you.</> },
   { id: 'commish-guide', text: <>New to running a pool? The <b>Commissioner Guide</b> walks through a season, start to finish.</> },
 ];
 // Commissioner tips are a short tour: one at a time, each with "x of N", "Next" and "Skip tour";
@@ -484,7 +490,7 @@ function WelcomeCard({ onVideo, onTips, onNoThanks }: { onVideo: () => void; onT
           <button type="button" onClick={onTips} style={{ border: '1px solid #cfdbe7', borderRadius: 14, padding: '12px 16px', background: '#fff', color: '#173b63', fontWeight: 800, fontSize: 15, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
             <Sparkles size={17} /> Show me quick tips as I go
           </button>
-          <div style={{ fontSize: 12.5, color: '#6b7b88', textAlign: 'center', lineHeight: 1.4 }}>
+          <div style={{ fontSize: 12.5, color: '#5f6f7c', textAlign: 'center', lineHeight: 1.4 }}>
             Tips are small pop-ups the first time you see each feature.{' '}
             <button type="button" onClick={onNoThanks} style={{ background: 'none', border: 'none', padding: 0, color: '#2f5f96', fontWeight: 800, fontSize: 12.5, cursor: 'pointer' }}>
               No thanks

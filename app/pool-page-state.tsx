@@ -14,7 +14,7 @@ import { buildPlaceholderScoreBreakdown } from './lib/scoring';
 import { unregisterPushToken, usePushRegistration } from './push-client';
 import { savePendingOpen, takePendingOpen, useAppLinks, type PendingOpen } from './app-links';
 import { scrollTopAfterPopups } from './popup-scroll-lock';
-import { MAIN_TABS, SALARY_CAP, REQUIRED_GOLFERS, espnEventIdFor, COMMISSIONER_DISPLAY_NAME, FOUNDER_POOL_ID, TOURNAMENTS, PLAYER_FLAGS, canonicalName, cutShowAt, cutHideAt, pgaPhoto, playerPhotoSrc, photoOnError, PLAYER_POOL, ORIGINAL_WORLD_RANK_BY_ID, DEFAULT_ROSTERS, REPORT_TOURNAMENTS, POOL_SEASONS, rosterInSeason, tieBreakInSeason, withSeasonPicks, STATIC_ENTRIES, NO_SESSION_FLAGS, buildPricedPlayers, normalizeName, formatRosterField, parseRosterField, clearStoredMainTab, readStoredSession, writeStoredSession, clearStoredSession, purgeStoredAccounts, readRoster, saveGuestRoster, readFeedCache, writeFeedCache, getCurrentRoundLabel, centralInputToUtc, getTournamentEventWindow, getDisplayTournamentWindow, getTournamentCardStatuses, getDefaultTournamentId, formatTournamentStartDate, readJson, resetViewAfterMainTabChange, formatTeeTime, teeTimeIsPast, type TournamentId, type MainTab, type ReportType, type FeedRow, type FullFieldPlayer, type ScorecardData, type ArchivedStandingRow, type ArchivedStandingsData, type FeedResponse, type AuthUser, type PoolInfo, type PoolEntry, type CommissionerMember, type AuthMode, type StandingEntry, type SessionPayload, type SessionFlags, setCommissionerPreTournamentView, setLockTimeOverrides, registerLearnedFlags } from './pool-data';
+import { MAIN_TABS, SALARY_CAP, REQUIRED_GOLFERS, espnEventIdFor, COMMISSIONER_DISPLAY_NAME, FOUNDER_POOL_ID, TOURNAMENTS, PLAYER_FLAGS, canonicalName, cutShowAt, cutHideAt, pgaPhoto, playerPhotoSrc, photoOnError, PLAYER_POOL, ORIGINAL_WORLD_RANK_BY_ID, DEFAULT_ROSTERS, REPORT_TOURNAMENTS, POOL_SEASONS, rosterInSeason, tieBreakInSeason, withSeasonPicks, STATIC_ENTRIES, NO_SESSION_FLAGS, buildPricedPlayers, normalizeName, formatRosterField, parseRosterField, clearStoredMainTab, readStoredSession, writeStoredSession, clearStoredSession, purgeStoredAccounts, readRoster, saveGuestRoster, readFeedCache, writeFeedCache, getCurrentRoundLabel, centralInputToUtc, getTournamentEventWindow, getDisplayTournamentWindow, tournamentMayBeLive, anyTournamentMayBeLive, getTournamentCardStatuses, getDefaultTournamentId, formatTournamentStartDate, readJson, resetViewAfterMainTabChange, formatTeeTime, teeTimeIsPast, type TournamentId, type MainTab, type ReportType, type FeedRow, type FullFieldPlayer, type ScorecardData, type ArchivedStandingRow, type ArchivedStandingsData, type FeedResponse, type AuthUser, type PoolInfo, type PoolEntry, type CommissionerMember, type AuthMode, type StandingEntry, type TiebreakStep, type SessionPayload, type SessionFlags, setCommissionerPreTournamentView, setLockTimeOverrides, registerLearnedFlags, registerPlayerEspnIds } from './pool-data';
 
 export type SalaryMaps = { salaries: Record<number, number>; worldRanks: Record<number, number> };
 
@@ -47,6 +47,8 @@ export function usePoolPage() {
   const [showPreviousRounds, setShowPreviousRounds] = useState(false);
   const [showBonusPoints, setShowBonusPoints] = useState(false);
   const [showTiebreakerRules, setShowTiebreakerRules] = useState(false);
+  // Set when the Tiebreaker Rules open from a tie's asterisk: which step decided it, and between whom.
+  const [tiebreakFocus, setTiebreakFocus] = useState<{ step: TiebreakStep; winner: string; other: string; points: number; detail: string } | null>(null);
   const [historyPopup, setHistoryPopup] = useState<{ tournament: TournamentId; year: number; loading: boolean; data: ArchivedStandingsData | null } | null>(null);
   // Pool Standings History report — selected tournament, plus the year (defaults to the most recent
   // COMPLETED season: the latest banked season earlier than the current live one, which is shown in
@@ -185,6 +187,8 @@ export function usePoolPage() {
   const [error, setError] = useState('');
   const [feedRefreshNonce, setFeedRefreshNonce] = useState(0);
   const feed = feeds[selectedTournament] ?? null;
+  // Whether the selected tournament's last feed said it's final (slows score refreshes).
+  const lastFeedCompleteRef = useRef(false);
   const currentFullLeaderboardRows = fullLeaderboardRows[selectedTournament] ?? null;
   const [commissionerMembersRefreshNonce, setCommissionerMembersRefreshNonce] = useState(0);
   const [saveMessage, setSaveMessage] = useState('');
@@ -393,6 +397,9 @@ export function usePoolPage() {
   const lastSyncedAtRef = useRef<number | null>(null);
   const [offlineSince, setOfflineSince] = useState<number | null>(null);
   const [serverUnreachable, setServerUnreachable] = useState(false);
+  // Mirrors offlineSince for the refresh timer: retry every 15 seconds while the server isn't answering.
+  const offlineRef = useRef(false);
+  useEffect(() => { offlineRef.current = offlineSince !== null; }, [offlineSince]);
   const retrySessionRef = useRef<() => void>(() => {});
   const retrySyncRef = useRef<() => void>(() => {});
   const retrySession = useCallback(() => retrySessionRef.current(), []);
@@ -685,6 +692,7 @@ export function usePoolPage() {
   };
 
   useEffect(() => {
+    let sessionRetryTimer = 0;
     const loadSession = async () => {
       setSessionLoading(true);
       purgeStoredAccounts();
@@ -718,8 +726,8 @@ export function usePoolPage() {
         setServerUnreachable(false);
       } catch {
         // No answer (offline, a dead zone on the course, or a server error): keep showing what
-        // this device last knew, however old, with an offline banner. With nothing saved, show
-        // "Can't reach the server" with Retry rather than the Sign in screen.
+        // this device last knew, however old, quietly (no offline banner), and keep retrying.
+        // With nothing saved, stay on the loading screen and retry rather than show Sign in.
         const stale = storedSnapshot?.user ? storedSnapshot : readStoredSession({ allowStale: true });
         if (stale?.user) {
           setSessionUser(stale.user);
@@ -729,14 +737,17 @@ export function usePoolPage() {
           lastSyncedAtRef.current = stale.cachedAt;
           setOfflineSince(stale.cachedAt);
         } else {
+          // Nothing saved on this device: keep the loading screen up and try again shortly, with
+          // no error or Retry button (members never see an offline message).
           setSessionUser(null);
           setPool(null);
           setPoolEntries([]);
-          setServerUnreachable(true);
+          window.clearTimeout(sessionRetryTimer);
+          sessionRetryTimer = window.setTimeout(() => void loadSession(), 5_000);
+          return;
         }
-      } finally {
-        setSessionLoading(false);
       }
+      setSessionLoading(false);
     };
 
     const silentRefresh = async () => {
@@ -763,7 +774,7 @@ export function usePoolPage() {
           scrollTopAfterPopups();
         }
       } catch {
-        // Don't disrupt the screen; just show the offline banner with when the data is from.
+        // Don't disrupt the screen (no offline message); the refresh timer tries again soon.
         if (lastSyncedAtRef.current) setOfflineSince(lastSyncedAtRef.current);
       }
     };
@@ -786,12 +797,22 @@ export function usePoolPage() {
     document.addEventListener('visibilitychange', handleVisibilityChange);
     // Back online: refresh right away instead of waiting for the next minute.
     window.addEventListener('online', handleVisibilityChange);
-    const refreshTimer = window.setInterval(() => void silentRefresh(), 60000);
+    // Every minute during a tournament week's rounds, every 5 minutes otherwise; skipped while the
+    // app is in the background (coming back refreshes right away, above).
+    let refreshTimer = 0;
+    const scheduleRefresh = () => {
+      refreshTimer = window.setTimeout(() => {
+        if (document.visibilityState === 'visible') void silentRefresh();
+        scheduleRefresh();
+      }, offlineRef.current ? 15_000 : anyTournamentMayBeLive() ? 60_000 : 5 * 60_000);
+    };
+    scheduleRefresh();
 
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('online', handleVisibilityChange);
-      window.clearInterval(refreshTimer);
+      window.clearTimeout(refreshTimer);
+      window.clearTimeout(sessionRetryTimer);
     };
   }, []);
 
@@ -929,12 +950,15 @@ export function usePoolPage() {
       setError('');
 
       try {
-        const payload = await readJson<FeedResponse>(`/api/leaderboard?tournamentId=${selectedTournament}`, {
+        // One request carries both the pool's golfers and the full field (the Full Leaderboard view).
+        const payload = await readJson<FeedResponse>(`/api/leaderboard?tournamentId=${selectedTournament}&fullField=true`, {
           cache: 'no-store',
         });
 
         if (active) {
           setFeeds(prev => ({ ...prev, [selectedTournament]: payload }));
+          setFullLeaderboardRows(prev => ({ ...prev, [selectedTournament]: payload.fullLeaderboard ?? [] }));
+          lastFeedCompleteRef.current = payload.tournamentComplete === true;
           writeFeedCache(selectedTournament, payload);
         }
       } catch (err) {
@@ -948,21 +972,42 @@ export function usePoolPage() {
       }
     };
 
-    void loadFeed();
-    const timer = window.setInterval(() => {
+    // Every 30 seconds while the event can be live (scores refresh from ESPN every minute, and the
+    // response is edge-cached for 25s, so this costs the server next to nothing); every 15 minutes
+    // otherwise (a commissioner's score fix still shows up). Nothing while the app is in the
+    // background; coming back refreshes at once.
+    let timer = 0;
+    const schedule = () => {
+      const live = tournamentMayBeLive(selectedTournament) && !lastFeedCompleteRef.current;
+      timer = window.setTimeout(tick, live ? 30_000 : 15 * 60_000);
+    };
+    const tick = () => {
+      if (document.visibilityState === 'visible') void loadFeed();
+      schedule();
+    };
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return;
+      window.clearTimeout(timer);
       void loadFeed();
-    }, 60000);
+      schedule();
+    };
+    lastFeedCompleteRef.current = readFeedCache(selectedTournament)?.tournamentComplete === true;
+    void loadFeed();
+    schedule();
+    document.addEventListener('visibilitychange', onVisible);
 
     return () => {
       active = false;
-      window.clearInterval(timer);
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
     };
   }, [feedRefreshNonce, selectedTournament]);
 
   // Silently prefetch all other tournament feeds on mount so tab switches are instant
   useEffect(() => {
     for (const t of TOURNAMENTS) {
-      if (readFeedCache(t.id)) continue;
+      // The selected tournament is already loading (with its full field) in the effect above.
+      if (t.id === selectedTournament || readFeedCache(t.id)) continue;
       readJson<FeedResponse>(`/api/leaderboard?tournamentId=${t.id}`, { cache: 'no-store' })
         .then((payload) => {
           setFeeds(prev => ({ ...prev, [t.id]: payload }));
@@ -970,6 +1015,7 @@ export function usePoolPage() {
         })
         .catch(() => { /* non-critical */ });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -980,16 +1026,6 @@ export function usePoolPage() {
     expandedCutTimersRef.current.clear();
   }, [selectedTournament, mainTab]);
 
-  useEffect(() => {
-    const fetchFull = () => {
-      readJson<FeedResponse>(`/api/leaderboard?tournamentId=${selectedTournament}&fullField=true`, { cache: 'no-store' })
-        .then((data) => setFullLeaderboardRows(prev => ({ ...prev, [selectedTournament]: data.fullLeaderboard ?? [] })))
-        .catch(() => { /* non-critical */ });
-    };
-    fetchFull();
-    const timer = window.setInterval(fetchFull, 60000);
-    return () => window.clearInterval(timer);
-  }, [selectedTournament]);
 
   // Switching tournaments starts that tournament's leaderboard back at the top (the table scrolls in
   // its own box, so it would otherwise keep where you left the last one).
@@ -1641,6 +1677,26 @@ export function usePoolPage() {
     }
   };
 
+  // The commissioner makes a member a co-commissioner (or takes it away).
+  const handleSetCoCommissioner = async (memberId: string, memberName: string, on: boolean) => {
+    setCommissionerBusy(true);
+    setCommissionerError('');
+    setCommissionerSuccess('');
+    try {
+      await readJson<{ member: AuthUser }>(`/api/commissioner/members/${memberId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ coCommissioner: on }),
+      });
+      await refreshCurrentSession();
+      setCommissionerSuccess(on ? `${memberName} is now a co-commissioner.` : `${memberName} is no longer a co-commissioner.`);
+    } catch (err) {
+      setCommissionerError(err instanceof Error ? err.message : 'Unable to change the role.');
+    } finally {
+      setCommissionerBusy(false);
+    }
+  };
+
   const handleClearCommissionerMemberPicks = async () => {
     if (!selectedCommissionerMemberId) return;
 
@@ -1777,20 +1833,22 @@ export function usePoolPage() {
         ? { salaries: Object.fromEntries(Object.entries(pool.demoSalaries[tournamentId]).map(([id, v]) => [Number(id), v])), worldRanks: {} }
         : undefined);
   // Players the commissioner's salary upload auto-added because they weren't in the static pool.
-  const [dynamicPlayers, setDynamicPlayers] = useState<Array<{ id: number; name: string; pgaTourId: number; worldRank: number; defaultOdds: string }>>([]);
+  const [dynamicPlayers, setDynamicPlayers] = useState<Array<{ id: number; name: string; pgaTourId: number; worldRank: number; defaultOdds: string; espnId?: string }>>([]);
   const [salaryListLoaded, setSalaryListLoaded] = useState(false); // false until the fetch resolves
   // The last fetch failed (offline / server error) — the pick list says so instead of "not set yet".
   const [salaryListFailed, setSalaryListFailed] = useState(false);
   // Re-fetchable so a fresh commissioner upload shows up without a hard reload (mobile back/bfcache
   // otherwise restores the pre-upload page without re-running the mount fetch).
   // Only calls state setters (which never change), so the function is created once.
+  const salaryRetryTimer = useRef(0);
   const loadSalaryOverrides = useRef<() => void>(() => {
+    window.clearTimeout(salaryRetryTimer.current);
     fetch('/api/salary-overrides', { cache: 'no-store' })
       .then((r) => {
         if (!r.ok) throw new Error(String(r.status));
         return r.json();
       })
-      .then((d: { byTournament?: Record<string, { salaries?: Record<string, number>; worldRanks?: Record<string, number> }>; bySeason?: Record<string, Record<string, { salaries?: Record<string, number>; worldRanks?: Record<string, number> }>>; dynamicPlayers?: Array<{ id: number; name: string; pgaTourId: number; worldRank: number; defaultOdds: string }> }) => {
+      .then((d: { byTournament?: Record<string, { salaries?: Record<string, number>; worldRanks?: Record<string, number> }>; bySeason?: Record<string, Record<string, { salaries?: Record<string, number>; worldRanks?: Record<string, number> }>>; dynamicPlayers?: Array<{ id: number; name: string; pgaTourId: number; worldRank: number; defaultOdds: string; espnId?: string }> }) => {
         if (!d) return;
         setSalaryListFailed(false);
         const toMaps = (lists: Record<string, { salaries?: Record<string, number>; worldRanks?: Record<string, number> }>) => {
@@ -1806,9 +1864,13 @@ export function usePoolPage() {
         };
         setSalaryByTournament(toMaps(d.byTournament ?? {}));
         setSalaryBySeason(Object.fromEntries(Object.entries(d.bySeason ?? {}).map(([season, lists]) => [Number(season), toMaps(lists)])));
-        if (Array.isArray(d.dynamicPlayers) && d.dynamicPlayers.length > 0) setDynamicPlayers(d.dynamicPlayers);
+        if (Array.isArray(d.dynamicPlayers) && d.dynamicPlayers.length > 0) { registerPlayerEspnIds(d.dynamicPlayers); setDynamicPlayers(d.dynamicPlayers); }
       })
-      .catch(() => { setSalaryListFailed(true); /* keep what's already loaded */ })
+      .catch(() => {
+        // Keep what's already loaded and quietly try again in 10 seconds (no error or Retry shown).
+        setSalaryListFailed(true);
+        salaryRetryTimer.current = window.setTimeout(() => loadSalaryOverrides.current(), 10_000);
+      })
       .finally(() => { setSalaryListLoaded(true); });
   });
   useEffect(() => {
@@ -1821,6 +1883,7 @@ export function usePoolPage() {
     return () => {
       window.removeEventListener('focus', onShow);
       window.removeEventListener('pageshow', onShow);
+      window.clearTimeout(salaryRetryTimer.current);
     };
   }, []);
   // The pick sheet is built from the CURRENT tournament's salaries/world ranks.
@@ -1830,7 +1893,6 @@ export function usePoolPage() {
   const worldRankOverrides = salaryByTournament[entriesTournamentId]?.worldRanks ?? NO_OVERRIDES;
   // No salary list has been uploaded for this tournament yet (salaries come only from the upload).
   const salaryListMissing = salaryListLoaded && Object.keys(salaryOverrides).length === 0;
-  const retrySalaryList = useCallback(() => loadSalaryOverrides.current(), []);
 
   // Amateur / club-pro flags detected from the commissioner's field & salary uploads (canonical name
   // keys). Amateurs show a red "AMATEUR" in the bio's Turned Pro field; club pros get the PGA seal.
@@ -1870,13 +1932,15 @@ export function usePoolPage() {
           backNineStart: live?.backNineStart ?? false,
           teeTime: live?.teeTime ?? null,
           points: scoreBreakdown.totalPoints,
-          holesRemaining: (score === 'CUT' || score === 'MDF') ? 0 : scoreBreakdown.holesRemaining,
+          // Nobody has holes left once the event is final (a withdrawn golfer, or one missing from
+          // the final feed, would otherwise still count 18).
+          holesRemaining: (score === 'CUT' || score === 'MDF' || feed?.tournamentComplete === true) ? 0 : scoreBreakdown.holesRemaining,
           scoreBreakdown,
           lowRoundIds: live?.lowRoundIds ?? [],
           originalScore: live?.originalScore,
         };
       }),
-    [feedMap, liveOddsMap, salaryOverrides, worldRankOverrides, dynamicPlayers],
+    [feedMap, feed?.tournamentComplete, liveOddsMap, salaryOverrides, worldRankOverrides, dynamicPlayers],
   );
 
   const playersById = Object.fromEntries(players.map((player) => [player.id, player]));
@@ -2108,7 +2172,7 @@ export function usePoolPage() {
   const paysEntryFeeInApp = entryFee > 0 && !!entryFeeVenmo && entryFeeVenmo.userId !== sessionUser?.id && !sessionUser?.venmoDeclined;
   // The member's entry fee status for this event: null (not paid), 'reported' or 'confirmed'.
   const myPaymentStatus = sessionUser ? (pool?.entryPayments?.[entriesTournamentId]?.[sessionUser.id] ?? null) : null;
-  const showMyPaymentStatus = hasSubmittedRoster && entryFee > 0 && pool?.role !== 'commissioner' && entryFeeVenmo?.userId !== sessionUser?.id;
+  const showMyPaymentStatus = hasSubmittedRoster && entryFee > 0 && (pool?.role !== 'commissioner' || pool?.coCommissioner === true) && entryFeeVenmo?.userId !== sessionUser?.id;
   const myPaymentMethod = sessionUser ? (pool?.entryPaymentMethods?.[entriesTournamentId]?.[sessionUser.id] ?? null) : null;
   const reportMyPayment = async (paid: boolean, method: string | null = null) => {
     try {
@@ -2266,6 +2330,16 @@ export function usePoolPage() {
     const day = d.toLocaleDateString('en-US', { timeZone: 'America/Chicago', weekday: 'long' });
     return `${time} CST on ${day}`;
   })();
+  // Time left before picks lock, for the pre-tournament card ("2d 4h left"); null once locked.
+  const lineupTimeLeft = (() => {
+    const lockAt = effectiveLockTime(lockTimeOverrides[selectedTournament], currentTournamentMeta(selectedTournament, new Date(nowTick))?.lockAtUtc);
+    if (!lockAt) return null;
+    const mins = Math.floor((new Date(lockAt).getTime() - nowTick) / 60000);
+    if (mins <= 0) return null;
+    const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
+    const label = d > 0 ? `${d}d ${h}h left` : h > 0 ? `${h}h ${m}m left` : `${m} min left`;
+    return { label, urgent: mins < 24 * 60 };
+  })();
 
   const userLabel = sessionUser?.displayName ?? 'Guest lineup';
 
@@ -2401,23 +2475,48 @@ export function usePoolPage() {
         ]
   );
 
+  // How two entries are ordered, and which step settled it: total points, then (ties only) fewest
+  // holes left, the tiebreak guess closest to the champion's total strokes, picked the champion,
+  // fewest missed cuts, then best golfer, 2nd best and so on. `step` null = a genuine co-tie.
+  type OrderEntry = { rosterPoints: number; holesRemaining: number; tieBreakValue: number | null; picks: number[]; golfers: { score: unknown; points: number }[] };
+  const tieOrder = (left: OrderEntry, right: OrderEntry): { diff: number; step: TiebreakStep | 'points' | null } => {
+    // 1) Total points — most wins.
+    if (right.rosterPoints !== left.rosterPoints) return { diff: right.rosterPoints - left.rosterPoints, step: 'points' };
+    // 2) Holes remaining — fewest wins (only differentiates mid-tournament; all 0 once final).
+    if (left.holesRemaining !== right.holesRemaining) return { diff: left.holesRemaining - right.holesRemaining, step: 'holes' };
+    // 3) Tiebreak guess — closest to the champion's actual total strokes. No guess loses this step.
+    if ((left.tieBreakValue === null) !== (right.tieBreakValue === null)) return { diff: left.tieBreakValue === null ? 1 : -1, step: 'tiebreak' };
+    if (left.tieBreakValue !== null && right.tieBreakValue !== null) {
+      const diff = standingsWinnerScore != null
+        ? Math.abs(left.tieBreakValue - standingsWinnerScore) - Math.abs(right.tieBreakValue - standingsWinnerScore)
+        : left.tieBreakValue - right.tieBreakValue;
+      if (diff !== 0) return { diff, step: 'tiebreak' };
+    }
+    // ── Backup tiebreakers: only reached when points, holes remaining and the guess are dead-even. ──
+    // 4) Picked the champion.
+    const leftHasChampion = championId != null && left.picks.includes(championId);
+    const rightHasChampion = championId != null && right.picks.includes(championId);
+    if (leftHasChampion !== rightHasChampion) return { diff: leftHasChampion ? -1 : 1, step: 'champion' };
+    // 5) Fewest golfers who missed the cut.
+    const leftMissedCuts = left.golfers.filter((g) => CUT_STATUS_SET.has(String(g.score).toUpperCase())).length;
+    const rightMissedCuts = right.golfers.filter((g) => CUT_STATUS_SET.has(String(g.score).toUpperCase())).length;
+    if (leftMissedCuts !== rightMissedCuts) return { diff: leftMissedCuts - rightMissedCuts, step: 'cuts' };
+    // 6) Best-golfer points, cascading down each roster.
+    const leftPointsDesc = left.golfers.map((g) => g.points).sort((a, b) => b - a);
+    const rightPointsDesc = right.golfers.map((g) => g.points).sort((a, b) => b - a);
+    const maxGolfers = Math.max(leftPointsDesc.length, rightPointsDesc.length);
+    for (let i = 0; i < maxGolfers; i++) {
+      const l = leftPointsDesc[i] ?? -Infinity;
+      const r = rightPointsDesc[i] ?? -Infinity;
+      if (l !== r) return { diff: r - l, step: 'golfers' };
+    }
+    // Every measure identical — a genuine, unbreakable co-tie.
+    return { diff: 0, step: null };
+  };
+
   const standings: StandingEntry[] = liveStandingEntries
     .map((entry) => {
-      // Founder-pool history: on The Players only the commissioner's entry counted that season.
-      const isPlayersTab = inFounderLeague && selectedTournament === 'players';
       const isCommissioner = inFounderLeague && entry.name === COMMISSIONER_DISPLAY_NAME;
-
-      // For The Players tab: zero out everyone except Clayton Tucker
-      if (isPlayersTab && !isCommissioner) {
-        return {
-          ...entry,
-          picks: Array(REQUIRED_GOLFERS).fill(0) as number[],
-          golfers: [],
-          rosterPoints: 0,
-          holesRemaining: 0,
-          tieBreakValue: 0,
-        };
-      }
 
       const savedRoster = entry.rosters[selectedTournament];
       const picks =
@@ -2441,7 +2540,8 @@ export function usePoolPage() {
         .filter(Boolean);
       const rosterPoints = golfers.reduce((sum, golfer) => sum + golfer.points, 0);
       const holesRemaining = golfers.reduce((sum, golfer) => sum + golfer.holesRemaining, 0);
-      const tieBreakValue = entry.tieBreaks?.[selectedTournament] ?? (picks.reduce((sum, id) => sum + id, 0) + 270);
+      // No guess saved (only possible for older entries): it loses the tiebreak-guess step.
+      const tieBreakValue: number | null = entry.tieBreaks?.[selectedTournament] ?? null;
 
       return {
         ...entry,
@@ -2452,57 +2552,50 @@ export function usePoolPage() {
         tieBreakValue,
       };
     })
-    .filter((entry) => selectedTournament === 'players' || entry.picks.length === REQUIRED_GOLFERS)
-    .sort((left, right) => {
-      // 1) Total points — most wins.
-      if (right.rosterPoints !== left.rosterPoints) {
-        return right.rosterPoints - left.rosterPoints;
-      }
+    // Only entries with a full roster are in a tournament's standings: the same rule for all five
+    // tournaments, in every league.
+    .filter((entry) => entry.picks.length === REQUIRED_GOLFERS)
+    .sort((left, right) => tieOrder(left, right).diff)
+    .map((entry, index) => ({ ...entry, place: index + 1 }))
+    // An entry tied on points with the one just below it, placed ahead by a tiebreaker: which step
+    // decided it (shown as an asterisk by their points that opens the Tiebreaker Rules).
+    .map((entry, index, all) => {
+      const next = all[index + 1];
+      if (!next || next.rosterPoints !== entry.rosterPoints) return entry;
+      const { step } = tieOrder(entry, next);
+      return step && step !== 'points' ? { ...entry, tieWonBy: step } : entry;
+    });
 
-      // 2) Holes remaining — fewest wins (only differentiates mid-tournament; all 0 once final).
-      if (left.holesRemaining !== right.holesRemaining) {
-        return left.holesRemaining - right.holesRemaining;
-      }
-
-      // 3) Tiebreak prediction — closest to the champion's actual total stroke count wins.
-      if (standingsWinnerScore != null) {
-        const diff =
-          Math.abs(left.tieBreakValue - standingsWinnerScore) -
-          Math.abs(right.tieBreakValue - standingsWinnerScore);
-        if (diff !== 0) return diff;
-      } else if (left.tieBreakValue !== right.tieBreakValue) {
-        return left.tieBreakValue - right.tieBreakValue;
-      }
-
-      // ── Backup tiebreakers: only reached when points, holes remaining, and the stroke
-      //    prediction are all dead-even (e.g. two guesses equidistant from the winner). ──
-
-      // 4) Picked the champion — an entry that rostered the actual winner beats one that didn't.
-      const leftHasChampion = championId != null && left.picks.includes(championId);
-      const rightHasChampion = championId != null && right.picks.includes(championId);
-      if (leftHasChampion !== rightHasChampion) return leftHasChampion ? -1 : 1;
-
-      // 5) Fewest golfers who missed the cut.
-      const leftMissedCuts = left.golfers.filter((g) => CUT_STATUS_SET.has(String(g.score).toUpperCase())).length;
-      const rightMissedCuts = right.golfers.filter((g) => CUT_STATUS_SET.has(String(g.score).toUpperCase())).length;
-      if (leftMissedCuts !== rightMissedCuts) return leftMissedCuts - rightMissedCuts;
-
-      // 6) Best-golfer points, cascading down each roster: compare the highest-scoring golfer,
-      //    then the 2nd-highest, then the 3rd, and so on until one entry's golfer out-points the
-      //    other's at the same rank.
-      const leftPointsDesc = left.golfers.map((g) => g.points).sort((a, b) => b - a);
-      const rightPointsDesc = right.golfers.map((g) => g.points).sort((a, b) => b - a);
-      const maxGolfers = Math.max(leftPointsDesc.length, rightPointsDesc.length);
-      for (let i = 0; i < maxGolfers; i++) {
-        const l = leftPointsDesc[i] ?? -Infinity;
-        const r = rightPointsDesc[i] ?? -Infinity;
-        if (l !== r) return r - l; // more points wins
-      }
-
-      // Every measure identical — a genuine, unbreakable co-tie.
-      return 0;
-    })
-    .map((entry, index) => ({ ...entry, place: index + 1 }));
+  // The asterisk by a tie's points opens the Tiebreaker Rules with the deciding step marked.
+  const openTiebreakFor = (entry: StandingEntry) => {
+    const index = standings.findIndex((e) => e.id === entry.id);
+    const next = standings[index + 1];
+    if (!entry.tieWonBy || !next) return;
+    const a = entry.name;
+    const b = next.name;
+    const fmt = (n: number) => (n % 1 === 0 ? String(n) : n.toFixed(1));
+    const missed = (e: StandingEntry) => e.golfers.filter((g) => CUT_STATUS_SET.has(String(g.score).toUpperCase())).length;
+    let detail = '';
+    if (entry.tieWonBy === 'holes') {
+      detail = `fewer holes left (${entry.holesRemaining} vs ${next.holesRemaining}).`;
+    } else if (entry.tieWonBy === 'tiebreak') {
+      if (next.tieBreakValue === null) detail = `${b} had no tiebreak guess.`;
+      else if (standingsWinnerScore != null && entry.tieBreakValue !== null) {
+        detail = `guessed ${entry.tieBreakValue} vs ${next.tieBreakValue}, champion shot ${standingsWinnerScore}.`;
+      } else detail = `guessed ${entry.tieBreakValue} vs ${next.tieBreakValue}.`;
+    } else if (entry.tieWonBy === 'champion') {
+      detail = `had ${tournamentChampion?.name ?? 'the champion'}.`;
+    } else if (entry.tieWonBy === 'cuts') {
+      detail = `${missed(entry)} vs ${missed(next)} missed cuts.`;
+    } else if (entry.tieWonBy === 'golfers') {
+      const ap = entry.golfers.map((g) => g.points).sort((x, y) => y - x);
+      const bp = next.golfers.map((g) => g.points).sort((x, y) => y - x);
+      const k = ap.findIndex((v, i) => v !== bp[i]);
+      if (k >= 0) detail = `${k === 0 ? 'best' : `#${k + 1}`} golfer ${fmt(ap[k])} vs ${fmt(bp[k] ?? 0)} pts.`;
+    }
+    setTiebreakFocus({ step: entry.tieWonBy, winner: a, other: b, points: entry.rosterPoints, detail });
+    setShowTiebreakerRules(true);
+  };
 
   // The commissioner's "Pay Winners" button in the standings header of a finished tournament, and the
   // final-results pop-up that opens with it. Commissioners only. Both stay until every place that
@@ -2514,6 +2607,9 @@ export function usePoolPage() {
     .filter(({ place, amount }) => amount > 0 && standings.length >= place)
     .map(({ place }) => place);
   const paidPlaces = new Set((pool?.payoutsSent?.[selectedTournament] ?? []).map((sent) => sent.place));
+  // The tie asterisk: only on final results, for a tie on points that decided a place that pays.
+  const showTieStar = (entry: StandingEntry) =>
+    isTournamentFinal && !!entry.tieWonBy && entry.tieWonBy !== 'holes' && payingPlaces.includes(entry.place);
   const allWinnersPaid = payingPlaces.length > 0 && payingPlaces.every((place) => paidPlaces.has(place));
   // The Sunday the tournament ended.
   const tournamentEndedAt = standingsMeta ? Date.parse(`${standingsMeta.startDate}T23:00:00Z`) + 3 * 24 * 60 * 60 * 1000 : 0;
@@ -2521,6 +2617,7 @@ export function usePoolPage() {
     isTournamentFinal &&
     !showFutureTournamentView &&
     pool?.role === 'commissioner' &&
+    !pool?.coCommissioner &&
     payingPlaces.length > 0 &&
     !allWinnersPaid &&
     tournamentEndedAt >= PAY_WINNERS_FROM;
@@ -2921,8 +3018,8 @@ export function usePoolPage() {
             />
             <div>
               <div style={{ fontWeight: 700, fontSize: isMobile ? 17 : 20 }}>{player.name}</div>
-              <div style={{ marginTop: 4, fontSize: isMobile ? 13 : 14, color: '#6b7b88' }}>
-                OWGR {player.worldRank} | {player.odds} | <span style={{ fontWeight: 800, fontSize: isMobile ? 14 : 16, color: '#3f73ad' }}>${player.salary.toLocaleString()}</span>
+              <div style={{ marginTop: 4, fontSize: isMobile ? 13 : 14, color: '#5f6f7c' }}>
+                OWGR {player.worldRank} | <span style={{ fontWeight: 800, fontSize: isMobile ? 14 : 16, color: '#3f73ad' }}>${player.salary.toLocaleString()}</span>
               </div>
             </div>
           </div>
@@ -2988,7 +3085,7 @@ export function usePoolPage() {
           Avg/player left
         </div>
         <div style={{ marginTop: 6, fontSize: 22, fontWeight: 900 }}>${averageRemainingPerPlayer.toLocaleString()}</div>
-        <div style={{ marginTop: 4, fontSize: 12, color: '#6b7b88' }}>
+        <div style={{ marginTop: 4, fontSize: 12, color: '#5f6f7c' }}>
           {playersNeeded === 0 ? 'Roster complete' : `${playersNeeded} spot${playersNeeded === 1 ? '' : 's'} left`}
         </div>
       </div>
@@ -3119,6 +3216,10 @@ export function usePoolPage() {
     setShowBonusPoints,
     showTiebreakerRules,
     setShowTiebreakerRules,
+    tiebreakFocus,
+    setTiebreakFocus,
+    openTiebreakFor,
+    showTieStar,
     historyPopup,
     setHistoryPopup,
     pshTournament,
@@ -3462,7 +3563,6 @@ export function usePoolPage() {
     entriesPicksOpenForTournament,
     entriesPreFieldView,
     salaryListFailed,
-    retrySalaryList,
     entriesLockAtIso,
     entriesLocked,
     selectedTournamentPayouts,
@@ -3502,6 +3602,7 @@ export function usePoolPage() {
     confirmHandOverId,
     setConfirmHandOverId,
     handleHandOverCommissioner,
+    handleSetCoCommissioner,
     handleClearCommissionerMemberPicks,
     toggleCommissionerRosterPlayer,
     handleSaveCommissionerRoster,
@@ -3587,6 +3688,7 @@ export function usePoolPage() {
     tournamentStartLabel,
     tournamentFieldMondayLabel,
     lineupDeadlineLabel,
+    lineupTimeLeft,
     userLabel,
     openPlayerPopup,
     tournamentChampion,

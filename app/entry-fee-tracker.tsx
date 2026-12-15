@@ -134,7 +134,7 @@ export function EntryFeeTracker<P>({
       ) : null}
 
       {rows.length === 0 ? (
-        <div style={{ border: '1px dashed #d7e0e8', borderRadius: 14, padding: '22px 16px', textAlign: 'center', fontSize: 14, color: '#6b7b88', lineHeight: 1.5 }}>
+        <div style={{ border: '1px dashed #d7e0e8', borderRadius: 14, padding: '22px 16px', textAlign: 'center', fontSize: 14, color: '#5f6f7c', lineHeight: 1.5 }}>
           Members show up here once they submit their picks.
         </div>
       ) : (

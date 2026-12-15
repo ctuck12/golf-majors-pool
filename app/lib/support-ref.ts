@@ -4,6 +4,7 @@ import { picksSeason } from './tournament-config';
 import { currentSeason } from './league-passes';
 import { LOGIN_MAX_PER_EMAIL, loginFailEmailKey } from './login-limits';
 import redis from './redis';
+import { supportLeagueReport } from './pool-store-postgres';
 
 // Support reference codes. Every account gets one short code ("GMP-7KQ2X9") that goes at the
 // bottom of its "Contact us" emails. The support agent looks the code up (see
@@ -136,6 +137,19 @@ export async function lookupSupport(by: { ref?: string | null; email?: string | 
       `
     : [];
 
+  // Their finishing place in each league's saved final results ("Past Results").
+  const finishes = leagues.length
+    ? await sql<{ league_id: string; tournament_id: string; season: number; place: number | null; points: number | null; of: number }[]>`
+        select league_id, tournament_id, season,
+          (select (e->>'place')::int from jsonb_array_elements(standings) e where e->>'id' = ${user.id} limit 1) as place,
+          (select (e->>'points')::numeric from jsonb_array_elements(standings) e where e->>'id' = ${user.id} limit 1)::float as points,
+          jsonb_array_length(standings) as of
+        from league_standings_archive where league_id in ${sql(leagues.map((l) => l.id))}
+      `
+    : [];
+  // Each league as its commissioner sees it: settings, pots, pass payback, payouts, fees, checks.
+  const reports = await Promise.all(leagues.map((l) => supportLeagueReport(l.id)));
+
   const contacts = refRow
     ? await sql<{ league_id: string | null; details: ContactDetails; created_at: Date }[]>`
         select league_id, details, created_at from support_contacts where code = ${refRow.code} order by created_at desc limit 5
@@ -189,8 +203,14 @@ export async function lookupSupport(by: { ref?: string | null; email?: string | 
           picks: roster?.golfer_ids?.length ? `${roster.golfer_ids.length} golfers, submitted ${roster.submitted_at?.toISOString() ?? 'unknown'}, last changed ${roster.updated_at.toISOString()}` : 'none',
           tieBreak: roster?.tie_break ?? null,
           entryFee: paid ? `${paid.status}${paid.method ? ` (${paid.method})` : ''}` : 'not marked',
+          finished: (() => {
+            const f = finishes.find((x) => x.league_id === l.id && x.tournament_id === tid && x.season === s && x.place !== null);
+            return f ? `${f.place} of ${f.of}, ${f.points} points` : null;
+          })(),
         };
       }),
+      // The whole league as its commissioner sees it (see docs/support/AGENT.md "Lookup").
+      league: reports[leagues.indexOf(l)],
     })),
     // What they were using when they tapped Contact us, newest first.
     recentContacts: contacts.map((c) => ({

@@ -376,7 +376,7 @@ export function AdminLeaguesModal({ open, onClose, onOpenLeague }: { open: boole
               : `This deletes ${pending.email} and their picks in every league. A league only they are in is deleted too. This can't be undone.`
           }
           icon={<Trash2 size={18} />}
-          confirmLabel={pending.kind === 'league' ? 'Delete League' : 'Delete Account'}
+          confirmLabel={pending.kind === 'league' ? 'Delete league' : 'Delete account'}
           busyLabel="Deleting…"
           busy={pendingBusy}
           danger
