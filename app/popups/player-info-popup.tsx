@@ -53,6 +53,9 @@ export function PlayerInfoPopup({ p }: { p: PoolPage }) {
                   {/* One line always: the name shrinks to fit beside the flag (and the GMP logo), and for very
                       long names the country code moves under the flag. */}
                   <div style={{ display: 'flex', alignItems: 'center', minWidth: 0, color: '#fff', fontWeight: 900, whiteSpace: 'nowrap', lineHeight: 1.1, marginBottom: stackAbbr ? 9 : 0 }}>
+                    {/* Own shrinkable box: HeaderNameFlag fits the name to its parent's width, so this box's
+                        width is the room left after the PGA pill (otherwise the pill ran into the GMP logo). */}
+                    <span style={{ display: 'flex', alignItems: 'center', flex: '0 1 auto', minWidth: 0 }}>
                     <HeaderNameFlag
                       name={pickHistoryPlayerPopup.player.name}
                       flagSrc={getPlayerFlag(pickHistoryPlayerPopup.player.name) ? getFlagSrc(pickHistoryPlayerPopup.player.name) : null}
@@ -62,6 +65,7 @@ export function PlayerInfoPopup({ p }: { p: PoolPage }) {
                       allowStack={true}
                       initialStacked={stackAbbr}
                     />
+                    </span>
                     {/* PGA club professionals (not touring pros): PGA seal (founder league) or PGA pill directly right of the country code.
                         Flagged either by the static set or automatically from the commissioner's upload. */}
                     {(PGA_CLUB_PROFESSIONALS.has(pickHistoryPlayerPopup.player.name) || clubProKeys.has(canonicalNameKey(pickHistoryPlayerPopup.player.name))) && (
