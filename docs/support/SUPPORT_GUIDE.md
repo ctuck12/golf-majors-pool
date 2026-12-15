@@ -1354,7 +1354,7 @@ and is made by `scripts/help-shots.mjs`.
 | `standings-tabs` | the tournament tabs on Standings | "How do I see another tournament's results?" |
 | `reports-menu` | 1 Reports, 2 Season Standings in its menu | season standings, Hall of Champions, pick history, past results |
 | `account-button` *(out of date for commissioners: they now have the person icon too, above the divider over "Commish")* | the person icon, top right | first step for anything in the account menu |
-| `account-menu` *(out of date: links now "Privacy Policy · Terms of Use · Disclaimer", no not-affiliated line)* | the menu: 1 Leagues, 2 Settings | switching/joining leagues; display name, password, delete account |
+| `account-menu` | the menu: 1 Leagues, 2 Settings | switching/joining leagues; display name, password, delete account |
 | `member-venmo` | Venmo in that menu | "How do I add/change my Venmo?" (only in leagues that use Venmo) |
 | `switch-league` | Leagues panel, "Your leagues" list | "How do I switch to my other league?" |
 | `join-league` | Leagues panel, "Join a league" | "Where do I enter the code?" |
