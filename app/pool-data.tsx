@@ -739,7 +739,11 @@ export function HeaderNameFlag({ name, flagSrc, abbr, base, min, allowStack, ini
     // stackCode (player info header, where the PGA pill shares the row): once the name has shrunk a
     // couple of points, the country code moves under the flag (the row grows to hold it) before the
     // name shrinks any further.
-    if (stackCode && abbr && !stacked && size <= base - 2) { setStacked(true); return; }
+    if (stackCode && abbr && !stacked && size <= base - 2) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- part of the fit-to-width measurement loop
+      setStacked(true);
+      return;
+    }
     const floorSize = Math.max(11, min - 2);
     if (size > floorSize) {
       const nameRoom = Math.max(1, avail - flagW);
