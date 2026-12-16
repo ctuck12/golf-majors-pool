@@ -19,6 +19,7 @@ export function RosterConfirmPopup({ p }: { p: PoolPage }) {
     entryFeeVenmo,
     pool,
     paysEntryFeeInApp,
+    collectsEntryFees,
     openEntryFeePayment,
     orderedRosterPlayers,
     salaryUsed,
@@ -91,7 +92,7 @@ export function RosterConfirmPopup({ p }: { p: PoolPage }) {
                     *Hitting <b>Submit &amp; pay</b>{' '}submits your roster and automatically opens <VenmoMark tone="blue" /> to {formatVenmo(entryFeeVenmo!.handle)} to pay the pool entry fee. The {formatMoney(entryFee)}{' '}amount and what it&apos;s for are auto-populated for you.
                   </div>
                 )}
-                {!hasSubmittedRoster && entryFee > 0 && !entryFeeVenmo && (
+                {!hasSubmittedRoster && entryFee > 0 && !entryFeeVenmo && !collectsEntryFees && (
                   <div style={{ fontSize: 11.5, color: entriesTournamentId === 'open' ? entriesTournamentBg : '#5b6b79', lineHeight: 1.5, marginBottom: 10 }}>
                     {pool?.paymentNote
                       ? <>*After you submit, pay the {formatMoney(entryFee)}{' '}entry fee: {pool.paymentNote}</>

@@ -45,7 +45,7 @@ export async function pushPicksOpen(input: { tournamentId: TournamentId; season:
   });
   await sendPushOnce(`picks-open:commissioners:${input.tournamentId}:${input.season}`, 30 * DAY, [...commissioners], {
     title: `${TITLE[input.tournamentId]} picks are open: tell your pool ⛳`,
-    body: 'Your members got a heads-up. Tap to send them the details (lock time, entry fee, payouts, link) by text.',
+    body: 'Your members got a heads-up. Tap to send them the details (lock time, entry fee, payouts, link) by text, and make your own 6 picks too.',
     data: { tab: 'Commissioner Hub', open: 'message' },
   });
 }
@@ -151,10 +151,11 @@ async function pushEveningReminders(tournamentId: TournamentId, season: number, 
   }
 
   // Commissioners, one per league, at 8 PM their time.
-  const leagues = new Map<string, { name: string; missing: number; commissioners: { id: string; zone: string }[] }>();
+  const leagues = new Map<string, { name: string; missing: number; commissioners: { id: string; zone: string; picked: boolean }[] }>();
   for (const row of rows) {
     const league = leagues.get(row.league_id) ?? { name: row.league_name, missing: 0, commissioners: [] };
-    if (row.role === 'commissioner') league.commissioners.push({ id: row.user_id, zone: zoneOf(row.time_zone) });
+    // The commissioner's own missing picks were in the 7 PM member reminder; the last call adds a nudge.
+    if (row.role === 'commissioner') league.commissioners.push({ id: row.user_id, zone: zoneOf(row.time_zone), picked: row.picked });
     else if (!row.picked) league.missing += 1;
     leagues.set(row.league_id, league);
   }
@@ -167,7 +168,7 @@ async function pushEveningReminders(tournamentId: TournamentId, season: number, 
       const who = league.missing === 1 ? '1 member still needs picks' : `${league.missing} members still need picks`;
       await sendPushOnce(`commish-last-call:${tournamentId}:${season}:${leagueId}:${c.id}`, 7 * DAY, [c.id], {
         title: `${TITLE[tournamentId]} last call ⏰`,
-        body: `${who} in ${league.name}. They lock ${when} at ${time}. Tap to send a last call text.`,
+        body: `${who} in ${league.name}. They lock ${when} at ${time}. Tap to send a last call text.${c.picked ? '' : ' Your own picks aren\'t in yet either!'}`,
         data: { tab: 'Commissioner Hub', open: 'last-call' },
       }).catch(() => 0);
     }
