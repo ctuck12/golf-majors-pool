@@ -629,6 +629,8 @@ export async function setLeagueVenmoEnabled(userId: string, enabled: boolean) {
   await db().begin(async (sql) => {
     const league = await requireActiveLeague(sql, userId);
     if (league.role !== 'commissioner') throw new Error('Only the commissioner can change this.');
+    // Where the money goes stays with the commissioner who collects it, not a co-commissioner.
+    if (league.co) throw new Error('Only the commissioner can change how members pay.');
     await sql`update leagues set venmo_enabled = ${enabled} where id = ${league.id}`;
   });
 }
@@ -1477,7 +1479,7 @@ export async function setMemberRole(requestingUserId: string, memberId: string, 
     if (league.role !== 'commissioner' || league.co) {
       throw new Error('Only the commissioner can hand over the role.');
     }
-    await transferCommissionerTx(sql, league.id, memberId);
+    await transferCommissionerTx(sql, league.id, memberId, true);
   });
 }
 
@@ -1500,14 +1502,17 @@ export async function setCoCommissioner(requestingUserId: string, memberId: stri
 
 // Each league has exactly one commissioner: this makes `memberId` the commissioner and everyone
 // else (the previous commissioner included) a member.
-async function transferCommissionerTx(sql: TxSql, leagueId: string, memberId: string) {
+async function transferCommissionerTx(sql: TxSql, leagueId: string, memberId: string, keepOldAsCo = false) {
   const [membership] = await sql`
     select 1 from league_members where league_id = ${leagueId} and user_id = ${memberId} for update
   `;
   if (!membership) {
     throw new Error('That person is not in this league.');
   }
-  await sql`update league_members set role = 'member' where league_id = ${leagueId} and role = 'commissioner' and user_id <> ${memberId}`;
+  // After a hand-over from Member Management the old commissioner stays on as a co-commissioner (they
+  // can still help run it, and now pay their entry fee like everyone else); the new one can remove
+  // that. Handing over to delete the account, or the app admin moving it, makes them a plain member.
+  await sql`update league_members set role = 'member', co_commissioner = ${keepOldAsCo} where league_id = ${leagueId} and role = 'commissioner' and user_id <> ${memberId}`;
   await sql`update league_members set role = 'commissioner', co_commissioner = false where league_id = ${leagueId} and user_id = ${memberId}`;
 }
 
@@ -2225,6 +2230,12 @@ export async function setPaymentNote(requestingUserId: string, note: string | nu
   const clean = note?.trim().slice(0, 200) || null;
   await db().begin(async (sql) => {
     const league = await requireCommissionerLeague(sql, requestingUserId);
+    if (league.co) {
+      // Saving entry fees sends the note along unchanged; only a real change is refused.
+      const [row] = await sql<{ payment_note: string | null }[]>`select payment_note from leagues where id = ${league.id}`;
+      if ((row?.payment_note ?? null) === clean) return;
+      throw new Error('Only the commissioner can change how members pay.');
+    }
     await sql`update leagues set payment_note = ${clean} where id = ${league.id}`;
   });
 }
@@ -2256,6 +2267,9 @@ export async function reportEntryPayment(userId: string, tournamentId: Tournamen
 export async function setEntryPaymentStatus(requestingUserId: string, tournamentId: TournamentId, memberId: string, status: PaymentStatus | null) {
   return db().begin(async (sql) => {
     const league = await requireCommissionerLeague(sql, requestingUserId);
+    // The fees go to the commissioner, so only they (or the app admin) can say one arrived. A
+    // co-commissioner pays like a member and can't mark anyone paid, themselves included.
+    if (league.co) throw new Error('Only the commissioner can mark entry fees paid.');
     const [member] = await sql`select 1 from league_members where league_id = ${league.id} and user_id = ${memberId}`;
     if (!member) throw new Error('That member is not in your league.');
     const season = await overrideSeason(sql, league.id, tournamentId);
@@ -2318,6 +2332,7 @@ export async function setPayoutSent(
   }
   await db().begin(async (sql) => {
     const league = await requireCommissionerLeague(sql, requestingUserId);
+    if (league.co) throw new Error('Only the commissioner pays winners.');
     const season = payoutSeason(input.tournamentId);
     if (!input.sent) {
       await sql`

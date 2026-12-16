@@ -475,8 +475,12 @@ export function EntryFeesModal<P>({
   onVenmoEnabled,
   passPayback,
   leagueName = 'Your league',
+  collectorName = null,
 }: {
   open: boolean;
+  // Set for a co-commissioner: the commissioner who collects the fees. They can still set the fee
+  // amounts, but only see (not change) how members pay.
+  collectorName?: string | null;
   // The season pass cost and how it's paid back from the pots (see PassPaybackNote).
   passPayback?: PassPayback | null;
   leagueName?: string;
@@ -564,6 +568,14 @@ export function EntryFeesModal<P>({
 
   return (
     <Modal compact title={venmoOn ? <>Entry Fees &amp; <VenmoMark /></> : 'Entry Fees'} onClose={onClose}>
+      {collectorName ? (
+        <div style={{ background: '#f4f8fb', border: '1px solid #e2e9ef', borderRadius: 12, padding: '9px 12px', fontSize: 13.5, color: '#3d4b58', lineHeight: 1.45 }}>
+          Entry fees go to <b>{collectorName}</b>
+          {venmoOn && commissionerVenmo ? <> on <VenmoMark tone="blue" /> ({formatVenmo(commissionerVenmo)})</> : !venmoOn && paymentNote?.trim() ? <>: {paymentNote.trim()}</> : null}.
+          {' '}Only {collectorName} can change how members pay. You can set the fee amounts below.
+        </div>
+      ) : (
+      <>
       {onVenmoEnabled ? (
         <div style={{ border: '1px solid #dce5ee', borderRadius: 12, padding: '9px 12px', display: 'flex', alignItems: 'center', gap: 12 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -639,6 +651,9 @@ export function EntryFeesModal<P>({
           </div>
         )}
       </div>
+
+      </>
+      )}
 
       <div>
         <div style={sectionLabel}>Entry fee per tournament</div>

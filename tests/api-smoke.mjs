@@ -243,6 +243,30 @@ await check('entry fee tracking: member says paid, commissioner confirms', async
   assert.equal((await call('bob', '/api/commissioner/entry-payments', 'PATCH', { tournamentId: jar.playTid, userId: jar.bobId, status: null })).status, 403);
 });
 
+await check('a co-commissioner helps run the league but never handles the money', async () => {
+  let r = await call('admin', `/api/commissioner/members/${jar.bobId}`, 'PATCH', { coCommissioner: true });
+  assert.equal(r.status, 200, JSON.stringify(r.json));
+  try {
+    // Can't mark fees paid (their own included), change how members pay, or mark winners paid.
+    r = await call('bob', '/api/commissioner/entry-payments', 'PATCH', { tournamentId: jar.playTid, userId: jar.bobId, status: null });
+    assert.notEqual(r.status, 200, JSON.stringify(r.json));
+    r = await call('bob', '/api/commissioner/entry-fees', 'PATCH', { paymentNote: 'Zelle to me' });
+    assert.notEqual(r.status, 200, JSON.stringify(r.json));
+    r = await call('bob', '/api/commissioner/venmo', 'PATCH', { enabled: true });
+    assert.notEqual(r.status, 200, JSON.stringify(r.json));
+    r = await call('bob', '/api/commissioner/payouts-sent', 'POST', { tournamentId: jar.playTid, place: 1, userId: jar.bobId, amount: 10, sent: true });
+    assert.notEqual(r.status, 200, JSON.stringify(r.json));
+    // Saving the fee amounts (which sends the note along unchanged) still works.
+    r = await call('bob', '/api/commissioner/entry-fees', 'PATCH', { paymentNote: 'Cash or Zelle' });
+    assert.equal(r.status, 200, JSON.stringify(r.json));
+    r = await call('admin', '/api/auth/session');
+    assert.equal(r.json.pool.entryPayments[jar.playTid][jar.bobId], 'confirmed');
+    assert.equal(r.json.pool.paymentNote, 'Cash or Zelle');
+  } finally {
+    await call('admin', `/api/commissioner/members/${jar.bobId}`, 'PATCH', { coCommissioner: false });
+  }
+});
+
 await check('push notification tokens register and unregister', async () => {
   const token = 'ab'.repeat(32);
   assert.equal((await call('bob', '/api/push/register', 'POST', { token: 'not-a-token' })).status, 400);
@@ -286,6 +310,11 @@ await check('one commissioner: hand over and back', async () => {
   const closed = await call('admin', '/api/commissioner/lineup-lock', 'PATCH', { tournamentId: 'masters', picksOpen: false });
   assert.equal(closed.json.pool.picksOpen.masters, false);
   r = await call('bob', `/api/commissioner/members/${r.json.user.id}`, 'PATCH', { role: 'commissioner' });
+  assert.equal(r.status, 200, JSON.stringify(r.json));
+  // Handing it back leaves Bob on as a co-commissioner; the commissioner can take that away.
+  r = await call('admin', '/api/auth/session');
+  assert.ok((r.json.pool.coCommissioners ?? []).some((c) => c.id === jar.bobId), 'old commissioner stays on as co-commissioner');
+  r = await call('admin', `/api/commissioner/members/${jar.bobId}`, 'PATCH', { coCommissioner: false });
   assert.equal(r.status, 200, JSON.stringify(r.json));
 });
 

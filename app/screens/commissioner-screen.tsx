@@ -458,7 +458,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, background: '#fff', border: '1px solid #d7e0e8', borderRadius: 16, padding: isMobile ? '12px 14px' : '14px 18px' }}>
                   <div style={{ width: 36, height: 36, borderRadius: 11, background: '#e3edf8', color: '#2d5e94', display: 'grid', placeItems: 'center', flexShrink: 0 }}><ShieldCheck size={19} /></div>
                   <div style={{ minWidth: 0, fontSize: 13.5, color: '#31424f', lineHeight: 1.45 }}>
-                    <b style={{ color: '#0f1720' }}>You&apos;re a co-commissioner.</b> {pool.commissioners?.[0]?.name ?? 'The commissioner'} is the commissioner: entry fees go to their Venmo, and only they can pay winners, hand over the league, buy passes or delete it.
+                    <b style={{ color: '#0f1720' }}>You&apos;re a co-commissioner.</b> {pool.commissioners?.[0]?.name ?? 'The commissioner'} is the commissioner: entry fees go to them, and only they can mark fees paid, change how members pay, pay winners, hand over the league, buy passes or delete it. You pay your entry fee like everyone else.
                   </div>
                 </div>
               ) : null}

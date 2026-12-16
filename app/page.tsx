@@ -1222,7 +1222,8 @@ export default function Page() {
             open
             tournaments={TOURNAMENTS.map((t) => ({ id: t.id as TournamentId, label: t.name }))}
             entryFees={pool.entryFees ?? {}}
-            commissionerVenmo={sessionUser.venmo ?? null}
+            commissionerVenmo={pool.coCommissioner ? (pool.venmo?.handle ?? null) : (sessionUser.venmo ?? null)}
+            collectorName={pool.coCommissioner ? (pool.commissioners?.[0]?.name ?? 'the commissioner') : null}
             paymentNote={pool.paymentNote ?? null}
             onClose={() => setEntryFeesOpen(false)}
             onPool={(next) => setPool((current) => (current ? { ...current, ...next } : next))}
@@ -1230,7 +1231,7 @@ export default function Page() {
             venmoEnabled={pool.venmoEnabled !== false}
             passPayback={pool.passPayback ?? null}
             leagueName={pool.name}
-            onVenmoEnabled={async (enabled) => {
+            onVenmoEnabled={pool.coCommissioner ? undefined : async (enabled) => {
               const res = await fetch('/api/commissioner/venmo', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enabled }) });
               const payload = (await res.json().catch(() => ({}))) as SessionPayload & { error?: string };
               if (!res.ok) throw new Error(payload.error ?? 'Unable to change that setting.');
@@ -1297,6 +1298,7 @@ export default function Page() {
             members={poolEntries.map((entry) => ({ id: entry.id, name: entry.name, hasVenmo: Boolean(entry.venmo) }))}
             // The league's commissioner (who collects the fees) is left off the list, whoever opens it.
             commissionerId={pool.commissioners?.[0]?.id ?? sessionUser.id}
+            collectorName={pool.coCommissioner ? (pool.commissioners?.[0]?.name ?? 'the commissioner') : null}
             entrants={pool.payoutInfo?.[entriesTournamentId]?.entrants ?? []}
             payments={pool.entryPayments?.[entriesTournamentId] ?? {}}
             methods={pool.entryPaymentMethods?.[entriesTournamentId] ?? {}}

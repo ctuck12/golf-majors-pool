@@ -1223,8 +1223,9 @@ if `app/lib/league-passes.ts` says otherwise, work the example again with the re
 | Make / change own picks before lock | Yes | Yes | Yes | Yes |
 | Change picks after lock | No | Others', current tournament only | Others', current tournament only | Yes |
 | See others' picks before lock | No | Yes | Yes | Yes |
-| Entry fee, payout plan, exact amounts, skip a tournament | No | Yes | Yes | Yes |
-| Report "I paid" / confirm a payment | Report | Both (they pay their own fee too) | Confirm | Yes |
+| Entry fee amounts, payout plan, exact amounts, skip a tournament | No | Yes | Yes | Yes |
+| Venmo on/off, "How members pay you" note | No | No (sees who collects) | Yes | Yes |
+| Report "I paid" / confirm a payment | Report | Report only (they pay their own fee; the tracker is view-only for them) | Confirm | Yes |
 | Members (edit, add, remove), invites, messages, announcements | No | Yes (can't remove the commissioner) | Yes | Yes |
 | Pay Winners | No | No | Yes | Yes |
 | Salaries, picks open, lock time, lock / unlock | No | No | No | Yes |
@@ -1232,15 +1233,26 @@ if `app/lib/league-passes.ts` says otherwise, work the example again with the re
 | Buy / upgrade the pass, hand over or delete the league, choose co-commissioners | No | No | Yes | — |
 
 **Co-commissioners.** Rule: a league has one commissioner (who owns it: entry fees go to their Venmo,
-and only they buy passes, hand over, delete the league or pay winners), plus any number of
+and only they mark fees paid, change how members pay, buy passes, hand over, delete the league or pay
+winners), plus any number of
 co-commissioners who get the Commish tab to help run it. Why: commissioners asked for a second person
 to chase picks and fees without handing over the league or its money. Example: Sam runs "Office Pool"
 and opens Commish → "Member Management" → the pencil by Jo → "Make co-commissioner" → confirm. Jo now
 sees the Commish tab with a note at the top ("You're a co-commissioner. Sam is the commissioner…"), and
 a "CO" badge shows by Jo's name in Member Management; Jo still pays the entry fee to Sam. Sam undoes it
-from the same place ("Remove co-commissioner"). If Sam hands the league to Jo, Jo becomes the
-commissioner and stops being a co-commissioner; if Sam's membership is removed, a co-commissioner takes
-over first. Co-commissioners don't get the commissioner's own notifications or setup reminders.
+from the same place ("Remove co-commissioner"). In "Entry Fees" Jo can set the fee amounts but sees
+"Entry fees go to Sam…" instead of the Venmo switch and payment note, and the Entry Fee Tracker shows
+who's paid without "Mark paid" buttons. If Sam hands the league to Jo ("Make commissioner"), Jo becomes
+the commissioner (fees now go to Jo, Jo pays winners and gets the season pass renewal reminders and
+buys the pass) and Sam stays on as a co-commissioner who now pays the entry fee; Jo can remove that.
+Handing over from the Delete account screen, or the app admin moving it, makes the old commissioner a
+plain member. If Sam's membership is removed, a co-commissioner takes over first. A pass Sam already
+bought stays with the league; its payback from the pots (§15.2) goes to whoever is commissioner when
+the pot is paid, so after a mid-season hand-over Sam and Jo settle that between themselves.
+**Q:** "I'm a co-commissioner, why can't I mark people paid?" **A:** Entry fees go to the commissioner,
+so only they can confirm a payment arrived. You can see who's paid in the Entry Fee Tracker.
+**Q:** "How do I make my co-commissioner the one who collects and pays out?" **A:** Commish →
+"Member Management" → the pencil by them → "Make commissioner". You stay on as a co-commissioner. Co-commissioners don't get the commissioner's own notifications or setup reminders.
 Code: `league_members.co_commissioner` (`app/lib/db-schema.ts`); `findActiveLeague` and
 `setCoCommissioner` in `app/lib/pool-store-postgres.ts` (a co-commissioner's role reads 'commissioner'
 with `co` set; owner-only checks use `co`); `app/popups/member-edit-modal.tsx`; the support lookup's

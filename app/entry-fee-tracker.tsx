@@ -42,8 +42,11 @@ export function EntryFeeTracker<P>({
   onPool,
   onOpenEntryFees,
   usesVenmo = false,
+  collectorName = null,
   onClose,
 }: {
+  // Set for a co-commissioner: who collects the fees. The list is view-only for them.
+  collectorName?: string | null;
   tournamentId: TournamentId;
   tournamentLabel: string;
   fee: number;
@@ -120,7 +123,11 @@ export function EntryFeeTracker<P>({
       subtitle={founderLeague ? `${tournamentLabel} · ${formatMoney(fee)} entry` : <><span style={{ fontSize: 15 }}><TournamentNameInline id={tournamentId} fallback={tournamentLabel} white noThe /></span> · {formatMoney(fee)} entry</>}
       onClose={onClose}
     >
-      {usesVenmo ? (
+      {collectorName ? (
+        <div style={{ background: '#f4f8fb', border: '1px solid #e2e9ef', borderRadius: 12, padding: '9px 12px', fontSize: 13.5, color: '#3d4b58', lineHeight: 1.45 }}>
+          Entry fees go to <b>{collectorName}</b>, so only they can mark them paid.
+        </div>
+      ) : usesVenmo ? (
         <>
           <button
             type="button"
@@ -155,7 +162,7 @@ export function EntryFeeTracker<P>({
                     <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{label}</span>
                   </div>
                 </div>
-                {paid ? (
+                {collectorName ? null : paid ? (
                   <button
                     type="button"
                     disabled={busy === m.id}

@@ -159,7 +159,7 @@ export function MemberEditModal({ p }: { p: PoolPage }) {
 
               <Group label="Membership">
                 {canHandOver ? (
-                  <Row icon={<Crown size={17} />} title="Make commissioner" sub="Hand over the commissioner role" disabled={commissionerBusy} onClick={() => setConfirm('handover')} />
+                  <Row icon={<Crown size={17} />} title="Make commissioner" sub="Hand over the league: fees, payouts and season pass" disabled={commissionerBusy} onClick={() => setConfirm('handover')} />
                 ) : null}
                 {canHandOver ? (
                   memberIsCo ? (
@@ -305,7 +305,7 @@ export function MemberEditModal({ p }: { p: PoolPage }) {
           title={confirm === 'handover' ? `Make ${m.displayName} commissioner?` : confirm === 'co' ? (memberIsCo ? `Remove ${m.displayName} as co-commissioner?` : `Make ${m.displayName} a co-commissioner?`) : confirm === 'delete' ? (isSelf ? `Remove yourself from ${leagueName}?` : `Delete ${m.displayName}?`) : `Clear ${m.displayName}'s picks?`}
           message={
             confirm === 'handover'
-              ? `${m.displayName} takes over the league's commissioner tools. You become a regular member and can't undo this yourself.`
+              ? `${m.displayName} becomes the commissioner: entry fees go to them, they pay the winners and buy the season pass from now on. You stay on as a co-commissioner (you'll pay your entry fee like everyone else), and only ${m.displayName} can hand it back.`
               : confirm === 'co'
                 ? memberIsCo
                   ? `${m.displayName} goes back to being a regular member and loses the Commish tab.`
