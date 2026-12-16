@@ -8,6 +8,7 @@ import { tierForLimit, type LeagueTier } from './lib/league-passes';
 import type { PaywallMode } from './paywall';
 import { VenmoMark } from './venmo-mark';
 import { ConfirmPopup } from './confirm-popup';
+import { CodeBoxes } from './code-boxes';
 
 // The original Golf Majors Pool league can't be deleted.
 const ORIGINAL_LEAGUE_ID = 'golf-majors-pool';
@@ -151,13 +152,14 @@ export function PhoneForm<T extends SessionLike>({ phone, onSession }: { phone: 
 }
 
 // The address the account signs in with (account menu → Settings → Email). The new address gets a
-// 6-digit code; nothing changes until that code is entered here.
-export function EmailForm<T extends SessionLike>({ email, onSession }: { email: string; onSession: (payload: T) => void }) {
+// 6-digit code (entered in six boxes, like sign-up); nothing changes until that code is entered.
+export function EmailForm<T extends SessionLike>({ email, verified = true, onSession, onDone }: { email: string; verified?: boolean; onSession: (payload: T) => void; onDone?: () => void }) {
   const [newEmail, setNewEmail] = useState('');
   // "Is this right?" pop-up before the code goes out.
   const [confirming, setConfirming] = useState(false);
   const [code, setCode] = useState('');
   const [pending, setPending] = useState<string | null>(null);
+  const [changedTo, setChangedTo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -190,39 +192,72 @@ export function EmailForm<T extends SessionLike>({ email, onSession }: { email: 
       setConfirming(false);
       setPending(typeof payload.pending === 'string' ? payload.pending : address.trim().toLowerCase());
       setCode('');
-      setNotice('Code sent. Check that inbox (and spam).');
+      setNotice('');
     });
 
+  const confirmCode = (value: string) =>
+    run({ code: value }, (payload) => {
+      onSession(payload as unknown as T);
+      setChangedTo(pending);
+      setPending(null);
+      setNewEmail('');
+      setCode('');
+    });
+
+  const fieldLabel: CSSProperties = { fontSize: 11, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#627280', marginBottom: 6 };
+  const iconTile = (bg: string, icon: ReactNode) => (
+    <div style={{ width: 52, height: 52, borderRadius: 16, background: bg, display: 'grid', placeItems: 'center', boxShadow: '0 10px 22px rgba(23,59,99,0.22)', margin: '0 auto' }}>{icon}</div>
+  );
+  const linkButton: CSSProperties = { background: 'none', border: 'none', padding: 0, color: '#2f5f96', fontWeight: 800, fontSize: 13, cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: 3 };
+
+  // Done: the new address is the sign-in email now.
+  if (changedTo) {
+    return (
+      <div style={{ display: 'grid', gap: 10, textAlign: 'center', padding: '6px 0 2px' }}>
+        {iconTile('linear-gradient(135deg, #22a565 0%, #15803d 100%)', <Check size={26} color="#fff" strokeWidth={3} />)}
+        <div style={{ marginTop: 4, fontSize: 18, fontWeight: 900, color: '#0f1720' }}>Email updated</div>
+        <div style={{ fontSize: 13.5, color: '#5b6b79', lineHeight: 1.5 }}>
+          From now on, sign in with
+          <div style={{ marginTop: 2, fontWeight: 800, color: '#0f1720', overflowWrap: 'anywhere' }}>{changedTo}</div>
+          Your password stays the same. We let your old address know about the change.
+        </div>
+        {onDone ? <button type="button" onClick={onDone} style={{ ...primaryButton(false), marginTop: 4 }}>Done</button> : null}
+      </div>
+    );
+  }
+
+  // Step 2: the code from the new inbox.
   if (pending) {
     return (
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          void run({ code }, (payload) => {
-            onSession(payload as unknown as T);
-            setPending(null);
-            setNewEmail('');
-            setCode('');
-            setNotice(`Done. Sign in with ${pending} from now on.`);
-          });
-        }}
-        style={{ display: 'grid', gap: 10 }}
-      >
-        <div style={{ fontSize: 13, color: '#5b6b79', lineHeight: 1.45 }}>
-          We emailed a 6-digit code to <strong style={{ color: '#0f1720' }}>{pending}</strong>. Enter it to finish. Your email doesn&apos;t change until you do.
+      <form onSubmit={(event) => { event.preventDefault(); if (code.length === 6) void confirmCode(code); }} style={{ display: 'grid', gap: 0, textAlign: 'center' }}>
+        {iconTile('linear-gradient(135deg, #173b63 0%, #2f5f96 100%)', <Mail size={24} color="#fff" />)}
+        <div style={{ marginTop: 12, fontSize: 18, fontWeight: 900, color: '#0f1720' }}>Check your email</div>
+        <div style={{ marginTop: 4, fontSize: 13.5, color: '#5b6b79', lineHeight: 1.5 }}>
+          Enter the 6-digit code we sent to
+          <div style={{ marginTop: 2, fontWeight: 800, color: '#0f1720', overflowWrap: 'anywhere' }}>{pending}</div>
         </div>
-        <input value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="6-digit code" aria-label="Code" inputMode="numeric" autoComplete="one-time-code" style={{ ...inputStyle, letterSpacing: code ? '0.3em' : undefined }} />
-        {error ? <div style={{ fontSize: 13, color: '#a61b1b' }}>{error}</div> : null}
-        {notice ? <div style={{ fontSize: 13, color: '#15803d' }}>{notice}</div> : null}
-        <button type="submit" disabled={busy || code.length !== 6} style={primaryButton(busy, code.length !== 6)}>{busy ? 'Checking…' : 'Confirm new email'}</button>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <button type="button" disabled={busy} onClick={() => void sendCode(pending)} style={{ ...secondaryButton, flex: 1 }}>Resend code</button>
-          <button type="button" disabled={busy} onClick={() => void run({ cancel: true }, () => { setPending(null); setCode(''); })} style={{ ...secondaryButton, flex: 1 }}>Different email</button>
+        <div style={{ marginTop: 16 }}>
+          <CodeBoxes
+            id="email-change-code"
+            size="compact"
+            value={code}
+            error={!!error}
+            disabled={busy}
+            onChange={(next) => { setCode(next); setError(''); if (next.length === 6 && !busy) void confirmCode(next); }}
+          />
+        </div>
+        <div style={{ minHeight: 20, marginTop: 10, fontSize: 13, fontWeight: 600, color: error ? '#c0392b' : '#1f7a4a' }}>{busy ? 'Checking…' : error || notice}</div>
+        <button type="submit" disabled={busy || code.length !== 6} style={{ ...primaryButton(busy, code.length !== 6), marginTop: 4 }}>{busy ? 'Checking…' : 'Confirm new email'}</button>
+        <div style={{ marginTop: 10, fontSize: 12, color: '#7a8a97', lineHeight: 1.45 }}>Your sign-in email doesn&apos;t change until you enter the code. It expires in 30 minutes.</div>
+        <div style={{ marginTop: 12, display: 'flex', justifyContent: 'center', gap: 18, flexWrap: 'wrap', fontSize: 13, color: '#5b6b79' }}>
+          <button type="button" disabled={busy} onClick={() => void sendCode(pending).then(() => setNotice('New code sent.'))} style={linkButton}>Resend code</button>
+          <button type="button" disabled={busy} onClick={() => void run({ cancel: true }, () => { setPending(null); setCode(''); })} style={linkButton}>Use a different email</button>
         </div>
       </form>
     );
   }
 
+  // Step 1: the new address.
   const typed = newEmail.trim().toLowerCase();
   const ready = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(typed);
   return (
@@ -230,18 +265,32 @@ export function EmailForm<T extends SessionLike>({ email, onSession }: { email: 
       onSubmit={(event) => {
         event.preventDefault();
         setError('');
-        setNotice('');
         if (typed === email.trim().toLowerCase()) { setError("That's already your email."); return; }
         setConfirming(true);
       }}
-      style={{ display: 'grid', gap: 10 }}
+      style={{ display: 'grid', gap: 14 }}
     >
-      <div style={{ fontSize: 13, color: '#5b6b79', lineHeight: 1.45 }}>
-        You sign in with <strong style={{ color: '#0f1720' }}>{email}</strong>. To change it, enter the new address. We&apos;ll email a code there to confirm it.
+      <div>
+        <div style={fieldLabel}>Current sign-in email</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, border: '1px solid #e4ebf2', borderRadius: 14, background: '#f6f9fc', padding: '11px 12px' }}>
+          <Mail size={17} color="#627280" style={{ flexShrink: 0 }} />
+          <span style={{ flex: 1, minWidth: 0, fontSize: 14.5, fontWeight: 700, color: '#0f1720', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{email}</span>
+          {verified ? (
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, flexShrink: 0, fontSize: 11, fontWeight: 800, color: '#15803d', background: '#e7f6ee', borderRadius: 999, padding: '3px 8px' }}>
+              <Check size={12} strokeWidth={3} /> Verified
+            </span>
+          ) : null}
+        </div>
       </div>
-      <input value={newEmail} onChange={(event) => setNewEmail(event.target.value)} placeholder="New email" aria-label="New email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} style={inputStyle} />
-      {error && !confirming ? <div style={{ fontSize: 13, color: '#a61b1b' }}>{error}</div> : null}
-      {notice ? <div style={{ fontSize: 13, color: '#15803d' }}>{notice}</div> : null}
+      <div>
+        <div style={fieldLabel}>New email</div>
+        <input value={newEmail} onChange={(event) => { setNewEmail(event.target.value); setError(''); }} placeholder="name@example.com" aria-label="New email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} style={{ ...inputStyle, fontSize: 16 }} />
+        {error && !confirming ? <div style={{ marginTop: 6, fontSize: 13, fontWeight: 600, color: '#c0392b' }}>{error}</div> : null}
+      </div>
+      <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 12.5, color: '#5b6b79', lineHeight: 1.45 }}>
+        <KeyRound size={15} color="#7a8a97" style={{ flexShrink: 0, marginTop: 1 }} />
+        <span>We&apos;ll email a 6-digit code to the new address to confirm it. Your password stays the same.</span>
+      </div>
       <button type="submit" disabled={busy || !ready} style={primaryButton(busy, !ready)}>Send code</button>
       {confirming ? (
         <ConfirmPopup

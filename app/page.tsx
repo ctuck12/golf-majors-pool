@@ -597,7 +597,7 @@ export default function Page() {
             {accountPreferencesView === 'email' ? (
               <>
                 <div style={{ fontSize: 15, fontWeight: 900, color: '#0f1720', marginBottom: 10 }}>Email</div>
-                <EmailForm onSession={applySession} email={sessionUser.email} />
+                <EmailForm onSession={applySession} email={sessionUser.email} verified={sessionUser.emailVerified !== false} onDone={() => setAccountPreferencesView('preferences')} />
               </>
             ) : null}
 
