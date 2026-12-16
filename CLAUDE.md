@@ -27,3 +27,16 @@ New or changed league settings, money rules or commissioner tools also go into t
 league report (`supportLeagueReport` in `app/lib/pool-store-postgres.ts`: show the setting, and add a
 `checks` line when it's missing or misconfigured) and into the guide's "How it works and why" section
 (the rule, why, a worked example, and the code location), so the agent sees what the admin view shows.
+
+# Founder league look — switched off (remember this)
+
+Since Dec 2026 the founder league ("Golf Majors Pool", id `golf-majors-pool`) uses the same look as
+every other league; only its money rules differ (free for life, no season pass, nothing paid back from
+its pots). The app admin's "See it as other leagues do" switch was removed with it. If the user asks to
+bring back the founder league's own look (or that switch), follow `docs/FOUNDER_LOOK.md`: set
+`FOUNDER_LOOK = true` in `app/pool-data.tsx`, which restores every founder visual and the switch.
+
+# One commissioner per league
+
+Co-commissioners were removed in Dec 2026 (each league has exactly one commissioner, who handles the
+money). The old `league_members.co_commissioner` column stays but is always false.

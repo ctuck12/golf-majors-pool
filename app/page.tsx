@@ -1442,7 +1442,7 @@ export default function Page() {
           </div>
         ) : null}
         {/* Commissioners add their Venmo from the setup checklist on Admin instead. */}
-        {pool.venmoEnabled !== false && (pool.role !== 'commissioner' || pool.coCommissioner) ? (
+        {pool.venmoEnabled !== false && pool.role !== 'commissioner' ? (
         <VenmoPrompt
           userId={sessionUser.id}
           hasVenmo={!!sessionUser.venmo || sessionUser.venmoDeclined === true}
