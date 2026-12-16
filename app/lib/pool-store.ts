@@ -299,8 +299,8 @@ export async function confirmEmailWithCode(userId: string, code: string) {
   await (await postgresOnly()).markEmailVerified(userId);
 }
 
-// Settings → Email: changing the address you sign in with. The current password is checked, a code
-// goes to the NEW address, and nothing changes until that code is entered (proves they get mail
+// Settings → Email: changing the address you sign in with (no password asked: the app confirms the
+// address in a pop-up first, and the old address is told afterwards). A code goes to the NEW address, and nothing changes until that code is entered (proves they get mail
 // there). The code is tied to the address it was sent to.
 function emailChangeKey(userId: string) {
   return `email-change:${userId}`;
@@ -313,19 +313,13 @@ function hashEmailChangeCode(userId: string, email: string, code: string) {
 // Returns the code to email to the new address, or null if one was sent less than a minute ago.
 export async function requestEmailChange(
   current: { id: string; email: string; displayName: string },
-  input: { newEmail: unknown; currentPassword: unknown },
+  input: { newEmail: unknown },
 ) {
   const userId = current.id;
   const newEmail = normalizeEmail(typeof input.newEmail === 'string' ? input.newEmail : '');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) throw new Error('Enter a valid email address.');
   const pg = await postgresOnly();
   if (normalizeEmail(current.email) === newEmail) throw new Error("That's already your email.");
-  // At most 10 password tries an hour here, so this screen can't be used to guess the password.
-  if ((await codeTry(`email-change-pw:${userId}`, 60 * 60)) > 10) {
-    throw new Error('Too many tries. Wait an hour and try again.');
-  }
-  await pg.checkOwnPassword(userId, typeof input.currentPassword === 'string' ? input.currentPassword : '');
-  await redis.del(`email-change-pw:${userId}:tries`);
   const taken = await pg.findUserByEmail(newEmail);
   if (taken && taken.id !== userId) throw new Error('An account with that email already exists.');
   const throttled = await redis.set(`email-change-throttle:${userId}`, '1', 'EX', EMAIL_CODE_RESEND_SECONDS, 'NX');

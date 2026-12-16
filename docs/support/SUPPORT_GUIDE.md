@@ -160,21 +160,20 @@ divider line at the top right, over the "Commish" tab. Same menu for both; at th
   (add, change or "Remove"). Accounts a commissioner added without one see the "Add your mobile number"
   screen once ("Skip for now" stops it). Only their league's commissioner sees it (the screen says "Only your commissioner can see it.").
 - **Changing the sign-in email (anyone, in the app):** account menu → "Settings" → "Email". It shows the
-  address they sign in with now. They type the new address and their "Current password" → "Send code".
+  address they sign in with now. They type the new address → "Send code" → a pop-up "Is this email
+  right?" shows the address to check → "Yes, send code" ("Cancel" to fix it). No password is asked.
   We email a 6-digit code to the **new** address (subject "<code> is your Golf Majors Pool code");
   they enter it → "Confirm new email". Nothing changes until the code is entered. Then: they sign in
   with the new address from now on (same password), it counts as confirmed, this device stays signed
   in, every other device is signed out, and the **old** address gets "Your Golf Majors Pool email was
   changed" (with our support address, in case it wasn't them). The code lasts 30 minutes; "Resend
   code" sends another (once a minute); "Different email" starts over. Closing the screen keeps the
-  code waiting: reopening "Email" goes straight back to the code box. Errors: "Your current password
-  is incorrect.", "An account with that email already exists." (the new address has its own account,
+  code waiting: reopening "Email" goes straight back to the code box. Errors: "An account with that email already exists." (the new address has its own account,
   maybe they signed up twice; it can't be merged), "That's already your email.", "That code isn't
-  right…", "That code has expired. Send a new one.", "Too many tries…" (5 wrong codes: send a new one;
-  10 wrong passwords in an hour: wait an hour). Forgot the password: sign out, "Forgot password?",
-  then change the email.
+  right…", "That code has expired. Send a new one.", "Too many tries. Send a new code." (5 wrong
+  codes).
   - **Q:** "How do I change the email I log in with?" **A:** Tap the person icon → Settings → Email,
-    type the new address and your password, tap Send code, then enter the 6-digit code we email to the
+    type the new address, tap Send code, check it in the pop-up and tap Yes, send code, then enter the 6-digit code we email to the
     new address and tap Confirm new email. From then on you sign in with the new address.
   - **Q:** "How do I change my name in the pool?" **A:** Tap the person icon → Settings → Name, fix your
     first and last name, and tap Save name. It changes in every league you're in.
@@ -1375,7 +1374,7 @@ Customers often paste the exact message. Find it here; the section in brackets h
 | Too many new accounts from this network. Wait an hour and try again. | Sign-up limit per network (e.g. a shared Wi-Fi). Wait an hour, or try on mobile data. |
 | Too many sign-in attempts. Wait 15 minutes, or use "Forgot password" to reset it. | Sign-in pause. [§5, §17] |
 | Too many tries. Resend the code below for a new one. / Too many tries. Tap Resend email for a new code. | 5 wrong codes used it up; get a new one. |
-| Too many tries. Send a new code. / Too many tries. Wait an hour and try again. | Settings → Email: 5 wrong codes ("Resend code"), or 10 wrong passwords in an hour (wait, or reset the password first). [§5] |
+| Too many tries. Send a new code. | Settings → Email: 5 wrong codes; tap "Resend code". [§5] |
 | Too many tries. Wait 15 minutes and try again. | Too many password-reset code guesses from one network. Wait, then "Forgot password?" again. [§5] |
 | Too many tries. Wait an hour, or ask your commissioner to check the code. | Too many league-code tries. Get the exact code (or invite link) from the commissioner. [§6] |
 | Type DELETE to confirm. | Account deletion needs the word DELETE. [§5] |
@@ -1384,7 +1383,7 @@ Customers often paste the exact message. Find it here; the section in brackets h
 | We couldn't send the email right now. Please try again shortly. | Email provider hiccup. Try again in a few minutes. |
 | You can send 3 announcements a week. Try again in a few days. | [§12] |
 | You do not have access to commissioner tools. | Only the league's commissioner can do that. |
-| Your current password is incorrect. | Changing the password or the sign-in email (Settings → Email) needs the current one; if forgotten, sign out and use "Forgot password?". [§5] |
+| Your current password is incorrect. | Changing the password needs the current one; if forgotten, sign out and use "Forgot password?". [§5] |
 | Your own picks are locked like everyone else's. Another commissioner (or support) can fix them. | Commissioners can't edit their own picks after the lock, and a league has only one commissioner: escalate. [§7] |
 | Your purchase went through, but we couldn't finish setting it up (…). It's saved as an unused pass… | Not lost: reopen the purchase screen and tap "Use". [§10, §17] |
 | You're not in that league. | They left or were removed; ask the commissioner for the code. |
