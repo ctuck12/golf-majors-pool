@@ -292,8 +292,11 @@ export function PayoutPlanModal<P>({
   passPayback,
   leagueName = 'Your league',
   tournaments = [],
+  commissionerId = null,
 }: {
   passPayback?: PassPayback | null;
+  // The league's commissioner: their entry counts in the pot, but they don't pay it to themselves.
+  commissionerId?: string | null;
   leagueName?: string;
   tournaments?: { id: TournamentId; label: string }[];
   plan: PayoutPlan | null;
@@ -389,6 +392,11 @@ export function PayoutPlanModal<P>({
           <div style={{ fontSize: 14, color: '#3d4b58' }}>
             <b>{current?.entries ?? 0}</b> {current?.entries === 1 ? 'entry' : 'entries'} × {formatMoney(entryFee)}
             {current?.passShare ? <> − {formatMoney(current.passShare)}</> : null} = <b>{formatMoney(Math.max(0, (current?.pot ?? 0) - (current?.passShare ?? 0)))}</b> pot
+            {commissionerId && current?.entrants?.includes(commissionerId) ? (
+              <div style={{ fontSize: 12.5, color: '#5b6b79', lineHeight: 1.4, marginTop: 4 }}>
+                Includes the commissioner&apos;s own entry, which counts in the pot even though they don&apos;t pay it to themselves.
+              </div>
+            ) : null}
           </div>
         ) : (
           <div style={{ fontSize: 13.5, color: '#5c4310', lineHeight: 1.45 }}>

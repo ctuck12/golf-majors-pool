@@ -633,7 +633,10 @@ Golf Majors Pool for every league at once, not by commissioners.
   lead, you're in / out of the money, tournament final, you've been paid, messages from your
   commissioner (Pool Announcement). Commissioners also get "picks are open: tell your pool", "[member]
   submitted their picks" and, at 8 PM their time the evening before lock, a "<tournament> last call ⏰"
-  with how many still need picks (tapping it opens Message Your Pool on the Last call text). The lookup's `notificationDevices` says how many iPhones are registered for the
+  with how many still need picks (tapping it opens Message Your Pool on the Last call text). A
+  commissioner who hasn't made their own picks also gets the 7 PM and "picks lock soon" reminders like
+  any member, their "picks are open" push ends "and make your own 6 picks too", and the 8 PM last call
+  adds "Your own picks aren't in yet either!". The lookup's `notificationDevices` says how many iPhones are registered for the
   account (0 = notifications aren't on for any device).
 - Website: no push notifications; email is used for codes, resets, and renewal and setup reminders.
 - **Season reminders for commissioners (push + email, mid-morning US time):**
@@ -954,6 +957,13 @@ if `app/lib/league-passes.ts` says otherwise, work the example again with the re
 - **Why:** the app can't know who will pay; the commissioner collects from everyone who played. The
   Entry Fee Tracker shows who still owes.
 - **Example:** $20 fee, 17 members with picks → $340 pot, even if 3 haven't paid yet.
+- **The commissioner's own entry:** it counts in the pot like anyone's, but they don't pay it to
+  themselves. So with the commissioner plus 16 members picking at $20: pot $340 (17 entries), and the
+  hub's "Entry Fee Tracker" row reads "N of 16 paid". The commissioner gets no "Submit & pay", no Venmo,
+  no fee card and no "Entry fee" reminder. "Payouts" adds "Includes the commissioner's own entry…"
+  under the entries line. A co-commissioner pays like a member.
+  **Q:** "Do I have to pay my own entry fee as commissioner?" **A:** No. Your entry still counts in the
+  pot and payouts (the money you'd pay is already yours), but the app never asks you to pay it.
 - **Edge cases:**
   - A skipped or missed tournament (§7) has no pot (it counts 0 entries) and no payouts, even if picks
     were saved before it was skipped; those picks are kept but ignored.
@@ -1187,7 +1197,8 @@ if `app/lib/league-passes.ts` says otherwise, work the example again with the re
   marks it "Paid".
 - **Edge cases:** "I paid" with another method shows "Says paid · <method>". A member's "Undo" only
   removes their own report; it can't undo a confirmation. The commissioner can set any status, back
-  to not paid. The commissioner's own fee isn't tracked. Status never changes the pot (§15.1).
+  to not paid. The commissioner's own fee isn't tracked: they're left off the tracker (even when a
+  co-commissioner or the app admin opens it) and out of "N of M paid". Status never changes the pot (§15.1).
 - **Customer sees it:** member: the entry fee card on My Entry (Unpaid / Pending / Paid); commissioner:
   "Entry Fee Tracker"; a member with picks in and no payment also gets the "Entry fee" reminder pop-up
   (§9), snoozed 12 hours by "Not now".

@@ -236,8 +236,12 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
   const weekFee = pool?.entryFees?.[entriesTournamentId] ?? 0;
   const weekInfo = pool?.payoutInfo?.[entriesTournamentId];
   const weekPayouts = pool?.payouts?.[entriesTournamentId];
-  const weekPaid = Object.keys(pool?.entryPayments?.[entriesTournamentId] ?? {}).length;
-  const feeTrackerSub = !weekFee ? 'No entry fee set yet' : weekInfo?.entries ? `${weekPaid} of ${weekInfo.entries} paid` : 'Who has paid their entry fee';
+  // The commissioner's own entry is in the pot but doesn't owe a fee, so it's left out of "X of Y paid".
+  const leagueOwnerId = pool?.commissioners?.[0]?.id ?? null;
+  const weekOwing = (weekInfo?.entrants ?? []).filter((id) => id !== leagueOwnerId);
+  const weekPayments = pool?.entryPayments?.[entriesTournamentId] ?? {};
+  const weekPaid = weekOwing.filter((id) => weekPayments[id]).length;
+  const feeTrackerSub = !weekFee ? 'No entry fee set yet' : weekOwing.length ? `${weekPaid} of ${weekOwing.length} paid` : 'Who has paid their entry fee';
   const payoutsSub = weekPayouts && weekPayouts.first > 0
     ? `1st ${'$'}${weekPayouts.first} · 2nd ${'$'}${weekPayouts.second} · 3rd ${'$'}${weekPayouts.third}`
     : pool?.payoutPlan ? 'How the pot is split' : 'Set how the pot is split';

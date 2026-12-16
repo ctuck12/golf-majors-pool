@@ -1295,7 +1295,8 @@ export default function Page() {
             tournamentLabel={TOURNAMENTS.find((t) => t.id === entriesTournamentId)?.name ?? 'This tournament'}
             fee={pool.entryFees?.[entriesTournamentId] ?? 0}
             members={poolEntries.map((entry) => ({ id: entry.id, name: entry.name, hasVenmo: Boolean(entry.venmo) }))}
-            commissionerId={sessionUser.id}
+            // The league's commissioner (who collects the fees) is left off the list, whoever opens it.
+            commissionerId={pool.commissioners?.[0]?.id ?? sessionUser.id}
             entrants={pool.payoutInfo?.[entriesTournamentId]?.entrants ?? []}
             payments={pool.entryPayments?.[entriesTournamentId] ?? {}}
             methods={pool.entryPaymentMethods?.[entriesTournamentId] ?? {}}
@@ -1342,6 +1343,7 @@ export default function Page() {
             onOpenEntryFees={() => { setPayoutPlanOpen(false); setEntryFeesOpen(true); }}
             onClose={() => setPayoutPlanOpen(false)}
             passPayback={pool.passPayback ?? null}
+            commissionerId={pool.commissioners?.[0]?.id ?? null}
             leagueName={pool.name}
             tournaments={TOURNAMENTS.map((t) => ({ id: t.id as TournamentId, label: t.name }))}
           />

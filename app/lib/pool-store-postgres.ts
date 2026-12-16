@@ -2811,7 +2811,9 @@ export async function supportLeagueReport(leagueId: string) {
     const withPicks = new Set(rosterRows.filter((r) => r.tournament_id === tid && r.season === shownSeason).map((r) => r.user_id));
     const payments = pool.entryPayments?.[tid] ?? {};
     const entrants = info?.entrants ?? [];
-    const unpaid = entrants.filter((id) => !payments[id]);
+    // The commissioner collects the fees, so their own entry counts in the pot but never owes anything.
+    const owing = entrants.filter((id) => id !== commissioner?.id);
+    const unpaid = owing.filter((id) => !payments[id]);
     const paidOut = sent[tid] ?? [];
     const archive = archives.find((a) => a.tournament_id === tid && a.season === shownSeason);
     const name = `${eventName(tid, true)} ${shownSeason}`;
@@ -2823,7 +2825,7 @@ export async function supportLeagueReport(leagueId: string) {
         checks.push(`${name}: the exact amounts typed in add up to $${payouts.first + payouts.second + payouts.third}, more than the $${Math.max(0, pot - passShare)} in the pot after the season-pass share (Commish → "Payouts").`);
       }
       if (locked && unpaid.length) {
-        checks.push(`${name}: ${unpaid.length} of ${entrants.length} entries aren't marked paid in the Entry Fee Tracker.`);
+        checks.push(`${name}: ${unpaid.length} of ${owing.length} entries that owe a fee aren't marked paid in the Entry Fee Tracker (the commissioner's own entry doesn't owe one).`);
       }
       if (archive && payouts && paidOut.length === 0) {
         checks.push(`${name} has final results but no winners are marked paid (Standings → that tournament's tab → "Pay Winners").`);
@@ -2840,7 +2842,7 @@ export async function supportLeagueReport(leagueId: string) {
       entryFee: fee,
       membersWithPicks: withPicks.size,
       membersWithoutPicks: members.filter((m) => !withPicks.has(m.id)).map((m) => m.display_name),
-      // pot = entry fee × members with picks in, paid or not. The season-pass share comes out first,
+      // pot = entry fee × members with picks in (the commissioner included), paid or not. The season-pass share comes out first,
       // then the payouts are worked out from what's left.
       pot,
       seasonPassShare: passShare,
@@ -2852,6 +2854,7 @@ export async function supportLeagueReport(leagueId: string) {
           confirmedPaid: names(entrants.filter((id) => payments[id] === 'confirmed')),
           saysPaid: names(entrants.filter((id) => payments[id] === 'reported')),
           notMarked: names(unpaid),
+          commissionerEntered: commissioner ? entrants.includes(commissioner.id) : false,
         }
         : null,
       winnersPaid: paidOut.map((p) => ({ place: p.place, to: p.userId ? nameOf.get(p.userId) ?? '(left the league)' : null, amount: p.amount, at: p.sentAt })),

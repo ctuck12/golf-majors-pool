@@ -2168,11 +2168,14 @@ export function usePoolPage() {
   // pay in the app only when both are set (and the collector doesn't pay themselves).
   const entryFee = pool?.entryFees?.[entriesTournamentId] ?? 0;
   const entryFeeVenmo = pool?.venmo ?? null;
+  // The league's commissioner (the owner, not a co-commissioner) collects the entry fees, so they never pay
+  // or get asked to; their entry still counts in the pot and payouts like everyone's.
+  const collectsEntryFees = !!sessionUser && (pool?.commissioners ?? []).some((c) => c.id === sessionUser.id);
   // Members who said they don't use Venmo pay another way and tap "I paid".
-  const paysEntryFeeInApp = entryFee > 0 && !!entryFeeVenmo && entryFeeVenmo.userId !== sessionUser?.id && !sessionUser?.venmoDeclined;
+  const paysEntryFeeInApp = entryFee > 0 && !!entryFeeVenmo && !collectsEntryFees && entryFeeVenmo.userId !== sessionUser?.id && !sessionUser?.venmoDeclined;
   // The member's entry fee status for this event: null (not paid), 'reported' or 'confirmed'.
   const myPaymentStatus = sessionUser ? (pool?.entryPayments?.[entriesTournamentId]?.[sessionUser.id] ?? null) : null;
-  const showMyPaymentStatus = hasSubmittedRoster && entryFee > 0 && (pool?.role !== 'commissioner' || pool?.coCommissioner === true) && entryFeeVenmo?.userId !== sessionUser?.id;
+  const showMyPaymentStatus = hasSubmittedRoster && entryFee > 0 && !collectsEntryFees && (pool?.role !== 'commissioner' || pool?.coCommissioner === true) && entryFeeVenmo?.userId !== sessionUser?.id;
   const myPaymentMethod = sessionUser ? (pool?.entryPaymentMethods?.[entriesTournamentId]?.[sessionUser.id] ?? null) : null;
   const reportMyPayment = async (paid: boolean, method: string | null = null) => {
     try {
@@ -3647,6 +3650,7 @@ export function usePoolPage() {
     reportMyPayment,
     openTabFromPush,
     paysEntryFeeInApp,
+    collectsEntryFees,
     openEntryFeePayment,
     submittedEntries,
     otherSubmittedEntriesCount,

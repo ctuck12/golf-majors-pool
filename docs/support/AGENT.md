@@ -189,7 +189,7 @@ No ref line? Look up the address they wrote from instead:
     `lockAtUtc`, `picksOpen`, `locked`, `entryFee`, `membersWithPicks` / `membersWithoutPicks`, `pot`
     (entry fee × members with picks in, paid or not), `seasonPassShare` (taken out first),
     `potAfterPass`, `payoutsFrom` (the plan, exact amounts, or none), `payouts` (1st/2nd/3rd as the
-    app shows them), `entryFees` (`confirmedPaid` / `saysPaid` / `notMarked`, by name), `winnersPaid`,
+    app shows them), `entryFees` (`confirmedPaid` / `saysPaid` / `notMarked`, by name, the commissioner never in `notMarked`; `commissionerEntered` says whether their own entry is in the pot), `winnersPaid`,
     `winnerScore` (the winner's total, used for tiebreaks), `finalResults` (top 5 once saved)
   - `memberList`: name, role, joined, and yes/no for Venmo, mobile number and verified email (never
     their email or number)
