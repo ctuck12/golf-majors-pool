@@ -146,10 +146,12 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
   const [pendingSort, setPendingSort] = useState<'az' | 'za'>('az');
   // Member Management on phones: the swipe hint shows until the table has been scrolled sideways once.
   const [memberTableScrolled, setMemberTableScrolled] = useState(false);
+  // True while the table is swiped away from its left edge (the name column then shows an edge shadow).
+  const [memberTableOffset, setMemberTableOffset] = useState(false);
   // Member Management: a Venmo column between Email and # of tournaments, only when the league uses Venmo.
   const memberVenmoOn = pool?.venmoEnabled !== false;
   const memberGridColumns = isMobile
-    ? (memberVenmoOn ? '140px 190px 130px 100px 46px' : '140px 190px 100px 46px')
+    ? (memberVenmoOn ? '150px 200px 140px 118px 46px' : '150px 200px 118px 46px')
     : (memberVenmoOn
       ? 'minmax(200px, 1fr) minmax(230px, 1.15fr) minmax(170px, 0.85fr) minmax(150px, 0.7fr) 90px'
       : 'minmax(220px, 1.1fr) minmax(260px, 1.25fr) minmax(180px, 0.8fr) 90px');
@@ -212,7 +214,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
       </div>
     );
   };
-  const openMembers = () => { setCommissionerRosterMemberId(null); setCommissionerMemberSearch(''); setShowAddMemberForm(false); setCommissionerConsoleView('members'); setMemberTableScrolled(false);
+  const openMembers = () => { setCommissionerRosterMemberId(null); setCommissionerMemberSearch(''); setShowAddMemberForm(false); setCommissionerConsoleView('members'); setMemberTableScrolled(false); setMemberTableOffset(false);
     // Open at the top (header, search) wherever the hub was scrolled to; wait a frame so the new view has rendered.
     requestAnimationFrame(() => resetViewAfterMainTabChange());
   };
@@ -1310,9 +1312,11 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                 </div>
               ) : null}
               <div
-                onScroll={isMobile && !memberTableScrolled ? (e) => { if (e.currentTarget.scrollLeft > 8) setMemberTableScrolled(true); } : undefined}
+                onScroll={isMobile ? (e) => { const off = e.currentTarget.scrollLeft > 4; if (off !== memberTableOffset) setMemberTableOffset(off); if (off && !memberTableScrolled) setMemberTableScrolled(true); } : undefined}
                 style={{ border: '1px solid #dfe7ee', borderRadius: isMobile ? 14 : 18, overflowX: isMobile ? 'auto' : 'hidden', overflowY: 'hidden', background: '#fff', boxShadow: '0 4px 14px rgba(9, 34, 51, 0.05)' }}
               >
+                {/* Rows as wide as all the columns (not just the screen), so their shading and lines run the full width when swiped. */}
+                <div style={{ minWidth: '100%', width: isMobile ? 'max-content' : undefined }}>
                 <div
                   style={{
                     display: 'grid',
@@ -1334,7 +1338,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                       style={{
                         display: 'flex',
                         justifyContent: (!isMobile && col === 'email') ? 'center' : 'flex-start',
-                        ...(isMobile && col === 'displayName' ? { position: 'sticky', left: 0, background: '#eef4fa', zIndex: 2 } : {}),
+                        ...(isMobile && col === 'displayName' ? { position: 'sticky', left: 0, background: '#eef4fa', zIndex: 2, alignSelf: 'stretch', alignItems: 'center', margin: '-9px 0 -9px -12px', padding: '9px 0 9px 12px', boxShadow: memberTableOffset ? '10px 0 12px -6px rgba(9, 34, 51, 0.18)' : 'none', transition: 'box-shadow 0.15s' } : {}),
                       }}
                     >
                       <button
@@ -1372,7 +1376,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                       </span>
                     </button>
                   </div>
-                  <div style={{ textAlign: 'center', alignSelf: 'stretch', display: 'flex', alignItems: 'center', justifyContent: 'center', ...(isMobile ? { position: 'sticky', right: 0, background: '#eef4fa', zIndex: 2, boxShadow: '-10px 0 12px -6px rgba(9, 34, 51, 0.18)' } : {}) }}>Edit</div>
+                  <div style={{ textAlign: 'center', alignSelf: 'stretch', display: 'flex', alignItems: 'center', justifyContent: 'center', ...(isMobile ? { position: 'sticky', right: 0, background: '#eef4fa', zIndex: 2, margin: '-9px -12px -9px 0', padding: '9px 12px 9px 0', boxShadow: '-10px 0 12px -6px rgba(9, 34, 51, 0.18)' } : {}) }}>Edit</div>
                 </div>
 
                 {commissionerBusy && commissionerMembers.length === 0 ? (
@@ -1380,7 +1384,9 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                 ) : filteredCommissionerMembers.length === 0 ? (
                   <div style={{ padding: isMobile ? 14 : 24, color: '#5f6f7c', fontSize: isMobile ? 12 : 14 }}>No members matched your search.</div>
                 ) : (
-                  filteredCommissionerMembers.map((member, rowIndex) => (
+                  filteredCommissionerMembers.map((member, rowIndex) => {
+                    const rowBg = rowIndex % 2 === 1 ? '#f6f9fc' : '#fff';
+                    return (
                     <div
                       key={member.id}
                       style={{
@@ -1389,11 +1395,11 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                         gap: isMobile ? 8 : 16,
                         padding: isMobile ? '10px 12px' : '16px 22px',
                         borderTop: rowIndex === 0 ? 'none' : '1px solid #eef2f6',
-                        background: rowIndex % 2 === 1 ? '#fafcfe' : '#fff',
+                        background: rowBg,
                         alignItems: 'center',
                       }}
                     >
-                      <div style={{ fontSize: isMobile ? 12 : 16, fontWeight: 800, color: '#0f1720', display: 'flex', alignItems: 'center', gap: 6, ...(isMobile ? { position: 'sticky', left: 0, background: 'inherit', zIndex: 1, paddingRight: 4, alignSelf: 'stretch' } : {}) }}>
+                      <div style={{ fontSize: isMobile ? 12 : 16, fontWeight: 800, color: '#0f1720', display: 'flex', alignItems: 'center', gap: 6, ...(isMobile ? { position: 'sticky', left: 0, background: rowBg, zIndex: 1, alignSelf: 'stretch', margin: '-10px 0 -10px -12px', padding: '10px 4px 10px 12px', boxShadow: memberTableOffset ? '10px 0 12px -6px rgba(9, 34, 51, 0.18)' : 'none', transition: 'box-shadow 0.15s' } : {}) }}>
                         {member.displayName}
                         {(pool?.commissioners ?? []).some((c) => c.id === member.id) && (
                           <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: '#2d5e94', color: '#fff', borderRadius: 4, width: isMobile ? 16 : 20, height: isMobile ? 16 : 20, fontSize: isMobile ? 10 : 12, fontWeight: 900, flexShrink: 0 }}>C</span>
@@ -1416,7 +1422,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                       <div style={{ fontSize: isMobile ? 12 : 16, fontWeight: 700, color: '#0f1720', textAlign: 'center' }}>
                         {TOURNAMENTS.filter((event) => (member.rosters[event.id] ?? []).length > 0).length}
                       </div>
-                      <div style={{ display: 'flex', justifyContent: 'center', alignSelf: 'stretch', alignItems: 'center', ...(isMobile ? { position: 'sticky', right: 0, background: 'inherit', zIndex: 1, boxShadow: '-10px 0 12px -6px rgba(9, 34, 51, 0.18)' } : {}) }}>
+                      <div style={{ display: 'flex', justifyContent: 'center', alignSelf: 'stretch', alignItems: 'center', ...(isMobile ? { position: 'sticky', right: 0, background: rowBg, zIndex: 1, margin: '-10px -12px -10px 0', padding: '10px 12px 10px 0', boxShadow: '-10px 0 12px -6px rgba(9, 34, 51, 0.18)' } : {}) }}>
                         <button
                           onClick={() => openCommissionerMemberModal(member.id)}
                           style={{
@@ -1435,8 +1441,10 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                         </button>
                       </div>
                     </div>
-                  ))
+                    );
+                  })
                 )}
+                </div>
               </div>
             </section>
             ) : commissionerConsoleView === 'member-picks' ? (
