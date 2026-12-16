@@ -1,8 +1,7 @@
 'use client';
 
 import { type CSSProperties } from 'react';
-import { canonicalNameKey } from '@/app/lib/name-match';
-import { getPlayerFlag, getFlagSrc, getCountryLabel, TOURNAMENT_TAB_LOGOS, PGA_CLUB_PROFESSIONALS, HeaderNameFlag, fitPopupHeader, formatTeeTime, KNOCKOUT_TAB_LOGOS } from '../pool-data';
+import { getPlayerFlag, getFlagSrc, getCountryLabel, TOURNAMENT_TAB_LOGOS, HeaderNameFlag, fitPopupHeader, formatTeeTime, KNOCKOUT_TAB_LOGOS } from '../pool-data';
 import type { PoolPage } from '../pool-page-state';
 import { GmpBadge } from '../gmp-badge';
 import { useTip } from '../tips';
@@ -26,7 +25,6 @@ export function ScorecardPopup({ p }: { p: PoolPage }) {
     isMobile,
     tournament,
     selectedTournamentStatus,
-    clubProKeys,
     currentRoundLabel,
     pool,
   } = p;
@@ -87,7 +85,6 @@ export function ScorecardPopup({ p }: { p: PoolPage }) {
                                   Round {rnd.round}
                                   <span style={{ fontWeight: 600, color: '#fff', fontSize: isMobile ? 10 : 11, whiteSpace: 'nowrap' }}>Score: {rnd.score}{scorecardGolferBackNineStart && scorecardGolferThru !== '--' ? <sup style={{ fontSize: '0.9em', verticalAlign: '0.1em' }}>*</sup> : null}</span>
                                   {prevRoundsBtn(hasPrev)}
-                                  {scorecardGolferName && (PGA_CLUB_PROFESSIONALS.has(scorecardGolferName) || clubProKeys.has(canonicalNameKey(scorecardGolferName))) && p.isFounderPool && <img src="/pga-seal-gold.png" alt="PGA" style={{ height: 38, objectFit: 'contain', marginTop: -8, marginBottom: -8, flexShrink: 0 }} />}
                                 </div>
                               );
                             }
@@ -96,7 +93,6 @@ export function ScorecardPopup({ p }: { p: PoolPage }) {
                                 <div style={{ fontSize: isMobile ? 11 : 12, fontWeight: 800, color: roundColor, display: 'flex', alignItems: 'center', gap: isMobile ? 5 : 6, marginTop: 4, whiteSpace: 'nowrap', flexWrap: 'nowrap' }}>
                                   Round {rnd.round}
                                   {prevRoundsBtn(true)}
-                                  {scorecardGolferName && (PGA_CLUB_PROFESSIONALS.has(scorecardGolferName) || clubProKeys.has(canonicalNameKey(scorecardGolferName))) && p.isFounderPool && <img src="/pga-seal-gold.png" alt="PGA" style={{ height: 38, objectFit: 'contain', marginTop: -8, marginBottom: -8, flexShrink: 0 }} />}
                                 </div>
                               );
                             }
