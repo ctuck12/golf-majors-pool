@@ -636,10 +636,16 @@ Golf Majors Pool for every league at once, not by commissioners.
     the video shows just the 1st place payout and a gold medal.
 - **Tips** are small pop-ups pointing at a feature the first time it's on screen, one at a time ("Got
   it" or "Turn off tips"; tapping the button the tip points at also counts as "Got it", so it won't
-  come back). A tip sits next to its button and scrolls with the page; it never dims, covers or
+  come back). In a member's roster pop-up (tap a member in the standings) the tips follow one another:
+  tap the card for the points breakdown, the picture for player info, the "Round X:" score for the
+  scorecard, and Missed Cut for the two rounds; tapping the picture or round score while the card tip
+  is up counts for that feature, and the card tip stays for later. A tip sits next to its button and scrolls with the page; it never dims, covers or
   locks the screen, so the app works normally while it's up (inside a pop-up that's scrolling, it
   steps aside until the scrolling stops). On the Details tab, "Turn off app tips" / "Show app tips again" (shown once tips are off)
   switches them; "Show app tips again" starts every tip over.
+  - **Q:** I turned tips back on but never got the tip about tapping the picture or "Round 4:".
+    **A:** They show in a member's roster pop-up, one after another, the next time it's opened. If
+    they still don't appear, the app is on an old version: fully close and reopen it.
 - **Commissioner tour:** the first time a commissioner opens the Commish tab, tips for their main
   tools (Message Your Pool, the Leagues button, Entry Fees, Entry Fee Tracker, Payouts, Commissioner
   Guide) show one at a time with "x of N", "Next" (scrolls to the next one) and "Skip tour". Like all

@@ -9,7 +9,8 @@ import { PlayCircle, Sparkles } from 'lucide-react';
 //  - A tip shows only when its button is actually on screen (and only when it applies, e.g. the
 //    cut-line tip during round 2), so they spread out over a member's first tournament or two.
 //  - One tip at a time, and after "Got it" the next one waits until something new comes on screen
-//    (another tab, a pop-up), so it's never several in a row.
+//    (another tab, a pop-up), so it's never several in a row. The exception: tips on the same pop-up
+//    (the roster pop-up's card, picture, round score and Missed Cut) follow one another.
 //  - Each tip shows once, and tapping the thing it points at counts as "Got it". Seen tips are
 //    saved to the account (and this device), and "Turn off tips" stops them; "Show tips again"
 //    (Details tab) starts over.
@@ -80,6 +81,10 @@ const TIPS: { id: TipId; text: ReactNode }[] = [
 // app works normally around them. "Skip tour" ends them for good, and so does turning tips off
 // (or "No thanks" on the welcome card).
 const isCommish = (id: string) => id.startsWith('commish-');
+// Tips that belong to one pop-up or screen follow one another: after "Got it" the next one in the
+// same group shows right away (the roster pop-up's card, picture, round score and Missed Cut tips),
+// instead of waiting for something new to come on screen.
+const group = (id: string) => (isCommish(id) ? 'commish' : id.startsWith('roster-') ? 'roster' : id);
 const COMMISH_OFF = 'commish-off';
 const ORDER = new Map(TIPS.map((t, i) => [t.id, i]));
 const WELCOME = 'welcome';
@@ -259,7 +264,7 @@ export function TipsProvider({
 
   const dismiss = (id: TipId) => {
     if (!state) return;
-    setQuiet(new Set([...anchors.keys()].filter((other) => !(isCommish(id) && isCommish(other)))));
+    setQuiet(new Set([...anchors.keys()].filter((other) => other !== id && group(other) !== group(id))));
     update({ ...state, seen: [...new Set([...state.seen, id])] }, { seen: [id] });
     if (isCommish(id)) {
       // "Next": scroll the next tour stop into view (only ever on their tap).
@@ -278,16 +283,30 @@ export function TipsProvider({
   };
 
   // Tapping the thing a member tip points at counts as "Got it": they've just done what it says.
+  // A tap on a smaller spot inside it (the picture or round score inside a roster card) counts for
+  // that spot instead: they found that feature, and the card's own tip stays for later.
+  const markSeen = (id: TipId) => {
+    if (!state || state.seen.includes(id)) return;
+    update({ ...state, seen: [...new Set([...state.seen, id])] }, { seen: [id] });
+  };
   const dismissRef = useRef(dismiss);
+  const markSeenRef = useRef(markSeen);
+  const anchorsRef = useRef(anchors);
   useEffect(() => {
     dismissRef.current = dismiss;
+    markSeenRef.current = markSeen;
+    anchorsRef.current = anchors;
   });
   const activeEl = active ? (active as { el: HTMLElement }).el : null;
   const memberTip = activeId && !isCommish(activeId) ? activeId : null;
   useEffect(() => {
     if (!memberTip || !activeEl) return;
     const onTap = (e: Event) => {
-      if (e.target instanceof Node && activeEl.contains(e.target)) dismissRef.current(memberTip);
+      if (!(e.target instanceof Node) || !activeEl.contains(e.target)) return;
+      const target = e.target;
+      const inner = [...anchorsRef.current.entries()].find(([id, el]) => id !== memberTip && el !== activeEl && activeEl.contains(el) && el.contains(target));
+      if (inner) markSeenRef.current(inner[0]);
+      else dismissRef.current(memberTip);
     };
     document.addEventListener('click', onTap, true);
     return () => document.removeEventListener('click', onTap, true);
