@@ -1,8 +1,7 @@
 'use client';
 
 import { canonicalNameKey } from '@/app/lib/name-match';
-import { PgaProPill } from '../pga-pro-pill';
-import { HeaderNameFlag, TOURNAMENTS, TOURNAMENT_CAREER_RESULTS_HEADER, canonicalName, getPlayerFlag, getFlagSrc, getCountryLabel, TOURNAMENT_TAB_LOGOS, fitPopupHeader, PGA_CLUB_PROFESSIONALS, pgaPhoto, formatCollege, majorTint, PGA_PHOTO_ONLY, playerPhotoSrc, photoOnError, readJson, ordinal } from '../pool-data';
+import { HeaderNameFlag, TOURNAMENTS, TOURNAMENT_CAREER_RESULTS_HEADER, canonicalName, getPlayerFlag, getFlagSrc, getCountryLabel, TOURNAMENT_TAB_LOGOS, fitPopupHeader, pgaPhoto, formatCollege, majorTint, PGA_PHOTO_ONLY, playerPhotoSrc, photoOnError, readJson, ordinal } from '../pool-data';
 import type { PoolPage } from '../pool-page-state';
 import { TournamentWordmark } from '../tournament-wordmark';
 import { GmpBadge } from '../gmp-badge';
@@ -35,7 +34,6 @@ export function PlayerInfoPopup({ p }: { p: PoolPage }) {
     tournament,
     careerTournamentId,
     amateurKeys,
-    clubProKeys,
     players,
     roundTwoComplete,
   } = p;
@@ -56,7 +54,6 @@ export function PlayerInfoPopup({ p }: { p: PoolPage }) {
                   || pickHistoryPlayerPopup.fedexRank != null;
                 // Long names: the country code goes under the flag instead of beside it (same fit math as the other popup headers).
                 const popupCountry = getCountryLabel(pickHistoryPlayerPopup.player.name);
-                const isPgaClubPro = PGA_CLUB_PROFESSIONALS.has(pickHistoryPlayerPopup.player.name) || clubProKeys.has(canonicalNameKey(pickHistoryPlayerPopup.player.name));
                 const stackAbbr = false; // the country code always stays beside the flag
                 return (
               <div style={{ background: 'linear-gradient(135deg, #0f1720, #24384b)', borderRadius: '20px 20px 0 0', borderBottom: '3px solid #c9a227', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.14)', padding: '14px 16px 12px', display: 'flex', justifyContent: 'space-between', alignItems: hasBubbles ? 'flex-start' : 'center', gap: 12, flexShrink: 0 }}>
@@ -76,19 +73,8 @@ export function PlayerInfoPopup({ p }: { p: PoolPage }) {
                       min={isMobile ? 12 : 15}
                       allowStack={true}
                       initialStacked={stackAbbr}
-                      stackCode={!p.isFounderPool && isPgaClubPro}
                     />
                     </span>
-                    {/* PGA club professionals (not touring pros): PGA seal (founder league) or PGA pill directly right of the country code.
-                        Flagged either by the static set or automatically from the commissioner's upload. */}
-                    {isPgaClubPro && (
-                      // Rendered larger than the name row, but negative vertical margins keep its layout
-                      // footprint at ~22px so the header height doesn't grow (overflow sits in the padding).
-                      // Other leagues: the gold "PGA" pill instead of the PGA of America seal.
-                      p.isFounderPool
-                        ? <img src="/pga-seal-gold.png" alt="PGA" style={{ height: 38, objectFit: 'contain', flexShrink: 0, marginTop: -8, marginBottom: -8 }} />
-                        : <PgaProPill h={isMobile ? (pickHistoryPlayerPopup.player.name.length > 20 ? 6 : 7) : 8} />
-                    )}
                   </div>
                   {/* Ranking bubbles */}
                   {hasBubbles && (

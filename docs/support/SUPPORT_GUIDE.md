@@ -138,7 +138,7 @@ the account's own address (§17).
 
 **Changing details (signed in):** tap the person icon in the header to open the account menu. Members
 have it at the right end of the tab row; commissioners (in a league they run) have it just above the
-divider line at the top right, over the "Commish" tab. Same menu for both.
+divider line at the top right, over the "Commish" tab. Same menu for both; at the top it shows their initials, name and sign-in email, and the commissioner of the league they're viewing also sees a small "COMMISSIONER" label above their name (it follows the league they have open).
 - "Settings" → "Change password" ("Current password", then the new one, 8+ characters, "Save password").
   Saving signs them out on their other devices ("Password updated. Other devices were signed out.").
   Wrong current password: "Your current password is incorrect." Don't know it: sign out and use
@@ -603,8 +603,8 @@ Golf Majors Pool for every league at once, not by commissioners.
   "Loading career results" at the top. Give it a few seconds; there's no need to close the pop-up.
 - **PGA club professionals:** at the PGA Championship, the 20 PGA of America club pros in the field
   get a small gold **PGA** pill (white PGA lettering) right after their name on the PGA leaderboard and
-  after the ⓘ in the PGA pick sheet; their player bio shows it too. The founder league shows the PGA
-  seal in their pop-ups instead. Nobody has to mark them: from a month before the PGA Championship the
+  after the ⓘ in the PGA pick sheet. The player info pop-up (tap their name) doesn't show the pill
+  next to their name (since Dec 2026); it still has its "PGA" tab. Nobody has to mark them: from a month before the PGA Championship the
   app checks the PGA Tour field every 6 hours and picks out the players with no world ranking, no PGA
   Tour win and under 200 PGA Tour starts (exactly the 20 club pros in 2024, 2025 and 2026; unranked past
   champions like John Daly have wins). Code: `app/lib/club-pro-detect.ts`, run by the
@@ -721,7 +721,7 @@ setup card (only until every required step is done), then the tools grouped by w
 - "Member Management" — everyone in the league: a list with "Display Name", "Email", Venmo (Venmo
   leagues), "# of Tourn. Submitted Picks" and "Edit", a "C" badge on the commissioner, and a "Search
   members" box. So the commissioner can see each member's sign-in email (and, in Message Your Pool, their mobile
-  number and Venmo). Tap a member's pencil: under Profile, "Display name" ("Save display name")
+  number and Venmo). Tap a member's pencil: under Profile, "Name" ("First name" and "Last name", both required, "Save name")
   and Venmo (a commissioner can add a Venmo for a member who has none, but can't change one the member
   added themselves: "<Name> added their own Venmo, so only they can change it…"); under Picks, "Manage
   or submit picks" (works after the lock, for the current tournament only) and "Clear picks"; under
@@ -736,8 +736,8 @@ setup card (only until every required step is done), then the tools grouped by w
   **Q:** "I can't see members' emails or Venmo in Member Management on my phone." **A:** Swipe the
   table left; Email, Venmo and the picks count are to the right of the names.
 - "Add member" (top right of Member Management) — opens an "Add a member" popup to make an account for
-  someone who won't sign up themselves, so the commissioner can enter their picks. Name, email and
-  password (8+ characters) are required; the commissioner shares the email and password with them.
+  someone who won't sign up themselves, so the commissioner can enter their picks. First name, last name, email and
+  password (8+ characters) are required (missing a name: "Enter their first and last name."); the commissioner shares the email and password with them.
   Mobile and Venmo are optional (Venmo only shows in leagues with Venmo on). Errors appear in red in
   the popup; on success it closes and shows "Member added." A person added without a mobile number is
   asked for one the first time they open the app. It only makes **new** accounts: an email that already

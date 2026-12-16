@@ -6,7 +6,7 @@ import { VenmoMark } from '../venmo-mark';
 import { formatVenmo } from '@/app/lib/venmo';
 import { currentTournamentMeta, effectiveLockTime } from '@/app/lib/tournament-config';
 import { AlertCircle, ArrowLeft, ArrowUpDown, Award, BarChart3, ClipboardList, Layers, BookOpen, ChevronDown, ChevronRight, Calendar, CircleUserRound, CheckCircle2, DollarSign, Eye, Lock, LogOut, Mail, Megaphone, MessageSquareText, Pencil, RefreshCw, Save, Search, Send, ShieldCheck, Trophy, UserPlus, Users, Flag } from 'lucide-react';
-import { SALARY_CAP, REQUIRED_GOLFERS, totalParFor, TOURNAMENTS, getFlagSrc, getCountryLabel, TOURNAMENT_TAB_LOGOS, FOUNDER_TAB_FULL_LOGOS, TOURNAMENT_EVENT_LOGOS, eventLogoStyle, pickSheetTrophyStyle, PickSheetArt, pickSheetFieldName, cardArtSrc, pgaPhoto, playerPhotoSrc, photoOnError, MOBILE_TWO_LINE_NAMES, MOBILE_CUSTOM_SPLITS, utcToCentralInput, shouldShowPreTournamentView, fieldStyle, resetViewAfterMainTabChange, FOUNDER_LOOK } from '../pool-data';
+import { SALARY_CAP, REQUIRED_GOLFERS, totalParFor, TOURNAMENTS, getFlagSrc, getCountryLabel, TOURNAMENT_TAB_LOGOS, FOUNDER_TAB_FULL_LOGOS, TOURNAMENT_EVENT_LOGOS, eventLogoStyle, pickSheetTrophyStyle, PickSheetSearchArt, pickSheetFieldName, cardArtSrc, pgaPhoto, playerPhotoSrc, photoOnError, MOBILE_TWO_LINE_NAMES, MOBILE_CUSTOM_SPLITS, utcToCentralInput, shouldShowPreTournamentView, fieldStyle, resetViewAfterMainTabChange, FOUNDER_LOOK } from '../pool-data';
 import type { PoolPage } from '../pool-page-state';
 import { TournamentNameText, TournamentWordmark } from '../tournament-wordmark';
 import { GmpBadge } from '../gmp-badge';
@@ -1523,7 +1523,6 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                             <span style={{ fontSize: isMobile ? 12 : 14, fontStyle: 'italic' }}>Par: {entriesTournamentPar}</span>
                           </div>
                           </div>
-                          {!p.isFounderPool && (isMobile || isLandscapePhone) && <PickSheetArt tid={entriesTournamentId} isLandscapePhone={isLandscapePhone} gap={isMobile ? 12 : 18} padRight={isMobile ? 12 : 22} />}
                         </div>
                       </div>
                       {p.isFounderPool && TOURNAMENT_EVENT_LOGOS[entriesTournamentId] && (
@@ -1535,6 +1534,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                       <label
                         style={{
                           minWidth: isMobile ? 140 : 280,
+                          flex: !p.isFounderPool && (isMobile || isLandscapePhone) ? 1 : undefined,
                           display: 'flex',
                           alignItems: 'center',
                           gap: 10,
@@ -1571,6 +1571,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                             <span style={{ color: '#fff', fontSize: 11, fontWeight: 700, lineHeight: 1 }}>✕</span>
                           </button>
                       </label>
+                      {!p.isFounderPool && (isMobile || isLandscapePhone) && <PickSheetSearchArt tid={entriesTournamentId} isLandscapePhone={isLandscapePhone} searchH={isMobile ? 42 : 46} />}
                     </div>
 
                     <div style={{ maxHeight: isMobile ? 540 : 722, overflowY: 'auto' }}>

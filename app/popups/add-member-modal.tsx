@@ -23,7 +23,7 @@ export function AddMemberModal({ p }: { p: PoolPage }) {
   if (!showAddMemberForm) return null;
   const venmoOn = pool?.venmoEnabled !== false;
   const set = (key: keyof typeof memberCreateForm, value: string) => setMemberCreateForm({ ...memberCreateForm, [key]: value });
-  const ready = memberCreateForm.displayName.trim() && memberCreateForm.email.trim() && memberCreateForm.password;
+  const ready = memberCreateForm.firstName.trim() && memberCreateForm.lastName.trim() && memberCreateForm.email.trim() && memberCreateForm.password;
   const close = () => setShowAddMemberForm(false);
 
   return (
@@ -82,8 +82,11 @@ export function AddMemberModal({ p }: { p: PoolPage }) {
 
         <div style={{ padding: 14, display: 'grid', gap: 14 }}>
           <Section label="Sign-in">
-            <Field icon={<UserRound size={18} />} label="Name">
-              <input value={memberCreateForm.displayName} onChange={(e) => set('displayName', e.target.value)} placeholder="Jane Smith" autoComplete="off" style={inputStyle} />
+            <Field icon={<UserRound size={18} />} label="First name">
+              <input value={memberCreateForm.firstName} onChange={(e) => set('firstName', e.target.value)} placeholder="Jane" autoComplete="off" style={inputStyle} />
+            </Field>
+            <Field icon={<UserRound size={18} />} label="Last name">
+              <input value={memberCreateForm.lastName} onChange={(e) => set('lastName', e.target.value)} placeholder="Smith" autoComplete="off" style={inputStyle} />
             </Field>
             <Field icon={<Mail size={18} />} label="Email">
               <input type="email" value={memberCreateForm.email} onChange={(e) => set('email', e.target.value)} placeholder="jane@example.com" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="off" style={inputStyle} />

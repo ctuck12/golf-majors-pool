@@ -22,6 +22,11 @@ don't depend on the look:
    bullet) to say the founder look is back, and run `npx tsc --noEmit -p .` and `npx eslint` on the
    changed files before merging.
 
+**Not coming back with it (removed for good, Dec 2026):** the gold PGA seal that sat next to PGA club
+professionals' names in the founder league's pop-ups (player info, scorecard, previous rounds,
+golfer breakdown, missed-cut scorecard). The owner asked for it gone. Club pros keep the PGA pill on
+the PGA leaderboard and pick list in every league.
+
 The code for the founder look was left in place (not deleted) so this stays a one-line change. The
 commit that switched it off is on main as "Founder league uses the standard look; one commissioner per
 league" (Dec 2026); `git log --grep "FOUNDER_LOOK"` finds it.
