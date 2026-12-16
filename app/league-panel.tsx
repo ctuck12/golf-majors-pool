@@ -136,7 +136,7 @@ export function PhoneForm<T extends SessionLike>({ phone, onSession }: { phone: 
   };
   return (
     <form onSubmit={(event) => { event.preventDefault(); void save(value); }} style={{ display: 'grid', gap: 10 }}>
-      <div style={{ fontSize: 13, color: '#5b6b79', lineHeight: 1.45 }}>Optional. Your commissioner uses it to text the pool. Only commissioners of your leagues can see it.</div>
+      <div style={{ fontSize: 13, color: '#5b6b79', lineHeight: 1.45 }}>Optional. Your commissioner uses it to text the pool. Only your commissioner can see it.</div>
       <input value={value} onChange={(event) => setValue(formatPhoneInput(event.target.value))} placeholder="(555) 123-4567" aria-label="Mobile number" type="tel" inputMode="tel" autoComplete="tel" style={inputStyle} />
       {error ? <div style={{ fontSize: 13, color: '#a61b1b' }}>{error}</div> : null}
       {saved ? <div style={{ fontSize: 13, color: '#15803d' }}>{saved}</div> : null}

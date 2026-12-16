@@ -157,7 +157,7 @@ divider line at the top right, over the "Commish" tab. Same menu for both.
     Details tab and in the Terms of Use (Disclaimer link under Sign out).
 - Mobile number: optional. Entered at sign-up, or later in account menu → "Settings" → "Mobile number"
   (add, change or "Remove"). Accounts a commissioner added without one see the "Add your mobile number"
-  screen once ("Skip for now" stops it). Only commissioners of their leagues see it.
+  screen once ("Skip for now" stops it). Only their league's commissioner sees it (the screen says "Only your commissioner can see it.").
 - **Changing the sign-in email (anyone, in the app):** account menu → "Settings" → "Email". It shows the
   address they sign in with now. They type the new address and their "Current password" → "Send code".
   We email a 6-digit code to the **new** address (subject "<code> is your Golf Majors Pool code");
