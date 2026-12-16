@@ -445,7 +445,7 @@ export const TOURNAMENT_EVENT_LOGO_LAYOUTS: Partial<Record<string, EventLogoLayo
 
 // The pick sheet's heading line above "Tournament Field" — the same in every league.
 const PICK_SHEET_FIELD_NAMES: Record<string, string> = {
-  players: 'The Players Championship',
+  players: 'Players Championship',
   masters: 'Masters Tournament',
   pga: 'PGA Championship',
   'us-open': 'The U.S. Open',
@@ -457,8 +457,8 @@ export function pickSheetFieldName(tid: string, fallback: string): string {
 
 // Leagues other than the founder league, on a phone: the tournament's art (as on its pre-tournament card)
 // to the right of the pick sheet's search box. It's taller than the box, so negative margins let it
-// reach up beside the heading and a little into the padding below without making the header taller;
-// its middle sits just above the box's middle. v = visible height; trim = transparent margins (fractions
+// reach up beside the heading without making the header taller; it sits high, its bottom a little
+// above the box's bottom. v = visible height; trim = transparent margins (fractions
 // of the image) to cut off; ar = width / height, only needed with trim.
 const PICK_SEARCH_ART: Record<string, { v: number; ar?: number; trim?: { t: number; r: number; b: number; l: number } }> = {
   players: { v: 86 },
@@ -476,7 +476,7 @@ export function PickSheetSearchArt({ tid, isLandscapePhone, searchH }: { tid: st
   const v = a.v * k;
   const h = v / (1 - t.t - t.b); // full image height
   const w = h * (a.ar ?? 0);
-  const below = 9; // reaches this far below the search box (the header has 12px of padding there)
+  const below = -8; // its bottom sits this far above the search box's bottom (negative = above)
   const above = Math.max(0, v - searchH - below);
   return (
     <img
