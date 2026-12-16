@@ -9,7 +9,7 @@ import { PlayCircle, Sparkles } from 'lucide-react';
 //  - A tip shows only when its button is actually on screen (and only when it applies, e.g. the
 //    cut-line tip during round 2), so they spread out over a member's first tournament or two.
 //  - One tip at a time, and after "Got it" the next one waits until something new comes on screen
-//    (another tab, a pop-up), so it's never several in a row. The exception: tips on the same pop-up
+//    (another tab, a pop-up, or scrolling to it), so it's never several in a row. The exception: tips on the same pop-up
 //    (the roster pop-up's card, picture, round score and Missed Cut) follow one another.
 //  - Each tip shows once, and tapping the thing it points at counts as "Got it". Seen tips are
 //    saved to the account (and this device), and "Turn off tips" stops them; "Show tips again"
@@ -26,6 +26,10 @@ export type TipId =
   | 'entry-paid'
   | 'details-intro'
   | 'live-member'
+  | 'standings-member'
+  | 'lb-row'
+  | 'lb-score'
+  | 'lb-info'
   | 'you-stripe'
   | 'lb-mine'
   | 'roster-card'
@@ -58,9 +62,13 @@ const TIPS: { id: TipId; text: ReactNode }[] = [
   { id: 'tie-star', text: <>Tied on points! The <b>*</b> means a tiebreaker decided who gets the paid place. Tap it to see how.</> },
   { id: 'standings-make-picks', text: <>Picks are open! Tap <b>Make picks</b> to build your team.</> },
   { id: 'live-member', text: <>Points update <b>live</b>, bonus points included. Tap any member to see their roster.</> },
+  { id: 'standings-member', text: <>Tap any member to see their <b>roster</b>: each golfer&apos;s points, scorecard and player info.</> },
   { id: 'you-stripe', text: <>The <b>stripe</b> on the left marks <b>your entry</b>, so you can always find yourself in the standings.</> },
   { id: 'live-bonus', text: <>Tap <b>Bonus Points</b> to see who&apos;s earned extra points.</> },
   { id: 'live-cut', text: <>That&apos;s the <b>projected cut line</b>. Golfers who miss the cut lose 10 points.</> },
+  { id: 'lb-row', text: <>Tap a golfer someone picked to <b>highlight every member</b> who picked them in the standings.</> },
+  { id: 'lb-score', text: <>Tap a golfer&apos;s <b>score</b> to open their scorecard.</> },
+  { id: 'lb-info', text: <>Tap <b>ⓘ</b> for a golfer&apos;s player info: bio, stats and results.</> },
   { id: 'lb-picked', text: <>Tap <b>Picked Only</b> to see just the golfers someone in your pool picked.</> },
   { id: 'lb-mine', text: <>The <b>stripe</b> on the left marks <b>your golfers</b>. Only you see it.</> },
   { id: 'lb-total', text: <>Hidden tip: tap <b>Total</b> to sort by today&apos;s round and see who&apos;s going low.</> },
@@ -82,9 +90,15 @@ const TIPS: { id: TipId; text: ReactNode }[] = [
 // (or "No thanks" on the welcome card).
 const isCommish = (id: string) => id.startsWith('commish-');
 // Tips that belong to one pop-up or screen follow one another: after "Got it" the next one in the
-// same group shows right away (the roster pop-up's card, picture, round score and Missed Cut tips),
+// same group shows right away (the roster pop-up's card, picture, round score and Missed Cut tips;
+// the tournament leaderboard's tips),
 // instead of waiting for something new to come on screen.
-const group = (id: string) => (isCommish(id) ? 'commish' : id.startsWith('roster-') ? 'roster' : id);
+const group = (id: string) => (isCommish(id) ? 'commish' : id.startsWith('roster-') ? 'roster' : id.startsWith('lb-') ? 'lb' : id);
+// On the screen right now (ignoring pop-ups on top): what "Got it" quiets, and what leaving lets show again.
+const onScreen = (el: HTMLElement) => {
+  const r = el.getBoundingClientRect();
+  return el.isConnected && r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth;
+};
 const COMMISH_OFF = 'commish-off';
 const ORDER = new Map(TIPS.map((t, i) => [t.id, i]));
 const WELCOME = 'welcome';
@@ -229,6 +243,11 @@ export function TipsProvider({
     };
   }, [enabled, anchors.size]);
 
+  // A quiet spot that has scrolled off screen can show its tip when it comes back.
+  if (settled && quiet.size > 0 && typeof window !== 'undefined') {
+    const left = [...quiet].filter((id) => { const el = anchors.get(id); return !el || !onScreen(el); });
+    if (left.length > 0) setQuiet(new Set([...quiet].filter((id) => !left.includes(id))));
+  }
   let active: { id: TipId; el: HTMLElement; rect: DOMRect } | null = null;
   if (enabled && !welcomeOpen && settled && typeof window !== 'undefined') {
     const candidates = [...anchors.entries()]
@@ -264,7 +283,9 @@ export function TipsProvider({
 
   const dismiss = (id: TipId) => {
     if (!state) return;
-    setQuiet(new Set([...anchors.keys()].filter((other) => other !== id && group(other) !== group(id))));
+    // Only what's on screen now goes quiet: a tip further down the page (the leaderboard below the
+    // standings) still shows when it's scrolled to.
+    setQuiet(new Set([...anchors.entries()].filter(([other, el]) => other !== id && group(other) !== group(id) && onScreen(el)).map(([other]) => other)));
     update({ ...state, seen: [...new Set([...state.seen, id])] }, { seen: [id] });
     if (isCommish(id)) {
       // "Next": scroll the next tour stop into view (only ever on their tap).

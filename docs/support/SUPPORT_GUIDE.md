@@ -639,7 +639,11 @@ Golf Majors Pool for every league at once, not by commissioners.
   come back). In a member's roster pop-up (tap a member in the standings) the tips follow one another:
   tap the card for the points breakdown, the picture for player info, the "Round X:" score for the
   scorecard, and Missed Cut for the two rounds; tapping the picture or round score while the card tip
-  is up counts for that feature, and the card tip stays for later. A tip sits next to its button and scrolls with the page; it never dims, covers or
+  is up counts for that feature, and the card tip stays for later. On the Standings tab, a tip says to
+  tap a member for their roster (live, and before or after a tournament), and the tournament
+  leaderboard below has its own tips, one after another once it's scrolled to: tap a picked golfer to
+  highlight who picked them, tap the score for the scorecard, tap ⓘ for player info, "Picked Only",
+  the stripe on your golfers, and (during a tournament) tap "Total" to sort by today's round. A tip sits next to its button and scrolls with the page; it never dims, covers or
   locks the screen, so the app works normally while it's up (inside a pop-up that's scrolling, it
   steps aside until the scrolling stops). On the Details tab, "Turn off app tips" / "Show app tips again" (shown once tips are off)
   switches them; "Show app tips again" starts every tip over.
