@@ -445,7 +445,7 @@ export const TOURNAMENT_EVENT_LOGO_LAYOUTS: Partial<Record<string, EventLogoLayo
 
 // The pick sheet's heading line above "Tournament Field" — the same in every league.
 const PICK_SHEET_FIELD_NAMES: Record<string, string> = {
-  players: 'Players Championship',
+  players: 'The Players Championship',
   masters: 'Masters Tournament',
   pga: 'PGA Championship',
   'us-open': 'The U.S. Open',
@@ -455,34 +455,46 @@ export function pickSheetFieldName(tid: string, fallback: string): string {
   return PICK_SHEET_FIELD_NAMES[tid] ?? fallback.replace(/^The /, '');
 }
 
-// Leagues other than the founder league: the tournament's art (as on its pre-tournament card) beside the
-// pick sheet's "<name> / Tournament Field" heading. On a phone it sits centered between the end of the
-// heading's longer line and the box's right edge, drawn over the padding so the header doesn't grow.
-// top keeps a gap below the box's top border; dx nudges right so wide art clears the search box.
-const PICK_ART: Record<string, { h: number; top: number; dx?: number; scale?: number }> = {
-  players: { h: 74, top: 4 },
-  masters: { h: 70, top: 0 },
-  pga: { h: 78, top: 2, dx: 14 },
-  'us-open': { h: 78, top: 2, dx: 24 },
-  // The Open's art has a wide transparent margin; enlarge it so the lettering reads at this size.
-  open: { h: 70, top: 0, scale: 1.5 },
+// Leagues other than the founder league, on a phone: the tournament's art (as on its pre-tournament card)
+// to the right of the pick sheet's search box. It's taller than the box, so negative margins let it
+// reach up beside the heading and a little into the padding below without making the header taller;
+// its middle sits just above the box's middle. v = visible height; trim = transparent margins (fractions
+// of the image) to cut off; ar = width / height, only needed with trim.
+const PICK_SEARCH_ART: Record<string, { v: number; ar?: number; trim?: { t: number; r: number; b: number; l: number } }> = {
+  players: { v: 86 },
+  masters: { v: 64 },
+  pga: { v: 78 },
+  'us-open': { v: 74 },
+  open: { v: 54, ar: 1200 / 822, trim: { t: 165 / 822, r: 232 / 1200, b: 232 / 822, l: 242 / 1200 } },
 };
-export function PickSheetArt({ tid, isLandscapePhone, gap, padRight }: { tid: string; isLandscapePhone: boolean; gap: number; padRight: number }) {
+export function PickSheetSearchArt({ tid, isLandscapePhone, searchH }: { tid: string; isLandscapePhone: boolean; searchH: number }) {
   const src = cardArtSrc(tid, false);
-  const a = PICK_ART[tid];
+  const a = PICK_SEARCH_ART[tid];
   if (!src || !a) return null;
   const k = isLandscapePhone ? 0.9 : 1;
-  // The art's lowest point (a scale grows it around its center), so its row is always tall enough
-  // to hold it and the search box below never sits under it.
-  const bottom = (a.top + (a.h * (1 + (a.scale ?? 1))) / 2) * k;
+  const t = a.trim ?? { t: 0, r: 0, b: 0, l: 0 };
+  const v = a.v * k;
+  const h = v / (1 - t.t - t.b); // full image height
+  const w = h * (a.ar ?? 0);
+  const below = 9; // reaches this far below the search box (the header has 12px of padding there)
+  const above = Math.max(0, v - searchH - below);
   return (
-    <div style={{ flex: 1, alignSelf: 'stretch', position: 'relative', minWidth: 0, minHeight: Math.ceil(bottom), marginLeft: -gap, marginRight: -padRight }}>
-      <img
-        src={src}
-        alt=""
-        style={{ position: 'absolute', left: '50%', top: a.top * k, height: a.h * k, width: 'auto', maxWidth: 'none', transform: `translateX(calc(-50% + ${(a.dx ?? 0) * k}px))${a.scale ? ` scale(${a.scale})` : ''}`, pointerEvents: 'none' }}
-      />
-    </div>
+    <img
+      src={src}
+      alt=""
+      style={{
+        height: h,
+        width: 'auto',
+        maxWidth: 'none',
+        flexShrink: 0,
+        alignSelf: 'flex-start',
+        marginTop: -(above + h * t.t),
+        marginBottom: -(below + h * t.b) + (searchH - (v - above - below)),
+        marginLeft: 16 - w * t.l,
+        marginRight: 4 - w * t.r,
+        pointerEvents: 'none',
+      }}
+    />
   );
 }
 // On a computer the art sits in the header row, to the left of the search box.

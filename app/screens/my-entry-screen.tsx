@@ -5,7 +5,7 @@ import { PgaProPill, isClubPro } from '../pga-pro-pill';
 import { useTip } from '../tips';
 import { latestStartedSeason, picksSeason } from '@/app/lib/tournament-config';
 import { ArrowLeft, CircleUserRound, CheckCircle2, History, MoreHorizontal, MoreVertical, Pencil, Search } from 'lucide-react';
-import { SALARY_CAP, REQUIRED_GOLFERS, totalParFor, TOURNAMENTS, TOURNAMENT_PICKS_HEADER, PICKS_HEADER_LOGO_H, TOURNAMENT_ENTRIES_INTRO, TOURNAMENT_TAB_LOGOS, TOURNAMENT_EVENT_LOGOS, eventLogoStyle, pickSheetTrophyStyle, PickSheetArt, pickSheetFieldName, cardArtSrc, PICK_HISTORY_NAMES, pgaPhoto, playerPhotoSrc, photoOnError, MOBILE_TWO_LINE_NAMES, MOBILE_CUSTOM_SPLITS, rosterInSeason, fieldStyle } from '../pool-data';
+import { SALARY_CAP, REQUIRED_GOLFERS, totalParFor, TOURNAMENTS, TOURNAMENT_PICKS_HEADER, PICKS_HEADER_LOGO_H, TOURNAMENT_ENTRIES_INTRO, TOURNAMENT_TAB_LOGOS, TOURNAMENT_EVENT_LOGOS, eventLogoStyle, pickSheetTrophyStyle, PickSheetSearchArt, pickSheetFieldName, cardArtSrc, PICK_HISTORY_NAMES, pgaPhoto, playerPhotoSrc, photoOnError, MOBILE_TWO_LINE_NAMES, MOBILE_CUSTOM_SPLITS, rosterInSeason, fieldStyle } from '../pool-data';
 import { EntryFeeStatus } from '../entry-fee-status';
 import type { PoolPage } from '../pool-page-state';
 import { TournamentNameText, TournamentTabName } from '../tournament-wordmark';
@@ -753,7 +753,6 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                               <span style={{ fontSize: isMobile ? 12 : 14, fontStyle: 'italic' }}>Par: {entriesTournamentPar}</span>
                             </div>
                             </div>
-                            {!p.isFounderPool && (isMobile || isLandscapePhone) && <PickSheetArt tid={entriesTournamentId} isLandscapePhone={isLandscapePhone} gap={isMobile ? 12 : 18} padRight={isMobile ? 12 : 22} />}
                           </div>
                         </div>
                         {p.isFounderPool && TOURNAMENT_EVENT_LOGOS[entriesTournamentId] && (
@@ -765,6 +764,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                         <label
                           style={{
                             minWidth: isMobile ? 140 : 280,
+                            flex: !p.isFounderPool && (isMobile || isLandscapePhone) ? 1 : undefined,
                             display: 'flex',
                             alignItems: 'center',
                             gap: 10,
@@ -801,6 +801,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                               <span style={{ color: '#fff', fontSize: 11, fontWeight: 700, lineHeight: 1 }}>✕</span>
                             </button>
                         </label>
+                        {!p.isFounderPool && (isMobile || isLandscapePhone) && <PickSheetSearchArt tid={entriesTournamentId} isLandscapePhone={isLandscapePhone} searchH={isMobile ? 42 : 46} />}
                       </div>
 
                       <div style={{ maxHeight: isMobile ? 540 : 722, overflowY: 'auto' }}>
@@ -956,7 +957,6 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                               <span style={{ fontSize: isMobile ? 12 : 14, fontStyle: 'italic' }}>Par: {entriesTournamentPar}</span>
                             </div>
                             </div>
-                            {!p.isFounderPool && (isMobile || isLandscapePhone) && <PickSheetArt tid={entriesTournamentId} isLandscapePhone={isLandscapePhone} gap={isMobile ? 12 : 18} padRight={isMobile ? 12 : 22} />}
                           </div>
                         </div>
                         {p.isFounderPool && TOURNAMENT_EVENT_LOGOS[entriesTournamentId] && (
@@ -968,6 +968,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                         <label
                           style={{
                             minWidth: isMobile ? 140 : 280,
+                            flex: !p.isFounderPool && (isMobile || isLandscapePhone) ? 1 : undefined,
                             display: 'flex',
                             alignItems: 'center',
                             gap: 10,
@@ -1004,6 +1005,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                               <span style={{ color: '#fff', fontSize: 11, fontWeight: 700, lineHeight: 1 }}>✕</span>
                             </button>
                         </label>
+                        {!p.isFounderPool && (isMobile || isLandscapePhone) && <PickSheetSearchArt tid={entriesTournamentId} isLandscapePhone={isLandscapePhone} searchH={isMobile ? 42 : 46} />}
                       </div>
 
                       <div style={{ maxHeight: isMobile ? 540 : 722, overflowY: 'auto' }}>
