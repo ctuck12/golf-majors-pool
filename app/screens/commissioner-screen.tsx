@@ -556,7 +556,9 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                 {toolGroup(
                   <>This Week{TOURNAMENT_TAB_LOGOS[entriesTournamentId] ? (p.isFounderPool ? (FOUNDER_TAB_FULL_LOGOS[entriesTournamentId]
                     // Founder league: the same full logo as the tournament tab (The Players' golfer, The Open's jug).
-                    ? <img src={FOUNDER_TAB_FULL_LOGOS[entriesTournamentId]} alt={entriesTournament.name} style={{ display: 'block', height: entriesTournamentId === 'open' ? 36 : 30, width: 'auto', margin: '-6px 0' }} />
+                    ? <img src={FOUNDER_TAB_FULL_LOGOS[entriesTournamentId]} alt={entriesTournament.name} style={{ display: 'block', height: entriesTournamentId === 'open' ? 36 : 33, width: 'auto', margin: entriesTournamentId === 'open' ? '-6px 0' : '-7.5px 0',
+                      // The Players' lettering sits below the logo's middle (the golfer rises above it), so lift it onto the "This Week" baseline (33px tall makes its capitals match).
+                      transform: entriesTournamentId === 'players' ? 'translateY(-2.5px)' : undefined }} />
                     : <TournamentWordmark id={entriesTournamentId} alt={entriesTournament.name} width={110} height={26} />) : <TournamentNameText id={entriesTournamentId} size={17} />) : null}</>,
                   [
                     { key: 'payouts', title: 'Payouts', sub: payoutsSub, Icon: Trophy, open: () => setPayoutPlanOpen(true), tip: 'commish-payouts' },
