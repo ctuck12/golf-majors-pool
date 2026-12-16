@@ -580,7 +580,7 @@ Golf Majors Pool for every league at once, not by commissioners.
 - On an iPad (or a narrow browser window) the Standings, My Entry and Commish screens show one column
   (the standings, then the leaderboard below) instead of two side by side.
 - Tabs: "Standings", "My Entry", "Details", "Reports", and for commissioners "Commish" (the
-  Commissioner Hub; called "Admin" in the founder league).
+  Commissioner Hub; the app admin's own account sees it as "Admin").
 - Tournament names (the tournament tabs, the "[Tournament] Leaderboard" heading in Standings, the name
   above Make/Edit picks, Commish "Pick Submissions", the entry-fee line in Details, the tournament
   picked in a report's Tournament box and the event titles in Pool Member Pick History, the My Entry "Pick History" list, Season Standings,

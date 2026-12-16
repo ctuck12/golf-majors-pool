@@ -290,9 +290,9 @@ export default function Page() {
   // Pages with the "Powered by" line at the bottom; the Standings leaderboard ends the page without one,
   // so on phones it stops just past the leaderboard box instead of leaving an empty band.
   const showFooter = !!sessionUser && (mainTab !== 'Standings' || p.showFutureTournamentView);
-  // Header tabs: commissioners see "Commish" (the founder league keeps "Admin"). On phones the tab
-  // text steps down until the whole row fits on one line with no sideways scrolling.
-  const hubTabLabel = isFounderPool ? 'Admin' : 'Commish';
+  // Header tabs: commissioners see "Commish"; the app admin (and the founder league look) sees "Admin".
+  // On phones the tab text steps down until the whole row fits on one line with no sideways scrolling.
+  const hubTabLabel = isFounderPool || isAppAdmin ? 'Admin' : 'Commish';
   // Commissioner pop-ups take the upcoming tournament's header color, except in the founder league.
   const commishBg = isFounderPool ? null : entriesTournamentBg;
   const tabRowRef = useRef<HTMLDivElement>(null);
