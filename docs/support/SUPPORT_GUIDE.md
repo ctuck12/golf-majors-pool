@@ -142,8 +142,9 @@ divider line at the top right, over the "Commish" tab. Same menu for both.
 - "Settings" → "Change password" ("Current password", then the new one, 8+ characters, "Save password").
   Saving signs them out on their other devices ("Password updated. Other devices were signed out.").
   Wrong current password: "Your current password is incorrect." Don't know it: sign out and use
-  "Forgot password?" on the sign-in screen. "Display name"
-  ("Save name", 2+ characters), "Email" (the address they sign in with, below), "Mobile number" or
+  "Forgot password?" on the sign-in screen. "Name" ("First name" and "Last name" boxes, both
+  required, then "Save name"; shown together as their name in every league, the same as at sign-up;
+  missing one: "Enter your first and last name."), "Email" (the address they sign in with, below), "Mobile number" or
   "Delete account".
 - "Venmo" → their Venmo username (only shown when their league uses Venmo).
 - "Leagues" → switch, join, leave. Members don't see the league code or an invite button; only the
@@ -175,6 +176,8 @@ divider line at the top right, over the "Commish" tab. Same menu for both.
   - **Q:** "How do I change the email I log in with?" **A:** Tap the person icon → Settings → Email,
     type the new address and your password, tap Send code, then enter the 6-digit code we email to the
     new address and tap Confirm new email. From then on you sign in with the new address.
+  - **Q:** "How do I change my name in the pool?" **A:** Tap the person icon → Settings → Name, fix your
+    first and last name, and tap Save name. It changes in every league you're in.
   - **Q:** "I changed my email but never got the code." **A:** Check spam at the **new** address and
     that it's typed right ("Different email" to fix it), then tap "Resend code". Your old email still
     works until the code is entered.
@@ -308,8 +311,8 @@ The agent can also send a new code to the account's own address (§17).
   won't work" usually means one of those is missing. Tapping it while it's greyed out says what's
   missing, e.g. "To submit, pick 2 more golfers (you need all 6), and enter your tiebreak: the winner's
   4-round total strokes, 3 digits (e.g. 278)." "View pick history" shows earlier submissions;
-  "Rename entry" ("Save entry name") changes their display name, which is the name shown on the
-  standings in every league they're in (the same as "Display name" in Settings).
+  "Rename entry" ("First name" / "Last name", "Save entry name") changes their name, which is the name
+  shown on the standings in every league they're in (the same as "Name" in Settings).
 - Not signed in yet? The Standings tab lets them build a roster as a guest ("Guest mode until you sign
   in"); the button reads "Sign in to save", and nothing is saved until they sign in.
 - Picks open Monday of tournament week, once the field and salaries are set (before that the Standings
@@ -1436,7 +1439,7 @@ and is made by `scripts/help-shots.mjs`.
 | `standings-tabs` | the tournament tabs on Standings | "How do I see another tournament's results?" |
 | `reports-menu` | 1 Reports, 2 Season Standings in its menu | season standings, Hall of Champions, pick history, past results |
 | `account-button` *(out of date for commissioners: they now have the person icon too, above the divider over "Commish")* | the person icon, top right | first step for anything in the account menu |
-| `account-menu` *(out of date: the Settings row's subtitle now reads "Name, email, password, mobile, delete account")* | the menu: 1 Leagues, 2 Settings | switching/joining leagues; display name, password, delete account |
+| `account-menu` *(out of date: the Settings row's subtitle now reads "Name, email, password, mobile, delete account")* | the menu: 1 Leagues, 2 Settings | switching/joining leagues; name, password, delete account |
 | `member-venmo` | Venmo in that menu | "How do I add/change my Venmo?" (only in leagues that use Venmo) |
 | `switch-league` | Leagues panel, "Your leagues" list | "How do I switch to my other league?" |
 | `join-league` | Leagues panel, "Join a league" | "Where do I enter the code?" |
