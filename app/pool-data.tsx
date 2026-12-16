@@ -42,6 +42,12 @@ export const REGISTRATION_OPEN = true;
 // The original pool: free for life, and home to a few pool-specific touches (contact card, The
 // Players trophy) that other leagues don't get.
 export const FOUNDER_POOL_ID = 'golf-majors-pool';
+// The founder league's own look (its logos, colors, header, popups). Off since Dec 2026: the founder
+// league looks like every other league and differs only in money (free for life, no season pass,
+// nothing paid back from its pots; that's server-side and doesn't read this). Set to true to bring
+// the look back, along with the app admin's "See it as other leagues do" switch on the Commish tab.
+// See docs/FOUNDER_LOOK.md.
+export const FOUNDER_LOOK = false;
 
 // Tournament names in schedule order. Dates, first tee times and courses for each season are in
 // app/lib/tournament-config.ts; firstTeeUtc here is only the fallback time of day for a year that
@@ -1046,9 +1052,6 @@ export type PoolInfo = {
   seasonExpired?: boolean;
   memberCount?: number;
   commissioners?: { id: string; name: string; email: string; venmo?: string | null }[];
-  // Co-commissioner: the commissioner tools without owning the league (role reads 'commissioner').
-  coCommissioner?: boolean;
-  coCommissioners?: { id: string; name: string }[];
   // Entry fee per tournament and the Venmo that collects it (null until a commissioner adds one).
   entryFees?: Partial<Record<TournamentId, number>>;
   venmoEnabled?: boolean;

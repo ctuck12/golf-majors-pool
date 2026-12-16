@@ -140,11 +140,6 @@ export type SessionPool = Omit<PublicPool, 'winnerScores'> & {
   seasonExpired: boolean;
   memberCount: number;
   commissioners: LeagueContact[];
-  // You're a co-commissioner here: the commissioner tools (role reads 'commissioner'), but not the
-  // owner's things (handing over, co-commissioners, passes, deleting the league, the league Venmo).
-  coCommissioner?: boolean;
-  // Members the commissioner made co-commissioners.
-  coCommissioners?: { id: string; name: string }[];
   // Whether this league uses Venmo (entry fees through Venmo, Pay Winners on Venmo, Venmo prompts).
   venmoEnabled?: boolean;
   // The App Review demo league: results only, no pre-tournament cards.
@@ -160,7 +155,7 @@ export type SessionPool = Omit<PublicPool, 'winnerScores'> & {
 };
 
 // adminView: the app admin has this league open without being a member of it.
-export type LeagueSummary = { id: string; name: string; role: LeagueRole; coCommissioner?: boolean; adminView?: boolean };
+export type LeagueSummary = { id: string; name: string; role: LeagueRole; adminView?: boolean };
 
 export type SessionContext = {
   user: PublicUser | null;

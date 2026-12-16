@@ -7,7 +7,6 @@ import {
   type LeagueRole,
   SESSION_COOKIE_NAME,
   setMemberRole,
-  setCoCommissioner,
   TOURNAMENT_IDS,
   type TournamentId,
   updatePoolMember,
@@ -73,14 +72,10 @@ export async function PATCH(request: Request, context: { params: Promise<{ membe
       rosters?: unknown;
       tieBreaks?: unknown;
       role?: LeagueRole;
-      coCommissioner?: boolean;
     };
 
     if (body.role !== undefined) {
       await setMemberRole(session.user.id, memberId, body.role);
-    }
-    if (typeof body.coCommissioner === 'boolean') {
-      await setCoCommissioner(session.user.id, memberId, body.coCommissioner);
     }
 
     // A member's sign-in details belong to them: only the app admin can change another person's

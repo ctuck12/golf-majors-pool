@@ -20,7 +20,7 @@ const LAYOUT_MIN = 350;
 // "Leagues" panel (switch, join, create, invite, delete account). Both talk to the API and hand
 // the refreshed session back through onSession.
 
-export type LeagueSummary = { id: string; name: string; role: 'member' | 'commissioner'; coCommissioner?: boolean; adminView?: boolean };
+export type LeagueSummary = { id: string; name: string; role: 'member' | 'commissioner'; adminView?: boolean };
 
 type SessionLike = { error?: string };
 
@@ -763,7 +763,7 @@ export function LeagueModal<T extends SessionLike>({
                       <span style={{ flex: 1, minWidth: 0 }}>
                         <span style={{ display: 'block', fontSize: 14.5, fontWeight: 800, color: '#0f1720', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{league.name}</span>
                         <span style={{ display: 'block', fontSize: 12, color: '#5f6f7c', marginTop: 1 }}>
-                          {league.adminView ? 'Admin view (not a member)' : league.role === 'commissioner' ? 'Commissioner' : league.coCommissioner ? 'Co-commissioner' : 'Member'}
+                          {league.adminView ? 'Admin view (not a member)' : league.role === 'commissioner' ? 'Commissioner' : 'Member'}
                         </span>
                       </span>
                       {active ? (
