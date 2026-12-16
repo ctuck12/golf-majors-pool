@@ -158,6 +158,11 @@ export function TipsProvider({
   // page itself scrolling never hides or redraws a tip: it sits on the page and moves with it.)
   const [settled, setSettled] = useState(true);
   const settleTimer = useRef<number | undefined>(undefined);
+  // Just tapped the thing a tip points at: every tip stays hidden for a moment, so the bubble goes
+  // away at once and nothing flashes over the pop-up that tap opens (the next tip, if any, waits
+  // until that pop-up is up, then shows only if it isn't covered).
+  const [held, setHeld] = useState(false);
+  const holdTimer = useRef<number | undefined>(undefined);
 
   // The account's copy, merged with this device's (whichever has seen more).
   const loadedFor = useRef<string | null>(null);
@@ -249,7 +254,7 @@ export function TipsProvider({
     if (left.length > 0) setQuiet(new Set([...quiet].filter((id) => !left.includes(id))));
   }
   let active: { id: TipId; el: HTMLElement; rect: DOMRect } | null = null;
-  if (enabled && !welcomeOpen && settled && typeof window !== 'undefined') {
+  if (enabled && !welcomeOpen && settled && !held && typeof window !== 'undefined') {
     const candidates = [...anchors.entries()]
       .filter(([id]) => !seen.has(id) && !quiet.has(id) && (isCommish(id) ? commishEnabled : true))
       .sort((a, b) => (ORDER.get(a[0]) ?? 99) - (ORDER.get(b[0]) ?? 99))
@@ -273,7 +278,7 @@ export function TipsProvider({
   }
   // Remember which tip is up (adjusting state while rendering, as React allows, without a loop).
   const activeId: TipId | null = active ? (active as { id: TipId }).id : null;
-  if (settled && activeId !== shownId) setShownId(activeId);
+  if (settled && !held && activeId !== shownId) setShownId(activeId);
   const tourStep = activeId && isCommish(activeId) ? activeId : null;
 
   // "2 of 6": the tour's spots on this screen, counting the ones already seen.
@@ -325,6 +330,9 @@ export function TipsProvider({
     const onTap = (e: Event) => {
       if (!(e.target instanceof Node) || !activeEl.contains(e.target)) return;
       const target = e.target;
+      setHeld(true);
+      window.clearTimeout(holdTimer.current);
+      holdTimer.current = window.setTimeout(() => setHeld(false), 900);
       const inner = [...anchorsRef.current.entries()].find(([id, el]) => id !== memberTip && el !== activeEl && activeEl.contains(el) && el.contains(target));
       if (inner) markSeenRef.current(inner[0]);
       else dismissRef.current(memberTip);
@@ -332,6 +340,16 @@ export function TipsProvider({
     document.addEventListener('click', onTap, true);
     return () => document.removeEventListener('click', onTap, true);
   }, [memberTip, activeEl]);
+  useEffect(() => () => window.clearTimeout(holdTimer.current), []);
+
+  // Any other tap while a tip is up (it may open a pop-up): look again as soon as the screen has
+  // redrawn, so a tip that's now covered goes away right away instead of at the next check.
+  useEffect(() => {
+    if (!activeId) return;
+    const onAnyTap = () => requestAnimationFrame(() => requestAnimationFrame(() => setTick((t) => t + 1)));
+    document.addEventListener('click', onAnyTap, true);
+    return () => document.removeEventListener('click', onAnyTap, true);
+  }, [activeId]);
 
   const ctx: Ctx = {
     register,
