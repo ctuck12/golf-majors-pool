@@ -408,7 +408,9 @@ export function usePoolPage() {
   const [showAccountPassword, setShowAccountPassword] = useState(false);
   const [showAuthPassword, setShowAuthPassword] = useState(false);
   const [showMemberPassword, setShowMemberPassword] = useState(false);
-  const [accountDisplayName, setAccountDisplayName] = useState('');
+  // Settings → Name: first and last name, saved together as the name shown in the pool.
+  const [accountFirstName, setAccountFirstName] = useState('');
+  const [accountLastName, setAccountLastName] = useState('');
   const [accountBusy, setAccountBusy] = useState(false);
   const [accountMessage, setAccountMessage] = useState('');
   const [myEntriesEditorOpen, setMyEntriesEditorOpen] = useState(false);
@@ -1105,8 +1107,10 @@ export function usePoolPage() {
 
   useEffect(() => {
     // Keep the account form aligned with the current session.
+    const [first = '', ...rest] = (sessionUser?.displayName ?? '').trim().split(/\s+/);
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setAccountDisplayName(sessionUser?.displayName ?? '');
+    setAccountFirstName(first);
+    setAccountLastName(rest.join(' '));
   }, [sessionUser]);
 
   useEffect(() => {
@@ -1271,7 +1275,8 @@ export function usePoolPage() {
       setAccountPreferencesView('root');
       setAccountPassword('');
       setAccountCurrentPassword('');
-      setAccountDisplayName('');
+      setAccountFirstName('');
+      setAccountLastName('');
       setAccountMessage('');
       clearStoredSession();
       clearStoredMainTab();
@@ -1311,14 +1316,18 @@ export function usePoolPage() {
   };
 
   const handleUpdateOwnDisplayName = async () => {
-    setAccountBusy(true);
     setAccountMessage('');
+    if (!accountFirstName.trim() || !accountLastName.trim()) {
+      setAccountMessage('Enter your first and last name.');
+      return;
+    }
+    setAccountBusy(true);
 
     try {
       const payload = await readJson<{ user: AuthUser }>('/api/account', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ displayName: accountDisplayName }),
+        body: JSON.stringify({ displayName: `${accountFirstName.trim()} ${accountLastName.trim()}` }),
       });
 
       setSessionUser(payload.user);
@@ -1327,10 +1336,10 @@ export function usePoolPage() {
           entry.id === payload.user.id ? { ...entry, name: payload.user.displayName, rosters: payload.user.rosters } : entry,
         ),
       );
-      setAccountMessage('Display name updated.');
+      setAccountMessage('Name updated.');
       setMyEntriesDetailView('none');
     } catch (err) {
-      setAccountMessage(err instanceof Error ? err.message : 'Unable to update display name.');
+      setAccountMessage(err instanceof Error ? err.message : 'Unable to update your name.');
     } finally {
       setAccountBusy(false);
     }
@@ -3484,8 +3493,10 @@ export function usePoolPage() {
     setShowAuthPassword,
     showMemberPassword,
     setShowMemberPassword,
-    accountDisplayName,
-    setAccountDisplayName,
+    accountFirstName,
+    setAccountFirstName,
+    accountLastName,
+    setAccountLastName,
     accountBusy,
     setAccountBusy,
     accountMessage,

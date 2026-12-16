@@ -24,8 +24,12 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
     tieBreakInput,
     setTieBreakInput,
     setShowRosterConfirm,
-    accountDisplayName,
-    setAccountDisplayName,
+    accountMessage,
+    setAccountMessage,
+    accountFirstName,
+    setAccountFirstName,
+    accountLastName,
+    setAccountLastName,
     accountBusy,
     myEntriesEditorOpen,
     myEntriesMenuOpen,
@@ -231,7 +235,8 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                         <button
                           onClick={() => {
                             setMyEntriesMenuOpen(false);
-                            setAccountDisplayName(sessionUser?.displayName ?? "");
+                            { const [first = '', ...rest] = (sessionUser?.displayName ?? '').trim().split(/\s+/); setAccountFirstName(first); setAccountLastName(rest.join(' ')); }
+                            setAccountMessage('');
                             setMyEntriesDetailView('rename');
                           }}
                           style={{
@@ -641,12 +646,27 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                         style={{ background: entriesTournamentId === 'open' ? headerSolid : 'rgba(0,0,0,0.06)', border: entriesTournamentId === 'open' ? 'none' : '1px solid #d7e0e8', borderRadius: 10, cursor: 'pointer', color: entriesTournamentId === 'open' ? '#ffffff' : '#0f1720', width: 34, height: 34, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 15, flexShrink: 0 }}
                       >✕</button>
                     </div>
-                    <input
-                      value={accountDisplayName}
-                      onChange={(event) => setAccountDisplayName(event.target.value)}
-                      placeholder="Display name"
-                      style={{ ...fieldStyle(), maxWidth: 420 }}
-                    />
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, maxWidth: 420 }}>
+                      <input
+                        value={accountFirstName}
+                        onChange={(event) => setAccountFirstName(event.target.value)}
+                        placeholder="First name"
+                        aria-label="First name"
+                        autoComplete="given-name"
+                        style={{ ...fieldStyle(), minWidth: 0 }}
+                      />
+                      <input
+                        value={accountLastName}
+                        onChange={(event) => setAccountLastName(event.target.value)}
+                        placeholder="Last name"
+                        aria-label="Last name"
+                        autoComplete="family-name"
+                        style={{ ...fieldStyle(), minWidth: 0 }}
+                      />
+                    </div>
+                    {accountMessage && accountMessage !== 'Name updated.' && accountMessage !== 'Password updated.' ? (
+                      <div style={{ fontSize: 13, fontWeight: 600, color: '#a61b1b' }}>{accountMessage}</div>
+                    ) : null}
                     <div>
                       <button
                         onClick={handleUpdateOwnDisplayName}
