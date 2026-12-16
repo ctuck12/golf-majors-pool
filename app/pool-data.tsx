@@ -476,7 +476,7 @@ export function PickSheetSearchArt({ tid, isLandscapePhone, searchH }: { tid: st
   const v = a.v * k;
   const h = v / (1 - t.t - t.b); // full image height
   const w = h * (a.ar ?? 0);
-  const below = -20; // its bottom sits this far above the search box's bottom (negative = above)
+  const below = -30; // its bottom sits this far above the search box's bottom (negative = above)
   const above = Math.max(0, v - searchH - below);
   return (
     <img
@@ -491,7 +491,7 @@ export function PickSheetSearchArt({ tid, isLandscapePhone, searchH }: { tid: st
         marginTop: -(above + h * t.t),
         marginBottom: -(below + h * t.b) + (searchH - (v - above - below)),
         marginLeft: 16 - w * t.l,
-        marginRight: 4 - w * t.r,
+        marginRight: 14 - w * t.r,
         pointerEvents: 'none',
       }}
     />
