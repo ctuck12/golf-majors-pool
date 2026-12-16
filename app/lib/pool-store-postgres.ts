@@ -1511,19 +1511,6 @@ export async function accountDeletionCheck(userId: string) {
   };
 }
 
-// Checks the account's current password (the Email screen asks for it before sending a code).
-export async function checkOwnPassword(userId: string, password: string) {
-  const [existing] = await db()<{ password_hash: string; password_salt: string }[]>`
-    select password_hash, password_salt from users where id = ${userId}
-  `;
-  if (!existing) throw new Error('User account was not found.');
-  const expected = Buffer.from(existing.password_hash, 'hex');
-  const given = Buffer.from(hashPassword(password, existing.password_salt), 'hex');
-  if (expected.length !== given.length || !timingSafeEqual(expected, given)) {
-    throw new Error('Your current password is incorrect.');
-  }
-}
-
 // Changes the address an account signs in with, once the new address has shown it gets our mail
 // (a support confirm link, or the code from Settings → Email), marks it confirmed, and signs the
 // account out everywhere, as a password reset does (except `keepSessionToken`, the device that made

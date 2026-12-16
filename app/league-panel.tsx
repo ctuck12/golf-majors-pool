@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { AlertTriangle, Check, ChevronDown, ChevronRight, Copy, KeyRound, Layers, LogOut, Pencil, Plus, RefreshCw, Share, Shuffle, Trash2, Trophy, Users, X } from 'lucide-react';
+import { AlertTriangle, Check, ChevronDown, ChevronRight, Copy, KeyRound, Layers, LogOut, Mail, Pencil, Plus, RefreshCw, Share, Shuffle, Trash2, Trophy, Users, X } from 'lucide-react';
 import { formatPhone, formatPhoneInput, normalizePhone } from './lib/phone';
 import { DOWNLOAD_LINK } from './lib/pool-message';
 import { tierForLimit, type LeagueTier } from './lib/league-passes';
@@ -154,7 +154,8 @@ export function PhoneForm<T extends SessionLike>({ phone, onSession }: { phone: 
 // 6-digit code; nothing changes until that code is entered here.
 export function EmailForm<T extends SessionLike>({ email, onSession }: { email: string; onSession: (payload: T) => void }) {
   const [newEmail, setNewEmail] = useState('');
-  const [password, setPassword] = useState('');
+  // "Is this right?" pop-up before the code goes out.
+  const [confirming, setConfirming] = useState(false);
   const [code, setCode] = useState('');
   const [pending, setPending] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -184,9 +185,10 @@ export function EmailForm<T extends SessionLike>({ email, onSession }: { email: 
     }
   };
 
-  const sendCode = () =>
-    run({ newEmail, currentPassword: password }, (payload) => {
-      setPending(typeof payload.pending === 'string' ? payload.pending : newEmail.trim().toLowerCase());
+  const sendCode = (address = newEmail) =>
+    run({ newEmail: address }, (payload) => {
+      setConfirming(false);
+      setPending(typeof payload.pending === 'string' ? payload.pending : address.trim().toLowerCase());
       setCode('');
       setNotice('Code sent. Check that inbox (and spam).');
     });
@@ -200,7 +202,6 @@ export function EmailForm<T extends SessionLike>({ email, onSession }: { email: 
             onSession(payload as unknown as T);
             setPending(null);
             setNewEmail('');
-            setPassword('');
             setCode('');
             setNotice(`Done. Sign in with ${pending} from now on.`);
           });
@@ -215,26 +216,52 @@ export function EmailForm<T extends SessionLike>({ email, onSession }: { email: 
         {notice ? <div style={{ fontSize: 13, color: '#15803d' }}>{notice}</div> : null}
         <button type="submit" disabled={busy || code.length !== 6} style={primaryButton(busy, code.length !== 6)}>{busy ? 'Checking…' : 'Confirm new email'}</button>
         <div style={{ display: 'flex', gap: 8 }}>
-          {password ? (
-            <button type="button" disabled={busy} onClick={() => void sendCode()} style={{ ...secondaryButton, flex: 1 }}>Resend code</button>
-          ) : null}
+          <button type="button" disabled={busy} onClick={() => void sendCode(pending)} style={{ ...secondaryButton, flex: 1 }}>Resend code</button>
           <button type="button" disabled={busy} onClick={() => void run({ cancel: true }, () => { setPending(null); setCode(''); })} style={{ ...secondaryButton, flex: 1 }}>Different email</button>
         </div>
       </form>
     );
   }
 
-  const ready = newEmail.trim().length > 3 && password.length > 0;
+  const typed = newEmail.trim().toLowerCase();
+  const ready = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(typed);
   return (
-    <form onSubmit={(event) => { event.preventDefault(); void sendCode(); }} style={{ display: 'grid', gap: 10 }}>
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        setError('');
+        setNotice('');
+        if (typed === email.trim().toLowerCase()) { setError("That's already your email."); return; }
+        setConfirming(true);
+      }}
+      style={{ display: 'grid', gap: 10 }}
+    >
       <div style={{ fontSize: 13, color: '#5b6b79', lineHeight: 1.45 }}>
-        You sign in with <strong style={{ color: '#0f1720' }}>{email}</strong>. To change it, enter the new address and your password. We&apos;ll email a code to the new address to confirm it.
+        You sign in with <strong style={{ color: '#0f1720' }}>{email}</strong>. To change it, enter the new address. We&apos;ll email a code there to confirm it.
       </div>
-      <input value={newEmail} onChange={(event) => setNewEmail(event.target.value)} placeholder="New email" aria-label="New email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" style={inputStyle} />
-      <input value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Current password" aria-label="Current password" type="password" autoComplete="current-password" style={inputStyle} />
-      {error ? <div style={{ fontSize: 13, color: '#a61b1b' }}>{error}</div> : null}
+      <input value={newEmail} onChange={(event) => setNewEmail(event.target.value)} placeholder="New email" aria-label="New email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} style={inputStyle} />
+      {error && !confirming ? <div style={{ fontSize: 13, color: '#a61b1b' }}>{error}</div> : null}
       {notice ? <div style={{ fontSize: 13, color: '#15803d' }}>{notice}</div> : null}
-      <button type="submit" disabled={busy || !ready} style={primaryButton(busy, !ready)}>{busy ? 'Sending…' : 'Send code'}</button>
+      <button type="submit" disabled={busy || !ready} style={primaryButton(busy, !ready)}>Send code</button>
+      {confirming ? (
+        <ConfirmPopup
+          title="Is this email right?"
+          icon={<Mail size={20} />}
+          message={
+            <>
+              We&apos;ll send a 6-digit code to:
+              <div style={{ margin: '10px 0', fontSize: 17, fontWeight: 900, color: '#0f1720', wordBreak: 'break-all' }}>{typed}</div>
+              Check the spelling: you&apos;ll sign in with this address once you enter the code.
+            </>
+          }
+          confirmLabel="Yes, send code"
+          busyLabel="Sending…"
+          busy={busy}
+          error={error}
+          onConfirm={() => void sendCode()}
+          onCancel={() => { setConfirming(false); setError(''); }}
+        />
+      ) : null}
     </form>
   );
 }

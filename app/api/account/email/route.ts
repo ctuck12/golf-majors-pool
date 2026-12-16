@@ -14,7 +14,7 @@ const SUPPORT_EMAIL = 'support@golfmajorspool.com';
 
 // Settings → Email: change the address the account signs in with.
 // GET → { pending } (the new address a code is waiting on, or null).
-// POST { newEmail, currentPassword } emails a 6-digit code to the new address.
+// POST { newEmail } emails a 6-digit code to the new address.
 // POST { code } finishes the change (other devices are signed out; this one stays signed in).
 // POST { cancel: true } drops a pending change.
 async function signedIn() {
@@ -36,7 +36,7 @@ export async function POST(request: Request) {
   if (!user) return NextResponse.json({ error: 'Sign in first.' }, { status: 401 });
 
   try {
-    const body = (await request.json().catch(() => ({}))) as { newEmail?: unknown; currentPassword?: unknown; code?: unknown; cancel?: unknown };
+    const body = (await request.json().catch(() => ({}))) as { newEmail?: unknown; code?: unknown; cancel?: unknown };
 
     if (body.cancel === true) {
       await cancelEmailChange(user.id);
@@ -54,7 +54,7 @@ export async function POST(request: Request) {
     }
 
     if (!isEmailConfigured()) return NextResponse.json({ error: "Email isn't set up yet." }, { status: 400 });
-    const sent = await requestEmailChange(user, { newEmail: body.newEmail, currentPassword: body.currentPassword });
+    const sent = await requestEmailChange(user, { newEmail: body.newEmail });
     if (!sent) return NextResponse.json({ error: 'A code was just sent. Wait a minute before asking for another.' }, { status: 429 });
     await sendEmailChangeCodeEmail({ to: sent.newEmail, displayName: sent.displayName, code: sent.code });
     return NextResponse.json({ pending: sent.newEmail });
