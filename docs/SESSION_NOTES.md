@@ -1,0 +1,91 @@
+# Session handoff notes
+
+Read this at the start of a new Claude Code session. It carries over how the owner likes to work and
+what recent sessions changed. The repo is public, so no emails, passwords, keys or customer details
+go in here. Update it at the end of a long session.
+
+## How we work
+
+- Work on a feature branch. **Create the branch before committing.** After a merge you're on `main`,
+  so make a new branch first.
+- Test, lint the changed files, commit, and push the branch. Don't open PRs unless asked.
+- Merge to `main` **only when the owner says "Merge"**. "Make sure everything gets merged" also means merge.
+- Before merging, lint the changed files with `npx eslint <files>` and run `npx tsc --noEmit -p .`.
+  CI fails on lint errors; warnings are fine.
+- Merge with a `--no-ff` merge commit made in a worktree from `origin/main`:
+  ```
+  br=<branch>; git fetch -q origin main $br
+  git worktree add -q /tmp/mw origin/main && cd /tmp/mw
+  git merge -q --no-ff origin/$br -m "Merge $br: <summary>"   # plus the commit trailers
+  ln -s <repo>/node_modules node_modules && npx tsc --noEmit -p . && npx eslint app | grep problems
+  rm -f node_modules; git push -q origin HEAD:main
+  cd <repo> && git worktree remove --force /tmp/mw && git checkout -q main && git pull -q
+  ```
+- After a merge, wait about 7 minutes, then check CI with
+  `gh api repos/ctuck12/golf-majors-pool/commits/<sha>/check-runs --jq '.check_runs[]|[.name,.status,.conclusion]|@tsv'`.
+  Expect `upload` and `checks` to be success. Then tell the owner:
+  - the website deploys through Vercel's Git integration;
+  - the iOS app updates through Capgo (that's the `upload` check).
+- Foreground `sleep` is blocked. Wait with `python3 -c "import time;time.sleep(115)"`; each call has a
+  120s limit.
+- GitHub works only through `gh api` (REST). `gh pr` and other porcelain commands fail.
+- No model names in commits, PRs or code.
+- The owner talks in plain language and sends screenshots. Make UI tweaks (size, position, wording)
+  in small steps and show a screenshot back when you can.
+
+## Rules that stay in force
+
+- `CLAUDE.md` rules: keep `docs/support/SUPPORT_GUIDE.md` current with Q&A pairs. Update
+  `docs/support/AGENT.md` for support API changes. Put league settings in `supportLeagueReport` and
+  guide §15. When a help-shot screen changes, re-run the help shots or mark the row *(out of date)*.
+- Founder league id is `golf-majors-pool`. `FOUNDER_LOOK = false` (see `docs/FOUNDER_LOOK.md`).
+- One commissioner per league. Co-commissioners are gone, so the app says "commissioner" (singular)
+  everywhere.
+- Support or escalation emails never name the owner personally.
+- Never repeat the App Store reviewer demo password anywhere.
+
+## Recently shipped (Dec 2026)
+
+- **Change sign-in email** (Settings → Email):
+  - The user types a new email and taps Send code, then answers an "Is this email right?" popup.
+  - A 6-digit code goes to the new address and is entered in six boxes (`app/code-boxes.tsx`). The
+    code lasts 30 minutes, allows 5 tries, and can be resent once a minute.
+  - Then an "Email updated" screen appears. This device stays signed in, other devices are signed
+    out, and a notice goes to the old address.
+  - No password is needed.
+  - Code: `app/api/account/email/route.ts`, `requestEmailChange`/`confirmEmailChange` in
+    `app/lib/pool-store.ts`, and `EmailForm` in `app/league-panel.tsx`.
+- **First and last name** replace "Display name" when signing up, in Settings → Name, in My Entry
+  rename, and in the commissioner's Member Management (edit and Add member). They're joined into the
+  display name on the client.
+- "Commissioners" became "commissioner" across the app and the privacy page.
+- The **PGA pill and seal** were removed from the player info, scorecard, previous rounds, breakdown
+  and cut-scorecard popups. The PGA tag still shows on the leaderboard and the pick list.
+- **Pick sheet**: tournament art sits to the right of the search box on phones (`PickSheetSearchArt`
+  in `app/pool-data.tsx`; per-tournament sizes are in `v`). The heading reads "Players Championship"
+  (no "The").
+- The account menu header shows **COMMISSIONER** above the name for commissioners.
+- Tournament tab names are slightly bigger (`TournamentTabName` in `app/page.tsx`).
+
+## Branches not to merge
+
+- `co-commish-money`: superseded by the one-commissioner change. **Never merge it.**
+- Older leftover branches such as `reset-close`, `tab-name-fonts`, the June/July probes and
+  `backup/*`: leave them alone unless the owner asks.
+
+## Still open
+
+- Offers the owner hasn't answered yet: an in-app rating prompt, a Smart App Banner on the website,
+  and iPad screenshots.
+- Once the new in-app purchase sizes buy fine, remind the owner to take the old 6/12/25 IAPs
+  **off sale** in App Store Connect. They should not be deleted.
+
+## Local testing tips (cloud container)
+
+- Start Postgres (port 5433) and Redis (port 6380) with the services script kept in the session
+  scratchpad. If it's gone, start them by hand.
+- Run a dev server on a spare port with its own database and Redis db number.
+  - Use `FAKE_NOW=<iso date>` with a fake-date preload to show a tournament week.
+  - Set `RESEND_API_KEY=test` and add a preload that captures outgoing mail to a log file.
+- After killing dev servers, delete `.next/dev`. Stale route types break `tsc`.
+- Take screenshots with Playwright, which is pre-installed: `require('playwright')`.

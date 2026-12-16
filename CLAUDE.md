@@ -1,5 +1,11 @@
 @AGENTS.md
 
+# Session handoff — read first
+
+At the start of a session, read `docs/SESSION_NOTES.md`. It covers how the owner works (branch,
+then merge only on "Merge"), recent changes, branches not to merge, and open items. Update it at the
+end of a long session.
+
 # Deployment — do NOT use the Vercel MCP tools
 
 This project deploys automatically through Vercel's Git integration: pushing to
