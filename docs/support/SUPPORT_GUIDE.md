@@ -721,7 +721,7 @@ setup card (only until every required step is done), then the tools grouped by w
 - "Member Management" — everyone in the league: a list with "Display Name", "Email", Venmo (Venmo
   leagues), "# of Tourn. Submitted Picks" and "Edit", a "C" badge on the commissioner, and a "Search
   members" box. So the commissioner can see each member's sign-in email (and, in Message Your Pool, their mobile
-  number and Venmo). Tap a member's pencil: under Profile, "Display name" ("Save display name")
+  number and Venmo). Tap a member's pencil: under Profile, "Name" ("First name" and "Last name", both required, "Save name")
   and Venmo (a commissioner can add a Venmo for a member who has none, but can't change one the member
   added themselves: "<Name> added their own Venmo, so only they can change it…"); under Picks, "Manage
   or submit picks" (works after the lock, for the current tournament only) and "Clear picks"; under
@@ -736,8 +736,8 @@ setup card (only until every required step is done), then the tools grouped by w
   **Q:** "I can't see members' emails or Venmo in Member Management on my phone." **A:** Swipe the
   table left; Email, Venmo and the picks count are to the right of the names.
 - "Add member" (top right of Member Management) — opens an "Add a member" popup to make an account for
-  someone who won't sign up themselves, so the commissioner can enter their picks. Name, email and
-  password (8+ characters) are required; the commissioner shares the email and password with them.
+  someone who won't sign up themselves, so the commissioner can enter their picks. First name, last name, email and
+  password (8+ characters) are required (missing a name: "Enter their first and last name."); the commissioner shares the email and password with them.
   Mobile and Venmo are optional (Venmo only shows in leagues with Venmo on). Errors appear in red in
   the popup; on success it closes and shows "Member added." A person added without a mobile number is
   asked for one the first time they open the app. It only makes **new** accounts: an email that already

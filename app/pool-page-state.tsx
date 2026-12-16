@@ -421,14 +421,16 @@ export function usePoolPage() {
   const [myEntriesDetailView, setMyEntriesDetailView] = useState<'none' | 'history' | 'rename'>('none');
   const [showAddMemberForm, setShowAddMemberForm] = useState(false);
   const [memberCreateForm, setMemberCreateForm] = useState({
-    displayName: '',
+    firstName: '',
+    lastName: '',
     email: '',
     password: '',
     phone: '',
     venmo: '',
   });
   const [memberEditForm, setMemberEditForm] = useState({
-    displayName: '',
+    firstName: '',
+    lastName: '',
     email: '',
     password: '',
     venmo: '',
@@ -1090,8 +1092,10 @@ export function usePoolPage() {
     }
 
     // Populate the edit form from the selected commissioner member.
+    const [memberFirst = '', ...memberRest] = member.displayName.trim().split(/\s+/);
     setMemberEditForm({
-      displayName: member.displayName,
+      firstName: memberFirst,
+      lastName: memberRest.join(' '),
       email: member.email,
       password: '',
       venmo: member.venmo ?? '',
@@ -1346,16 +1350,23 @@ export function usePoolPage() {
   };
 
   const handleCreateMember = async () => {
-    setCommissionerBusy(true);
     setCommissionerError('');
     setCommissionerSuccess('');
+    if (!memberCreateForm.firstName.trim() || !memberCreateForm.lastName.trim()) {
+      setCommissionerError('Enter their first and last name.');
+      return;
+    }
+    setCommissionerBusy(true);
 
     try {
       const payload = await readJson<{ member: CommissionerMember }>('/api/commissioner/members', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          ...memberCreateForm,
+          email: memberCreateForm.email,
+          password: memberCreateForm.password,
+          phone: memberCreateForm.phone,
+          displayName: `${memberCreateForm.firstName.trim()} ${memberCreateForm.lastName.trim()}`,
           // Venmo is only asked for in leagues that use it.
           venmo: pool?.venmoEnabled !== false ? memberCreateForm.venmo.trim() || null : null,
         }),
@@ -1363,7 +1374,7 @@ export function usePoolPage() {
 
       setCommissionerMembers((current) => [...current, payload.member]);
       setPoolEntries((current) => [...current, { id: payload.member.id, name: payload.member.displayName, rosters: payload.member.rosters, tieBreaks: payload.member.tieBreaks ?? {} }]);
-      setMemberCreateForm({ displayName: '', email: '', password: '', phone: '', venmo: '' });
+      setMemberCreateForm({ firstName: '', lastName: '', email: '', password: '', phone: '', venmo: '' });
       setShowAddMemberForm(false);
       setCommissionerSuccess('Member added.');
     } catch (err) {
@@ -1565,6 +1576,11 @@ export function usePoolPage() {
     if (!selectedCommissionerMemberId) {
       return;
     }
+    if (commissionerMemberModalView === 'displayName' && (!memberEditForm.firstName.trim() || !memberEditForm.lastName.trim())) {
+      setCommissionerSuccess('');
+      setCommissionerError('Enter their first and last name.');
+      return;
+    }
 
     setCommissionerBusy(true);
     setCommissionerError('');
@@ -1577,7 +1593,7 @@ export function usePoolPage() {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            displayName: memberEditForm.displayName,
+            displayName: `${memberEditForm.firstName.trim()} ${memberEditForm.lastName.trim()}`.trim(),
             email: memberEditForm.email,
             password: memberEditForm.password,
             // Only from the Edit Venmo screen, so other edits never touch it.

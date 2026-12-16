@@ -62,7 +62,7 @@ export function MemberEditModal({ p }: { p: PoolPage }) {
       " This can't be undone.";
   // Removing yourself from your only league deletes your account too (and signs you out).
   const deleteMessageFull = isSelf ? `${deleteMessage} If this is your only league, your account is deleted too and you're signed out.` : deleteMessage;
-  const subTitle: Record<string, string> = { displayName: 'Display name', venmo: 'Venmo', email: 'Email' };
+  const subTitle: Record<string, string> = { displayName: 'Name', venmo: 'Venmo', email: 'Email' };
   return (
     <div
       onClick={() => setCommissionerMemberModalOpen(false)}
@@ -133,7 +133,7 @@ export function MemberEditModal({ p }: { p: PoolPage }) {
           {commissionerMemberModalView === 'menu' ? (
             <>
               <Group label="Profile">
-                <Row icon={<UserRound size={17} />} title="Display name" sub={m.displayName} onClick={() => setCommissionerMemberModalView('displayName')} />
+                <Row icon={<UserRound size={17} />} title="Name" sub={m.displayName} onClick={() => setCommissionerMemberModalView('displayName')} />
                 {venmoOn ? (
                   <Row
                     icon={<Wallet size={17} />}
@@ -161,12 +161,27 @@ export function MemberEditModal({ p }: { p: PoolPage }) {
             </>
               ) : commissionerMemberModalView === 'displayName' ? (
                 <div style={{ display: 'grid', gap: 12 }}>
-                  <input
-                    value={memberEditForm.displayName}
-                    onChange={(event) => setMemberEditForm({ ...memberEditForm, displayName: event.target.value })}
-                    placeholder="Display name"
-                    style={fieldStyle()}
-                  />
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                    <input
+                      value={memberEditForm.firstName}
+                      onChange={(event) => setMemberEditForm({ ...memberEditForm, firstName: event.target.value })}
+                      placeholder="First name"
+                      aria-label="First name"
+                      autoComplete="off"
+                      style={{ ...fieldStyle(), minWidth: 0 }}
+                    />
+                    <input
+                      value={memberEditForm.lastName}
+                      onChange={(event) => setMemberEditForm({ ...memberEditForm, lastName: event.target.value })}
+                      placeholder="Last name"
+                      aria-label="Last name"
+                      autoComplete="off"
+                      style={{ ...fieldStyle(), minWidth: 0 }}
+                    />
+                  </div>
+                  {commissionerError ? (
+                    <div style={{ fontSize: 13, fontWeight: 700, color: '#dc2626' }}>{commissionerError}</div>
+                  ) : null}
                   <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
                     <button
                       onClick={() => setCommissionerMemberModalView('menu')}
@@ -187,7 +202,7 @@ export function MemberEditModal({ p }: { p: PoolPage }) {
                         cursor: commissionerBusy ? 'wait' : 'pointer',
                       }}
                     >
-                      Save display name
+                      Save name
                     </button>
                   </div>
                 </div>
