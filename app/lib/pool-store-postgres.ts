@@ -1511,10 +1511,24 @@ export async function accountDeletionCheck(userId: string) {
   };
 }
 
-// Changes the address an account signs in with (from a support confirm link, once the new address
-// has shown it gets our mail), marks it confirmed, and signs the account out everywhere, as a
-// password reset does. Returns the old and new addresses.
-export async function changeSignInEmail(userId: string, newEmailInput: string) {
+// Checks the account's current password (the Email screen asks for it before sending a code).
+export async function checkOwnPassword(userId: string, password: string) {
+  const [existing] = await db()<{ password_hash: string; password_salt: string }[]>`
+    select password_hash, password_salt from users where id = ${userId}
+  `;
+  if (!existing) throw new Error('User account was not found.');
+  const expected = Buffer.from(existing.password_hash, 'hex');
+  const given = Buffer.from(hashPassword(password, existing.password_salt), 'hex');
+  if (expected.length !== given.length || !timingSafeEqual(expected, given)) {
+    throw new Error('Your current password is incorrect.');
+  }
+}
+
+// Changes the address an account signs in with, once the new address has shown it gets our mail
+// (a support confirm link, or the code from Settings → Email), marks it confirmed, and signs the
+// account out everywhere, as a password reset does (except `keepSessionToken`, the device that made
+// the change itself). Returns the old and new addresses.
+export async function changeSignInEmail(userId: string, newEmailInput: string, options: { keepSessionToken?: string } = {}) {
   const newEmail = normalizeEmail(newEmailInput);
   return db().begin(async (sql) => {
     const [user] = await sql<{ email: string }[]>`select email from users where id = ${userId} for update`;
@@ -1522,7 +1536,8 @@ export async function changeSignInEmail(userId: string, newEmailInput: string) {
     const [taken] = await sql`select 1 from users where email = ${newEmail} and id <> ${userId}`;
     if (taken) throw new Error('An account with that email already exists.');
     await sql`update users set email = ${newEmail}, email_verified_at = now() where id = ${userId}`;
-    await sql`delete from sessions where user_id = ${userId}`;
+    const keep = options.keepSessionToken ? hashSessionToken(options.keepSessionToken) : '';
+    await sql`delete from sessions where user_id = ${userId} and token_hash <> ${keep}`;
     return { oldEmail: user.email, newEmail };
   });
 }

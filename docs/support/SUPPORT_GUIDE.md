@@ -143,7 +143,8 @@ divider line at the top right, over the "Commish" tab. Same menu for both.
   Saving signs them out on their other devices ("Password updated. Other devices were signed out.").
   Wrong current password: "Your current password is incorrect." Don't know it: sign out and use
   "Forgot password?" on the sign-in screen. "Display name"
-  ("Save name", 2+ characters), "Mobile number" or "Delete account".
+  ("Save name", 2+ characters), "Email" (the address they sign in with, below), "Mobile number" or
+  "Delete account".
 - "Venmo" → their Venmo username (only shown when their league uses Venmo).
 - "Leagues" → switch, join, leave. Members don't see the league code or an invite button; only the
   commissioner does. A member who wants to invite a friend asks the commissioner for the code or link.
@@ -157,18 +158,39 @@ divider line at the top right, over the "Commish" tab. Same menu for both.
 - Mobile number: optional. Entered at sign-up, or later in account menu → "Settings" → "Mobile number"
   (add, change or "Remove"). Accounts a commissioner added without one see the "Add your mobile number"
   screen once ("Skip for now" stops it). Only commissioners of their leagues see it.
-- **Email can't be changed in the app.** If they write from the address they sign in with, the agent
-  starts the change (`request-email-change`, §17): we email a link to their **current** address; they
-  open it and tap "Email me the code"; we send a 6-digit code to the **new** address; they enter it on
-  the same page and tap "Change my email". The new address is then their sign-in email (already
-  confirmed), the password stays the same, they're signed out on every device and sign in again with
-  the new address, and the old address gets a notice that it changed. The link lasts 24 hours, the
-  code 30 minutes ("Send a new code" on the page sends another). If the new address already has an
-  account, it can't be moved onto this one (they may have signed up twice). **Can't get into the old
-  inbox any more** → escalate (Clayton checks who they are first).
+- **Changing the sign-in email (anyone, in the app):** account menu → "Settings" → "Email". It shows the
+  address they sign in with now. They type the new address and their "Current password" → "Send code".
+  We email a 6-digit code to the **new** address (subject "<code> is your Golf Majors Pool code");
+  they enter it → "Confirm new email". Nothing changes until the code is entered. Then: they sign in
+  with the new address from now on (same password), it counts as confirmed, this device stays signed
+  in, every other device is signed out, and the **old** address gets "Your Golf Majors Pool email was
+  changed" (with our support address, in case it wasn't them). The code lasts 30 minutes; "Resend
+  code" sends another (once a minute); "Different email" starts over. Closing the screen keeps the
+  code waiting: reopening "Email" goes straight back to the code box. Errors: "Your current password
+  is incorrect.", "An account with that email already exists." (the new address has its own account,
+  maybe they signed up twice; it can't be merged), "That's already your email.", "That code isn't
+  right…", "That code has expired. Send a new one.", "Too many tries…" (5 wrong codes: send a new one;
+  10 wrong passwords in an hour: wait an hour). Forgot the password: sign out, "Forgot password?",
+  then change the email.
+  - **Q:** "How do I change the email I log in with?" **A:** Tap the person icon → Settings → Email,
+    type the new address and your password, tap Send code, then enter the 6-digit code we email to the
+    new address and tap Confirm new email. From then on you sign in with the new address.
+  - **Q:** "I changed my email but never got the code." **A:** Check spam at the **new** address and
+    that it's typed right ("Different email" to fix it), then tap "Resend code". Your old email still
+    works until the code is entered.
+  - **Q:** "I got an email saying my email was changed and it wasn't me." → escalate (Clayton checks the
+    account), and tell them to reset their password from the sign-in screen if they can still get in.
+- **If they ask us to change it instead:** if they write from the address they sign in with, the agent
+  can start it (`request-email-change`, §17), but first point them to Settings → Email, which is quicker.
+  The emailed way: a link to their **current** address; they open it and tap "Email me the code"; we
+  send a 6-digit code to the **new** address; they enter it on the same page and tap "Change my email".
+  That way signs them out on **every** device (they sign in again with the new address). The link
+  lasts 24 hours, the code 30 minutes. **Can't get into the old inbox any more** → they can still do it
+  in the app if they're signed in or know their password (the code goes to the new address); otherwise
+  escalate (Clayton checks who they are first).
 
 **Commissioners: where your account things are.** Commissioners have the same person icon and account
-menu as members (Leagues, Settings: name, password, mobile, delete account; Venmo; Contact us; Sign out;
+menu as members (Leagues, Settings: name, email, password, mobile, delete account; Venmo; Contact us; Sign out;
 Privacy/Terms). In a league they run it sits at the top right of the header, just above the divider
 line over the "Commish" tab (members have it at the end of the tab row). Other ways to the same things:
 - Leagues (switch, join, invite, plan, "Delete league"): also Commish → "Members" → "Invites", or the
@@ -1293,10 +1315,10 @@ Customers often paste the exact message. Find it here; the section in brackets h
 
 | Message | Meaning / what to tell them |
 |---|---|
-| A code was just sent. Wait a minute before asking for another. | Codes go out once a minute. Wait, then "Resend code". [§5] |
+| A code was just sent. Wait a minute before asking for another. | Codes go out once a minute (email confirmation and Settings → Email). Wait, then "Resend code". [§5] |
 | A league with that name already exists. Please choose a different name. | League names are unique. [§12] |
 | Add a title and a message. | Pool Announcement needs both boxes filled. [§12] |
-| An account with that email already exists. | At sign-up: they already signed up, so sign in, or "Forgot password?". From a commissioner's "Add member": that person already has an account; send them the league code or invite link instead. [§5, §12] |
+| An account with that email already exists. | At sign-up: they already signed up, so sign in, or "Forgot password?". From a commissioner's "Add member": that person already has an account; send them the league code or invite link instead. From Settings → Email: the new address has its own account (signed up twice?); accounts can't be merged, so keep the current email or delete the other account first. [§5, §12] |
 | Choose how many places get paid (1 to 3). | Payouts pay 1, 2 or 3 places only. [§12] |
 | Confirm your email first. Enter the code we emailed you. | Verify the email before saving picks, joining a league with a code, creating a league, or buying/using a pass. [§5, §17] |
 | Creating new leagues opens soon. | League creation isn't open to everyone yet. [§12] |
@@ -1331,6 +1353,7 @@ Customers often paste the exact message. Find it here; the section in brackets h
 | Sign in first. / Sign in to … (save a roster, manage your account, etc.) | Their session ended. Sign in again and retry. [§5] |
 | That code has expired. Resend the code below for a new one. | Confirmation code older than 30 minutes. "Resend code". [§5] |
 | That code has expired. Tap Resend email for a new one. | Reset code older than 1 hour. "Resend email". [§5] |
+| That code has expired. Send a new one. | Settings → Email code older than 30 minutes. "Resend code" (or "Different email" to start over). [§5] |
 | That code is taken by another league. Try a different one. | Custom league code already used elsewhere; pick another. [§12] |
 | That code isn't right. Check the email and try again. | Wrong digits, or an older code (only the newest works). |
 | That didn't save. Try again. | The "No" on the checklist's "Season-long pool?" row didn't save; tap it again. [§12] |
@@ -1339,6 +1362,7 @@ Customers often paste the exact message. Find it here; the section in brackets h
 | That person is not in this league. | The member left or was removed (e.g. when paying winners or handing over). |
 | That's 5 notifications in the last day. Try again tomorrow, or send a text instead. | Only seen on an older app version (it sent app notifications from Message Your Pool). Today Message Your Pool only sends texts; for an app notification use "Pool Announcement" (3 a week). Update/reopen the app. [§12] |
 | That's already your league's code. | They tried to save the code they already have; tap Shuffle or type a different one. [§12] |
+| That's already your email. | Settings → Email: they typed the address they already sign in with. [§5] |
 | The percentages add up to N%. … | Payout plan: make the percentages total 100%, or set one place to "The rest". [§12] |
 | The <season> season is over, so its tournaments can't be changed. | Tournaments This Season can't change a finished season. [§7] |
 | This league is full. Ask your commissioner to upgrade their plan. | [§6, §10] |
@@ -1348,6 +1372,7 @@ Customers often paste the exact message. Find it here; the section in brackets h
 | Too many new accounts from this network. Wait an hour and try again. | Sign-up limit per network (e.g. a shared Wi-Fi). Wait an hour, or try on mobile data. |
 | Too many sign-in attempts. Wait 15 minutes, or use "Forgot password" to reset it. | Sign-in pause. [§5, §17] |
 | Too many tries. Resend the code below for a new one. / Too many tries. Tap Resend email for a new code. | 5 wrong codes used it up; get a new one. |
+| Too many tries. Send a new code. / Too many tries. Wait an hour and try again. | Settings → Email: 5 wrong codes ("Resend code"), or 10 wrong passwords in an hour (wait, or reset the password first). [§5] |
 | Too many tries. Wait 15 minutes and try again. | Too many password-reset code guesses from one network. Wait, then "Forgot password?" again. [§5] |
 | Too many tries. Wait an hour, or ask your commissioner to check the code. | Too many league-code tries. Get the exact code (or invite link) from the commissioner. [§6] |
 | Type DELETE to confirm. | Account deletion needs the word DELETE. [§5] |
@@ -1356,7 +1381,7 @@ Customers often paste the exact message. Find it here; the section in brackets h
 | We couldn't send the email right now. Please try again shortly. | Email provider hiccup. Try again in a few minutes. |
 | You can send 3 announcements a week. Try again in a few days. | [§12] |
 | You do not have access to commissioner tools. | Only the league's commissioner can do that. |
-| Your current password is incorrect. | Changing the password needs the current one; if forgotten, sign out and use "Forgot password?". [§5] |
+| Your current password is incorrect. | Changing the password or the sign-in email (Settings → Email) needs the current one; if forgotten, sign out and use "Forgot password?". [§5] |
 | Your own picks are locked like everyone else's. Another commissioner (or support) can fix them. | Commissioners can't edit their own picks after the lock, and a league has only one commissioner: escalate. [§7] |
 | Your purchase went through, but we couldn't finish setting it up (…). It's saved as an unused pass… | Not lost: reopen the purchase screen and tap "Use". [§10, §17] |
 | You're not in that league. | They left or were removed; ask the commissioner for the code. |
@@ -1388,7 +1413,7 @@ Tell them to check spam if it doesn't arrive, and never say the change is done.
 | Request | Action | Then tell them |
 |---|---|---|
 | "Please delete my account" | `request-account-deletion` | Open the link we emailed and tap "Delete my account". (A commissioner of a league with other members must hand it over first.) |
-| "Change my email to …" (still has the old inbox) | `request-email-change` | Open the link we emailed to your current address, tap "Email me the code", then enter the code we send to the new address. |
+| "Change my email to …" (still has the old inbox; first tell them they can do it in Settings → Email) | `request-email-change` | Open the link we emailed to your current address, tap "Email me the code", then enter the code we send to the new address. |
 | A commissioner: "make <member> commissioner" | `request-commissioner-handover` | Open the link we emailed and tap "Make <name> commissioner". |
 | "Use my unused pass on <league>" | `request-apply-pass` | Open the link we emailed and tap "Use the pass". |
 
@@ -1411,7 +1436,7 @@ and is made by `scripts/help-shots.mjs`.
 | `standings-tabs` | the tournament tabs on Standings | "How do I see another tournament's results?" |
 | `reports-menu` | 1 Reports, 2 Season Standings in its menu | season standings, Hall of Champions, pick history, past results |
 | `account-button` *(out of date for commissioners: they now have the person icon too, above the divider over "Commish")* | the person icon, top right | first step for anything in the account menu |
-| `account-menu` | the menu: 1 Leagues, 2 Settings | switching/joining leagues; display name, password, delete account |
+| `account-menu` *(out of date: the Settings row's subtitle now reads "Name, email, password, mobile, delete account")* | the menu: 1 Leagues, 2 Settings | switching/joining leagues; display name, password, delete account |
 | `member-venmo` | Venmo in that menu | "How do I add/change my Venmo?" (only in leagues that use Venmo) |
 | `switch-league` | Leagues panel, "Your leagues" list | "How do I switch to my other league?" |
 | `join-league` | Leagues panel, "Join a league" | "Where do I enter the code?" |

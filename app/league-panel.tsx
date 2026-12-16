@@ -150,6 +150,95 @@ export function PhoneForm<T extends SessionLike>({ phone, onSession }: { phone: 
   );
 }
 
+// The address the account signs in with (account menu → Settings → Email). The new address gets a
+// 6-digit code; nothing changes until that code is entered here.
+export function EmailForm<T extends SessionLike>({ email, onSession }: { email: string; onSession: (payload: T) => void }) {
+  const [newEmail, setNewEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [code, setCode] = useState('');
+  const [pending, setPending] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  // Picks up a code already on its way (screen closed after sending).
+  useEffect(() => {
+    let live = true;
+    fetch('/api/account/email', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { pending?: string | null } | null) => { if (live && data?.pending) setPending(data.pending); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, []);
+
+  const run = async (body: Record<string, unknown>, after: (payload: Record<string, unknown>) => void) => {
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      after(await postJson<Record<string, unknown>>('/api/account/email', body));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const sendCode = () =>
+    run({ newEmail, currentPassword: password }, (payload) => {
+      setPending(typeof payload.pending === 'string' ? payload.pending : newEmail.trim().toLowerCase());
+      setCode('');
+      setNotice('Code sent. Check that inbox (and spam).');
+    });
+
+  if (pending) {
+    return (
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          void run({ code }, (payload) => {
+            onSession(payload as unknown as T);
+            setPending(null);
+            setNewEmail('');
+            setPassword('');
+            setCode('');
+            setNotice(`Done. Sign in with ${pending} from now on.`);
+          });
+        }}
+        style={{ display: 'grid', gap: 10 }}
+      >
+        <div style={{ fontSize: 13, color: '#5b6b79', lineHeight: 1.45 }}>
+          We emailed a 6-digit code to <strong style={{ color: '#0f1720' }}>{pending}</strong>. Enter it to finish. Your email doesn&apos;t change until you do.
+        </div>
+        <input value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="6-digit code" aria-label="Code" inputMode="numeric" autoComplete="one-time-code" style={{ ...inputStyle, letterSpacing: code ? '0.3em' : undefined }} />
+        {error ? <div style={{ fontSize: 13, color: '#a61b1b' }}>{error}</div> : null}
+        {notice ? <div style={{ fontSize: 13, color: '#15803d' }}>{notice}</div> : null}
+        <button type="submit" disabled={busy || code.length !== 6} style={primaryButton(busy, code.length !== 6)}>{busy ? 'Checking…' : 'Confirm new email'}</button>
+        <div style={{ display: 'flex', gap: 8 }}>
+          {password ? (
+            <button type="button" disabled={busy} onClick={() => void sendCode()} style={{ ...secondaryButton, flex: 1 }}>Resend code</button>
+          ) : null}
+          <button type="button" disabled={busy} onClick={() => void run({ cancel: true }, () => { setPending(null); setCode(''); })} style={{ ...secondaryButton, flex: 1 }}>Different email</button>
+        </div>
+      </form>
+    );
+  }
+
+  const ready = newEmail.trim().length > 3 && password.length > 0;
+  return (
+    <form onSubmit={(event) => { event.preventDefault(); void sendCode(); }} style={{ display: 'grid', gap: 10 }}>
+      <div style={{ fontSize: 13, color: '#5b6b79', lineHeight: 1.45 }}>
+        You sign in with <strong style={{ color: '#0f1720' }}>{email}</strong>. To change it, enter the new address and your password. We&apos;ll email a code to the new address to confirm it.
+      </div>
+      <input value={newEmail} onChange={(event) => setNewEmail(event.target.value)} placeholder="New email" aria-label="New email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" style={inputStyle} />
+      <input value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Current password" aria-label="Current password" type="password" autoComplete="current-password" style={inputStyle} />
+      {error ? <div style={{ fontSize: 13, color: '#a61b1b' }}>{error}</div> : null}
+      {notice ? <div style={{ fontSize: 13, color: '#15803d' }}>{notice}</div> : null}
+      <button type="submit" disabled={busy || !ready} style={primaryButton(busy, !ready)}>{busy ? 'Sending…' : 'Send code'}</button>
+    </form>
+  );
+}
+
 function JoinForm<T extends SessionLike>({
   initialCode,
   onSession,

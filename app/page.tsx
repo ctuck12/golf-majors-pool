@@ -4,7 +4,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { settleViewAfterKeyboard } from './native-bridge';
-import { DeleteAccountForm, LeagueGate, LeagueModal, PhoneForm } from './league-panel';
+import { DeleteAccountForm, EmailForm, LeagueGate, LeagueModal, PhoneForm } from './league-panel';
 import { PaywallModal } from './paywall';
 import { formatPhone, formatPhoneInput } from './lib/phone';
 import { PhoneStep, VenmoSetupStep, VerifyEmailGate } from './onboarding';
@@ -512,7 +512,7 @@ export default function Page() {
                 {(accountPreferencesView === 'root'
                   ? [
                       { key: 'leagues', Icon: Layers, title: 'Leagues', sub: pool ? `Current: ${pool.name}` : 'Switch, join or invite', onClick: () => { setAccountMenuOpen(false); setLeagueModalOpen(true); } },
-                      { key: 'settings', Icon: Settings, title: 'Settings', sub: 'Name, password, mobile, delete account', onClick: () => { setAccountPreferencesView('preferences'); setAccountMessage(''); } },
+                      { key: 'settings', Icon: Settings, title: 'Settings', sub: 'Name, email, password, mobile, delete account', onClick: () => { setAccountPreferencesView('preferences'); setAccountMessage(''); } },
                       ...(pool?.venmoEnabled !== false
                         ? [{ key: 'venmo', Icon: Wallet, title: 'Venmo', sub: sessionUser.venmo ? formatVenmo(sessionUser.venmo) : 'Add your username', onClick: () => { setAccountMenuOpen(false); setVenmoModalOpen(true); } }]
                         : []),
@@ -521,6 +521,7 @@ export default function Page() {
                   : [
                       { key: 'password', Icon: KeyRound, title: 'Change password', sub: 'Pick a new password', onClick: () => { setAccountPreferencesView('password'); setAccountMessage(''); } },
                       { key: 'name', Icon: UserRound, title: 'Display name', sub: sessionUser.displayName, onClick: () => { setAccountPreferencesView('displayName'); setAccountMessage(''); } },
+                      { key: 'email', Icon: Mail, title: 'Email', sub: sessionUser.email, onClick: () => { setAccountPreferencesView('email'); setAccountMessage(''); } },
                       { key: 'phone', Icon: Smartphone, title: 'Mobile number', sub: sessionUser.phone ? formatPhone(sessionUser.phone) : 'Not added (optional)', onClick: () => { setAccountPreferencesView('phone'); setAccountMessage(''); } },
                       { key: 'delete', Icon: Trash2, title: 'Delete account', sub: 'Remove your account and picks for good', onClick: () => { setAccountPreferencesView('delete'); setAccountMessage(''); } },
                     ]
@@ -585,6 +586,13 @@ export default function Page() {
                 onDeleted={handleSignedOutElsewhere}
                 onHandedOver={() => void refreshCurrentSession()}
               />
+            ) : null}
+
+            {accountPreferencesView === 'email' ? (
+              <>
+                <div style={{ fontSize: 15, fontWeight: 900, color: '#0f1720', marginBottom: 10 }}>Email</div>
+                <EmailForm onSession={applySession} email={sessionUser.email} />
+              </>
             ) : null}
 
             {accountPreferencesView === 'phone' ? (

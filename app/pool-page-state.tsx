@@ -391,7 +391,7 @@ export function usePoolPage() {
   const [playerStatusMsg, setPlayerStatusMsg] = useState<string | null>(null);
   const [selectedCommissionerMemberId, setSelectedCommissionerMemberId] = useState<string | null>(null);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
-  const [accountPreferencesView, setAccountPreferencesView] = useState<'root' | 'preferences' | 'password' | 'displayName' | 'phone' | 'delete'>('root');
+  const [accountPreferencesView, setAccountPreferencesView] = useState<'root' | 'preferences' | 'password' | 'displayName' | 'email' | 'phone' | 'delete'>('root');
   const [accountPassword, setAccountPassword] = useState('');
   // When the server last answered, and whether it's failing now (offline banner / Retry screen).
   const lastSyncedAtRef = useRef<number | null>(null);

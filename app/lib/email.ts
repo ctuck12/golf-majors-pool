@@ -99,6 +99,55 @@ export async function sendVerificationCodeEmail(input: { to: string; displayName
   });
 }
 
+// Settings → Email: the code that proves they get mail at the new address.
+export async function sendEmailChangeCodeEmail(input: { to: string; displayName: string; code: string }) {
+  const name = escapeHtml(input.displayName);
+  await sendEmail({
+    to: input.to,
+    subject: `${input.code} is your Golf Majors Pool code`,
+    text: [
+      `Hi ${input.displayName},`,
+      '',
+      `Your code to switch your Golf Majors Pool sign-in email to this address is ${input.code}.`,
+      '',
+      "Enter it in the app to finish the change. It expires in 30 minutes. If you didn't ask for this, you can ignore this email and nothing changes.",
+    ].join('\n'),
+    html: `
+      <div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#0f1720">
+        ${emailHeader()}
+        <h2 style="margin:0 0 16px">Confirm your new email</h2>
+        <p>Hi ${name},</p>
+        <p>Enter this code in the app to sign in with this address from now on:</p>
+        <p style="margin:20px 0;font-size:34px;font-weight:800;letter-spacing:8px;color:#173b63">${input.code}</p>
+        <p style="font-size:13px;color:#5b6b79">It expires in 30 minutes. If you didn't ask for this, you can ignore this email and nothing changes.</p>
+      </div>`,
+  });
+}
+
+// Sent to the OLD address once the change is done, so a change they didn't make doesn't go unseen.
+export async function sendEmailChangedNoticeEmail(input: { to: string; displayName: string; newEmail: string; supportEmail: string }) {
+  const name = escapeHtml(input.displayName);
+  await sendEmail({
+    to: input.to,
+    subject: 'Your Golf Majors Pool email was changed',
+    text: [
+      `Hi ${input.displayName},`,
+      '',
+      `Your Golf Majors Pool account now signs in with ${input.newEmail} instead of this address.`,
+      '',
+      `If you didn't make this change, email ${input.supportEmail} right away.`,
+    ].join('\n'),
+    html: `
+      <div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#0f1720">
+        ${emailHeader()}
+        <h2 style="margin:0 0 16px">Your email was changed</h2>
+        <p>Hi ${name},</p>
+        <p>Your Golf Majors Pool account now signs in with <strong>${escapeHtml(input.newEmail)}</strong> instead of this address.</p>
+        <p style="font-size:13px;color:#5b6b79">If you didn't make this change, email <a href="mailto:${escapeHtml(input.supportEmail)}">${escapeHtml(input.supportEmail)}</a> right away.</p>
+      </div>`,
+  });
+}
+
 // A plain operational alert to the app admins (live scoring down, then recovered).
 export async function sendAdminAlertEmail(input: { to: string[]; subject: string; lines: string[] }) {
   await sendEmail({

@@ -167,8 +167,8 @@ export const adminDeleteAccount = async (adminUserId: string, targetUserId: stri
 export const accountDeletionCheck = async (userId: string) =>
   (await postgresOnly()).accountDeletionCheck(userId);
 // Also drops any live password reset code sent to the old address (it would still work otherwise).
-export const changeSignInEmail = async (userId: string, newEmail: string) => {
-  const changed = await (await postgresOnly()).changeSignInEmail(userId, newEmail);
+export const changeSignInEmail = async (userId: string, newEmail: string, options?: { keepSessionToken?: string }) => {
+  const changed = await (await postgresOnly()).changeSignInEmail(userId, newEmail, options);
   await redis.del(`password-reset-code:${normalizeEmail(changed.oldEmail)}`).catch(() => 0);
   return changed;
 };
@@ -297,6 +297,69 @@ export async function confirmEmailWithCode(userId: string, code: string) {
   }
   await redis.del(emailCodeKey(userId), `${emailCodeKey(userId)}:tries`);
   await (await postgresOnly()).markEmailVerified(userId);
+}
+
+// Settings → Email: changing the address you sign in with. The current password is checked, a code
+// goes to the NEW address, and nothing changes until that code is entered (proves they get mail
+// there). The code is tied to the address it was sent to.
+function emailChangeKey(userId: string) {
+  return `email-change:${userId}`;
+}
+
+function hashEmailChangeCode(userId: string, email: string, code: string) {
+  return createHash('sha256').update(`${userId}:${email}:${code}`).digest('hex');
+}
+
+// Returns the code to email to the new address, or null if one was sent less than a minute ago.
+export async function requestEmailChange(
+  current: { id: string; email: string; displayName: string },
+  input: { newEmail: unknown; currentPassword: unknown },
+) {
+  const userId = current.id;
+  const newEmail = normalizeEmail(typeof input.newEmail === 'string' ? input.newEmail : '');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) throw new Error('Enter a valid email address.');
+  const pg = await postgresOnly();
+  if (normalizeEmail(current.email) === newEmail) throw new Error("That's already your email.");
+  // At most 10 password tries an hour here, so this screen can't be used to guess the password.
+  if ((await codeTry(`email-change-pw:${userId}`, 60 * 60)) > 10) {
+    throw new Error('Too many tries. Wait an hour and try again.');
+  }
+  await pg.checkOwnPassword(userId, typeof input.currentPassword === 'string' ? input.currentPassword : '');
+  await redis.del(`email-change-pw:${userId}:tries`);
+  const taken = await pg.findUserByEmail(newEmail);
+  if (taken && taken.id !== userId) throw new Error('An account with that email already exists.');
+  const throttled = await redis.set(`email-change-throttle:${userId}`, '1', 'EX', EMAIL_CODE_RESEND_SECONDS, 'NX');
+  if (throttled !== 'OK') return null;
+  const code = String(randomBytes(4).readUInt32BE(0) % 1_000_000).padStart(6, '0');
+  await redis.set(emailChangeKey(userId), JSON.stringify({ email: newEmail, hash: hashEmailChangeCode(userId, newEmail, code) }), 'EX', EMAIL_CODE_TTL_SECONDS);
+  await redis.del(`${emailChangeKey(userId)}:tries`);
+  return { code, newEmail, displayName: current.displayName };
+}
+
+// The address a code is waiting on, if any (so the screen can pick up where it left off).
+export async function pendingEmailChange(userId: string): Promise<string | null> {
+  const raw = await redis.get(emailChangeKey(userId));
+  return raw ? (JSON.parse(raw) as { email: string }).email : null;
+}
+
+export async function cancelEmailChange(userId: string) {
+  await redis.del(emailChangeKey(userId), `${emailChangeKey(userId)}:tries`);
+}
+
+// Checks the code; on success the account signs in with the new address from now on. Other devices
+// are signed out; this one stays signed in.
+export async function confirmEmailChange(userId: string, code: string, keepSessionToken?: string) {
+  const raw = await redis.get(emailChangeKey(userId));
+  if (!raw) throw new Error('That code has expired. Send a new one.');
+  const stored = JSON.parse(raw) as { email: string; hash: string };
+  if ((await codeTry(emailChangeKey(userId), EMAIL_CODE_TTL_SECONDS)) > EMAIL_CODE_MAX_ATTEMPTS) {
+    throw new Error('Too many tries. Send a new code.');
+  }
+  if (stored.hash !== hashEmailChangeCode(userId, stored.email, code.trim())) {
+    throw new Error("That code isn't right. Check the email and try again.");
+  }
+  await cancelEmailChange(userId);
+  return changeSignInEmail(userId, stored.email, { keepSessionToken });
 }
 
 // Issues a one-time reset token (and code) for the account using this email. Returns null when no account
