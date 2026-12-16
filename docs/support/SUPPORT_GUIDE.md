@@ -160,14 +160,17 @@ divider line at the top right, over the "Commish" tab. Same menu for both; at th
   (add, change or "Remove"). Accounts a commissioner added without one see the "Add your mobile number"
   screen once ("Skip for now" stops it). Only their league's commissioner sees it (the screen says "Only your commissioner can see it.").
 - **Changing the sign-in email (anyone, in the app):** account menu → "Settings" → "Email". It shows the
-  address they sign in with now. They type the new address → "Send code" → a pop-up "Is this email
+  address they sign in with now ("Current sign-in email", with a green "Verified" badge). They type the
+  new address under "New email" → "Send code" → a pop-up "Is this email
   right?" shows the address to check → "Yes, send code" ("Cancel" to fix it). No password is asked.
   We email a 6-digit code to the **new** address (subject "<code> is your Golf Majors Pool code");
-  they enter it → "Confirm new email". Nothing changes until the code is entered. Then: they sign in
+  a "Check your email" screen has six boxes, one per digit (like sign-up); it confirms by itself once
+  all six are in (or tap "Confirm new email"). Nothing changes until the code is entered; then an
+  "Email updated" screen shows the new address, with "Done". Then: they sign in
   with the new address from now on (same password), it counts as confirmed, this device stays signed
   in, every other device is signed out, and the **old** address gets "Your Golf Majors Pool email was
   changed" (with our support address, in case it wasn't them). The code lasts 30 minutes; "Resend
-  code" sends another (once a minute); "Different email" starts over. Closing the screen keeps the
+  code" sends another (once a minute); "Use a different email" starts over. Closing the screen keeps the
   code waiting: reopening "Email" goes straight back to the code box. Errors: "An account with that email already exists." (the new address has its own account,
   maybe they signed up twice; it can't be merged), "That's already your email.", "That code isn't
   right…", "That code has expired. Send a new one.", "Too many tries. Send a new code." (5 wrong
@@ -178,7 +181,7 @@ divider line at the top right, over the "Commish" tab. Same menu for both; at th
   - **Q:** "How do I change my name in the pool?" **A:** Tap the person icon → Settings → Name, fix your
     first and last name, and tap Save name. It changes in every league you're in.
   - **Q:** "I changed my email but never got the code." **A:** Check spam at the **new** address and
-    that it's typed right ("Different email" to fix it), then tap "Resend code". Your old email still
+    that it's typed right ("Use a different email" to fix it), then tap "Resend code". Your old email still
     works until the code is entered.
   - **Q:** "I got an email saying my email was changed and it wasn't me." → escalate (Clayton checks the
     account), and tell them to reset their password from the sign-in screen if they can still get in.
