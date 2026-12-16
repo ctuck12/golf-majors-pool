@@ -138,7 +138,7 @@ the account's own address (§17).
 
 **Changing details (signed in):** tap the person icon in the header to open the account menu. Members
 have it at the right end of the tab row; commissioners (in a league they run) have it just above the
-divider line at the top right, over the "Commish" tab. Same menu for both.
+divider line at the top right, over the "Commish" tab. Same menu for both; at the top it shows their initials, name and sign-in email, and the commissioner of the league they're viewing also sees a small "COMMISSIONER" label above their name (it follows the league they have open).
 - "Settings" → "Change password" ("Current password", then the new one, 8+ characters, "Save password").
   Saving signs them out on their other devices ("Password updated. Other devices were signed out.").
   Wrong current password: "Your current password is incorrect." Don't know it: sign out and use

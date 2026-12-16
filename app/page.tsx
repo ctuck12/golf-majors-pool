@@ -491,6 +491,10 @@ export default function Page() {
                 {(sessionUser.displayName || sessionUser.email || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('')}
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
+                {/* The commissioner of the league they're viewing gets a small label above their name. */}
+                {pool?.role === 'commissioner' ? (
+                  <div style={{ marginBottom: 2, fontSize: 11, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#8fd3ff' }}>Commissioner</div>
+                ) : null}
                 <div style={{ fontSize: isMobile ? 17 : 18, fontWeight: 900, lineHeight: 1.15, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sessionUser.displayName}</div>
                 <div style={{ marginTop: 3, fontSize: 12.5, color: 'rgba(255,255,255,0.72)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sessionUser.email}</div>
               </div>
