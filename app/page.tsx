@@ -1613,8 +1613,9 @@ export default function Page() {
 
         {showFooter ? (
           // On phones the page ends just past the line: enough room to clear the home bar, no more
-          // (with the page's 16px and the safe-area padding, about the height of the home bar).
-          <div style={{ marginTop: fillScreen ? 'auto' : (isMobile ? 26 : 36), paddingTop: fillScreen ? (isMobile ? 26 : 36) : 0, paddingBottom: isMobile && fillScreen ? 18 : 0 }}>
+          // (with the page's 16px and the safe-area padding, about the height of the home bar). Details
+          // gets a little extra so its last line doesn't feel tight against the bottom.
+          <div style={{ marginTop: fillScreen ? 'auto' : (isMobile ? 26 : 36), paddingTop: fillScreen ? (isMobile ? 26 : 36) : 0, paddingBottom: isMobile && fillScreen ? 18 : isMobile && mainTab === 'Details' ? 10 : 0 }}>
             <PoweredBy size={isMobile ? 0.85 : 0.95} />
           </div>
         ) : null}
