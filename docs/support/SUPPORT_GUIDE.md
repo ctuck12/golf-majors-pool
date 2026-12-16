@@ -603,8 +603,8 @@ Golf Majors Pool for every league at once, not by commissioners.
   "Loading career results" at the top. Give it a few seconds; there's no need to close the pop-up.
 - **PGA club professionals:** at the PGA Championship, the 20 PGA of America club pros in the field
   get a small gold **PGA** pill (white PGA lettering) right after their name on the PGA leaderboard and
-  after the ⓘ in the PGA pick sheet; their player bio shows it too. The founder league shows the PGA
-  seal in their pop-ups instead. Nobody has to mark them: from a month before the PGA Championship the
+  after the ⓘ in the PGA pick sheet. The player info pop-up (tap their name) doesn't show the pill
+  next to their name (since Dec 2026); it still has its "PGA" tab. Nobody has to mark them: from a month before the PGA Championship the
   app checks the PGA Tour field every 6 hours and picks out the players with no world ranking, no PGA
   Tour win and under 200 PGA Tour starts (exactly the 20 club pros in 2024, 2025 and 2026; unranked past
   champions like John Daly have wins). Code: `app/lib/club-pro-detect.ts`, run by the
