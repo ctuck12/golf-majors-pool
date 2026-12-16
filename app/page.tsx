@@ -4,7 +4,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { settleViewAfterKeyboard } from './native-bridge';
-import { DeleteAccountForm, LeagueGate, LeagueModal, PhoneForm } from './league-panel';
+import { DeleteAccountForm, EmailForm, LeagueGate, LeagueModal, PhoneForm } from './league-panel';
 import { PaywallModal } from './paywall';
 import { formatPhone, formatPhoneInput } from './lib/phone';
 import { PhoneStep, VenmoSetupStep, VerifyEmailGate } from './onboarding';
@@ -211,8 +211,10 @@ export default function Page() {
     setShowAccountPassword,
     showAuthPassword,
     setShowAuthPassword,
-    accountDisplayName,
-    setAccountDisplayName,
+    accountFirstName,
+    setAccountFirstName,
+    accountLastName,
+    setAccountLastName,
     accountBusy,
     accountMessage,
     setAccountMessage,
@@ -439,7 +441,7 @@ export default function Page() {
           setAccountPreferencesView('root');
           setAccountPassword('');
           setAccountCurrentPassword('');
-          setAccountDisplayName(sessionUser.displayName);
+          { const [first = '', ...rest] = sessionUser.displayName.trim().split(/\s+/); setAccountFirstName(first); setAccountLastName(rest.join(' ')); }
         }}
         style={{
           position: 'relative',
@@ -512,7 +514,7 @@ export default function Page() {
                 {(accountPreferencesView === 'root'
                   ? [
                       { key: 'leagues', Icon: Layers, title: 'Leagues', sub: pool ? `Current: ${pool.name}` : 'Switch, join or invite', onClick: () => { setAccountMenuOpen(false); setLeagueModalOpen(true); } },
-                      { key: 'settings', Icon: Settings, title: 'Settings', sub: 'Name, password, mobile, delete account', onClick: () => { setAccountPreferencesView('preferences'); setAccountMessage(''); } },
+                      { key: 'settings', Icon: Settings, title: 'Settings', sub: 'Name, email, password, mobile, delete account', onClick: () => { setAccountPreferencesView('preferences'); setAccountMessage(''); } },
                       ...(pool?.venmoEnabled !== false
                         ? [{ key: 'venmo', Icon: Wallet, title: 'Venmo', sub: sessionUser.venmo ? formatVenmo(sessionUser.venmo) : 'Add your username', onClick: () => { setAccountMenuOpen(false); setVenmoModalOpen(true); } }]
                         : []),
@@ -520,7 +522,8 @@ export default function Page() {
                     ]
                   : [
                       { key: 'password', Icon: KeyRound, title: 'Change password', sub: 'Pick a new password', onClick: () => { setAccountPreferencesView('password'); setAccountMessage(''); } },
-                      { key: 'name', Icon: UserRound, title: 'Display name', sub: sessionUser.displayName, onClick: () => { setAccountPreferencesView('displayName'); setAccountMessage(''); } },
+                      { key: 'name', Icon: UserRound, title: 'Name', sub: sessionUser.displayName, onClick: () => { setAccountPreferencesView('displayName'); setAccountMessage(''); } },
+                      { key: 'email', Icon: Mail, title: 'Email', sub: sessionUser.email, onClick: () => { setAccountPreferencesView('email'); setAccountMessage(''); } },
                       { key: 'phone', Icon: Smartphone, title: 'Mobile number', sub: sessionUser.phone ? formatPhone(sessionUser.phone) : 'Not added (optional)', onClick: () => { setAccountPreferencesView('phone'); setAccountMessage(''); } },
                       { key: 'delete', Icon: Trash2, title: 'Delete account', sub: 'Remove your account and picks for good', onClick: () => { setAccountPreferencesView('delete'); setAccountMessage(''); } },
                     ]
@@ -587,6 +590,13 @@ export default function Page() {
               />
             ) : null}
 
+            {accountPreferencesView === 'email' ? (
+              <>
+                <div style={{ fontSize: 15, fontWeight: 900, color: '#0f1720', marginBottom: 10 }}>Email</div>
+                <EmailForm onSession={applySession} email={sessionUser.email} />
+              </>
+            ) : null}
+
             {accountPreferencesView === 'phone' ? (
               <>
                 <div style={{ fontSize: 15, fontWeight: 900, color: '#0f1720', marginBottom: 10 }}>Mobile number</div>
@@ -596,13 +606,26 @@ export default function Page() {
 
             {accountPreferencesView === 'displayName' ? (
               <>
-                <div style={{ fontSize: 15, fontWeight: 900, color: '#0f1720' }}>Display name</div>
-                <input
-                  value={accountDisplayName}
-                  onChange={(event) => setAccountDisplayName(event.target.value)}
-                  placeholder="Display name"
-                  style={{ ...fieldStyle(), marginTop: 10 }}
-                />
+                <div style={{ fontSize: 15, fontWeight: 900, color: '#0f1720' }}>Name</div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 10 }}>
+                  <input
+                    value={accountFirstName}
+                    onChange={(event) => setAccountFirstName(event.target.value)}
+                    placeholder="First name"
+                    aria-label="First name"
+                    autoComplete="given-name"
+                    style={{ ...fieldStyle(), marginTop: 0, minWidth: 0 }}
+                  />
+                  <input
+                    value={accountLastName}
+                    onChange={(event) => setAccountLastName(event.target.value)}
+                    placeholder="Last name"
+                    aria-label="Last name"
+                    autoComplete="family-name"
+                    style={{ ...fieldStyle(), marginTop: 0, minWidth: 0 }}
+                  />
+                </div>
+                <div style={{ marginTop: 8, fontSize: 12, color: '#5f6f7c', lineHeight: 1.4 }}>This is the name your league sees.</div>
               </>
             ) : null}
 
@@ -624,7 +647,7 @@ export default function Page() {
                   fontSize: 12.5,
                   fontWeight: 600,
                   color:
-                    accountMessage === 'Password updated.' || accountMessage === 'Display name updated.'
+                    accountMessage === 'Password updated.' || accountMessage === 'Name updated.'
                       ? '#2f5f96'
                       : '#a61b1b',
                 }}
