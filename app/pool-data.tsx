@@ -461,11 +461,11 @@ export function pickSheetFieldName(tid: string, fallback: string): string {
 // above the box's bottom. v = visible height; trim = transparent margins (fractions
 // of the image) to cut off; ar = width / height, only needed with trim.
 const PICK_SEARCH_ART: Record<string, { v: number; ar?: number; trim?: { t: number; r: number; b: number; l: number } }> = {
-  players: { v: 86 },
-  masters: { v: 64 },
-  pga: { v: 78 },
-  'us-open': { v: 74 },
-  open: { v: 54, ar: 1200 / 822, trim: { t: 165 / 822, r: 232 / 1200, b: 232 / 822, l: 242 / 1200 } },
+  players: { v: 96 },
+  masters: { v: 72 },
+  pga: { v: 87 },
+  'us-open': { v: 83 },
+  open: { v: 60, ar: 1200 / 822, trim: { t: 165 / 822, r: 232 / 1200, b: 232 / 822, l: 242 / 1200 } },
 };
 export function PickSheetSearchArt({ tid, isLandscapePhone, searchH }: { tid: string; isLandscapePhone: boolean; searchH: number }) {
   const src = cardArtSrc(tid, false);
