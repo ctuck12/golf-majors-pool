@@ -507,9 +507,7 @@ export function pickSheetTrophyStyle(tid: string): CSSProperties {
     objectFit: 'contain',
     pointerEvents: 'none',
     flexShrink: 0,
-    // The Players trophy sits halfway between the heading and the search box (the row spreads its
-    // three items evenly); the others sit beside the search box.
-    marginLeft: tid === 'players' ? undefined : 'auto',
+    // Sits halfway between the heading and the search box (the row spreads its three items evenly).
   };
 }
 
