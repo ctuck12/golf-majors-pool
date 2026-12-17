@@ -794,10 +794,10 @@ setup card (only until every required step is done), then the tools grouped by w
   - Before picks open it warns "Picks aren't open yet" (members can't pick if they get it now).
   - The message can be changed: "Edit", "Copy", "Share" (phones) and "Reset" (back to ours).
   - Both messages start "⛳ Golf Majors Pool" and include "📲 Make your picks: golfmajorspool.com/download"
-    and "New? Get the app, create an account & join", then "League Code: <code>" and "League Name:
-    <league>" on their own lines (the "Picks are open" text then ends "Good luck!"). A one-by-one text
+    and "New to Golf Majors Pool?" / "Get the app, make an account & join", then (after a blank line)
+    "League Code: <code>" and "League Name: <league>" on their own lines (the "Picks are open" text then ends "Good luck!"). A one-by-one text
     also has "User: <their sign-in email>" on its own line (blank lines above and below) between the
-    picks link and "New?…"; the group text doesn't.
+    picks link and "New to Golf Majors Pool?"; the group text doesn't.
   - The link: on an iPhone with the app it opens the app on their picks; on an iPhone without it, the App
     Store; anywhere else, the website on their picks. Not signed in? They sign in (and finish any setup
     steps) and land on their picks — the link is remembered for 24 hours. A brand-new App Store install
