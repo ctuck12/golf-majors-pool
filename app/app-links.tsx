@@ -33,9 +33,59 @@ export function takePendingOpen(): PendingOpen | null {
   }
 }
 
+// A league invite: golfmajorspool.com/download?join=CODE&league=Name (the "Share invite" link). It
+// opens the app (or the website) on joining that league, with the code filled in, once signed in.
+// Saved for a day like the pick-list request, so signing in or creating an account first is fine.
+const JOIN_KEY = 'gmp-pending-join';
+export type PendingJoin = { code: string; name: string };
+
+export function savePendingJoin(join: PendingJoin) {
+  try {
+    window.localStorage.setItem(JOIN_KEY, JSON.stringify({ ...join, at: Date.now() }));
+  } catch {
+    // Private mode: it still works this time through the page state.
+  }
+}
+
+export function readPendingJoin(): PendingJoin | null {
+  try {
+    const raw = window.localStorage.getItem(JOIN_KEY);
+    if (!raw) return null;
+    const saved = JSON.parse(raw) as { code?: string; name?: string; at?: number };
+    if (!saved.code || !saved.at || Date.now() - saved.at > MAX_AGE_MS) {
+      window.localStorage.removeItem(JOIN_KEY);
+      return null;
+    }
+    return { code: saved.code, name: saved.name ?? '' };
+  } catch {
+    return null;
+  }
+}
+
+export function clearPendingJoin() {
+  try {
+    window.localStorage.removeItem(JOIN_KEY);
+  } catch {
+    // Nothing saved.
+  }
+}
+
+function joinOf(url: string): PendingJoin | null {
+  try {
+    const parsed = new URL(url);
+    const code = parsed.searchParams.get('join')?.trim().toUpperCase();
+    if (!code) return null;
+    return { code, name: (parsed.searchParams.get('league') ?? '').trim().slice(0, 80) };
+  } catch {
+    return null;
+  }
+}
+
 function targetOf(url: string): PendingOpen | null {
   try {
     const parsed = new URL(url);
+    // An invite opens joining, not the pick list.
+    if (parsed.searchParams.get('join')) return null;
     if (parsed.searchParams.get('open') === 'picks') return 'picks';
     return /^\/(download|picks)(\/|$)/.test(parsed.pathname) ? 'picks' : null;
   } catch {
@@ -43,9 +93,25 @@ function targetOf(url: string): PendingOpen | null {
   }
 }
 
-// Watches for those links and calls onOpen (which opens the pick list once signed in).
-export function useAppLinks(onOpen: (target: PendingOpen) => void) {
+// Watches for those links and calls onOpen (which opens the pick list once signed in) or onJoin
+// (an invite: sign in, then join).
+export function useAppLinks(onOpen: (target: PendingOpen) => void, onJoin: (join: PendingJoin) => void) {
   useEffect(() => {
+    // Website: ?join=CODE&league=Name (from /download?join=…). Cleared from the address bar.
+    const joinFromPage = joinOf(window.location.href);
+    if (joinFromPage) {
+      savePendingJoin(joinFromPage);
+      const clean = new URL(window.location.href);
+      clean.searchParams.delete('join');
+      clean.searchParams.delete('league');
+      clean.searchParams.delete('open');
+      window.history.replaceState(window.history.state, '', clean.toString());
+      onJoin(joinFromPage);
+    } else {
+      // An invite opened earlier (before signing in, or before the app was closed).
+      const saved = readPendingJoin();
+      if (saved) onJoin(saved);
+    }
     // Website: ?open=picks (from /download or /picks). Cleared from the address bar.
     const fromPage = targetOf(window.location.href);
     if (fromPage) {
@@ -62,6 +128,12 @@ export function useAppLinks(onOpen: (target: PendingOpen) => void) {
     let cancelled = false;
     void import('@capacitor/app').then(async ({ App }) => {
       const handle = (url: string | undefined) => {
+        const join = url ? joinOf(url) : null;
+        if (join) {
+          savePendingJoin(join);
+          onJoin(join);
+          return;
+        }
         const target = url ? targetOf(url) : null;
         if (!target) return;
         savePendingOpen(target);
@@ -78,7 +150,7 @@ export function useAppLinks(onOpen: (target: PendingOpen) => void) {
       cancelled = true;
       remove?.();
     };
-    // onOpen is a stable page setter.
+    // onOpen and onJoin are stable page setters.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 }

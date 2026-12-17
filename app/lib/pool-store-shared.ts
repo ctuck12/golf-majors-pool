@@ -3,6 +3,15 @@ import type { SeasonEvents } from './season-events';
 import { scryptSync } from 'node:crypto';
 import { PLAYER_POOL_WITH_PGA_IDS } from './player-pool';
 
+// Joining a league you're already in (an invite link opened again, or its code typed in): the join
+// route answers 409 with the league, so the Join form can say so and offer to switch to it.
+export class AlreadyMemberError extends Error {
+  constructor(public leagueId: string, public leagueName: string) {
+    super(`You're already in ${leagueName}.`);
+    this.name = 'AlreadyMemberError';
+  }
+}
+
 // Constants, types and helpers shared by the Redis and Postgres user-data backends.
 
 export const SESSION_COOKIE_NAME = 'golf-pool-session';

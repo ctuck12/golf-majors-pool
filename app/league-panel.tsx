@@ -317,16 +317,36 @@ export function EmailForm<T extends SessionLike>({ email, verified = true, onSes
 
 function JoinForm<T extends SessionLike>({
   initialCode,
+  leagueName,
+  activeLeagueId,
   onSession,
   submitLabel = 'Join league',
 }: {
   initialCode?: string;
+  // From an invite link: the league's name, shown while the code is the invite's.
+  leagueName?: string;
+  activeLeagueId?: string | null;
   onSession: (payload: T) => void;
   submitLabel?: string;
 }) {
   const [code, setCode] = useState(initialCode ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  // Already in the league with this code: say so, and offer to switch to it.
+  const [already, setAlready] = useState<{ id: string; name: string } | null>(null);
+  const invitedName = leagueName && initialCode && code.trim() === initialCode ? leagueName : '';
+
+  const switchTo = async (leagueId: string) => {
+    setBusy(true);
+    setError('');
+    try {
+      onSession(await postJson<T>('/api/leagues/switch', { leagueId }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to switch leagues.');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <form
@@ -334,8 +354,16 @@ function JoinForm<T extends SessionLike>({
         event.preventDefault();
         setBusy(true);
         setError('');
+        setAlready(null);
         try {
-          onSession(await postJson<T>('/api/pool/join', { joinCode: code }));
+          const res = await fetch('/api/pool/join', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ joinCode: code }) });
+          const payload = (await res.json().catch(() => ({}))) as T & { alreadyMember?: boolean; leagueId?: string; leagueName?: string };
+          if (res.status === 409 && payload.alreadyMember && payload.leagueId) {
+            setAlready({ id: payload.leagueId, name: payload.leagueName ?? 'this league' });
+            return;
+          }
+          if (!res.ok) throw new Error(payload.error ?? 'Unable to join.');
+          onSession(payload);
           setCode('');
         } catch (err) {
           setError(err instanceof Error ? err.message : 'Unable to join.');
@@ -345,18 +373,35 @@ function JoinForm<T extends SessionLike>({
       }}
       style={{ display: 'grid', gap: 10 }}
     >
+      {invitedName ? (
+        <div style={{ fontSize: 14, color: '#33414d', lineHeight: 1.4 }}>
+          You&apos;re invited to <b>{invitedName}</b>. Tap <b>{submitLabel}</b> to join.
+        </div>
+      ) : null}
       <input
         value={code}
-        onChange={(event) => setCode(event.target.value.toUpperCase())}
+        onChange={(event) => { setCode(event.target.value.toUpperCase()); setAlready(null); }}
         placeholder="League code"
         autoCapitalize="characters"
         autoComplete="off"
         style={{ ...inputStyle, letterSpacing: '0.12em', fontWeight: 800 }}
       />
+      {already ? (
+        <div style={{ border: '1px solid #cfe0f2', background: '#eef5fc', borderRadius: 12, padding: '10px 12px', display: 'grid', gap: 8, fontSize: 14, color: '#173b63', lineHeight: 1.4 }}>
+          <div><b>You&apos;re already in {already.name}.</b>{already.id === activeLeagueId ? ' It\'s the league you\'re viewing now.' : ''}</div>
+          {already.id !== activeLeagueId ? (
+            <button type="button" disabled={busy} onClick={() => void switchTo(already.id)} style={primaryButton(busy)}>
+              {busy ? 'Switching…' : `Go to ${already.name}`}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       {error ? <div style={{ fontSize: 13, color: '#a61b1b' }}>{error}</div> : null}
-      <button type="submit" disabled={busy || !code.trim()} style={primaryButton(busy, !code.trim())}>
-        {busy ? 'Joining…' : submitLabel}
-      </button>
+      {already ? null : (
+        <button type="submit" disabled={busy || !code.trim()} style={primaryButton(busy, !code.trim())}>
+          {busy ? 'Joining…' : submitLabel}
+        </button>
+      )}
     </form>
   );
 }
@@ -428,7 +473,7 @@ function CreateForm<T extends SessionLike>({ onSession }: { onSession: (payload:
 // The link carries the code (?join=), so on the website it opens straight to joining; the code line
 // stays for anyone who installs the app from the store first.
 export function inviteTextFor(joinCode: string, leagueName: string) {
-  return ['Golf Majors Pool', `${DOWNLOAD_LINK}?join=${encodeURIComponent(joinCode)}`, `League Code: ${joinCode}`, `League Name: ${leagueName}`].join('\n');
+  return ['Golf Majors Pool', inviteLinkFor(joinCode, leagueName), `League Code: ${joinCode}`, `League Name: ${leagueName}`].join('\n');
 }
 
 // For the phone's share sheet: the link goes in `url` (not inside the text) so the sheet shows the
@@ -437,8 +482,14 @@ export function inviteShareFor(joinCode: string, leagueName: string): ShareData 
   return {
     title: 'Golf Majors Pool',
     text: ['Golf Majors Pool', `League Code: ${joinCode}`, `League Name: ${leagueName}`].join('\n'),
-    url: `${DOWNLOAD_LINK}?join=${encodeURIComponent(joinCode)}`,
+    url: inviteLinkFor(joinCode, leagueName),
   };
+}
+
+// The invite link: on an iPhone with the app it opens the app (Universal Links), else the App Store;
+// anywhere else the website. Then sign in, and Join opens with the code filled in (app/app-links.tsx).
+export function inviteLinkFor(joinCode: string, leagueName: string) {
+  return `${DOWNLOAD_LINK}?join=${encodeURIComponent(joinCode)}&league=${encodeURIComponent(leagueName)}`;
 }
 
 // A random league code: 6 characters, leaving out ones that are easy to misread (0/O, 1/I/L).
@@ -709,6 +760,7 @@ export function LeagueGate<T extends SessionLike>({
   displayName,
   canCreateLeague,
   initialJoinCode,
+  initialJoinName,
   onSession,
   onSignOut,
   onOpenPaywall,
@@ -716,6 +768,7 @@ export function LeagueGate<T extends SessionLike>({
   displayName: string;
   canCreateLeague: boolean;
   initialJoinCode?: string;
+  initialJoinName?: string;
   onSession: (payload: T) => void;
   onSignOut: () => void;
   onOpenPaywall: (mode: PaywallMode) => void;
@@ -734,7 +787,7 @@ export function LeagueGate<T extends SessionLike>({
           </div>
         </div>
 
-        <JoinForm<T> initialCode={initialJoinCode} onSession={onSession} />
+        <JoinForm<T> key={initialJoinCode} initialCode={initialJoinCode} leagueName={initialJoinName} onSession={onSession} />
 
         <div style={{ borderTop: '1px solid #eef2f6', paddingTop: 14 }}>
           <div style={sectionLabel}>Or start your own</div>
@@ -767,6 +820,7 @@ export function LeagueModal<T extends SessionLike>({
   isCommissioner,
   canCreateLeague,
   initialJoinCode,
+  initialJoinName,
   onSession,
   activePlan,
   onOpenPaywall,
@@ -780,6 +834,7 @@ export function LeagueModal<T extends SessionLike>({
   isCommissioner: boolean;
   canCreateLeague: boolean;
   initialJoinCode?: string;
+  initialJoinName?: string;
   onSession: (payload: T) => void;
   // The league being viewed: its plan, for the commissioner's upgrade / renew options.
   activePlan: {
@@ -808,6 +863,11 @@ export function LeagueModal<T extends SessionLike>({
   const [deleteAccountToo, setDeleteAccountToo] = useState(false);
   // Join / Create open only when tapped (an invite link opens Join).
   const [openRow, setOpenRow] = useState<'join' | 'create' | null>(initialJoinCode ? 'join' : null);
+  // An invite link that comes in while the app is open (the panel stays mounted) opens Join too.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- follows a new invite link
+    if (open && initialJoinCode) setOpenRow('join');
+  }, [open, initialJoinCode]);
 
   // With nothing opened, the whole panel fits on one screen: it's laid out compactly, and on a
   // short screen it's shrunk to fit (down to FIT_MIN; below that it scrolls). An opened form
@@ -988,7 +1048,7 @@ export function LeagueModal<T extends SessionLike>({
             </div>
             {openRow ? (
               <div style={{ marginTop: 8, border: `1.5px solid ${navy}`, borderRadius: 14, padding: 14, background: '#fff' }}>
-                {openRow === 'join' ? <JoinForm<T> initialCode={initialJoinCode} onSession={handleSession} /> : null}
+                {openRow === 'join' ? <JoinForm<T> key={initialJoinCode} initialCode={initialJoinCode} leagueName={initialJoinName} activeLeagueId={activeLeagueId} onSession={handleSession} /> : null}
                 {openRow === 'create' ? <CreateForm<T> onSession={handleSession} /> : null}
               </div>
             ) : null}

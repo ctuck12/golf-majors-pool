@@ -35,6 +35,7 @@ import {
   type SessionContext,
   type TournamentId,
   type TournamentPayouts,
+  AlreadyMemberError,
 } from './pool-store-shared';
 
 // User data in Postgres (Supabase): users, sessions, leagues, league members with roles, and
@@ -818,10 +819,9 @@ export async function joinPoolForUser(userId: string, joinCode: string) {
     const [membership] = await sql`
       select 1 from league_members where league_id = ${league.id} and user_id = ${userId}
     `;
-    if (!membership) {
-      await assertLeagueHasRoom(sql, league);
-      await sql`insert into league_members (league_id, user_id) values (${league.id}, ${userId})`;
-    }
+    if (membership) throw new AlreadyMemberError(league.id, league.name);
+    await assertLeagueHasRoom(sql, league);
+    await sql`insert into league_members (league_id, user_id) values (${league.id}, ${userId})`;
     await sql`update users set active_league_id = ${league.id} where id = ${userId}`;
 
     return loadPool(sql, league);

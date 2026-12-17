@@ -243,7 +243,31 @@ The agent can also send a new code to the account's own address (§17).
 
 - Join by entering the code under account menu → "Leagues" (commissioners: Commish → "Leagues") → "Join a league" (a tile under "More
   leagues", "Have a code?") → "Join league", or by opening the invite link the commissioner sent
-  (`golfmajorspool.com/?join=CODE`). New users can enter the code while creating their account.
+  (`golfmajorspool.com/download?join=CODE&league=<league name>`). New users can enter the code while creating their account.
+- **The invite link** ("Share invite" in the Leagues panel), wherever it's sent (Messages, email…):
+  - iPhone **with the app**: opens the app. Signed out → "Sign in" with "Sign in to join <league>." under
+    the title (switching to "Create account" has the League code filled in). Signed in (right away, or once
+    they sign in) → the Leagues panel opens on "Join a league" with "You're invited to <league>. Tap Join
+    league to join." and the code filled in; they tap **"Join league"**.
+  - iPhone **without the app**: goes to the App Store. A new install can't carry the link through, so
+    after installing they open the app, create an account and type the League Code from the message.
+  - Computer / Android: the website, "Create account" with "Create your account to join <league>." and the
+    code filled in (or sign in, then the Leagues panel opens on Join as above).
+  - The invite is remembered for 24 hours (so it survives signing up, the email code, or closing the app),
+    until they join or close the Leagues panel. Links sent before Dec 2026 have no league name; they still
+    fill in the code. Some email apps (e.g. Gmail) open links in their own browser, which goes to the App
+    Store instead of the app; opening the link from Safari or Apple Mail, or typing the code, works.
+  - Code: `app/app-links.tsx` (reads the link), `inviteLinkFor` in `app/league-panel.tsx`, `app/download/route.ts`.
+- **"You're already in <league>."** — they joined with the code of a league they're already in (often
+  the invite link opened again). Nothing changes. If it isn't the league they're viewing, a **"Go to
+  <league>"** button switches to it; otherwise it adds "It's the league you're viewing now." (Before Dec
+  2026 this quietly switched to the league instead.)
+- **Q:** I tapped the invite link but it just opened the App Store / the app with no league. **A:** If you
+  just installed the app, open it, create your account, and type the League Code from the message (or tap
+  the link again now that the app is installed). If your email app opened the link in its own browser, open
+  it in Safari or Apple Mail instead.
+- **Q:** It says "You're already in Golf Majors Pool." **A:** You're already a member, so there's nothing to
+  join. Tap "Go to …" to switch to that league, or close the panel.
 - **"We couldn’t find a league with that code. Check it with your commissioner."** (on sign-up it adds ", or leave it blank and join later"; older app versions said "That pool join code was not recognized.") — the code is wrong or the commissioner made a new
   one (old codes stop working). Ask the commissioner for the current code or link.
 - **"Enter a pool join code."** — the box was empty.
@@ -776,10 +800,11 @@ setup card (only until every required step is done), then the tools grouped by w
   "New code" side by side, join or create a league, and "Delete league". On a phone (and in the iPhone
   app) the invite button is **"Share invite"** and opens the share sheet (Messages, WhatsApp, email…);
   on a computer it's **"Copy invite link"** and copies the text. Either way it carries "Golf Majors
-  Pool", the invite link (golfmajorspool.com/download?join=<code>), "League Code: <code>" and "League
+  Pool", the invite link (golfmajorspool.com/download?join=<code>&league=<league>), "League Code: <code>" and "League
   Name: <league>". The share sheet shows the GMP icon next to "Golf Majors Pool" at the top, and in
-  Messages the link arrives as a card with the GMP icon. On the website the link opens straight to joining that league (after sign-in); on an
-  iPhone without the app it goes to the App Store, so the friend types the code from the message.
+  Messages the link arrives as a card with the GMP icon. With the app on their iPhone it opens the app
+  (sign in, then Join with the code filled in); on the website the same after sign-in or sign-up; on an
+  iPhone without the app it goes to the App Store, so the friend types the code from the message (§6).
 - "Message Your Pool" — the tournament-week text ("Picks are open" / "Last call ⏰" tabs), as a "Group
   text" or "One by one" (texts only: no app notification from here; that's Pool Announcement).
   - Both texts go only to members who **haven't picked yet** ("N already picked, so they're left out";
@@ -1414,6 +1439,7 @@ Customers often paste the exact message. Find it here; the section in brackets h
 | Too many tries. Resend the code below for a new one. / Too many tries. Tap Resend email for a new code. | 5 wrong codes used it up; get a new one. |
 | Too many tries. Send a new code. | Settings → Email: 5 wrong codes; tap "Resend code". [§5] |
 | Too many tries. Wait 15 minutes and try again. | Too many password-reset code guesses from one network. Wait, then "Forgot password?" again. [§5] |
+| You're already in <league>. | They used the code (or invite link) of a league they're already in. Nothing to do; "Go to <league>" switches to it. [§6] |
 | Too many tries. Wait an hour, or ask your commissioner to check the code. | Too many league-code tries. Get the exact code (or invite link) from the commissioner. [§6] |
 | Type DELETE to confirm. | Account deletion needs the word DELETE. [§5] |
 | Use 6 to 12 letters and numbers, with no spaces. | Custom league code rules. [§12] |

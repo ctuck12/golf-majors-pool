@@ -5,6 +5,7 @@
 import { isNativeApp, settleViewAfterKeyboard } from './native-bridge';
 import { maybeAskForReview } from './rating-prompt';
 import { startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { type PaywallMode } from './paywall';
 import { openVenmoPayment } from './venmo-ui';
 import { ENTRY_FEE_NOTE } from '@/app/lib/venmo';
@@ -13,7 +14,7 @@ import { eventLockMs, eventStatus, joinedAfterEvent } from '@/app/lib/season-eve
 import { History, Lock, Save } from 'lucide-react';
 import { buildPlaceholderScoreBreakdown } from './lib/scoring';
 import { unregisterPushToken, usePushRegistration } from './push-client';
-import { savePendingOpen, takePendingOpen, useAppLinks, type PendingOpen } from './app-links';
+import { clearPendingJoin, savePendingOpen, takePendingOpen, useAppLinks, type PendingJoin, type PendingOpen } from './app-links';
 import { scrollTopAfterPopups } from './popup-scroll-lock';
 import { MAIN_TABS, SALARY_CAP, REQUIRED_GOLFERS, espnEventIdFor, COMMISSIONER_DISPLAY_NAME, FOUNDER_POOL_ID, FOUNDER_LOOK, TOURNAMENTS, PLAYER_FLAGS, canonicalName, cutShowAt, cutHideAt, pgaPhoto, playerPhotoSrc, photoOnError, PLAYER_POOL, ORIGINAL_WORLD_RANK_BY_ID, DEFAULT_ROSTERS, REPORT_TOURNAMENTS, POOL_SEASONS, rosterInSeason, tieBreakInSeason, withSeasonPicks, STATIC_ENTRIES, NO_SESSION_FLAGS, buildPricedPlayers, normalizeName, formatRosterField, parseRosterField, clearStoredMainTab, readStoredSession, writeStoredSession, clearStoredSession, purgeStoredAccounts, readRoster, saveGuestRoster, readFeedCache, writeFeedCache, getCurrentRoundLabel, centralInputToUtc, getTournamentEventWindow, getDisplayTournamentWindow, tournamentMayBeLive, anyTournamentMayBeLive, getTournamentCardStatuses, getDefaultTournamentId, formatTournamentStartDate, readJson, resetViewAfterMainTabChange, formatTeeTime, teeTimeIsPast, type TournamentId, type MainTab, type ReportType, type FeedRow, type FullFieldPlayer, type ScorecardData, type ArchivedStandingRow, type ArchivedStandingsData, type FeedResponse, type AuthUser, type PoolInfo, type PoolEntry, type CommissionerMember, type AuthMode, type StandingEntry, type TiebreakStep, type SessionPayload, type SessionFlags, setCommissionerPreTournamentView, setLockTimeOverrides, registerLearnedFlags, registerPlayerEspnIds } from './pool-data';
 
@@ -242,7 +243,17 @@ export function usePoolPage() {
   const [leagueModalOpen, setLeagueModalOpen] = useState(false);
   const [paywallMode, setPaywallMode] = useState<PaywallMode | null>(null);
   // A league code from an invite link (/?join=CODE), kept until the user joins or dismisses it.
-  const [pendingJoinCode, setPendingJoinCode] = useState('');
+  const [pendingJoinCode, setPendingJoinCodeState] = useState('');
+  // The league's name from the invite link, shown on the Join form ("Join <league>").
+  const [pendingJoinName, setPendingJoinName] = useState('');
+  // Clearing the code (joined, or closed the panel) also forgets the saved invite.
+  const setPendingJoinCode = useCallback((code: string) => {
+    setPendingJoinCodeState(code);
+    if (!code) {
+      setPendingJoinName('');
+      clearPendingJoin();
+    }
+  }, []);
   const [poolEntries, setPoolEntries] = useState<PoolEntry[]>([]);
   // Pool members with the Reports year's picks (each tournament's picks from that season).
   const reportEntries = useMemo(() => poolEntries.map((entry) => withSeasonPicks(entry, reportYear)), [poolEntries, reportYear]);
@@ -285,20 +296,16 @@ export function usePoolPage() {
     joinCode: '',
   });
 
-  // Invite links look like /?join=CODE: signed out, it opens sign-up with the code filled in;
-  // signed in, it opens the Leagues panel ready to join. The code is dropped from the address bar.
-  useEffect(() => {
-    const url = new URL(window.location.href);
-    const code = url.searchParams.get('join');
-    if (!code) return;
-    url.searchParams.delete('join');
-    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
-    const normalized = code.trim().toUpperCase();
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setPendingJoinCode(normalized);
-    setRegisterForm((form) => ({ ...form, joinCode: normalized }));
-    setAuthMode('register');
-  }, []);
+  // Invite links (golfmajorspool.com/download?join=CODE&league=Name, opened on the website or, through
+  // Universal Links, in the iPhone app): signed out, the app opens Sign in (the website, likely a new
+  // person, Create account), with the code filled in on sign-up; signed in, the Leagues panel opens on
+  // Join with the code filled in. See useAppLinks below and app/app-links.tsx.
+  const receiveJoin = (join: PendingJoin) => {
+    setPendingJoinCodeState(join.code);
+    setPendingJoinName(join.name);
+    setRegisterForm((form) => ({ ...form, joinCode: join.code }));
+    setAuthMode(Capacitor.isNativePlatform() ? 'login' : 'register');
+  };
   const [commissionerMembers, setCommissionerMembers] = useState<CommissionerMember[]>([]);
   // Member id whose submitted roster is shown in the commissioner-hub roster popup.
   const [submittedRosterMemberId, setSubmittedRosterMemberId] = useState<string | null>(null);
@@ -3182,7 +3189,7 @@ export function usePoolPage() {
 
   // Open the pick list for a pool text link or a "picks lock" notification: right away when signed
   // in (and past the account setup steps), otherwise as soon as they sign in.
-  useAppLinks((target) => setPendingOpen(target));
+  useAppLinks((target) => setPendingOpen(target), receiveJoin);
   useEffect(() => {
     if (!sessionUser || !pool || needsEmailCode || needsPhone || needsVenmo) return;
     const target = pendingOpen ?? takePendingOpen();
@@ -3364,6 +3371,7 @@ export function usePoolPage() {
     paywallMode,
     setPaywallMode,
     pendingJoinCode,
+    pendingJoinName,
     setPendingJoinCode,
     poolEntries,
     setPoolEntries,

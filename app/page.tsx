@@ -133,6 +133,7 @@ export default function Page() {
     paywallMode,
     setPaywallMode,
     pendingJoinCode,
+    pendingJoinName,
     setPendingJoinCode,
     poolEntries,
     sessionLoading,
@@ -872,6 +873,11 @@ export default function Page() {
                   {authMode === 'login' ? 'Sign in' : 'Create account'}
                 </div>
               </div>
+              {pendingJoinCode ? (
+                <div style={{ marginTop: -6, marginBottom: 14, fontSize: 14, color: '#33414d', lineHeight: 1.4 }}>
+                  {authMode === 'login' ? 'Sign in' : 'Create your account'} to join <b>{pendingJoinName || `league ${pendingJoinCode}`}</b>.
+                </div>
+              ) : null}
 
               <form
                 onSubmit={(e) => { e.preventDefault(); authMode === 'login' ? handleLogin() : handleRegister(); }}
@@ -1217,6 +1223,7 @@ export default function Page() {
             displayName={sessionUser.displayName}
             canCreateLeague={sessionFlags.canCreateLeague}
             initialJoinCode={pendingJoinCode}
+            initialJoinName={pendingJoinName}
             onSession={(payload) => { applySession(payload); setPendingJoinCode(''); settleViewAfterKeyboard(); }}
             onSignOut={() => void handleLogout()}
             onOpenPaywall={setPaywallMode}
@@ -1435,6 +1442,7 @@ export default function Page() {
           isCommissioner={canManagePool}
           canCreateLeague={sessionFlags.canCreateLeague}
           initialJoinCode={pendingJoinCode}
+          initialJoinName={pendingJoinName}
           onSession={(payload) => { applySession(payload); setPendingJoinCode(''); setMainTab('Standings'); }}
           activePlan={pool ? {
             id: pool.id,
