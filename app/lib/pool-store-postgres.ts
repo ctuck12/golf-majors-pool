@@ -598,6 +598,7 @@ export async function createSession(userId: string) {
     insert into sessions (token_hash, user_id, expires_at)
     values (${hashSessionToken(token)}, ${userId}, ${expiresAt})
   `;
+  await sql`update users set last_sign_in_at = now() where id = ${userId}`;
   await sql`delete from sessions where user_id = ${userId} and expires_at <= now()`;
   return token;
 }
@@ -2482,7 +2483,7 @@ export async function leaveLeague(userId: string, leagueId: string) {
 // Everything is per league, tournament and season. Apple gives no delivery or read receipts, so a
 // member counts as "opened" once they open the app (or tap the notification) after it was sent.
 
-export type OutreachMember = { id: string; name: string; email: string; phone: string | null; canPush: boolean; picked: boolean; textedAt: string | null; openedAt: string | null };
+export type OutreachMember = { id: string; name: string; email: string; phone: string | null; signedIn: boolean; canPush: boolean; picked: boolean; textedAt: string | null; openedAt: string | null };
 // Which text: 'open' (picks are open) or 'last-call' (picks lock soon). Tracked separately.
 export type OutreachKind = 'open' | 'last-call';
 export type OutreachStatus = {
@@ -2497,8 +2498,9 @@ export type OutreachStatus = {
 // Each member (but the commissioner), whether the app can notify them, and whether they've
 // already made their picks for this tournament (they don't need the message).
 async function outreachMembers(sql: AnySql, leagueId: string, exceptUserId: string, tournamentId: string, season: number) {
-  return sql<{ id: string; display_name: string; email: string; phone: string | null; league_phone: string | null; can_push: boolean; picked: boolean }[]>`
+  return sql<{ id: string; display_name: string; email: string; phone: string | null; league_phone: string | null; signed_in: boolean; can_push: boolean; picked: boolean }[]>`
     select u.id, u.display_name, u.email, u.phone, m.phone as league_phone,
+      u.last_sign_in_at is not null as signed_in,
       exists (select 1 from push_tokens p where p.user_id = u.id) as can_push,
       exists (
         select 1 from rosters r
@@ -2542,6 +2544,7 @@ export async function getOutreachStatus(userId: string, tournamentId: string, ki
       name: m.display_name,
       email: m.email,
       phone: m.phone ?? m.league_phone ?? null,
+      signedIn: m.signed_in,
       canPush: m.can_push,
       picked: m.picked,
       textedAt: textedAt.get(m.id) ?? null,

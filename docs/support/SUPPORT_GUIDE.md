@@ -793,11 +793,19 @@ setup card (only until every required step is done), then the tools grouped by w
     "Undo all" and "Start over" reset it. The app can't tell whether the text was really sent.
   - Before picks open it warns "Picks aren't open yet" (members can't pick if they get it now).
   - The message can be changed: "Edit", "Copy", "Share" (phones) and "Reset" (back to ours).
-  - Both messages start "⛳ Golf Majors Pool" and include "📲 Make your picks: golfmajorspool.com/download"
-    and "New to Golf Majors Pool?" / "Get the app, make an account & join", then (after a blank line)
-    "League Code: <code>" and "League Name: <league>" on their own lines (the "Picks are open" text then ends "Good luck!"). A one-by-one text
-    also has "User: <their sign-in email>" on its own line (blank lines above and below) between the
-    picks link and "New to Golf Majors Pool?"; the group text doesn't.
+  - Both messages start "⛳ Golf Majors Pool" and include "📲 Make your picks: golfmajorspool.com/download".
+    The message shown in the box (and what "Copy" and "Share" send) also has "New to Golf Majors Pool?" /
+    "Get the app, make an account & join", then (after a blank line) "League Code: <code>" and "League
+    Name: <league>" on their own lines (the "Picks are open" text then ends "Good luck!").
+  - Texts opened from the app ("Open group text" and "Text one by one") go only to league members, so
+    those join lines and the league code and name are left out (the commissioner's own edits are kept;
+    if they removed or changed the "New to Golf Majors Pool?" lines, the text is sent as it is). A
+    one-by-one text to a member who has **never signed in** also has "User: <their sign-in email>" on its
+    own line (blank lines above and below) right after the picks link; members who have signed in before
+    don't get it, and the group text never has it. "Signed in" means the account has signed in at least
+    once (`users.last_sign_in_at`, set at each sign-in; accounts from before Dec 2026 count if they had a
+    session, a device for notifications, or had used the tips). Code: `forMembers` / `withUserLine` in
+    `app/lib/pool-message.ts`, `memberText` in `app/pool-outreach.tsx`.
   - The link: on an iPhone with the app it opens the app on their picks; on an iPhone without it, the App
     Store; anywhere else, the website on their picks. Not signed in? They sign in (and finish any setup
     steps) and land on their picks — the link is remembered for 24 hours. A brand-new App Store install
@@ -807,6 +815,12 @@ setup card (only until every required step is done), then the tools grouped by w
     it, sign up, join with the League Code in the text, then tap "Make picks".
   - **Q:** I already have the app — why does the text say "Get the app"? **A:** That line is only for people
     who are new. If you have the app, tap "Make your picks" and it opens your picks.
+  - **Q:** (Commissioner) Why don't my texts include the league code anymore? **A:** Texts you open from
+    Message Your Pool go to people already in your league, so they don't need it. To send the code to
+    someone new, use "Copy" or "Share" — that version still has the code and league name.
+  - **Q:** (Commissioner) Why did one member's text show their email and another's didn't? **A:** The
+    "User:" line is only added for members who have never signed in, so they know which email to sign in
+    with.
 - "Pool Announcement" — a quick update to everyone (app notification + pop-up). "TITLE" (starts as
   "Commissioner Announcement", up to 60 characters) and "MESSAGE" (up to 400). "Send to N members", then
   "Tap again to send to N". Members with notifications on get an app notification; everyone who opens

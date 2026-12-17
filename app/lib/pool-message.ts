@@ -123,8 +123,27 @@ export function buildLastCallMessage(input: Pick<PoolMessageInput, 'tournamentNa
   return lines.join('\n');
 }
 
-// A text to one member: their username (the email they sign in with) on its own line, with a blank
-// line above and below, between the picks link and "New to Golf Majors Pool?".
+// What a text from the app to league members says: they already have an account and are in the
+// league, so the "New to Golf Majors Pool?" lines and the league code and name are left out (Copy and
+// Share keep them, for people who aren't members yet). Works on the commissioner's edited text too:
+// if those lines were changed or removed, the text is sent as it is.
+export function forMembers(message: string) {
+  const lines = message.split('\n');
+  const start = lines.findIndex((line) => line.trim() === 'New to Golf Majors Pool?');
+  if (start === -1) return message;
+  let end = lines.findIndex((line, i) => i > start && line.trim().startsWith('League Name:'));
+  if (end === -1) end = lines.findIndex((line, i) => i > start && line.trim().startsWith('League Code:'));
+  if (end === -1) return message;
+  let from = start;
+  while (from > 0 && lines[from - 1].trim() === '') from--;
+  const rest = lines.slice(end + 1);
+  const kept = [...lines.slice(0, from), ...(rest.some((line) => line.trim()) ? rest : [])];
+  while (kept.length && kept[kept.length - 1].trim() === '') kept.pop();
+  return kept.join('\n');
+}
+
+// A text to one member who has never signed in: their username (the email they sign in with) on its
+// own line, with a blank line above and below, right after the picks link.
 export function withUserLine(message: string, username: string | null | undefined) {
   if (!username) return message;
   const lines = message.split('\n');
@@ -132,5 +151,7 @@ export function withUserLine(message: string, username: string | null | undefine
   if (at === -1) return message;
   const after = lines.slice(at + 1);
   if (after[0] === '') after.shift();
-  return [...lines.slice(0, at + 1), '', `User: ${username}`, '', ...after].join('\n');
+  const out = [...lines.slice(0, at + 1), '', `User: ${username}`, '', ...after];
+  while (out.length && out[out.length - 1] === '') out.pop();
+  return out.join('\n');
 }

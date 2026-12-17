@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } 
 import { BookUser, Check, CheckCircle2, ChevronDown, Circle, MessageCircle } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { formatPhoneInput, normalizePhone } from './lib/phone';
-import { withUserLine } from './lib/pool-message';
+import { forMembers, withUserLine } from './lib/pool-message';
 import { primaryButton, secondaryButton, useModalAccent } from './venmo-ui';
 
 // Message Your Pool, the sending part, by text. (Members already get an automatic app notification
@@ -18,7 +18,7 @@ import { primaryButton, secondaryButton, useModalAccent } from './venmo-ui';
 // text opened from here (the group text too) marks those members as texted, so the commissioner
 // can see who's left.
 
-export type OutreachMember = { id: string; name: string; email?: string; phone: string | null; canPush: boolean; picked: boolean; textedAt: string | null; openedAt: string | null };
+export type OutreachMember = { id: string; name: string; email?: string; phone: string | null; signedIn?: boolean; canPush: boolean; picked: boolean; textedAt: string | null; openedAt: string | null };
 // Which text: 'open' (picks are open) or 'last-call' (picks lock soon). Each is tracked on its own.
 export type OutreachKind = 'open' | 'last-call';
 export type OutreachStatus = {
@@ -58,6 +58,12 @@ function isIos() {
 
 // The Messages link. iPhone: one number is "sms:+1555…&body=", several are "sms:/open?addresses=a,b&body=".
 // Android: "sms:a,b?body=".
+// A text to one member: no join lines (they're in the league), and their username only if they've
+// never signed in.
+function memberText(message: string, member: OutreachMember) {
+  return withUserLine(forMembers(message), member.signedIn === false ? member.email : null);
+}
+
 export function smsLink(numbers: string[], body: string) {
   const text = encodeURIComponent(body);
   if (!isIos()) return `sms:${numbers.join(',')}?body=${text}`;
@@ -237,7 +243,7 @@ function TextedMark({ member, onUndo }: { member: OutreachMember; onUndo: (ids: 
 function TextLink({ member, message, onText, filled = false, label = 'Text' }: { member: OutreachMember; message: string; onText: (ids: string[]) => void; filled?: boolean; label?: string }) {
   if (!member.phone) return null;
   return (
-    <a href={smsLink([member.phone], withUserLine(message, member.email))} onClick={() => onText([member.id])} style={smallButton(filled)}>
+    <a href={smsLink([member.phone], memberText(message, member))} onClick={() => onText([member.id])} style={smallButton(filled)}>
       {label}
     </a>
   );
@@ -461,7 +467,7 @@ export function GroupTextView<S>({ outreach, message, onSession, onOneByOne }: {
         groups.map((group, i) => (
           <a
             key={i}
-            href={smsLink(group.map((m) => m.phone!), message)}
+            href={smsLink(group.map((m) => m.phone!), forMembers(message))}
             onClick={() => outreach.logText([null, ...group.map((m) => m.id)])}
             style={{ ...primaryButton(false, accent), padding: '14px 16px', fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, textDecoration: 'none', boxSizing: 'border-box' }}
           >
@@ -541,7 +547,7 @@ export function OneByOneView<S>({ outreach, message, onSession }: { outreach: Ou
       {next ? (
         <>
           <a
-            href={smsLink([next.phone!], withUserLine(message, next.email))}
+            href={smsLink([next.phone!], memberText(message, next))}
             onClick={() => outreach.logText([next.id])}
             style={{ textDecoration: 'none', background: navy, color: '#fff', borderRadius: 14, padding: '13px 16px', display: 'flex', alignItems: 'center', gap: 10 }}
           >

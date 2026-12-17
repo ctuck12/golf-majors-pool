@@ -213,6 +213,9 @@ alter table users add column if not exists tips jsonb;
 alter table users add column if not exists league_deleted_notice text;
 -- The time zone the member's phone reports, for evening reminders at their own 7 / 8 PM.
 alter table users add column if not exists time_zone text;
+-- When they last signed in (set with each new session). Texts from Message Your Pool add their
+-- username only for members who have never signed in.
+alter table users add column if not exists last_sign_in_at timestamptz;
 alter table league_members add column if not exists phone text;
 -- One time: numbers commissioners filled in before those also went on the member's account.
 -- Only fills accounts that have no number; a number the member saved themselves is kept.
@@ -315,6 +318,14 @@ create table if not exists push_tokens (
   updated_at timestamptz not null default now()
 );
 create index if not exists push_tokens_user on push_tokens (user_id);
+-- One time (until every account that has used the app is marked): accounts from before
+-- last_sign_in_at existed count as signed in if they have a session, a device, or tips state.
+update users set last_sign_in_at = coalesce(email_verified_at, created_at, now())
+where last_sign_in_at is null and (
+  exists (select 1 from sessions s where s.user_id = users.id)
+  or exists (select 1 from push_tokens p where p.user_id = users.id)
+  or tips is not null
+);
 
 -- Commissioner outreach ("Message Your Pool"), per league, tournament and season: app notifications
 -- the commissioner sent (and which members opened the app afterward), and texts they opened from
