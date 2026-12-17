@@ -466,7 +466,7 @@ export default function CommissionerSalaryPage() {
               </select>
             </div>
             <div style={{ fontSize: 12.5, color: '#607282', lineHeight: 1.5 }}>
-              This list is saved for <b>{salaryTournamentName}</b> only — each tournament is stored separately, so uploading one never overwrites another and past events keep the salaries golfers had at the time. To backfill a past tournament, pick it and its season above and upload its list (a past season's list only fills in salaries on Reports and that event's standings; the pick sheet is untouched).
+              This list is saved for <b>{salaryTournamentName}</b> only — each tournament is stored separately, so uploading one never overwrites another and past events keep the salaries golfers had at the time. To backfill a past tournament, pick it and its season above and upload its list (a past season&apos;s list only fills in salaries on Reports and that event&apos;s standings; the pick sheet is untouched).
               {' '}Columns: <b>World Golf Rank</b>, <b>Player Name</b>, <b>Salary</b> (a header row is fine — it&apos;s skipped).
               Upload the <b>.xlsx</b>/<b>.csv</b> file, or paste the rows. Any name not already in the pool is auto-added.
               {' '}<b>Amateurs are flagged automatically</b> from the standard <b>(a)</b> marker most salary lists already include — they get a red “AMATEUR” in their bio, no action needed.
