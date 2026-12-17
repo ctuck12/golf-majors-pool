@@ -17,6 +17,9 @@ export const metadata: Metadata = {
     description: 'Season-long majors golf pool',
     images: [{ url: '/apple-touch-icon.png', width: 512, height: 512 }],
   },
+  // Smart App Banner: iPhone Safari shows "Golf Majors Pool — Open / View" at the top of the website,
+  // linking to the App Store (or opening the app if it's installed). Safari only; the app ignores it.
+  itunes: { appId: '6831323254' },
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',

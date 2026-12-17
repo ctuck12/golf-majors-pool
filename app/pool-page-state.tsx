@@ -3,6 +3,7 @@
 // screen components in app/screens/ read it. Moved out of app/page.tsx unchanged.
 
 import { isNativeApp, settleViewAfterKeyboard } from './native-bridge';
+import { maybeAskForReview } from './rating-prompt';
 import { startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { type PaywallMode } from './paywall';
 import { openVenmoPayment } from './venmo-ui';
@@ -2707,6 +2708,15 @@ export function usePoolPage() {
   }, [selectedLeaderboardPlayerId]);
 
   const activeStandingEntry = standings.find((entry) => entry.id === activeStandingEntryId) ?? null;
+  // Rating prompt (iPhone app): after a few seconds on the final results of a tournament they played in,
+  // with no pop-up open. See app/rating-prompt.ts for how often it can ask.
+  const playedFinishedEvent = isTournamentFinal && !!sessionUser && standings.some((entry) => entry.id === sessionUser.id && entry.golfers.length > 0);
+  const reviewOccasion = playedFinishedEvent && mainTab === 'Standings' && !activeStandingEntry ? `${selectedTournament}:${feed?.season ?? ''}` : null;
+  useEffect(() => {
+    if (!reviewOccasion) return;
+    const timer = window.setTimeout(() => maybeAskForReview(reviewOccasion), 4000);
+    return () => window.clearTimeout(timer);
+  }, [reviewOccasion]);
   const activeStandingGolfers = activeStandingEntry
     ? [...activeStandingEntry.golfers].sort((left, right) => {
         if (right.points !== left.points) {

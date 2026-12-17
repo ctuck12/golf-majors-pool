@@ -657,6 +657,17 @@ Golf Majors Pool for every league at once, not by commissioners.
   tips", "No thanks" on the welcome card, and "Turn off app tips" (Details). "Show app tips again"
   brings everything back. If a commissioner says their screen froze or went dark with a tip, they're
   on an old version: fully close and reopen the app.
+- **Rating prompt (iPhone app):** Apple's "Enjoying Golf Majors Pool?" star prompt can show a few
+  seconds after a member opens the Standings of a finished tournament they played in. At most once per
+  tournament on that phone and never within 60 days of the last time; Apple also limits it to about 3
+  times a year and sometimes shows nothing. It needs app version with the rating prompt from the App
+  Store (a background update doesn't add it). Code: `app/rating-prompt.ts`.
+  - **Q:** How do I turn off the pop-up asking me to rate the app? **A:** It's Apple's, and it shows
+    rarely. To stop it entirely: iPhone Settings → App Store → turn off "In-App Ratings & Reviews".
+- **App Store banner (website):** on an iPhone, Safari shows a "Golf Majors Pool" banner at the top of
+  golfmajorspool.com with "View" (App Store) or "Open" (if the app is installed). Tapping its ✕ hides it.
+  - **Q:** What's the bar at the top of the website asking me to open the app? **A:** It's Apple's App
+    Store banner for our iPhone app. Tap it to get the app, or tap ✕ to close it.
 - Updates to the app arrive automatically in the background. If the newest version finishes downloading
   in the first few seconds after the app opens, the app switches to it right away (the screen reloads
   once); otherwise it applies the next time the app is reopened. A fresh install from the App Store
