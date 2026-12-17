@@ -13,6 +13,7 @@ import { getEspnId } from '../../../lib/espn-player-season';
 import { canonicalNameKey } from '../../../lib/name-match';
 import { mergePlayerTags } from '../../../lib/player-tags-store';
 import { ALL_TOURNAMENT_IDS, getHeaderTournament } from '../../../lib/tournament-logo';
+import { picksSeason, POOL_SEASONS } from '../../../lib/tournament-config';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,6 +23,14 @@ function resolveTournamentId(raw: string | null | undefined): string {
   const v = (raw ?? '').trim();
   if (v && (ALL_TOURNAMENT_IDS as readonly string[]).includes(v)) return v;
   return getHeaderTournament().id;
+}
+
+// Which season's list: the upcoming one by default, or a past season (POOL_SEASONS) to fill in a list
+// for an event that was played before lists were kept per tournament.
+function resolveSeason(raw: unknown, tournamentId: string): number {
+  const n = Number(raw);
+  if (Number.isInteger(n) && POOL_SEASONS.includes(n)) return n;
+  return picksSeason(tournamentId);
 }
 
 async function requireCommissioner() {
@@ -38,19 +47,22 @@ async function requireCommissioner() {
 export async function GET(request: Request) {
   const auth = await requireCommissioner();
   if (auth.error) return auth.error;
-  const tournamentId = resolveTournamentId(new URL(request.url).searchParams.get('tournamentId'));
-  const current = await getManualSalaries(tournamentId);
-  return NextResponse.json({ active: !!current, count: current?.count ?? 0, updatedAt: current?.updatedAt ?? null, tournamentId });
+  const params = new URL(request.url).searchParams;
+  const tournamentId = resolveTournamentId(params.get('tournamentId'));
+  const season = resolveSeason(params.get('season'), tournamentId);
+  const current = await getManualSalaries(tournamentId, season);
+  return NextResponse.json({ active: !!current, count: current?.count ?? 0, updatedAt: current?.updatedAt ?? null, tournamentId, season });
 }
 
 export async function POST(request: Request) {
   const auth = await requireCommissioner();
   if (auth.error) return auth.error;
-  let body: { text?: string; tournamentId?: string };
-  try { body = (await request.json()) as { text?: string; tournamentId?: string }; } catch { return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 }); }
+  let body: { text?: string; tournamentId?: string; season?: number };
+  try { body = (await request.json()) as { text?: string; tournamentId?: string; season?: number }; } catch { return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 }); }
   const text = (body.text ?? '').trim();
   if (!text) return NextResponse.json({ error: 'Paste the salary list first.' }, { status: 400 });
   const tournamentId = resolveTournamentId(body.tournamentId);
+  const season = resolveSeason(body.season, tournamentId);
 
   // Match against the static pool AND any players auto-added on prior uploads, so re-uploads reuse
   // their existing dynamic ID instead of creating duplicates.
@@ -92,13 +104,14 @@ export async function POST(request: Request) {
   // Persist any amateur / club-pro markers found in the salary list so the bio header updates automatically.
   const tags = await mergePlayerTags(parsed.amateurs, parsed.clubPros);
 
-  const saved = await saveManualSalaries(tournamentId, parsed.map, new Date().toISOString());
+  const saved = await saveManualSalaries(tournamentId, parsed.map, new Date().toISOString(), season);
   const withRank = parsed.matched.filter((m) => m.worldRank != null).length;
   return NextResponse.json({
     ok: true,
     count: saved.count,
     updatedAt: saved.updatedAt,
     tournamentId, // which tournament this list was saved under
+    season,
     matchedCount: parsed.matched.length,
     worldRankCount: withRank, // how many rows also carried a world rank
     autoAddedCount, // names not previously in the pool that were priced into the pick sheet
@@ -116,7 +129,8 @@ export async function POST(request: Request) {
 export async function DELETE(request: Request) {
   const auth = await requireCommissioner();
   if (auth.error) return auth.error;
-  const tournamentId = resolveTournamentId(new URL(request.url).searchParams.get('tournamentId'));
-  await clearManualSalaries(tournamentId);
+  const params = new URL(request.url).searchParams;
+  const tournamentId = resolveTournamentId(params.get('tournamentId'));
+  await clearManualSalaries(tournamentId, resolveSeason(params.get('season'), tournamentId));
   return NextResponse.json({ ok: true, active: false });
 }

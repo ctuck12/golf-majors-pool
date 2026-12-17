@@ -154,6 +154,11 @@ export function ReportsScreen({ p }: { p: PoolPage }) {
                               {ppsSearch && <button onClick={() => setPpsSearch('')} style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8', fontSize: 14, lineHeight: 1, padding: 2 }}>✕</button>}
                             </div>
                           </div>
+                          {ppsResult.tournament !== 'all' && ppsResult.rows.length > 0 && ppsResult.rows.every((r) => !r.salary) ? (
+                            <div style={{ fontSize: isMobile ? 12.5 : 13, color: '#5b6b79', margin: isMobile ? '-6px 0 12px' : '-8px 0 14px' }}>
+                              Salaries weren&apos;t saved for this event{ppsResult.sortBy === 'Salary' ? ', so it’s sorted by finish' : ''}.
+                            </div>
+                          ) : null}
                           {filtered.length === 0 ? (
                             <div style={{ fontSize: 14, color: '#5b6b79' }}>No players match your search.</div>
                           ) : (
@@ -181,7 +186,7 @@ export function ReportsScreen({ p }: { p: PoolPage }) {
                                     )}
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: isAll ? 6 : 0 }}>
                                       <div style={{ width: `${pct}%`, minWidth: isMobile ? 82 : 96, maxWidth: 'calc(100% - 34px)', height: isMobile ? 24 : 26, borderRadius: 6, background: barColor, display: 'flex', alignItems: 'center', paddingLeft: 9, flexShrink: 0 }}>
-                                        {!isAll && <span style={{ fontSize: isMobile ? 11.5 : 12.5, fontWeight: 800, color: '#fff', whiteSpace: 'nowrap' }}>{r.salary ? `$${r.salary.toLocaleString()}` : '—'}</span>}
+                                        {!isAll && r.salary > 0 && <span style={{ fontSize: isMobile ? 11.5 : 12.5, fontWeight: 800, color: '#fff', whiteSpace: 'nowrap' }}>${r.salary.toLocaleString()}</span>}
                                       </div>
                                       <span style={{ flexShrink: 0, fontSize: isMobile ? 13 : 14, fontWeight: 800, color: '#0f1720', whiteSpace: 'nowrap' }}>{r.count}</span>
                                     </div>

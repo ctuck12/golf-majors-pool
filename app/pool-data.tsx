@@ -501,13 +501,15 @@ export function PickSheetSearchArt({ tid, isLandscapePhone, searchH }: { tid: st
 export function pickSheetTrophyStyle(tid: string): CSSProperties {
   return {
     transform: tid === 'open' ? 'scale(1.5)' : undefined,
-    height: tid === 'players' ? 80 : 92,
+    height: tid === 'players' ? 90 : 92,
     width: 'auto',
     maxWidth: 150,
     objectFit: 'contain',
     pointerEvents: 'none',
     flexShrink: 0,
-    marginLeft: 'auto',
+    // The Players trophy sits halfway between the heading and the search box (the row spreads its
+    // three items evenly); the others sit beside the search box.
+    marginLeft: tid === 'players' ? undefined : 'auto',
   };
 }
 

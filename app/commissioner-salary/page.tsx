@@ -6,6 +6,7 @@ import { PgaProPill } from '../pga-pro-pill';
 
 import { useEffect, useRef, useState } from 'react';
 import { getHeaderTournament, TOURNAMENT_OPTIONS } from '@/app/lib/tournament-logo';
+import { picksSeason, POOL_SEASONS } from '@/app/lib/tournament-config';
 import { ArrowLeft } from 'lucide-react';
 import { GmpBadge } from '@/app/gmp-badge';
 
@@ -133,10 +134,16 @@ export default function CommissionerSalaryPage() {
   // separately now, so uploading one no longer wipes another).
   const [salaryTid, setSalaryTid] = useState(headerTournament.id);
   const salaryTournamentName = TOURNAMENT_OPTIONS.find((t) => t.id === salaryTid)?.name ?? headerTournament.name;
+  // Which season's list: the upcoming one (the pick sheet's) unless a past season is picked, to fill
+  // in the salaries golfers had at an event played before lists were kept (Reports and past standings).
+  const upcomingSeason = picksSeason(salaryTid);
+  const [pickedSeason, setPickedSeason] = useState<number | null>(null);
+  const salarySeason = pickedSeason ?? upcomingSeason;
+  const seasonOptions = POOL_SEASONS.filter((y) => y <= upcomingSeason);
 
   const loadStatus = async () => {
     try {
-      const res = await fetch(`/api/commissioner/salary-overrides?tournamentId=${salaryTid}`, { cache: 'no-store' });
+      const res = await fetch(`/api/commissioner/salary-overrides?tournamentId=${salaryTid}&season=${salarySeason}`, { cache: 'no-store' });
       if (res.status === 401) { setGateError('Sign in to the pool as the commissioner (in the main app), then reload this page.'); return; }
       if (res.status === 403) { setGateError('This account is not the commissioner.'); return; }
       if (!res.ok) { setGateError('Could not load current salaries.'); return; }
@@ -164,7 +171,7 @@ export default function CommissionerSalaryPage() {
   useEffect(() => { loadStatus(); loadFieldStatus(); loadProStatus(); }, []);
   // Reload the salary status whenever the target tournament changes (so "Last updated" reflects it).
   // eslint-disable-next-line react-hooks/exhaustive-deps, react-hooks/set-state-in-effect -- reloads when the tournament picker changes
-  useEffect(() => { loadStatus(); }, [salaryTid]);
+  useEffect(() => { loadStatus(); }, [salaryTid, salarySeason]);
 
   const readFileToText = async (file: File): Promise<string | null> => {
     let rows: string[][];
@@ -279,7 +286,7 @@ export default function CommissionerSalaryPage() {
     setBusy(true); setMsg(null); setResp(null);
     try {
       const res = await fetch('/api/commissioner/salary-overrides', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, tournamentId: salaryTid }),
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, tournamentId: salaryTid, season: salarySeason }),
       });
       const data = (await res.json()) as SaveResp;
       setResp(data);
@@ -299,7 +306,7 @@ export default function CommissionerSalaryPage() {
     if (!confirm('Clear the uploaded salary list for this tournament? The pick sheet will have no players until a new list is uploaded.')) return;
     setBusy(true); setMsg(null); setResp(null);
     try {
-      const res = await fetch(`/api/commissioner/salary-overrides?tournamentId=${salaryTid}`, { method: 'DELETE' });
+      const res = await fetch(`/api/commissioner/salary-overrides?tournamentId=${salaryTid}&season=${salarySeason}`, { method: 'DELETE' });
       if (!res.ok) { const d = await res.json().catch(() => ({})); setMsg({ kind: 'err', text: d.error ?? 'Clear failed.' }); }
       else { setMsg({ kind: 'ok', text: 'Salary list cleared.' }); loadStatus(); }
     } catch { setMsg({ kind: 'err', text: 'Network error while clearing.' }); }
@@ -433,7 +440,7 @@ export default function CommissionerSalaryPage() {
             )}
 
             {/* ── Salary Pick List ── */}
-            <div style={{ fontSize: 14, fontWeight: 900, color: '#0f1720', marginTop: 4 }}>Salary Pick List — {salaryTournamentName}</div>
+            <div style={{ fontSize: 14, fontWeight: 900, color: '#0f1720', marginTop: 4 }}>Salary Pick List — {salaryTournamentName} {salarySeason}</div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
               <label htmlFor="salary-tid" style={{ fontSize: 12.5, fontWeight: 700, color: '#0f1720' }}>Tournament:</label>
               <select
@@ -446,9 +453,20 @@ export default function CommissionerSalaryPage() {
                   <option key={t.id} value={t.id}>{t.name}{t.id === headerTournament.id ? ' (current)' : ''}</option>
                 ))}
               </select>
+              <label htmlFor="salary-season" style={{ fontSize: 12.5, fontWeight: 700, color: '#0f1720', marginLeft: 6 }}>Season:</label>
+              <select
+                id="salary-season"
+                value={salarySeason}
+                onChange={(e) => { const y = Number(e.target.value); setPickedSeason(y === upcomingSeason ? null : y); }}
+                style={{ fontSize: 13, fontWeight: 700, padding: '7px 10px', borderRadius: 8, border: '1px solid #cbd5e1', background: '#fff', color: '#0f1720', cursor: 'pointer' }}
+              >
+                {seasonOptions.map((y) => (
+                  <option key={y} value={y}>{y}{y === upcomingSeason ? ' (pick sheet)' : ' (past: Reports & standings only)'}</option>
+                ))}
+              </select>
             </div>
             <div style={{ fontSize: 12.5, color: '#607282', lineHeight: 1.5 }}>
-              This list is saved for <b>{salaryTournamentName}</b> only — each tournament is stored separately, so uploading one never overwrites another and past events keep the salaries golfers had at the time. To backfill a past tournament, pick it above and upload its list.
+              This list is saved for <b>{salaryTournamentName}</b> only — each tournament is stored separately, so uploading one never overwrites another and past events keep the salaries golfers had at the time. To backfill a past tournament, pick it and its season above and upload its list (a past season's list only fills in salaries on Reports and that event's standings; the pick sheet is untouched).
               {' '}Columns: <b>World Golf Rank</b>, <b>Player Name</b>, <b>Salary</b> (a header row is fine — it&apos;s skipped).
               Upload the <b>.xlsx</b>/<b>.csv</b> file, or paste the rows. Any name not already in the pool is auto-added.
               {' '}<b>Amateurs are flagged automatically</b> from the standard <b>(a)</b> marker most salary lists already include — they get a red “AMATEUR” in their bio, no action needed.

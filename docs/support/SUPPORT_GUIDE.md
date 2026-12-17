@@ -1023,6 +1023,15 @@ the commissioner sees "Pay on Venmo" next to each season winner in Venmo leagues
 history, most titles first), "Player Pick Summary", "Pool Member Pick History", "Pool Member Pick
 Summary", "Player Performance Summary", "Pool Standings History" (past results by tournament and year).
 Past results are kept per league; a new member sees the league's history, not other leagues'.
+- **Player Pick Summary** (pick a tournament, then sort by "Times Picked" or "Salary"): one bar per
+  golfer someone picked, the golfer's salary for that event inside the bar, and how many picked them at
+  the end. An event with no saved salary list (the 2026 Players, Masters and PGA were played before
+  lists were kept per event) shows no salaries, with "Salaries weren't saved for this event" (", so it's
+  sorted by finish" when sorted by Salary). The app admin can fill one in on the salary upload page by
+  picking the tournament and its **Season** (a past season's list only fills in Reports and that event's
+  standings, never the pick sheet).
+  - **Q:** Why is there no salary on the bars for the Masters? **A:** We don't have that event's salary
+    list on file, so there's nothing to show. The pick counts and finishes are still right.
 
 ## 14. Legal
 

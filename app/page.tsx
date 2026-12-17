@@ -1549,7 +1549,7 @@ export default function Page() {
                     }}
                   >
                     {!isFounderPool ? (
-                      <TournamentTabName id={item.id} isMobile={isMobile} scale={item.id === 'players' ? 1.06 : 1.12} style={exclusion ? { opacity: 0.4, filter: 'grayscale(1)' } : undefined} />
+                      <TournamentTabName id={item.id} isMobile={isMobile} scale={item.id === 'players' ? (isMobile ? 1.06 : 0.96) : 1.12} style={exclusion ? { opacity: 0.4, filter: 'grayscale(1)' } : undefined} />
                     ) : FOUNDER_TAB_FULL_LOGOS[item.id] ? (
                       // The Players (with the golfer) and The Open (with the jug in the O) as their full logos.
                       <img
