@@ -660,8 +660,8 @@ Golf Majors Pool for every league at once, not by commissioners.
 - **Rating prompt (iPhone app):** Apple's "Enjoying Golf Majors Pool?" star prompt can show a few
   seconds after a member opens the Standings of a finished tournament they played in. At most once per
   tournament on that phone and never within 60 days of the last time; Apple also limits it to about 3
-  times a year and sometimes shows nothing. It needs app version with the rating prompt from the App
-  Store (a background update doesn't add it). Code: `app/rating-prompt.ts`.
+  times a year and sometimes shows nothing. It needs the new app version from the App
+  Store (a background update can't add it). Code: `app/rating-prompt.ts`.
   - **Q:** How do I turn off the pop-up asking me to rate the app? **A:** It's Apple's, and it shows
     rarely. To stop it entirely: iPhone Settings → App Store → turn off "In-App Ratings & Reviews".
 - **App Store banner (website):** on an iPhone, Safari shows a "Golf Majors Pool" banner at the top of
