@@ -100,7 +100,7 @@ export function buildPoolMessage(input: PoolMessageInput) {
   if (payouts) lines.push(payouts, '');
   lines.push(`📲 Make your picks: ${DOWNLOAD_LINK}`);
   if (input.joinCode) {
-    lines.push('', 'New? Get the app, create an account & join', `League Code: ${input.joinCode}`, `League Name: ${input.leagueName}`);
+    lines.push('', 'New to Golf Majors Pool?', 'Get the app, make an account & join', '', `League Code: ${input.joinCode}`, `League Name: ${input.leagueName}`);
   }
   lines.push('');
   lines.push('Good luck!');
@@ -118,13 +118,13 @@ export function buildLastCallMessage(input: Pick<PoolMessageInput, 'tournamentNa
   lines.push('');
   lines.push(`📲 Make your picks: ${DOWNLOAD_LINK}`);
   if (input.joinCode) {
-    lines.push('', 'New? Get the app, create an account & join', `League Code: ${input.joinCode}`, `League Name: ${input.leagueName}`);
+    lines.push('', 'New to Golf Majors Pool?', 'Get the app, make an account & join', '', `League Code: ${input.joinCode}`, `League Name: ${input.leagueName}`);
   }
   return lines.join('\n');
 }
 
 // A text to one member: their username (the email they sign in with) on its own line, with a blank
-// line above and below, between the picks link and "New? Get the app…".
+// line above and below, between the picks link and "New to Golf Majors Pool?".
 export function withUserLine(message: string, username: string | null | undefined) {
   if (!username) return message;
   const lines = message.split('\n');
