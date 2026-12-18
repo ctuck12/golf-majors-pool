@@ -28,7 +28,7 @@ export function StatLeaderboardPopup({ p }: { p: PoolPage }) {
           const visibleEntries = searchQ ? allEntries.filter(e => e.name.toLowerCase().includes(searchQ)) : allEntries.slice(0, 15);
           // Strokes Gained stats show "Strokes Gained" in the small line above, so the title fits beside the logo.
           const sgName = statLeaderboardModal.label.startsWith('Strokes Gained: ') ? statLeaderboardModal.label.slice('Strokes Gained: '.length) : null;
-          const HEADER_H = 118;
+          const HEADER_H = sgName ? 134 : 121; // Strokes Gained has one more line; both include the 3px blue line
           const ROW_H = 40;
           // Critical: add kbH as bottom padding on the backdrop so flex-end anchors
           // to the top of the keyboard, not the bottom of the window (which is behind keyboard).
@@ -45,8 +45,10 @@ export function StatLeaderboardPopup({ p }: { p: PoolPage }) {
           const padding = !kbUp ? '24px' : `4px 16px ${kbPad}px`;
           return (
           <div onClick={() => { setStatLeaderboardModal(null); setStatLbSearch(''); }} style={{ position: 'fixed', inset: 0, background: 'rgba(9,20,34,0.72)', backdropFilter: 'blur(7px)', WebkitBackdropFilter: 'blur(7px)', display: 'flex', alignItems, justifyContent: 'center', padding, zIndex: 400 }}>
-            <div onClick={(e) => e.stopPropagation()} style={{ background: '#fff', borderRadius: 16, width: '100%', maxWidth: 380, overflow: 'hidden', boxShadow: '0 8px 40px rgba(0,0,0,0.35)' }}>
-              <div style={{ background: '#0f1720', padding: '12px 18px 10px' }}>
+            {/* Same frame as the player info pop-up: a faint light edge and a lifted header, so it stands out
+                from the dark backdrop. */}
+            <div onClick={(e) => e.stopPropagation()} style={{ background: '#fff', borderRadius: 16, width: '100%', maxWidth: 380, overflow: 'hidden', boxShadow: '0 0 0 1px rgba(255,255,255,0.22), 0 24px 70px rgba(0,0,0,0.55)' }}>
+              <div style={{ background: 'linear-gradient(135deg, #0f1720, #24384b)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.14)', borderBottom: '3px solid #50c4f5', padding: '12px 18px 10px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
                   <div style={{ minWidth: 0, flex: 1 }}>
                     {/* Strokes Gained: "Strokes Gained", then "Season/Tournament Leaders", then the stat's name
