@@ -63,6 +63,7 @@ REDIS_URL=redis://127.0.0.1:6380/3 npx tsx --tsconfig tsconfig.json scripts/stor
 scripts/store-shots/start.sh 2027-03-09T15:00:00Z
 cd scripts/store-shots && OUT=raw MODE=picks CLOCK=2027-03-09T15:00:00Z NODE_PATH=$(npm root -g) node mk-one.cjs
 ```
+The scoring shot (#8) needs no season pool: `update leagues set season_fee=null where id='demo-video'` before capturing it.
 `MEMBER` is the standings row to open (the leader works best) and `GOLFER` one of their golfers who
 has finished round 2. Check the raw shots before rendering.
 

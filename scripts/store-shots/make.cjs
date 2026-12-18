@@ -8,7 +8,7 @@ const shots = [
   ['e-prev', 'Hole-by-hole<br>scorecards', 'Every birdie and bogey as it happens'],
   ['c-breakdown', 'Know where every<br>point comes from', 'Birdies, bonuses and finish, broken down'],
   ['g-info', 'Bios, stats and<br>career results', 'For every golfer in the field'],
-  ['n-scoring', 'Simple scoring,<br>every shot counts', 'Birdies, bonuses and finishing position', '#edf2f8', -52],
+  ['n-scoring', 'Simple scoring,<br>every shot counts', 'Birdies, bonuses and finishing position', '#edf2f8', 66],
   ['i-roster', 'Pick 6 under the<br>salary cap', 'Real fields and salaries for every major', '#edf2f8'],
   ['o-payout', 'Payouts worked<br>out for you', 'Set your plan once, every pot splits itself'],
 ];
