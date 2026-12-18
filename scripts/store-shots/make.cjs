@@ -8,7 +8,7 @@ const shots = [
   ['e-prev', 'Hole-by-hole<br>scorecards', 'Every birdie and bogey as it happens'],
   ['c-breakdown', 'Know where every<br>point comes from', 'Birdies, bonuses and finish, broken down'],
   ['g-info', 'Bios, stats and<br>career results', 'For every golfer in the field'],
-  ['n-scoring', 'Simple scoring,<br>every shot counts', 'Birdies, bonuses and finishing position', '#edf2f8', 50],
+  ['n-scoring', 'Simple scoring,<br>every shot counts', 'Birdies, bonuses and finishing position', '#edf2f8', 66],
   ['i-roster', 'Pick 6 under the<br>salary cap', 'Real fields and salaries for every major', '#edf2f8'],
   ['o-payout', 'Payouts worked<br>out for you', 'Set your plan once, every pot splits itself'],
 ];
@@ -19,6 +19,8 @@ const out = path.join(__dirname, 'out'); fs.mkdirSync(out, { recursive: true });
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1290, height: 2796 }, deviceScaleFactor: 1 });
   for (const [i, [file, title, sub, bar, shift]] of shots.entries()) {
+    // ONLY=n-scoring,o-payout re-renders just those (from their raw shots).
+    if (process.env.ONLY && !process.env.ONLY.split(',').includes(file)) continue;
     const img = 'data:image/png;base64,' + fs.readFileSync(path.join(src, file + '.png')).toString('base64');
     await p.setContent(`<!doctype html><html><head><style>
       @import url('https://fonts.googleapis.com/css2?family=Inter:wght@600;800;900&display=swap');

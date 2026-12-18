@@ -87,11 +87,12 @@ Questions? support@golfmajorspool.com
 ## What's New (4,000 max, for the next version)
 
 ```
-• Change your sign-in email in Settings, confirmed with a 6-digit code
-• First and last name for every member
-• Helpful tips that show you the best features the first time you see them
-• Cleaner player info, scorecards and Member Management screens
-• Smoother pop-ups and lots of small fixes
+• Invite links now open the app and take friends straight to joining your league
+• Shorter, cleaner texts to your pool from Message Your Pool
+• Helpful tips for the standings, the leaderboard and every pop-up
+• A fresh look for player stats and stat leaderboards
+• Change your sign-in email in Settings, and first and last names for every member
+• Lots of small fixes and polish
 ```
 
 ## Other fields
@@ -101,8 +102,10 @@ Questions? support@golfmajorspool.com
 - **Marketing URL:** `https://golfmajorspool.com`.
 - **In-App Events** (free cards that show in search): make one titled "Start your 2027 golf pool"
   about two weeks before each big event (mid-March, early April, May, June, July).
-- **Ratings:** the app doesn't ask for ratings yet. Apple's rating prompt (needs a new App Store
-  build) after a tournament finishes is the cheapest way to get stars, which help search ranking.
+- **Ratings:** the app asks for a rating (Apple's own prompt) a few seconds after you see the final
+  results of a tournament you played, at most once per 60 days. It's in the code but only works
+  from the next App Store build (it adds a native plugin, which Capgo updates can't deliver).
+- **Smart App Banner:** golfmajorspool.com shows "Get the app" to iPhone visitors in Safari (live now).
 
 ## Screenshots
 

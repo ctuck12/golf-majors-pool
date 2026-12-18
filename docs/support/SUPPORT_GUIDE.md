@@ -139,6 +139,9 @@ the account's own address (§17).
 **Changing details (signed in):** tap the person icon in the header to open the account menu. Members
 have it at the right end of the tab row; commissioners (in a league they run) have it just above the
 divider line at the top right, over the "Commish" tab. Same menu for both; at the top it shows their initials, name and sign-in email, and the commissioner of the league they're viewing also sees a small "COMMISSIONER" label above their name (it follows the league they have open).
+- "Leagues" and "Venmo" in the account menu open their own pop-ups; opened from there, each has a
+  "‹ Account" link at the top that goes back to the account menu (opened from anywhere else, e.g. the
+  Commish hub or Entry Fees, there's no link: close it with ×).
 - "Settings" → "Change password" ("Current password", then the new one, 8+ characters, "Save password").
   Saving signs them out on their other devices ("Password updated. Other devices were signed out.").
   Wrong current password: "Your current password is incorrect." Don't know it: sign out and use
@@ -151,11 +154,10 @@ divider line at the top right, over the "Commish" tab. Same menu for both; at th
   commissioner does. A member who wants to invite a friend asks the commissioner for the code or link.
 - "Contact us" → opens an email to support with their support reference.
 - "Privacy Policy", "Terms of Use" and "Disclaimer" links sit under "Sign out". "Disclaimer" opens the Terms of Use at the statement that the app is not affiliated with or endorsed by the PGA TOUR, Augusta National (the Masters), the PGA of America, the USGA or The R&A (under "Scores and data"). If someone asks whether we're official or connected to a tour or tournament: no, it's an independent app.
-  The same statement is in small gray text at the very bottom of the **Details** tab (below the
-  Questions box), in every league, so every member sees it.
+  (Until Dec 2026 it was also in small gray text at the bottom of the Details tab; that was removed.)
   - **Q:** "Is this app run by the PGA or the Masters?" **A:** No. Golf Majors Pool is an independent
-    app, not affiliated with or endorsed by any tour or tournament. It says so at the bottom of the
-    Details tab and in the Terms of Use (Disclaimer link under Sign out).
+    app, not affiliated with or endorsed by any tour or tournament. It says so in the Terms of Use
+    (Disclaimer link under Sign out).
 - Mobile number: optional. Entered at sign-up, or later in account menu → "Settings" → "Mobile number"
   (add, change or "Remove"). Accounts a commissioner added without one see the "Add your mobile number"
   screen once ("Skip for now" stops it). Only their league's commissioner sees it (the screen says "Only your commissioner can see it.").

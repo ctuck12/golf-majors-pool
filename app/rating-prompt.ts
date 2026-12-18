@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import { InAppReview } from '@capacitor-community/in-app-review';
 import { isNativeApp } from './native-bridge';
 
@@ -18,6 +19,8 @@ function storage() {
 
 export function maybeAskForReview(occasion: string) {
   if (!isNativeApp) return;
+  // Older App Store builds don't have the review plugin yet: skip without using up the ask.
+  if (!Capacitor.isPluginAvailable('InAppReview')) return;
   const store = storage();
   if (!store) return;
   const askedKey = `gmp-review-asked:${occasion}`;
