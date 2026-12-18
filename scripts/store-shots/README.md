@@ -73,5 +73,11 @@ has finished round 2. Check the raw shots before rendering.
 NODE_PATH=$(npm root -g) node make.cjs        # writes out/01-standings.png … out/10-payout.png
 cd out && zip -q ../GMP-App-Store-Screenshots.zip *.png
 ```
+App Store Connect's iPhone box ("iPhone with Dynamic Island, medium display") takes 1206×2622, not
+1290×2796. Make that set from `out/` (scale to 2622 tall, crop 2px each side):
+```
+python3 -c "from PIL import Image;import os;os.makedirs('out-63',exist_ok=True)
+[Image.open('out/'+f).convert('RGB').resize((1210,2622),Image.LANCZOS).crop((2,0,1208,2622)).save('out-63/'+f) for f in os.listdir('out')]"
+```
 `live-uso.mts restore` puts the final U.S. Open results back. Stop the server with `pkill -f "next dev -p 3600"`
 and delete `.next/dev` afterwards.
