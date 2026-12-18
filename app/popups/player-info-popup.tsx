@@ -56,7 +56,7 @@ export function PlayerInfoPopup({ p }: { p: PoolPage }) {
                 const popupCountry = getCountryLabel(pickHistoryPlayerPopup.player.name);
                 const stackAbbr = false; // the country code always stays beside the flag
                 return (
-              <div style={{ background: 'linear-gradient(135deg, #0f1720, #24384b)', borderRadius: '20px 20px 0 0', borderBottom: '3px solid #c9a227', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.14)', padding: '14px 16px 12px', display: 'flex', justifyContent: 'space-between', alignItems: hasBubbles ? 'flex-start' : 'center', gap: 12, flexShrink: 0 }}>
+              <div style={{ background: 'linear-gradient(135deg, #0f1720, #24384b)', borderRadius: '20px 20px 0 0', borderBottom: '3px solid #50c4f5', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.14)', padding: '14px 16px 12px', display: 'flex', justifyContent: 'space-between', alignItems: hasBubbles ? 'flex-start' : 'center', gap: 12, flexShrink: 0 }}>
                 <div style={{ minWidth: 0, flex: 1 }}>
                   {/* Name + flag */}
                   {/* One line always: the name shrinks to fit beside the flag (and the GMP logo), and for very
