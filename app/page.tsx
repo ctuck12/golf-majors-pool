@@ -298,6 +298,17 @@ export default function Page() {
   const commishBg = isFounderPool ? null : entriesTournamentBg;
   const tabRowRef = useRef<HTMLDivElement>(null);
   const [tabFont, setTabFont] = useState(13);
+  // Leagues or Your venmo opened from the account menu: they show "‹ Account" to go back to it.
+  const [fromAccount, setFromAccount] = useState<'leagues' | 'venmo' | null>(null);
+  const backToAccount = () => {
+    setFromAccount(null);
+    setLeagueModalOpen(false);
+    setVenmoModalOpen(false);
+    setAccountPreferencesView('root');
+    setAccountMenuOpen(true);
+  };
+  // Closed some other way (switching leagues, saving): forget it, so opening them elsewhere has no link.
+  if (fromAccount && !leagueModalOpen && !venmoModalOpen) setFromAccount(null);
   useLayoutEffect(() => {
     if (!isMobile) return;
     const row = tabRowRef.current;
@@ -518,10 +529,10 @@ export default function Page() {
               <div style={{ border: '1px solid #e4ebf2', borderRadius: 16, overflow: 'hidden', background: '#fff' }}>
                 {(accountPreferencesView === 'root'
                   ? [
-                      { key: 'leagues', Icon: Layers, title: 'Leagues', sub: pool ? `Current: ${pool.name}` : 'Switch, join or invite', onClick: () => { setAccountMenuOpen(false); setLeagueModalOpen(true); } },
+                      { key: 'leagues', Icon: Layers, title: 'Leagues', sub: pool ? `Current: ${pool.name}` : 'Switch, join or invite', onClick: () => { setAccountMenuOpen(false); setFromAccount('leagues'); setLeagueModalOpen(true); } },
                       { key: 'settings', Icon: Settings, title: 'Settings', sub: 'Name, email, password, mobile, delete account', onClick: () => { setAccountPreferencesView('preferences'); setAccountMessage(''); } },
                       ...(pool?.venmoEnabled !== false
-                        ? [{ key: 'venmo', Icon: Wallet, title: 'Venmo', sub: sessionUser.venmo ? formatVenmo(sessionUser.venmo) : 'Add your username', onClick: () => { setAccountMenuOpen(false); setVenmoModalOpen(true); } }]
+                        ? [{ key: 'venmo', Icon: Wallet, title: 'Venmo', sub: sessionUser.venmo ? formatVenmo(sessionUser.venmo) : 'Add your username', onClick: () => { setAccountMenuOpen(false); setFromAccount('venmo'); setVenmoModalOpen(true); } }]
                         : []),
                       { key: 'contact', Icon: Mail, title: 'Contact us', sub: SUPPORT_EMAIL, href: supportMailto(supportRef), onClick: () => reportSupportTap(mainTab === 'My Entries' ? 'My Entry' : mainTab === 'Commissioner Hub' ? 'Commish Hub' : mainTab) },
                     ]
@@ -1244,7 +1255,8 @@ export default function Page() {
             open
             currentVenmo={sessionUser.venmo ?? null}
             isCommissioner={pool?.role === 'commissioner'}
-            onClose={() => setVenmoModalOpen(false)}
+            onClose={() => { setVenmoModalOpen(false); setFromAccount(null); }}
+            onBackToAccount={fromAccount === 'venmo' ? backToAccount : undefined}
             onSession={applySession}
             zIndex={entryFeesOpen ? 1100 : undefined}
           />
@@ -1435,7 +1447,8 @@ export default function Page() {
 
         <LeagueModal<SessionPayload>
           open={leagueModalOpen && !!sessionUser}
-          onClose={() => { setLeagueModalOpen(false); setPendingJoinCode(''); }}
+          onClose={() => { setLeagueModalOpen(false); setPendingJoinCode(''); setFromAccount(null); }}
+          onBackToAccount={fromAccount === 'leagues' && !pendingJoinCode ? backToAccount : undefined}
           leagues={sessionFlags.leagues}
           activeLeagueId={pool?.id ?? null}
           activeJoinCode={pool?.joinCode ?? null}

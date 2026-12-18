@@ -9,6 +9,7 @@ import type { PaywallMode } from './paywall';
 import { VenmoMark } from './venmo-mark';
 import { ConfirmPopup } from './confirm-popup';
 import { CodeBoxes } from './code-boxes';
+import { BackToAccount } from './venmo-ui';
 
 // The original Golf Majors Pool league can't be deleted.
 const ORIGINAL_LEAGUE_ID = 'golf-majors-pool';
@@ -825,9 +826,12 @@ export function LeagueModal<T extends SessionLike>({
   activePlan,
   onOpenPaywall,
   onSignedOut,
+  onBackToAccount,
 }: {
   open: boolean;
   onClose: () => void;
+  // Opened from the account menu: a "‹ Account" link goes back to it.
+  onBackToAccount?: () => void;
   leagues: LeagueSummary[];
   activeLeagueId: string | null;
   activeJoinCode: string | null;
@@ -946,6 +950,7 @@ export function LeagueModal<T extends SessionLike>({
         </div>
 
         <div style={{ padding: 12, display: 'grid', gap: 12 }}>
+          {onBackToAccount ? <BackToAccount onClick={onBackToAccount} style={{ marginBottom: -8 }} /> : null}
           {leagues.length > 0 ? (
             <div>
               <div style={sectionLabel}>Your leagues</div>

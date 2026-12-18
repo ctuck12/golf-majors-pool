@@ -202,6 +202,16 @@ export function useModalAccent() {
 }
 
 // `compact`: tighter padding and spacing, for popups that must fit on a phone screen without scrolling.
+// "‹ Account": back to the account menu, on a pop-up opened from it (Leagues, Your venmo).
+export function BackToAccount({ onClick, style }: { onClick: () => void; style?: CSSProperties }) {
+  return (
+    <button type="button" onClick={onClick} style={{ display: 'inline-flex', alignItems: 'center', gap: 2, padding: '4px 6px 4px 2px', background: 'none', border: 'none', cursor: 'pointer', color: '#2f5f96', fontSize: 13.5, fontWeight: 800, justifySelf: 'start', alignSelf: 'flex-start', ...style }}>
+      <ChevronLeft size={17} />
+      Account
+    </button>
+  );
+}
+
 export function Modal({
   title,
   onClose,
@@ -293,11 +303,14 @@ export function VenmoModal<T>({
   onClose,
   onSession,
   zIndex,
+  onBackToAccount,
 }: {
   open: boolean;
   currentVenmo: string | null;
   isCommissioner: boolean;
   onClose: () => void;
+  // Opened from the account menu: a "‹ Account" link goes back to it.
+  onBackToAccount?: () => void;
   onSession: (payload: T) => void;
   // Above another pop-up (opened from Entry Fees, which stays open underneath with its edits).
   zIndex?: number;
@@ -329,6 +342,7 @@ export function VenmoModal<T>({
 
   return (
     <Modal title={<>Your <VenmoMark /></>} onClose={onClose} zIndex={zIndex}>
+      {onBackToAccount ? <BackToAccount onClick={onBackToAccount} style={{ marginBottom: -10 }} /> : null}
       <div style={{ fontSize: 14, color: '#3d4b58', lineHeight: 1.5 }}>
         {isCommissioner
           ? <>Members pay their entry fee to this <VenmoMark tone="blue" /> when they submit their roster, and you get paid here if you win.</>
