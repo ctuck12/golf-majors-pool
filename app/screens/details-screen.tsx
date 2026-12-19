@@ -8,6 +8,18 @@ import { REPORT_TOURNAMENTS } from '../pool-data';
 import { HowToVideoCard } from '../how-to-video';
 import { useTip, useTipsSettings } from '../tips';
 import { TournamentNameInline } from '../tournament-wordmark';
+import { useSyncExternalStore } from 'react';
+
+// iPad held upright (or any tall, non-phone window): the how-to video moves into the right column above
+// Scoring System, so How It Works starts at the top and fits on one screen.
+const PORTRAIT = '(orientation: portrait)';
+function usePortrait() {
+  return useSyncExternalStore(
+    (cb) => { const m = window.matchMedia(PORTRAIT); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb); },
+    () => window.matchMedia(PORTRAIT).matches,
+    () => false,
+  );
+}
 
 // A payout plan in plain words. Fixed amounts come first, since the percentages are of what's left:
 // "3rd place doubles their entry fee, then 1st place gets 70% of the remaining pot and 2nd place gets the rest".
@@ -40,6 +52,7 @@ export function DetailsScreen({ p }: { p: PoolPage }) {
     headerSolid,
   } = p;
   const introTip = useTip<HTMLButtonElement>('details-intro');
+  const tallPad = usePortrait() && !isMobile;
   const tipsSettings = useTipsSettings();
   const openTheme = selectedTournament === 'open';
   // What this league has set up, for this tournament.
@@ -71,8 +84,8 @@ export function DetailsScreen({ p }: { p: PoolPage }) {
       ? <><strong>Season pool:</strong> {formatMoney(seasonPool.fee)} buy-in. Points from every tournament add up, and the leader after The Open wins{seasonPool.plan ? <> ({describePlan(seasonPool.plan, 'buy-in')})</> : null}. See <strong>Reports → Season Standings</strong>.</>
       : null,
   ].filter(Boolean);
-  return (
-    <main style={{ marginTop: isMobile ? 12 : 24 }}>
+  const videoAndTips = (
+    <>
             <HowToVideoCard isMobile={isMobile} gold={selectedTournament === 'open'} accent={headerSolid} venmo={venmoOn && fee > 0} places={plan && !pool?.payoutInfo?.[selectedTournament]?.manual ? plan.places.length : paid.length || 3} free={fee <= 0 && paid.length === 0} buttonRef={introTip} />
             {tipsSettings ? (
               <div style={{ textAlign: 'right', marginTop: isMobile ? -4 : -8, marginBottom: isMobile ? 8 : 12, fontSize: 12 }}>
@@ -81,12 +94,18 @@ export function DetailsScreen({ p }: { p: PoolPage }) {
                 </button>
               </div>
             ) : null}
-            <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1.4fr', gap: isMobile ? 10 : 16, alignItems: isMobile ? 'start' : 'stretch' }}>
+    </>
+  );
+  return (
+    <main style={{ marginTop: isMobile ? 12 : 24 }}>
+            {tallPad ? null : videoAndTips}
+            <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1.4fr', gridTemplateRows: tallPad ? 'auto 1fr' : undefined, gap: isMobile ? 10 : 16, alignItems: isMobile || tallPad ? 'start' : 'stretch' }}>
+              {tallPad ? <div style={{ gridColumn: '2', gridRow: '1', minWidth: 0 }}>{videoAndTips}</div> : null}
 
               <div style={{ display: 'contents' }}>
 
                 {/* ── Card 1: How It Works ── */}
-                <section style={{ background: selectedTournament === 'open' ? '#F4BC41' : '#fff', borderRadius: 20, overflow: 'hidden', boxShadow: '0 18px 40px rgba(9,34,51,0.08)', borderTop: `3px solid ${headerSolid}`, gridColumn: isMobile ? undefined : '1', gridRow: isMobile ? undefined : '1', order: 2 }}>
+                <section style={{ background: selectedTournament === 'open' ? '#F4BC41' : '#fff', borderRadius: 20, overflow: 'hidden', boxShadow: '0 18px 40px rgba(9,34,51,0.08)', borderTop: `3px solid ${headerSolid}`, gridColumn: isMobile ? undefined : '1', gridRow: isMobile ? undefined : tallPad ? '1 / span 2' : '1', order: 2, alignSelf: tallPad ? 'stretch' : undefined }}>
                   <div style={{ padding: isMobile ? 14 : 22 }}>
                     <div style={{ fontSize: isMobile ? 11 : 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: headerSolid, marginBottom: isMobile ? 10 : 14 }}>How It Works</div>
                     <div style={{ display: 'grid', gap: 0 }}>
@@ -126,11 +145,11 @@ export function DetailsScreen({ p }: { p: PoolPage }) {
                   </div>
                 );
                 return (
-                  <section style={{ background: isGoldTheme ? '#F4BC41' : '#fff', borderRadius: 20, overflow: 'hidden', boxShadow: '0 18px 40px rgba(9,34,51,0.08)', borderTop: `3px solid ${headerSolid}`, gridColumn: isMobile ? undefined : '2', gridRow: isMobile ? undefined : '1', order: 3 }}>
+                  <section style={{ background: isGoldTheme ? '#F4BC41' : '#fff', borderRadius: 20, overflow: 'hidden', boxShadow: '0 18px 40px rgba(9,34,51,0.08)', borderTop: `3px solid ${headerSolid}`, gridColumn: isMobile ? undefined : '2', gridRow: isMobile ? undefined : tallPad ? '2' : '1', order: 3, alignSelf: tallPad ? 'start' : undefined }}>
                     <div style={{ padding: isMobile ? '12px 14px 0' : '16px 22px 0' }}>
                       <div style={{ fontSize: isMobile ? 11 : 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: headerSolid, marginBottom: isMobile ? 10 : 14 }}>Scoring System</div>
                     </div>
-                    <div style={{ padding: isMobile ? '0 14px 14px' : '0 22px 22px' }}>
+                    <div style={{ padding: isMobile ? '0 14px 14px' : tallPad ? '0 22px 9px' : '0 22px 22px' }}>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: isMobile ? 6 : 10, alignItems: 'start' }}>
                         <div>
                           {group('Strokes', [['Triple+', '−5 pts', true], ['Double', '−3 pts', true], ['Bogey', '−1 pts', true], ['Par', '+.5 pts'], ['Birdie', '+3 pts'], ['Eagle', '+8 pts'], ['Hole in One', '+10 pts'], ['Albatross', '+13 pts']])}
