@@ -5,7 +5,7 @@ import { PgaProPill, isClubPro } from '../pga-pro-pill';
 import { useTip } from '../tips';
 import { latestStartedSeason, picksSeason } from '@/app/lib/tournament-config';
 import { ArrowLeft, CircleUserRound, CheckCircle2, History, MoreHorizontal, MoreVertical, Pencil, Search } from 'lucide-react';
-import { SALARY_CAP, REQUIRED_GOLFERS, totalParFor, TOURNAMENTS, TOURNAMENT_PICKS_HEADER, PICKS_HEADER_LOGO_H, TOURNAMENT_ENTRIES_INTRO, TOURNAMENT_TAB_LOGOS, TOURNAMENT_EVENT_LOGOS, eventLogoStyle, pickSheetTrophyStyle, PickSheetSearchArt, pickSheetFieldName, cardArtSrc, PICK_HISTORY_NAMES, pgaPhoto, playerPhotoSrc, photoOnError, MOBILE_TWO_LINE_NAMES, MOBILE_CUSTOM_SPLITS, rosterInSeason, fieldStyle } from '../pool-data';
+import { SALARY_CAP, REQUIRED_GOLFERS, totalParFor, TOURNAMENTS, TOURNAMENT_PICKS_HEADER, PICKS_HEADER_LOGO_H, TOURNAMENT_ENTRIES_INTRO, TOURNAMENT_TAB_LOGOS, TOURNAMENT_EVENT_LOGOS, eventLogoStyle, pickSheetTrophyStyle, PICK_HEAD_GRID, usePickHeadNarrow, PickSheetSearchArt, pickSheetFieldName, cardArtSrc, PICK_HISTORY_NAMES, pgaPhoto, playerPhotoSrc, photoOnError, MOBILE_TWO_LINE_NAMES, MOBILE_CUSTOM_SPLITS, rosterInSeason, fieldStyle } from '../pool-data';
 import { EntryFeeStatus } from '../entry-fee-status';
 import type { PoolPage } from '../pool-page-state';
 import { TournamentNameText, TournamentTabName } from '../tournament-wordmark';
@@ -91,6 +91,11 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
   const optionsBesideEdit = p.isMobile && p.hasSubmittedRoster;
   const rosterRef = useRef<HTMLDivElement>(null);
   const picksCellRef = useRef<HTMLDivElement>(null);
+  // Pick sheet header: trophy centered beside the heading and search box when they can't share a row.
+  const [setPickHeadA, pickHeadNarrowA] = usePickHeadNarrow();
+  const pickNarrowA = pickHeadNarrowA && !isMobile && !isLandscapePhone && !p.isFounderPool;
+  const [setPickHeadB, pickHeadNarrowB] = usePickHeadNarrow();
+  const pickNarrowB = pickHeadNarrowB && !isMobile && !isLandscapePhone && !p.isFounderPool;
   // How far the roster box's middle is below the top of its grid row (the picks cell's top).
   const [rosterMid, setRosterMid] = useState<number | null>(null);
   // Tapping "Submit roster" before the roster is ready says what's still missing.
@@ -722,6 +727,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                   <div style={{ display: 'grid', gap: 20 }}>
                     <div style={{ border: entriesTournamentId === 'open' ? '1px solid #e0a92e' : '1px solid #d7e0e8', borderRadius: 20, overflow: 'hidden', background: entriesTournamentId === 'open' ? '#F4BC41' : '#fff' }}>
                       <div
+                        ref={setPickHeadA}
                         style={{
                           padding: isMobile ? 12 : isLandscapePhone ? '12px 22px 22px' : 22,
                           position: 'relative',
@@ -732,9 +738,10 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                           alignItems: isMobile || isLandscapePhone ? 'flex-start' : 'center',
                           flexWrap: 'wrap',
                           borderBottom: entriesTournamentId === 'open' ? `1px solid ${headerSolid}` : '1px solid #d7e0e8',
+                          ...(pickNarrowA ? PICK_HEAD_GRID : {}),
                         }}
                       >
-                        <div style={{ flexBasis: isLandscapePhone || (isMobile && !p.isFounderPool) ? '100%' : undefined }}>
+                        <div style={{ flexBasis: isLandscapePhone || (isMobile && !p.isFounderPool) ? '100%' : undefined, ...(pickNarrowA ? { gridColumn: 1, gridRow: 1 } : {}) }}>
                           <div style={{ display: 'flex', alignItems: 'flex-start', gap: isMobile ? 12 : 18 }}>
                             <div>
                               <div style={{ fontSize: isMobile ? 20 : 28, fontWeight: 900, color: '#0f1720' }}>{pickSheetFieldName(entriesTournamentId, entriesTournamentDisplayName)}</div>
@@ -759,11 +766,12 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                           <img src={TOURNAMENT_EVENT_LOGOS[entriesTournamentId]} alt={entriesTournament.name} style={eventLogoStyle(entriesTournamentId, isMobile, isLandscapePhone)} />
                         )}
                         {!p.isFounderPool && !isMobile && !isLandscapePhone && cardArtSrc(entriesTournamentId, false) && (
-                          <img src={cardArtSrc(entriesTournamentId, false)} alt="" style={pickSheetTrophyStyle(entriesTournamentId)} />
+                          <img src={cardArtSrc(entriesTournamentId, false)} alt="" style={pickSheetTrophyStyle(entriesTournamentId, pickNarrowA)} />
                         )}
                         <label
                           style={{
                             minWidth: isMobile ? 140 : 280,
+                            ...(pickNarrowA ? { gridColumn: 1, gridRow: 2, justifySelf: 'start' } : {}),
                             flex: !p.isFounderPool && (isMobile || isLandscapePhone) ? 1 : undefined,
                             display: 'flex',
                             alignItems: 'center',
@@ -926,6 +934,7 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                   <div style={{ display: 'grid', gap: 18 }}>
                     <div style={{ border: entriesTournamentId === 'open' ? '1px solid #e0a92e' : '1px solid #d7e0e8', borderRadius: 20, overflow: 'hidden', background: entriesTournamentId === 'open' ? '#F4BC41' : '#fff' }}>
                       <div
+                        ref={setPickHeadB}
                         style={{
                           padding: isMobile ? 12 : isLandscapePhone ? '12px 22px 22px' : 22,
                           position: 'relative',
@@ -936,9 +945,10 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                           alignItems: isMobile || isLandscapePhone ? 'flex-start' : 'center',
                           flexWrap: 'wrap',
                           borderBottom: entriesTournamentId === 'open' ? `1px solid ${headerSolid}` : '1px solid #d7e0e8',
+                          ...(pickNarrowB ? PICK_HEAD_GRID : {}),
                         }}
                       >
-                        <div style={{ flexBasis: isLandscapePhone || (isMobile && !p.isFounderPool) ? '100%' : undefined }}>
+                        <div style={{ flexBasis: isLandscapePhone || (isMobile && !p.isFounderPool) ? '100%' : undefined, ...(pickNarrowB ? { gridColumn: 1, gridRow: 1 } : {}) }}>
                           <div style={{ display: 'flex', alignItems: 'flex-start', gap: isMobile ? 12 : 18 }}>
                             <div>
                               <div style={{ fontSize: isMobile ? 20 : 28, fontWeight: 900, color: '#0f1720' }}>{pickSheetFieldName(entriesTournamentId, entriesTournamentDisplayName)}</div>
@@ -963,11 +973,12 @@ export function MyEntryScreen({ p }: { p: PoolPage }) {
                           <img src={TOURNAMENT_EVENT_LOGOS[entriesTournamentId]} alt={entriesTournament.name} style={eventLogoStyle(entriesTournamentId, isMobile, isLandscapePhone)} />
                         )}
                         {!p.isFounderPool && !isMobile && !isLandscapePhone && cardArtSrc(entriesTournamentId, false) && (
-                          <img src={cardArtSrc(entriesTournamentId, false)} alt="" style={pickSheetTrophyStyle(entriesTournamentId)} />
+                          <img src={cardArtSrc(entriesTournamentId, false)} alt="" style={pickSheetTrophyStyle(entriesTournamentId, pickNarrowB)} />
                         )}
                         <label
                           style={{
                             minWidth: isMobile ? 140 : 280,
+                            ...(pickNarrowB ? { gridColumn: 1, gridRow: 2, justifySelf: 'start' } : {}),
                             flex: !p.isFounderPool && (isMobile || isLandscapePhone) ? 1 : undefined,
                             display: 'flex',
                             alignItems: 'center',

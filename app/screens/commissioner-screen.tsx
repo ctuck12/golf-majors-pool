@@ -6,7 +6,7 @@ import { VenmoMark } from '../venmo-mark';
 import { formatVenmo } from '@/app/lib/venmo';
 import { currentTournamentMeta, effectiveLockTime } from '@/app/lib/tournament-config';
 import { AlertCircle, ArrowLeft, ArrowUpDown, Award, BarChart3, ClipboardList, Layers, BookOpen, ChevronDown, ChevronRight, Calendar, CircleUserRound, CheckCircle2, DollarSign, Eye, Lock, LogOut, Mail, Megaphone, MessageSquareText, Pencil, RefreshCw, Save, Search, Send, ShieldCheck, Trophy, UserPlus, Users, Flag } from 'lucide-react';
-import { SALARY_CAP, REQUIRED_GOLFERS, totalParFor, TOURNAMENTS, getFlagSrc, getCountryLabel, TOURNAMENT_TAB_LOGOS, FOUNDER_TAB_FULL_LOGOS, TOURNAMENT_EVENT_LOGOS, eventLogoStyle, pickSheetTrophyStyle, PickSheetSearchArt, pickSheetFieldName, cardArtSrc, pgaPhoto, playerPhotoSrc, photoOnError, MOBILE_TWO_LINE_NAMES, MOBILE_CUSTOM_SPLITS, utcToCentralInput, shouldShowPreTournamentView, fieldStyle, resetViewAfterMainTabChange, FOUNDER_LOOK } from '../pool-data';
+import { SALARY_CAP, REQUIRED_GOLFERS, totalParFor, TOURNAMENTS, getFlagSrc, getCountryLabel, TOURNAMENT_TAB_LOGOS, FOUNDER_TAB_FULL_LOGOS, TOURNAMENT_EVENT_LOGOS, eventLogoStyle, pickSheetTrophyStyle, PICK_HEAD_GRID, usePickHeadNarrow, PickSheetSearchArt, pickSheetFieldName, cardArtSrc, pgaPhoto, playerPhotoSrc, photoOnError, MOBILE_TWO_LINE_NAMES, MOBILE_CUSTOM_SPLITS, utcToCentralInput, shouldShowPreTournamentView, fieldStyle, resetViewAfterMainTabChange, FOUNDER_LOOK } from '../pool-data';
 import type { PoolPage } from '../pool-page-state';
 import { TournamentNameText, TournamentWordmark } from '../tournament-wordmark';
 import { GmpBadge } from '../gmp-badge';
@@ -143,6 +143,9 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
   // Pick Submissions / Pick Popularity open as pop-ups from their rows under "This Week".
   const [weekPanel, setWeekPanel] = useState<'submissions' | 'popularity' | null>(null);
   const [seasonEventsOpen, setSeasonEventsOpen] = useState(false);
+  // Pick sheet header: trophy centered beside the heading and search box when they can't share a row.
+  const [setPickHeadC, pickHeadNarrowC] = usePickHeadNarrow();
+  const pickNarrowC = pickHeadNarrowC && !isMobile && !isLandscapePhone && !p.isFounderPool;
   const [pendingSort, setPendingSort] = useState<'az' | 'za'>('az');
   // Member Management on phones: the swipe hint shows until the table has been scrolled sideways once.
   const [memberTableScrolled, setMemberTableScrolled] = useState(false);
@@ -1492,6 +1495,7 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                 <div style={{ display: 'grid', gap: 18 }}>
                   <div style={{ border: entriesTournamentId === 'open' ? '1px solid #e0a92e' : '1px solid #d7e0e8', borderRadius: 20, overflow: 'hidden', background: entriesTournamentId === 'open' ? '#F4BC41' : '#fff' }}>
                     <div
+                      ref={setPickHeadC}
                       style={{
                         padding: isMobile ? 12 : isLandscapePhone ? '12px 22px 22px' : 22,
                         position: 'relative',
@@ -1502,9 +1506,10 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                         alignItems: isMobile || isLandscapePhone ? 'flex-start' : 'center',
                         flexWrap: 'wrap',
                         borderBottom: entriesTournamentId === 'open' ? `1px solid ${headerSolid}` : '1px solid #d7e0e8',
+                        ...(pickNarrowC ? PICK_HEAD_GRID : {}),
                       }}
                     >
-                      <div style={{ flexBasis: isLandscapePhone || (isMobile && !p.isFounderPool) ? '100%' : undefined }}>
+                      <div style={{ flexBasis: isLandscapePhone || (isMobile && !p.isFounderPool) ? '100%' : undefined, ...(pickNarrowC ? { gridColumn: 1, gridRow: 1 } : {}) }}>
                         <div style={{ display: 'flex', alignItems: 'flex-start', gap: isMobile ? 12 : 18 }}>
                           <div>
                             <div style={{ fontSize: isMobile ? 20 : 28, fontWeight: 900, color: '#0f1720' }}>{pickSheetFieldName(entriesTournamentId, entriesTournamentDisplayName)}</div>
@@ -1529,11 +1534,12 @@ export function CommissionerScreen({ p }: { p: PoolPage }) {
                         <img src={TOURNAMENT_EVENT_LOGOS[entriesTournamentId]} alt={entriesTournament.name} style={eventLogoStyle(entriesTournamentId, isMobile, isLandscapePhone)} />
                       )}
                       {!p.isFounderPool && !isMobile && !isLandscapePhone && cardArtSrc(entriesTournamentId, false) && (
-                        <img src={cardArtSrc(entriesTournamentId, false)} alt="" style={pickSheetTrophyStyle(entriesTournamentId)} />
+                        <img src={cardArtSrc(entriesTournamentId, false)} alt="" style={pickSheetTrophyStyle(entriesTournamentId, pickNarrowC)} />
                       )}
                       <label
                         style={{
                           minWidth: isMobile ? 140 : 280,
+                          ...(pickNarrowC ? { gridColumn: 1, gridRow: 2, justifySelf: 'start' } : {}),
                           flex: !p.isFounderPool && (isMobile || isLandscapePhone) ? 1 : undefined,
                           display: 'flex',
                           alignItems: 'center',

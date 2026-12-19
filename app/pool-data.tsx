@@ -498,17 +498,47 @@ export function PickSheetSearchArt({ tid, isLandscapePhone, searchH }: { tid: st
   );
 }
 // On a computer the art sits in the header row, to the left of the search box.
-export function pickSheetTrophyStyle(tid: string): CSSProperties {
+export function pickSheetTrophyStyle(tid: string, narrow = false): CSSProperties {
+  // Wide card: one row, halfway between the heading and the search box (the row spreads its three items
+  // evenly). Narrow card (iPad, small windows): bigger, centered in the space right of the heading and
+  // the search box below it (see PICK_HEAD_GRID).
+  const h = narrow ? (tid === 'players' ? 128 : tid === 'open' ? 96 : 124) : tid === 'players' ? 90 : 92;
   return {
     transform: tid === 'open' ? 'scale(1.5)' : undefined,
-    height: tid === 'players' ? 90 : 92,
+    height: h,
     width: 'auto',
-    maxWidth: 150,
+    maxWidth: narrow ? 210 : 150,
     objectFit: 'contain',
     pointerEvents: 'none',
     flexShrink: 0,
-    // Sits halfway between the heading and the search box (the row spreads its three items evenly).
+    ...(narrow ? { gridColumn: 2, gridRow: '1 / span 2', justifySelf: 'center', alignSelf: 'center' } : {}),
   };
+}
+
+// Pick sheet header when the heading, trophy and search box don't fit on one row: heading over search
+// box on the left, trophy centered in the space on the right.
+export const PICK_HEAD_GRID: CSSProperties = { display: 'grid', gridTemplateColumns: 'auto minmax(0, 1fr)', columnGap: 16, rowGap: 14, alignItems: 'center' };
+
+// Measures a pick sheet header: true when its three items (heading, trophy, search box) can't share a row.
+export function usePickHeadNarrow() {
+  const [el, setEl] = useState<HTMLDivElement | null>(null);
+  const [narrow, setNarrow] = useState(false);
+  useLayoutEffect(() => {
+    if (!el) return;
+    const check = () => {
+      const heading = el.firstElementChild as HTMLElement | null;
+      if (!heading) return;
+      const cs = getComputedStyle(el);
+      const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+      const need = heading.getBoundingClientRect().width + 150 + 280 + 24 + pad;
+      setNarrow(el.getBoundingClientRect().width < need);
+    };
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [el]);
+  return [setEl, narrow] as const;
 }
 
 export function eventLogoStyle(tid: string, isMobile: boolean, isLandscapePhone: boolean): CSSProperties {

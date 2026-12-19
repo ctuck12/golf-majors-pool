@@ -287,7 +287,9 @@ export default function Page() {
   // My Entry is often just the short "Manage Entry" card: stretch the page to the screen so
   // "Powered by" sits at the bottom, as on the pre-tournament card. Longer content just scrolls.
   const myEntryFill = !!sessionUser && mainTab === 'My Entries';
-  const fillScreen = preCardShowing || reportAwaitingChoice || signedOutFill || myEntryFill;
+  // Same for the Commish hub: on a tall screen (iPad) "Powered by" sits at the bottom, not under the buttons.
+  const commishFill = !!sessionUser && mainTab === 'Commissioner Hub';
+  const fillScreen = preCardShowing || reportAwaitingChoice || signedOutFill || myEntryFill || commishFill;
   // Pages with the "Powered by" line at the bottom; the Standings leaderboard ends the page without one,
   // so on phones it stops just past the leaderboard box instead of leaving an empty band.
   const showFooter = !!sessionUser && (mainTab !== 'Standings' || p.showFutureTournamentView);
