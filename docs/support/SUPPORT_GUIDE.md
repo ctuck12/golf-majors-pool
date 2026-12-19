@@ -140,8 +140,8 @@ the account's own address (§17).
 have it at the right end of the tab row; commissioners (in a league they run) have it just above the
 divider line at the top right, over the "Commish" tab. Same menu for both; at the top it shows their initials, name and sign-in email, and the commissioner of the league they're viewing also sees a small "COMMISSIONER" label above their name (it follows the league they have open).
 - "Leagues" and "Venmo" in the account menu open their own pop-ups; opened from there, each has a
-  "‹ Account" link at the top that goes back to the account menu (opened from anywhere else, e.g. the
-  Commish hub or Entry Fees, there's no link: close it with ×).
+  "‹ Account" button at the top that goes back to the account menu (opened from anywhere else, e.g. the
+  Commish hub or Entry Fees, there's no button: close it with ×).
 - "Settings" → "Change password" ("Current password", then the new one, 8+ characters, "Save password").
   Saving signs them out on their other devices ("Password updated. Other devices were signed out.").
   Wrong current password: "Your current password is incorrect." Don't know it: sign out and use
