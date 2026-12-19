@@ -950,7 +950,7 @@ export function LeagueModal<T extends SessionLike>({
         </div>
 
         <div style={{ padding: 12, display: 'grid', gap: 12 }}>
-          {onBackToAccount ? <BackToAccount onClick={onBackToAccount} style={{ marginBottom: -8 }} /> : null}
+          {onBackToAccount ? <BackToAccount onClick={onBackToAccount} style={{ marginBottom: 2 }} /> : null}
           {leagues.length > 0 ? (
             <div>
               <div style={sectionLabel}>Your leagues</div>

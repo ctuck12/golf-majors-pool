@@ -205,8 +205,8 @@ export function useModalAccent() {
 // "‹ Account": back to the account menu, on a pop-up opened from it (Leagues, Your venmo).
 export function BackToAccount({ onClick, style }: { onClick: () => void; style?: CSSProperties }) {
   return (
-    <button type="button" onClick={onClick} style={{ display: 'inline-flex', alignItems: 'center', gap: 2, padding: '4px 6px 4px 2px', background: 'none', border: 'none', cursor: 'pointer', color: '#2f5f96', fontSize: 13.5, fontWeight: 800, justifySelf: 'start', alignSelf: 'flex-start', ...style }}>
-      <ChevronLeft size={17} />
+    <button type="button" onClick={onClick} style={{ display: 'inline-flex', alignItems: 'center', gap: 3, padding: '7px 14px 7px 9px', background: '#eef3f9', border: '1px solid #d3deeb', borderRadius: 999, boxShadow: '0 1px 2px rgba(15,23,32,0.06)', cursor: 'pointer', color: '#2f5f96', fontSize: 13.5, fontWeight: 800, lineHeight: 1, justifySelf: 'start', alignSelf: 'flex-start', touchAction: 'manipulation', ...style }}>
+      <ChevronLeft size={16} strokeWidth={2.6} />
       Account
     </button>
   );
@@ -342,7 +342,7 @@ export function VenmoModal<T>({
 
   return (
     <Modal title={<>Your <VenmoMark /></>} onClose={onClose} zIndex={zIndex}>
-      {onBackToAccount ? <BackToAccount onClick={onBackToAccount} style={{ marginBottom: -10 }} /> : null}
+      {onBackToAccount ? <BackToAccount onClick={onBackToAccount} style={{ marginBottom: -2 }} /> : null}
       <div style={{ fontSize: 14, color: '#3d4b58', lineHeight: 1.5 }}>
         {isCommissioner
           ? <>Members pay their entry fee to this <VenmoMark tone="blue" /> when they submit their roster, and you get paid here if you win.</>
