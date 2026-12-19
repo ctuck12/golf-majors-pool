@@ -2,7 +2,8 @@
 const { chromium } = require('playwright');
 const fs = require('fs'); const path = require('path');
 const shots = [
-  ['a-standings', 'Your golf pool, live every shot', 'Standings, the leaderboard and payouts, side by side'],
+  ['a-standings', 'Your golf pool, live every shot', 'Standings and payouts move with the leaders'],
+  ['f-leaderboard', 'The full leaderboard, built in', 'See how many in your pool picked each golfer'],
   ['j-commish', 'Run your league in minutes', 'Payouts, fees, invites and reminders built in'],
   ['b-roster', 'Tap anyone to see their team', 'Every golfer, salary and live point total'],
   ['e-prev', 'Hole-by-hole scorecards', 'Every birdie and bogey as it happens'],
