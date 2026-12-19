@@ -153,6 +153,18 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
     row.querySelectorAll('img').forEach((img) => { if (!img.complete) img.addEventListener('load', center, { once: true }); });
     return () => ro.disconnect();
   });
+  // A narrow standings card (iPad, small laptop windows: the leaderboard sits beside it) splits the event
+  // name over two lines, as on phones, so it stays clear of the trophy in the middle.
+  const [narrowCard, setNarrowCard] = useState(false);
+  useLayoutEffect(() => {
+    const el = standingsColRef.current;
+    if (!el || isMobile) return;
+    const check = () => setNarrowCard(el.getBoundingClientRect().width < 800);
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [isMobile, standingsColRef]);
   // Pre-tournament card: size the event art so the whole page (banners above it included) fits the
   // screen and the "Powered by" line at the bottom is never cut off. Grows back when there's room.
   const baseArt = isMobile ? 220 : 260;
@@ -213,7 +225,7 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
                     const fs = isSmallMobile ? 17 : isMobile ? 21 : (showLivePayoutStrip ? 25 : 30);
                     return (
                       <h2 style={{ margin: 0, fontSize: fs, fontWeight: 800, color: '#0f1720', lineHeight: 1.15, whiteSpace: isMobile ? undefined : 'nowrap' }}>
-                        {showLivePayoutStrip && isMobile ? (
+                        {showLivePayoutStrip && (isMobile || narrowCard) ? (
                           // Phones: always two lines beside the payout chips (e.g. "The Masters" / "Tournament"), so
                           // the card looks the same whether or not payout amounts are filled in. Desktop: one line.
                           <>{fullName.slice(0, fullName.lastIndexOf(' '))}<br />{fullName.slice(fullName.lastIndexOf(' ') + 1)}</>
