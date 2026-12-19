@@ -1,7 +1,7 @@
-const { open } = require('./lib.cjs');
+const { open, screen } = require('./lib.cjs');
 const OUT = process.env.OUT, MODE = process.env.MODE, CLOCK = process.env.CLOCK;
 (async () => {
-  const { b, p } = await open({ clock: CLOCK, wait: 14000, device: 'iPhone 15 Pro Max', viewport: { width: 430, height: 932 }, state: 'state-commish.json' });
+  const { b, p } = await open({ clock: CLOCK, wait: 14000, ...screen(), state: 'state-commish.json' });
   const nn = p.getByRole('button', { name: 'Not now' }); if (await nn.isVisible().catch(() => false)) { await nn.click(); await p.waitForTimeout(800); }
   const shot = async (n) => { await p.waitForTimeout(2500); await p.screenshot({ path: `${OUT}/${n}.png` }); console.log('shot', n); };
   try {

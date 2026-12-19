@@ -1,8 +1,8 @@
-const { open } = require('./lib.cjs');
+const { open, screen } = require('./lib.cjs');
 const OUT = process.env.OUT;
 const X = (p) => p.locator('button:has(svg.lucide-x):visible, button:text-is("✕"):visible').last();
 (async () => {
-  const { b, p } = await open({ clock: '2026-06-19T19:00:00Z', wait: 14000, device: 'iPhone 15 Pro Max', viewport: { width: 430, height: 932 }, state: 'state-commish.json' });
+  const { b, p } = await open({ clock: '2026-06-19T19:00:00Z', wait: 14000, ...screen(), state: 'state-commish.json' });
   const notNow = p.getByRole('button', { name: 'Not now' }); if (await notNow.isVisible().catch(() => false)) { await notNow.click(); await p.waitForTimeout(800); }
   const shot = async (n) => { await p.waitForTimeout(2500); await p.screenshot({ path: `${OUT}/${n}.png` }); console.log('shot', n); };
   const step = async (name, fn) => { try { await fn(); } catch (e) { console.log('FAIL', name, e.message.split('\n')[0]); } };

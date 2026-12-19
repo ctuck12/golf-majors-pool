@@ -4,8 +4,10 @@ Everything here is public listing text, so it's fine in this public repo. Charac
 Apple's. Keep tournament names (Masters, PGA, U.S. Open, The Open, The Players) **out of the name,
 subtitle and keywords**: Apple can reject listings that use other companies' trademarks.
 
-Where: App Store Connect → the app → **App Store** tab → the version (Name/Subtitle are under
-**App Information**; Keywords, Promotional Text, Description and What's New are on the version page).
+Where: App Store Connect → the app → **Distribution**. Create the new version first (blue **+** next to
+**iOS App**): the Name stays locked until there is one. Name and Subtitle are under **App Information**;
+Keywords, Promotional Text, Description, What's New and screenshots are on the version page. All of it
+goes live when Apple approves that version (Promotional Text alone can change any time).
 
 ## Name (30 max)
 
@@ -18,20 +20,23 @@ Words in the name count most for search. "Golf", "Pool" and "Fantasy Golf" are w
 ## Subtitle (30 max)
 
 ```
-Golf Pool for Friends & Office
+Live Scores, Picks & Payouts
 ```
 
-The subtitle shows under the name in search (today it shows "Sports" because none is set) and also
-counts for search. Other options: `Live Golf Pools With Friends` · `Run Your Golf Pool, Live`.
+The subtitle shows under the name in search and counts for search. It adds words the name doesn't
+have (live, scores, picks, payouts) instead of repeating "golf" and "pool", and says what sets the app
+apart. Friendlier option: `Run Your Pool, Live Every Shot`.
 
 ## Keywords (100 max, commas, no spaces)
 
 ```
-league,picks,pickem,salary,cap,draft,tournament,leaderboard,commissioner,scores,live,group,dfs,tour
+league,pickem,salary,cap,draft,tournament,leaderboard,commissioner,group,dfs,office,friends,contest
 ```
 
-Don't repeat words already in the name or subtitle (golf, pool, majors, fantasy, friends, office):
-Apple combines all three, so "golf pool", "golf league" and "fantasy golf picks" all match.
+Apple puts the name, subtitle and keywords in one pool and matches any combination, so "golf pool",
+"fantasy golf picks" and "golf office pool" all match already. Don't repeat words from the name or
+subtitle (golf, majors, pool, fantasy, live, scores, picks, payouts), don't add plurals or phrases, and
+no tournament names. `dfs` = daily fantasy sports (salary-cap picks per event, like this app).
 
 ## Promotional text (170 max, changes any time without review)
 
@@ -90,7 +95,7 @@ Questions? support@golfmajorspool.com
 • Invite links now open the app and take friends straight to joining your league
 • Shorter, cleaner texts to your pool from Message Your Pool
 • Helpful tips for the standings, the leaderboard and every pop-up
-• A fresh look for player stats and stat leaderboards
+• A sharper header logo and a fresh look for player stats and stat leaderboards
 • Change your sign-in email in Settings, and first and last names for every member
 • Lots of small fixes and polish
 ```
