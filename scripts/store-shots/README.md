@@ -86,5 +86,9 @@ top sits just under the screen top. The Commish, Details and pick-sheet shots ar
 (viewport 1032×1376, no `scale`): there the Commish tiles sit three across so the page fits one screen, and
 the roster sits beside the pick list.
 
+iPad landscape set (2752×2064, 9 shots: the leaderboard sits beside the standings): the same captures with
+`IPAD=land` and `OUT=raw-ipad-land` (an 11" iPad held sideways, 1194×834 at 2x), then
+`LAND=1 NODE_PATH=$(npm root -g) node make-ipad.cjs` writes `out-ipad-land/`.
+
 `live-uso.mts restore` puts the final U.S. Open results back. Stop the server with `pkill -f "next dev -p 3600"`
 and delete `.next/dev` afterwards.
