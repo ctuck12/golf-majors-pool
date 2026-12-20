@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
-import { BookUser, Check, CheckCircle2, ChevronDown, Circle, MessageCircle } from 'lucide-react';
+import { BookUser, Check, CheckCircle2, ChevronDown, Circle, MessageCircle, Send } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { formatPhoneInput, normalizePhone } from './lib/phone';
 import { forMembers, withUserLine } from './lib/pool-message';
@@ -18,7 +18,8 @@ import { primaryButton, secondaryButton, useModalAccent } from './venmo-ui';
 // text opened from here (the group text too) marks those members as texted, so the commissioner
 // can see who's left.
 
-export type OutreachMember = { id: string; name: string; email?: string; phone: string | null; signedIn?: boolean; canPush: boolean; picked: boolean; textedAt: string | null; openedAt: string | null };
+// canSms: the app can text them itself (they turned on texts; see app/lib/sms.ts); smsAt: when it did.
+export type OutreachMember = { id: string; name: string; email?: string; phone: string | null; signedIn?: boolean; canPush: boolean; picked: boolean; textedAt: string | null; openedAt: string | null; canSms?: boolean; smsAt?: string | null };
 // Which text: 'open' (picks are open) or 'last-call' (picks lock soon). Each is tracked on its own.
 export type OutreachKind = 'open' | 'last-call';
 export type OutreachStatus = {
@@ -28,6 +29,9 @@ export type OutreachStatus = {
   members: OutreachMember[];
   push: { sentAt: string; recipients: number } | null;
   groupTextedAt: string | null;
+  // Twilio is set up, so the app can send texts itself; smsResult: what the last send did.
+  smsConfigured?: boolean;
+  smsResult?: { sent: number; failed: number; stopped: number };
 };
 export type OutreachView = 'main' | 'group' | 'one';
 export type TextMode = 'group' | 'one';
@@ -208,6 +212,8 @@ export function useOutreach(tournamentId: string, kind: OutreachKind = 'open') {
     busy,
     refresh,
     sendPush: (title: string, body: string) => post({ action: 'push', title, body }),
+    // "Send texts for me": the app texts everyone who turned on texts and still needs to pick.
+    sendTexts: () => post({ action: 'sms' }),
     startOver: () => post({ action: 'clear' }),
     // Marked texted by mistake (opened Messages but never sent): back to not texted.
     undoText: (memberIds: string[]) => {
@@ -375,6 +381,7 @@ export function OutreachCards({
 
   return (
     <>
+      {status.smsConfigured ? <AutoTextCard outreach={outreach} /> : null}
       {/* Text message */}
       <div style={{ border: textDone ? '1.5px solid #cfe9db' : '1px solid #d7e0e8', background: textDone ? '#f4fbf7' : '#fff', borderRadius: 14, padding: '12px 13px', display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -432,6 +439,63 @@ export function OutreachCards({
         ) : null}
       </div>
     </>
+  );
+}
+
+// "Texts from Golf Majors Pool": shown once texting is set up (Twilio). The app texts, one at a time,
+// each member who still needs to pick and turned on texts themselves; they then count as texted, so
+// the Text message card below is left with only the others.
+function AutoTextCard({ outreach }: { outreach: Outreach }) {
+  const accent = useModalAccent();
+  const status = outreach.status!;
+  const { need } = split(status.members);
+  const ready = need.filter((m) => m.canSms && !m.smsAt);
+  const sent = need.filter((m) => m.smsAt);
+  const notOn = need.filter((m) => !m.canSms).length;
+  const result = status.smsResult;
+  const done = ready.length === 0 && sent.length > 0;
+  return (
+    <div style={{ border: done ? '1.5px solid #cfe9db' : '1px solid #d7e0e8', background: done ? '#f4fbf7' : '#fff', borderRadius: 14, padding: '12px 13px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <CardIcon done={done}><Send size={14} /></CardIcon>
+        <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+          <div style={{ fontSize: 15, fontWeight: 900, color: '#0f1720' }}>Texts from Golf Majors Pool</div>
+          <div style={{ fontSize: 12.5, color: done ? '#14532d' : '#5b6b79' }}>
+            {ready.length
+              ? `${ready.length} ${ready.length === 1 ? 'member has' : 'members have'} texts turned on${sent.length ? ` · ${sent.length} already sent` : ''}`
+              : sent.length
+                ? `Sent to ${sent.length} ${sent.length === 1 ? 'member' : 'members'}`
+                : 'No one who still needs to pick has texts turned on yet'}
+          </div>
+        </div>
+      </div>
+      {ready.length ? (
+        <button
+          type="button"
+          disabled={outreach.busy}
+          onClick={() => {
+            if (window.confirm(`Text ${ready.length} ${ready.length === 1 ? 'member' : 'members'} now? Each gets their own text from Golf Majors Pool with the lock time and a link to make their picks.`)) void outreach.sendTexts();
+          }}
+          style={{ ...primaryButton(outreach.busy, accent), display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}
+        >
+          <Send size={16} />
+          {outreach.busy ? 'Sending…' : `Send ${ready.length} ${ready.length === 1 ? 'text' : 'texts'} for me`}
+        </button>
+      ) : null}
+      {result ? (
+        <div style={{ fontSize: 12.5, fontWeight: 700, color: result.failed || result.stopped ? '#8a5a00' : '#1f7a4a' }}>
+          {`Sent ${result.sent}`}
+          {result.stopped ? ` · ${result.stopped} replied STOP` : ''}
+          {result.failed ? ` · ${result.failed} didn't go through (text them below)` : ''}
+        </div>
+      ) : null}
+      {outreach.error ? <div style={{ fontSize: 12.5, color: '#a61b1b' }}>{outreach.error}</div> : null}
+      {notOn > 0 ? (
+        <div style={{ fontSize: 12, color: '#5f6f7c', lineHeight: 1.4 }}>
+          {`${notOn} ${notOn === 1 ? "hasn't" : "haven't"} turned on texts, so text ${notOn === 1 ? 'them' : 'them'} the usual way below. Members turn texts on in Settings → Mobile number.`}
+        </div>
+      ) : null}
+    </div>
   );
 }
 

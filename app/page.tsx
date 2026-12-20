@@ -8,6 +8,7 @@ import { DeleteAccountForm, EmailForm, LeagueGate, LeagueModal, PhoneForm } from
 import { PaywallModal } from './paywall';
 import { formatPhone, formatPhoneInput } from './lib/phone';
 import { PhoneStep, VenmoSetupStep, VerifyEmailGate } from './onboarding';
+import { SmsOptIn } from './sms-opt-in';
 import { VenmoMark } from './venmo-mark';
 import { ResetCodeStep } from './reset-code';
 import { MESSAGE_TOURNAMENT_NAMES } from './lib/pool-message';
@@ -618,7 +619,7 @@ export default function Page() {
             {accountPreferencesView === 'phone' ? (
               <>
                 <div style={{ fontSize: 15, fontWeight: 900, color: '#0f1720', marginBottom: 10 }}>Mobile number</div>
-                <PhoneForm onSession={applySession} phone={sessionUser.phone ?? null} />
+                <PhoneForm onSession={applySession} phone={sessionUser.phone ?? null} smsOptIn={sessionUser.smsOptIn === true} />
               </>
             ) : null}
 
@@ -941,6 +942,9 @@ export default function Page() {
                     autoComplete="tel"
                     style={fieldStyle()}
                   />
+                ) : null}
+                {authMode === 'register' && registerForm.phone.trim() ? (
+                  <SmsOptIn checked={registerForm.smsOptIn} onChange={(smsOptIn) => setRegisterForm({ ...registerForm, smsOptIn })} />
                 ) : null}
                 <div style={{ display: 'flex', alignItems: 'center', borderRadius: 14, border: '1px solid #d7e0e8', background: '#fff' }}>
                   <input

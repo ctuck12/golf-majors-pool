@@ -7,6 +7,7 @@ import {
   getSessionContext,
   recordOutreachText,
   sendOutreachPush,
+  sendOutreachSms,
   SESSION_COOKIE_NAME,
   TOURNAMENT_IDS,
 } from '../../../lib/pool-store';
@@ -19,6 +20,10 @@ import { overLimit } from '../../../lib/rate-limit';
 //   POST { tournamentId, action: 'text', memberIds }   → logs texts opened (null = the group text)
 //   POST { tournamentId, action: 'undo', memberIds } → back to not texted (opened, never sent)
 //   POST { tournamentId, action: 'clear' }             → "Start over" on one-by-one texts
+//   POST { tournamentId, action: 'sms' }               → the app texts members who turned on texts (Twilio)
+
+// Texts go out one at a time, so a big league takes a little while.
+export const maxDuration = 60;
 
 async function commissioner() {
   const cookieStore = await cookies();
@@ -74,6 +79,12 @@ export async function POST(request: Request) {
       await undoOutreachTexts(user.id, tournamentId, ids, kind);
     } else if (body.action === 'clear') {
       await clearOutreachTexts(user.id, tournamentId, kind);
+    } else if (body.action === 'sms') {
+      if (await overLimit(`outreach-sms:${user.id}`, 6, 24 * 60 * 60)) {
+        throw new Error('That’s enough texts from the app for today. Try again tomorrow, or text from your phone.');
+      }
+      const smsResult = await sendOutreachSms(user.id, tournamentId, kind);
+      return NextResponse.json({ ...(await getOutreachStatus(user.id, tournamentId, kind)), smsResult });
     } else {
       throw new Error('Unknown action.');
     }

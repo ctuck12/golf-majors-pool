@@ -67,6 +67,12 @@ go in here. Update it at the end of a long session.
 - The account menu header shows **COMMISSIONER** above the name for commissioners.
 - Tournament tab names are slightly bigger (`TournamentTabName` in `app/page.tsx`).
 
+- **Texting through Twilio** (branch `twilio-texting`): members tick "Text me league reminders" (sign-up,
+  add-your-mobile step, Settings → Mobile number); commissioners get "Send texts for me" in Message Your
+  Pool. Off until `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_MESSAGING_SERVICE_SID` are set in Vercel
+  (add them only after Twilio approves the toll-free number). STOP/START webhook: `/api/sms/inbound`.
+  Guide §15.13. RoundLink gets the same setup from its own Twilio subaccount.
+
 ## Branches not to merge
 
 - `co-commish-money`: superseded by the one-commissioner change. **Never merge it.**

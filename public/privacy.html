@@ -23,7 +23,7 @@
 <header><a href="/" aria-label="Golf Majors Pool home"><img src="/email/logo-header.jpg" alt="Golf Majors Pool" width="960" height="411"></a></header>
 <main>
   <h1>Privacy Policy</h1>
-  <p class="muted">Last updated December 12, 2026</p>
+  <p class="muted">Last updated December 20, 2026</p>
 
   <p>Golf Majors Pool is a season-long golf pool for The Players Championship and the four men's majors, played in private leagues with friends. It is operated by Tucker App Studio LLC in Abilene, Texas. This policy covers the iPhone app and the website at golfmajorspool.com.</p>
 
@@ -32,7 +32,7 @@
   <ul>
     <li>your first and last name, which the other members of your leagues see on the standings;</li>
     <li>your email address, used to sign you in, to confirm it's yours with a one-time code when you sign up, to send a password reset link when you ask for one, and, if you're a commissioner, to remind you to renew or set up your league for a new season;</li>
-    <li>your mobile number, if you choose to give it (it's optional, at sign-up or later in the app). Your league's commissioner sees it so they can text the league (for example, a reminder that picks are open). It isn't shown to other members, and we don't send you text messages ourselves;</li>
+    <li>your mobile number, if you choose to give it (it's optional, at sign-up or later in the app). Your league's commissioner sees it so they can text the league (for example, a reminder that picks are open). It isn't shown to other members. We text you ourselves only if you turn on texts (see <a href="#texts">Text messages from Golf Majors Pool</a>);</li>
     <li>your Venmo username, in leagues that collect entry fees with Venmo. Your league's commissioner sees it so they can pay you winnings; if you're a commissioner, your league's members see yours so they can pay you entry fees;</li>
     <li>your password, stored only as a salted hash, never as the password itself;</li>
     <li>the sign-in sessions on your devices (each ends after 30 days unused), and which league you last had open;</li>
@@ -51,6 +51,9 @@
   <h2>Messages from your commissioner</h2>
   <p>A commissioner can message their league from the app: an app notification to every member, a short announcement that pops up the next time each member opens the app, or a text message sent from the commissioner's own phone (the app only opens their Messages app with the numbers and text filled in; we don't send or see the texts). So the commissioner can see who still needs a nudge, we record when each notification or announcement was sent, which members opened the app or saw the announcement afterward, and which members were texted. Only that league's commissioner sees this.</p>
   <p>A commissioner can also add a missing mobile number for a member. On iPhone they can choose the member from their contacts: the app asks for permission to open the contact picker, and only the one number the commissioner picks and saves is sent to us, as that member's number in that league. We never read, upload or store anyone's address book.</p>
+
+  <h2 id="texts">Text messages from Golf Majors Pool</h2>
+  <p>If you tick <strong>Text me league reminders</strong> (when you add your mobile number at sign-up, or later in <strong>Settings</strong> → <strong>Mobile number</strong>), Golf Majors Pool may text you reminders from your league when its commissioner sends them: that picks are open and that they're about to lock, usually about 2 texts per tournament. Message and data rates may apply. Reply <strong>STOP</strong> to any text to stop them, or turn the box off in Settings; reply <strong>HELP</strong> for help, or email us. We record when you turned texts on, any STOP or START you send, and each text we send you (the number, the message, when, and whether it went through). Texts are sent through Twilio. Your mobile number and your agreement to receive texts are never sold, and are not shared with anyone for their marketing; they're used only to send you these league texts.</p>
 
   <h2>Notifications</h2>
   <p>If you allow notifications on your iPhone, the app sends us a push token from Apple so we can deliver them: picks opening and locking, leaders and standings changes during a tournament, final results, when you move into or out of the paying places, when your commissioner marks your winnings paid, messages from your commissioner, and (for commissioners) when a member submits their picks and reminders to renew or set up your league for a new season. The token identifies the app on your device, not you; it's stored with your account and removed when you sign out on that device or delete your account. You can turn notifications off at any time in your iPhone's Settings.</p>
@@ -82,6 +85,7 @@
     <li><strong>Supabase</strong> stores the accounts, leagues, picks and purchase records described above, and a hosted <strong>Redis</strong> store keeps tournament data and settings.</li>
     <li><strong>Resend</strong> sends sign-up confirmation codes, password reset emails, commissioners' reminders to renew or set up their league, and confirmation links when you ask support to change or delete your account.</li>
     <li><strong>Apple Push Notification service</strong> delivers notifications to your iPhone.</li>
+    <li><strong>Twilio</strong> sends the league text messages you turn on, and tells us when you reply STOP or START.</li>
     <li><strong>Google Workspace</strong> (Gmail) receives and stores support emails, and <strong>Anthropic</strong> (Claude) helps us draft replies to them.</li>
     <li><strong>Apple</strong> processes in-app purchases, and <strong>RevenueCat</strong> records them for us, as described under Purchases.</li>
     <li><strong>Capgo</strong> delivers app updates. It receives the app's version and an anonymous device identifier so it can send the right update.</li>
@@ -91,7 +95,7 @@
   <p>Golf Majors Pool is not directed at children under 13, and we do not knowingly collect information from them.</p>
 
   <h2>Deleting your account</h2>
-  <p>You can leave a league at any time from the Leagues panel; your picks in that league are removed. You can delete your account yourself, in the app or on the website: open the account menu (the person icon), then <strong>Settings</strong> → <strong>Delete account</strong>, type DELETE and tap <strong>Delete forever</strong>. That permanently removes your account, its sign-in sessions, your picks and tie-breaks in every league, your mobile number and Venmo username, your notification tokens, your support reference and Contact us records, and your purchase records. A league in which you are the only member, and its commissioner, is deleted with it. If you are the commissioner of a league that has other members, you can make another member commissioner first, or choose to delete that league for all its members too, so the league isn't left without one.</p>
+  <p>You can leave a league at any time from the Leagues panel; your picks in that league are removed. You can delete your account yourself, in the app or on the website: open the account menu (the person icon), then <strong>Settings</strong> → <strong>Delete account</strong>, type DELETE and tap <strong>Delete forever</strong>. That permanently removes your account, its sign-in sessions, your picks and tie-breaks in every league, your mobile number and Venmo username, your text message settings and history, your notification tokens, your support reference and Contact us records, and your purchase records. A league in which you are the only member, and its commissioner, is deleted with it. If you are the commissioner of a league that has other members, you can make another member commissioner first, or choose to delete that league for all its members too, so the league isn't left without one.</p>
   <p>You can also ask us to delete your account or any of your information by emailing the address below.</p>
 
   <h2>Changes</h2>

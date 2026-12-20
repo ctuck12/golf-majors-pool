@@ -1071,6 +1071,8 @@ export type AuthUser = {
   venmoDeclined?: boolean;
   phone?: string | null;
   phoneDeclined?: boolean;
+  // They turned on "Text me league reminders" (texts the app sends itself).
+  smsOptIn?: boolean;
   tips?: { off: boolean; seen: string[] };
   // A league they were in was deleted: say so once (then cleared via /api/account/league-notice).
   leagueDeletedNotice?: string | null;

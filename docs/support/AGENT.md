@@ -181,7 +181,7 @@ No ref line? Look up the address they wrote from instead:
   - settings: `commissioner` (name, whether they've added Venmo), `plan`, `passPaidForSeason`,
     `passExpired`, `members` / `memberLimit`, `venmo` on or off, `paymentNote`, `payoutPlan` (in words),
     `seasonPool` (buy-in and plan, "no season pool", or "not decided yet"),
-    `tournamentsPlayedThisSeason`, `recentAnnouncements` (title, when, seen by how many)
+    `tournamentsPlayedThisSeason`, `recentAnnouncements` (title, when, seen by how many), `texts` (texting from the app: whether it's switched on, members with texts on, members who replied STOP, recent sends by tournament and status; see the guide §15.13)
   - `seasonPassPayback`: what this season's pass cost (`paid`) and the planned whole-dollar payback
     from each tournament the league plays (`shares`)
   - `tournaments[]`, each for the event on show (`name` includes the year): `leagueStatus`,

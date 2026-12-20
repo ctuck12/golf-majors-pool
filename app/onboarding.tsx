@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { normalizeVenmoUsername } from './lib/venmo';
 import { formatPhoneInput, normalizePhone } from './lib/phone';
 import { VenmoMark } from './venmo-mark';
+import { SmsOptIn } from './sms-opt-in';
 
 // New-account steps after signing up: confirm the email with the emailed code, then add Venmo.
 
@@ -228,6 +229,8 @@ export function VerifyEmailGate<T>({
 // stops it asking (it can be added later from Account).
 export function PhoneStep<T>({ onSession, onSignOut }: { onSession: (payload: T) => void; onSignOut: () => void }) {
   const [value, setValue] = useState('');
+  // Off until they tick it: carriers require the member's own yes to texts.
+  const [optIn, setOptIn] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const save = async () => {
@@ -240,7 +243,7 @@ export function PhoneStep<T>({ onSession, onSignOut }: { onSession: (payload: T)
     }
     setBusy(true);
     try {
-      onSession(await post<T>('/api/account/phone', { phone: value }, 'PATCH'));
+      onSession(await post<T>('/api/account/phone', { phone: value, smsOptIn: optIn }, 'PATCH'));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to save your number.');
     } finally {
@@ -275,6 +278,7 @@ export function PhoneStep<T>({ onSession, onSignOut }: { onSession: (payload: T)
           autoComplete="tel"
           style={input}
         />
+        <SmsOptIn checked={optIn} onChange={setOptIn} disabled={busy} />
         {error ? <div style={{ fontSize: 13, color: '#a61b1b' }}>{error}</div> : null}
         <button type="submit" disabled={busy || !value.trim()} style={{ ...primary(busy), opacity: busy || !value.trim() ? 0.6 : 1 }}>
           {busy ? 'Saving…' : 'Save'}

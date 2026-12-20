@@ -14,6 +14,7 @@ export async function POST(request: Request) {
       password?: string;
       joinCode?: string;
       phone?: string;
+      smsOptIn?: boolean;
     };
 
     // New accounts (and league codes tried with them) from one network are limited.
@@ -29,6 +30,7 @@ export async function POST(request: Request) {
       password: body.password ?? '',
       joinCode: body.joinCode ?? '',
       phone: body.phone ?? '',
+      smsOptIn: body.smsOptIn === true,
     });
 
     // Email the code that confirms the address. Without email set up (local testing) the account

@@ -10,6 +10,7 @@ import { VenmoMark } from './venmo-mark';
 import { ConfirmPopup } from './confirm-popup';
 import { CodeBoxes } from './code-boxes';
 import { BackToAccount } from './venmo-ui';
+import { SmsOptIn } from './sms-opt-in';
 
 // The original Golf Majors Pool league can't be deleted.
 const ORIGINAL_LEAGUE_ID = 'golf-majors-pool';
@@ -109,12 +110,25 @@ async function postJson<T extends SessionLike>(url: string, body: unknown, metho
 
 // The account's own mobile number (optional): add, change or remove it.
 // The account's mobile number: add, change or remove (account menu → Settings → Mobile number).
-export function PhoneForm<T extends SessionLike>({ phone, onSession }: { phone: string | null; onSession: (payload: T) => void }) {
+export function PhoneForm<T extends SessionLike>({ phone, smsOptIn = false, onSession }: { phone: string | null; smsOptIn?: boolean; onSession: (payload: T) => void }) {
   const [value, setValue] = useState(phone ? formatPhone(phone) : '');
+  const [optIn, setOptIn] = useState(smsOptIn);
+  // Their number replied STOP to the app's texts: only START (texted back) turns them on again.
+  const [stopped, setStopped] = useState(false);
+  useEffect(() => {
+    let live = true;
+    if (phone) {
+      fetch('/api/account/phone', { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data: { stopped?: boolean } | null) => { if (live) setStopped(!!data?.stopped); })
+        .catch(() => {});
+    }
+    return () => { live = false; };
+  }, [phone]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState('');
-  const save = async (next: string) => {
+  const save = async (next: string, nextOptIn = optIn) => {
     setError('');
     setSaved('');
     if (next.trim()) {
@@ -127,8 +141,8 @@ export function PhoneForm<T extends SessionLike>({ phone, onSession }: { phone: 
     }
     setBusy(true);
     try {
-      onSession(await postJson<T>('/api/account/phone', { phone: next }, 'PATCH'));
-      if (!next.trim()) setValue('');
+      onSession(await postJson<T>('/api/account/phone', { phone: next, smsOptIn: next.trim() ? nextOptIn : false }, 'PATCH'));
+      if (!next.trim()) { setValue(''); setOptIn(false); }
       setSaved(next.trim() ? 'Saved.' : 'Removed.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to save your number.');
@@ -140,6 +154,18 @@ export function PhoneForm<T extends SessionLike>({ phone, onSession }: { phone: 
     <form onSubmit={(event) => { event.preventDefault(); void save(value); }} style={{ display: 'grid', gap: 10 }}>
       <div style={{ fontSize: 13, color: '#5b6b79', lineHeight: 1.45 }}>Optional. Your commissioner uses it to text the pool. Only your commissioner can see it.</div>
       <input value={value} onChange={(event) => setValue(formatPhoneInput(event.target.value))} placeholder="(555) 123-4567" aria-label="Mobile number" type="tel" inputMode="tel" autoComplete="tel" style={inputStyle} />
+      <SmsOptIn
+        checked={optIn}
+        disabled={busy}
+        onChange={(next) => {
+          setOptIn(next);
+          // With a saved number, the switch saves right away.
+          if (phone && value.trim()) void save(value, next);
+        }}
+      />
+      {stopped && optIn ? (
+        <div style={{ fontSize: 12.5, color: '#8a5a00', lineHeight: 1.45 }}>This number replied STOP to our texts. To get them again, reply START to any text from Golf Majors Pool.</div>
+      ) : null}
       {error ? <div style={{ fontSize: 13, color: '#a61b1b' }}>{error}</div> : null}
       {saved ? <div style={{ fontSize: 13, color: '#15803d' }}>{saved}</div> : null}
       <div style={{ display: 'flex', gap: 8 }}>

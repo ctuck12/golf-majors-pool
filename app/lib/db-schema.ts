@@ -359,6 +359,30 @@ create index if not exists league_texts_lookup on league_texts (league_id, tourn
 -- Which message was texted: 'open' (picks are open) or 'last-call' (lock is coming).
 alter table league_texts add column if not exists kind text not null default 'open';
 
+-- Texts the app sends itself (Twilio; see app/lib/sms.ts). sms_opt_in_at: the member turned on
+-- "Text me league reminders" with their own number (cleared when the number changes or is removed).
+-- sms_opt_outs: numbers that replied STOP (START takes them off). sms_messages: every text sent.
+alter table users add column if not exists sms_opt_in_at timestamptz;
+create table if not exists sms_opt_outs (
+  phone text primary key,
+  opted_out_at timestamptz not null default now()
+);
+create table if not exists sms_messages (
+  id bigserial primary key,
+  league_id text references leagues(id) on delete cascade,
+  tournament_id text,
+  season integer,
+  kind text,
+  user_id text,
+  to_phone text not null,
+  body text not null,
+  status text not null,
+  provider_id text,
+  error text,
+  sent_at timestamptz not null default now()
+);
+create index if not exists sms_messages_lookup on sms_messages (league_id, tournament_id, season, kind);
+
 -- Pool announcements: a commissioner's short update to everyone in the league (app notification,
 -- and a pop-up the next time each member opens the app), and who has seen each one.
 create table if not exists league_announcements (
@@ -542,6 +566,8 @@ alter table push_tokens enable row level security;
 alter table league_push_sends enable row level security;
 alter table league_push_opens enable row level security;
 alter table league_texts enable row level security;
+alter table sms_opt_outs enable row level security;
+alter table sms_messages enable row level security;
 alter table league_announcements enable row level security;
 alter table league_announcement_seen enable row level security;
 alter table support_refs enable row level security;

@@ -161,6 +161,19 @@ divider line at the top right, over the "Commish" tab. Same menu for both; at th
 - Mobile number: optional. Entered at sign-up, or later in account menu → "Settings" → "Mobile number"
   (add, change or "Remove"). Accounts a commissioner added without one see the "Add your mobile number"
   screen once ("Skip for now" stops it). Only their league's commissioner sees it (the screen says "Only your commissioner can see it.").
+- **"Text me league reminders"** (texts from Golf Majors Pool itself): a checkbox, off until they tick it,
+  under the mobile number at sign-up (shows once a number is typed), on the "Add your mobile number"
+  screen, and in "Settings" → "Mobile number" (there the box saves as soon as it's tapped). With it on, the
+  app may text them when their commissioner taps "Send texts for me" (picks open / last call, about 2 per
+  tournament). Changing or removing the number turns it off. Reply STOP to any text stops them (Settings
+  then says "This number replied STOP to our texts. To get them again, reply START to any text from Golf
+  Majors Pool."); START turns them back on; HELP gets Twilio's help reply. Only the member can turn this on
+  (a number a commissioner typed in never gets these texts). See §12 "Send texts for me" and §15.12.
+  - **Q:** How do I stop the texts? **A:** Reply STOP to any of them, or untick "Text me league
+    reminders" in Settings → Mobile number.
+  - **Q:** I turned texts on but my commissioner says I didn't get one. **A:** Texts only go out when the
+    commissioner taps "Send texts for me", only to members who haven't picked yet, and not to a number that
+    replied STOP (reply START to fix that). Texting from the app may also not be switched on yet.
 - **Changing the sign-in email (anyone, in the app):** account menu → "Settings" → "Email". It shows the
   address they sign in with now ("Current sign-in email", with a green "Verified" badge). They type the
   new address under "New email" → "Send code" → a pop-up "Is this email
@@ -809,6 +822,23 @@ setup card (only until every required step is done), then the tools grouped by w
   iPhone without the app it goes to the App Store, so the friend types the code from the message (§6).
 - "Message Your Pool" — the tournament-week text ("Picks are open" / "Last call ⏰" tabs), as a "Group
   text" or "One by one" (texts only: no app notification from here; that's Pool Announcement).
+  - **"Texts from Golf Majors Pool" / "Send texts for me"** (only once texting is switched on, i.e. Twilio
+    is set up; until then this card doesn't show): a card above "Text message". It counts members who still
+    need to pick and turned on "Text me league reminders" ("N members have texts turned on"). "Send N texts
+    for me" → confirm → the app texts each one separately from the Golf Majors Pool number (one at a time,
+    not a group). Then "Sent N" (plus "N replied STOP" / "N didn't go through (text them below)"), and
+    those members show as texted, so Group text / One by one is left with the rest. Each member gets each
+    message (Picks are open, Last call) from the app at most once per tournament. "N haven't turned on
+    texts, so text them the usual way below." The text (no money in it: carriers block gambling-looking
+    texts) is "Golf Majors Pool: <event> picks are open in <league>. Locks <day time>. Make your picks:
+    golfmajorspool.com/download Reply STOP to opt out" (Last call: "Last call for <event> picks in
+    <league>."); the lock time is in each member's own time zone. Limits: 6 sends a day per
+    commissioner ("That's enough texts from the app for today…"), 200 members per send, not after picks
+    lock ("Picks are already locked for this tournament.").
+  - **Q:** Can the app send the texts for me instead of me sending them one by one? **A:** Yes, to members
+    who turned on "Text me league reminders": Message Your Pool → "Send texts for me". Everyone else still
+    gets the usual Group text / One by one from your phone. Ask members to turn texts on in Settings →
+    Mobile number.
   - Both texts go only to members who **haven't picked yet** ("N already picked, so they're left out";
     once everyone has: "Everyone has made their picks" / "No one left to text").
   - Texts need mobile numbers. With none saved the button is "Add phone numbers"; "N members have no
@@ -1336,6 +1366,20 @@ by the member → "Make commissioner" → confirm; the old commissioner becomes 
 one gets the fees, payouts and season pass reminders from then on. Code: `transferCommissionerTx` in
 `app/lib/pool-store-postgres.ts`; the old `league_members.co_commissioner` column is kept but always false.
 
+### 15.13 Texts from Golf Majors Pool (Twilio)
+
+Rule: the app texts a member only if (1) they ticked "Text me league reminders" with their **own** number
+(`users.sms_opt_in_at`), (2) that number never replied STOP (`sms_opt_outs`), (3) they still need to pick,
+and (4) the app hasn't already sent them that message (open / last call) for this tournament
+(`sms_messages`). Why: US carriers only allow automated texts to people who agreed themselves, with STOP
+working; and resending would cost money and annoy people. Example: 12 members still need to pick, 5 have
+texts on, 1 of those replied STOP last season → "Send 4 texts for me"; the other 8 get the usual Group text.
+Changing or removing your number clears the opt-in (the yes was for the old number). Deleting the account
+deletes its text history but keeps a STOP. Each text costs us about 1–1.5¢. Switched on by adding
+`TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_MESSAGING_SERVICE_SID` in Vercel; STOP/START replies come to
+`/api/sms/inbound`. Code: `app/lib/sms.ts`, `sendOutreachSms` / `updateUserPhone` in
+`app/lib/pool-store-postgres.ts`, `AutoTextCard` in `app/pool-outreach.tsx`, `app/sms-opt-in.tsx`.
+
 ### 15.12 Other "why does it…" questions
 
 - **"Payouts went up / changed."** More people put picks in (the pot is live), or the commissioner
@@ -1418,15 +1462,18 @@ Customers often paste the exact message. Find it here; the section in brackets h
 | League name must be 3 to 60 characters. | Pick a name in that range. [§12] |
 | <League> started after <event> teed off, so it isn't part of your league's season. | The league began after that tournament locked; it can't be added. [§7] |
 | No one else is in your league yet. | Pool Announcement has no one to send to: invite people first. [§12] |
+| No one is left for the app to text. Members have to turn on texts themselves in Settings. | Send texts for me: everyone who needs to pick either has texts off or already got this text. [§12] |
 | One of those golfers isn't in this week's field. Refresh and pick again. | The field changed; reopen the pick sheet. [§7] |
 | Only one place can get "the rest". | Payout plan: set only one place to "The rest". [§12] |
 | Only the commissioner can … (change this / hand over the role / delete a league / choose which tournaments the league plays) | Only the league's commissioner can do that; a member asks their commissioner. [§12] |
 | Password must be at least 8 characters. | Choose a longer password. |
+| Picks are already locked for this tournament. | Send texts for me after the lock. [§12] |
 | Picks are locked for this tournament. | Past the lock. [§7] |
 | Picks open and lock for every league at once, so only Golf Majors Pool can change them. | [§12] |
 | Roster must include exactly 6 valid golfers. | [§7] |
 | Set how the season pot is paid out. | Season Pool: set the plan for each place before "Save season pool". [§12] |
 | Sign in first. / Sign in to … (save a roster, manage your account, etc.) | Their session ended. Sign in again and retry. [§5] |
+| Texting from the app isn't turned on yet. Send texts from your phone instead. | Twilio isn't set up. [§12] |
 | That code has expired. Resend the code below for a new one. | Confirmation code older than 30 minutes. "Resend code". [§5] |
 | That code has expired. Tap Resend email for a new one. | Reset code older than 1 hour. "Resend email". [§5] |
 | That code has expired. Send a new one. | Settings → Email code older than 30 minutes. "Resend code" (or "Different email" to start over). [§5] |
@@ -1439,6 +1486,7 @@ Customers often paste the exact message. Find it here; the section in brackets h
 | That's 5 notifications in the last day. Try again tomorrow, or send a text instead. | Only seen on an older app version (it sent app notifications from Message Your Pool). Today Message Your Pool only sends texts; for an app notification use "Pool Announcement" (3 a week). Update/reopen the app. [§12] |
 | That's already your league's code. | They tried to save the code they already have; tap Shuffle or type a different one. [§12] |
 | That's already your email. | Settings → Email: they typed the address they already sign in with. [§5] |
+| That's enough texts from the app for today. Try again tomorrow, or text from your phone. | Send texts for me used 6 times in a day. [§12] |
 | The percentages add up to N%. … | Payout plan: make the percentages total 100%, or set one place to "The rest". [§12] |
 | The <season> season is over, so its tournaments can't be changed. | Tournaments This Season can't change a finished season. [§7] |
 | This league is full. Ask your commissioner to upgrade their plan. | [§6, §10] |

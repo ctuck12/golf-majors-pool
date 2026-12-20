@@ -40,7 +40,7 @@ async function store() {
   return postgresStore;
 }
 
-export const registerUser = async (input: { displayName?: string; firstName?: string; lastName?: string; email: string; password: string; joinCode?: string; phone?: string; phoneOptional?: boolean }) =>
+export const registerUser = async (input: { displayName?: string; firstName?: string; lastName?: string; email: string; password: string; joinCode?: string; phone?: string; phoneOptional?: boolean; smsOptIn?: boolean }) =>
   userDataBackend() === 'postgres'
     ? (await store() as typeof postgresStore).registerUser(input)
     : redisStore.registerUser({ ...input, displayName: input.displayName ?? `${input.firstName ?? ''} ${input.lastName ?? ''}`.trim() });
@@ -188,6 +188,8 @@ export const getOutreachStatus = async (userId: string, tournamentId: string, ki
   (await postgresOnly()).getOutreachStatus(userId, tournamentId, kind);
 export const sendOutreachPush = async (userId: string, tournamentId: string, message: { title: string; body: string }) =>
   (await postgresOnly()).sendOutreachPush(userId, tournamentId, message);
+export const sendOutreachSms = async (userId: string, tournamentId: string, kind?: import('./pool-store-postgres').OutreachKind) =>
+  (await postgresOnly()).sendOutreachSms(userId, tournamentId, kind);
 export const recordOutreachText = async (userId: string, tournamentId: string, memberIds: (string | null)[], kind?: import('./pool-store-postgres').OutreachKind) =>
   (await postgresOnly()).recordOutreachText(userId, tournamentId, memberIds, kind);
 export const undoOutreachTexts = async (userId: string, tournamentId: string, memberIds: string[], kind?: import('./pool-store-postgres').OutreachKind) =>
@@ -200,8 +202,12 @@ export const updateUserTips = async (userId: string, input: { seen?: unknown; of
   (await postgresOnly()).updateUserTips(userId, input);
 export const setMemberPhone = async (userId: string, memberId: string, phone: unknown) =>
   (await postgresOnly()).setMemberPhone(userId, memberId, phone);
-export const updateUserPhone = async (userId: string, phone: unknown) =>
-  (await postgresOnly()).updateUserPhone(userId, phone);
+export const updateUserPhone = async (userId: string, phone: unknown, smsOptIn?: boolean) =>
+  (await postgresOnly()).updateUserPhone(userId, phone, smsOptIn);
+export const phoneOptedOut = async (phone: string | null | undefined) =>
+  (await postgresOnly()).phoneOptedOut(phone);
+export const recordSmsReply = async (phone: string, stop: boolean) =>
+  (await postgresOnly()).recordSmsReply(phone, stop);
 export const declineUserPhone = async (userId: string) =>
   (await postgresOnly()).declineUserPhone(userId);
 export const updateUserVenmo = async (userId: string, venmo: unknown) =>

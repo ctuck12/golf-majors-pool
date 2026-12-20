@@ -292,6 +292,8 @@ export function usePoolPage() {
     lastName: '',
     email: '',
     phone: '',
+    // "Text me league reminders" (off until they tick it).
+    smsOptIn: false,
     password: '',
     joinCode: '',
   });
@@ -1208,7 +1210,7 @@ export function usePoolPage() {
 
       applySession(payload);
       settleViewAfterKeyboard();
-      setRegisterForm({ firstName: '', lastName: '', email: '', phone: '', password: '', joinCode: '' });
+      setRegisterForm({ firstName: '', lastName: '', email: '', phone: '', smsOptIn: false, password: '', joinCode: '' });
       setPendingJoinCode('');
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : 'Unable to create account.');

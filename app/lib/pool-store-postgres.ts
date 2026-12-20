@@ -57,6 +57,7 @@ type UserRow = {
   venmo_declined?: boolean;
   phone?: string | null;
   phone_declined?: boolean;
+  sms_opt_in_at?: Date | null;
   tips?: { off?: boolean; seen?: string[] } | null;
   league_deleted_notice?: string | null;
 };
@@ -122,6 +123,7 @@ function toPublicUser(user: UserRow, poolIds: string[], data: RosterData): Publi
     // null = not added yet (the app asks for it); undefined when the row was read without it.
     ...(user.phone !== undefined ? { phone: user.phone } : {}),
     ...(user.phone_declined ? { phoneDeclined: true } : {}),
+    ...(user.sms_opt_in_at ? { smsOptIn: true } : {}),
     ...(user.tips !== undefined ? { tips: tipsFor(user) } : {}),
     ...(user.league_deleted_notice ? { leagueDeletedNotice: user.league_deleted_notice } : {}),
     // Rows read without the column (e.g. right after sign-up) count as unconfirmed only when null.
@@ -441,7 +443,7 @@ async function loadPoolIds(sql: AnySql, userIds: string[]) {
 
 async function loadLeagueMembers(sql: AnySql, leagueId: string) {
   return sql<MemberRow[]>`
-    select u.id, u.email, u.display_name, u.password_hash, u.password_salt, u.created_at, u.venmo, u.email_verified_at, u.venmo_declined, u.phone, u.phone_declined, u.tips, m.role,
+    select u.id, u.email, u.display_name, u.password_hash, u.password_salt, u.created_at, u.venmo, u.email_verified_at, u.venmo_declined, u.phone, u.phone_declined, u.sms_opt_in_at, u.tips, m.role,
       m.phone as league_phone, m.joined_at
     from league_members m
     join users u on u.id = m.user_id
@@ -495,6 +497,9 @@ export async function registerUser(input: {
   phone?: string;
   // A commissioner adding a member may not know their number: the member is asked for it at sign-in.
   phoneOptional?: boolean;
+  // They ticked "Text me league reminders" with their own number (never set for a member a
+  // commissioner adds: only the member can agree to texts).
+  smsOptIn?: boolean;
 }) {
   // New sign-ups give a first and last name; the name shown in the pool is both together.
   const firstName = (input.firstName ?? '').trim();
@@ -550,9 +555,9 @@ export async function registerUser(input: {
       const id = randomBytes(12).toString('hex');
       const { password_hash, password_salt } = setPasswordFields(password);
       const [user] = await sql<UserRow[]>`
-        insert into users (id, email, display_name, password_hash, password_salt, active_league_id, phone, phone_declined)
-        values (${id}, ${email}, ${displayName}, ${password_hash}, ${password_salt}, ${league?.id ?? null}, ${phone}, ${phoneDeclined})
-        returning id, email, display_name, password_hash, password_salt, created_at, venmo, email_verified_at, venmo_declined, phone, phone_declined, tips
+        insert into users (id, email, display_name, password_hash, password_salt, active_league_id, phone, phone_declined, sms_opt_in_at)
+        values (${id}, ${email}, ${displayName}, ${password_hash}, ${password_salt}, ${league?.id ?? null}, ${phone}, ${phoneDeclined}, ${phone && input.smsOptIn && !input.phoneOptional ? new Date() : null})
+        returning id, email, display_name, password_hash, password_salt, created_at, venmo, email_verified_at, venmo_declined, phone, phone_declined, sms_opt_in_at, tips
       `;
       if (league) {
         await sql`insert into league_members (league_id, user_id) values (${league.id}, ${id})`;
@@ -572,7 +577,7 @@ export async function loginUser(input: { email: string; password: string }) {
   const sql = db();
   const email = normalizeEmail(input.email);
   const [user] = await sql<UserRow[]>`
-    select id, email, display_name, password_hash, password_salt, created_at, venmo, email_verified_at, venmo_declined, phone, phone_declined, tips from users where email = ${email}
+    select id, email, display_name, password_hash, password_salt, created_at, venmo, email_verified_at, venmo_declined, phone, phone_declined, sms_opt_in_at, tips from users where email = ${email}
   `;
 
   if (!user) {
@@ -676,7 +681,7 @@ export async function getSessionContext(token: string | undefined): Promise<Sess
 
   const sql = db();
   const [user] = await sql<UserRow[]>`
-    select u.id, u.email, u.display_name, u.password_hash, u.password_salt, u.created_at, u.venmo, u.email_verified_at, u.venmo_declined, u.phone, u.phone_declined, u.tips, u.league_deleted_notice
+    select u.id, u.email, u.display_name, u.password_hash, u.password_salt, u.created_at, u.venmo, u.email_verified_at, u.venmo_declined, u.phone, u.phone_declined, u.sms_opt_in_at, u.tips, u.league_deleted_notice
     from sessions s
     join users u on u.id = s.user_id
     where s.token_hash = ${hashSessionToken(token)} and s.expires_at > now()
@@ -946,7 +951,7 @@ export async function updateUserAccount(
     }
 
     const [user] = await sql<UserRow[]>`
-      select id, email, display_name, password_hash, password_salt, created_at, venmo, email_verified_at, venmo_declined, phone, phone_declined, tips from users where id = ${userId}
+      select id, email, display_name, password_hash, password_salt, created_at, venmo, email_verified_at, venmo_declined, phone, phone_declined, sms_opt_in_at, tips from users where id = ${userId}
     `;
     const league = await findActiveLeague(sql, userId);
     return publicUserInLeague(sql, user, league?.id ?? null);
@@ -1071,7 +1076,7 @@ export async function updatePoolMember(requestingUserId: string, memberId: strin
       }
 
       const [member] = await sql<UserRow[]>`
-        select id, email, display_name, password_hash, password_salt, created_at, venmo, email_verified_at, venmo_declined, phone, phone_declined, tips from users where id = ${memberId}
+        select id, email, display_name, password_hash, password_salt, created_at, venmo, email_verified_at, venmo_declined, phone, phone_declined, sms_opt_in_at, tips from users where id = ${memberId}
       `;
       return publicUserInLeague(sql, member, league.id);
     });
@@ -1551,6 +1556,8 @@ async function deleteAccountTx(sql: AnySql, userId: string, options: { deleteLea
   for (const league of soleLeagues) {
     await removeLeague(sql, league.id, userId);
   }
+  // Their text history goes too (a STOP stays on sms_opt_outs: it's about the number, not the account).
+  await sql`delete from sms_messages where user_id = ${userId}`;
   await sql`delete from users where id = ${userId}`;
   return user.email;
 }
@@ -1689,6 +1696,7 @@ export async function adminDeleteAccount(adminUserId: string, targetUserId: stri
       if (league.protected) throw new Error(`${user.email} runs ${league.name}, which can't be deleted.`);
       await removeLeague(sql, league.id, targetUserId);
     }
+    await sql`delete from sms_messages where user_id = ${targetUserId}`;
     await sql`delete from users where id = ${targetUserId}`;
     return user.email;
   });
@@ -1894,14 +1902,35 @@ export async function redeemPass(userId: string, productId: string, action: Pass
 // ── Venmo payments ───────────────────────────────────────────────────────────
 
 // Saves the user's own mobile number.
-export async function updateUserPhone(userId: string, phoneInput: unknown) {
-  // "" removes it (and the app doesn't ask again: it's optional).
+export async function updateUserPhone(userId: string, phoneInput: unknown, smsOptIn?: boolean) {
+  // "" removes it (and the app doesn't ask again: it's optional). Texts from the app stop too.
   if (typeof phoneInput === 'string' && phoneInput.trim() === '') {
-    await db()`update users set phone = null, phone_declined = true where id = ${userId}`;
+    await db()`update users set phone = null, phone_declined = true, sms_opt_in_at = null where id = ${userId}`;
     return;
   }
   const phone = normalizePhone(phoneInput);
-  await db()`update users set phone = ${phone}, phone_declined = false where id = ${userId}`;
+  // "Text me league reminders": true turns it on (now), false off. Left out, it stays as it was,
+  // unless the number changed: agreeing to texts was for the old number.
+  if (smsOptIn === true) {
+    await db()`update users set phone = ${phone}, phone_declined = false, sms_opt_in_at = coalesce(case when phone = ${phone} then sms_opt_in_at end, now()) where id = ${userId}`;
+  } else if (smsOptIn === false) {
+    await db()`update users set phone = ${phone}, phone_declined = false, sms_opt_in_at = null where id = ${userId}`;
+  } else {
+    await db()`update users set phone = ${phone}, phone_declined = false, sms_opt_in_at = case when phone = ${phone} then sms_opt_in_at end where id = ${userId}`;
+  }
+}
+
+// Whether this number replied STOP to the app's texts (then texts stay off until they reply START).
+export async function phoneOptedOut(phone: string | null | undefined) {
+  if (!phone) return false;
+  const rows = await db()`select 1 from sms_opt_outs where phone = ${phone}`;
+  return rows.length > 0;
+}
+
+// A STOP or START reply to the app's number (from /api/sms/inbound).
+export async function recordSmsReply(phone: string, stop: boolean) {
+  if (stop) await db()`insert into sms_opt_outs (phone) values (${phone}) on conflict (phone) do nothing`;
+  else await db()`delete from sms_opt_outs where phone = ${phone}`;
 }
 
 // "Skip" on the add-your-mobile prompt: a number is optional, so the app stops asking.
@@ -1929,7 +1958,7 @@ export async function updateUserVenmo(userId: string, venmoInput: unknown) {
   const sql = db();
   const [user] = await sql<UserRow[]>`
     update users set venmo = ${venmo}, venmo_declined = case when ${venmo}::text is null then venmo_declined else false end where id = ${userId}
-    returning id, email, display_name, password_hash, password_salt, created_at, venmo, email_verified_at, venmo_declined, phone, phone_declined, tips
+    returning id, email, display_name, password_hash, password_salt, created_at, venmo, email_verified_at, venmo_declined, phone, phone_declined, sms_opt_in_at, tips
   `;
   if (!user) {
     throw new Error('User account was not found.');
@@ -2483,7 +2512,9 @@ export async function leaveLeague(userId: string, leagueId: string) {
 // Everything is per league, tournament and season. Apple gives no delivery or read receipts, so a
 // member counts as "opened" once they open the app (or tap the notification) after it was sent.
 
-export type OutreachMember = { id: string; name: string; email: string; phone: string | null; signedIn: boolean; canPush: boolean; picked: boolean; textedAt: string | null; openedAt: string | null };
+// canSms: the app can text them itself (their own number, texts turned on, never replied STOP).
+// smsAt: when the app texted them this message.
+export type OutreachMember = { id: string; name: string; email: string; phone: string | null; signedIn: boolean; canPush: boolean; picked: boolean; textedAt: string | null; openedAt: string | null; canSms: boolean; smsAt: string | null };
 // Which text: 'open' (picks are open) or 'last-call' (picks lock soon). Tracked separately.
 export type OutreachKind = 'open' | 'last-call';
 export type OutreachStatus = {
@@ -2493,14 +2524,19 @@ export type OutreachStatus = {
   members: OutreachMember[];
   push: { sentAt: string; recipients: number } | null;
   groupTextedAt: string | null;
+  // The app can send texts itself (Twilio is set up), and what the last "Send texts" did.
+  smsConfigured: boolean;
+  smsResult?: { sent: number; failed: number; stopped: number };
 };
 
 // Each member (but the commissioner), whether the app can notify them, and whether they've
 // already made their picks for this tournament (they don't need the message).
 async function outreachMembers(sql: AnySql, leagueId: string, exceptUserId: string, tournamentId: string, season: number) {
-  return sql<{ id: string; display_name: string; email: string; phone: string | null; league_phone: string | null; signed_in: boolean; can_push: boolean; picked: boolean }[]>`
+  return sql<{ id: string; display_name: string; email: string; phone: string | null; league_phone: string | null; signed_in: boolean; can_push: boolean; picked: boolean; can_sms: boolean; time_zone: string | null }[]>`
     select u.id, u.display_name, u.email, u.phone, m.phone as league_phone,
-      u.last_sign_in_at is not null as signed_in,
+      u.last_sign_in_at is not null as signed_in, u.time_zone,
+      (u.phone is not null and u.sms_opt_in_at is not null
+        and not exists (select 1 from sms_opt_outs o where o.phone = u.phone)) as can_sms,
       exists (select 1 from push_tokens p where p.user_id = u.id) as can_push,
       exists (
         select 1 from rosters r
@@ -2534,7 +2570,14 @@ export async function getOutreachStatus(userId: string, tournamentId: string, ki
   `;
   const textedAt = new Map(texts.filter((t) => t.user_id).map((t) => [t.user_id!, t.texted_at.toISOString()]));
   const group = texts.find((t) => t.user_id === null);
+  const smsRows = await sql<{ user_id: string; sent_at: Date }[]>`
+    select user_id, max(sent_at) as sent_at from sms_messages
+    where league_id = ${league.id} and tournament_id = ${tournamentId} and season = ${season} and kind = ${kind} and status = 'sent' and user_id is not null
+    group by user_id
+  `;
+  const smsAt = new Map(smsRows.map((r) => [r.user_id, r.sent_at.toISOString()]));
   const { isPushConfigured } = await import('./push');
+  const { isSmsConfigured } = await import('./sms');
   return {
     tournamentId,
     kind,
@@ -2549,7 +2592,10 @@ export async function getOutreachStatus(userId: string, tournamentId: string, ki
       picked: m.picked,
       textedAt: textedAt.get(m.id) ?? null,
       openedAt: openedAt.get(m.id) ?? null,
+      canSms: m.can_sms,
+      smsAt: smsAt.get(m.id) ?? null,
     })),
+    smsConfigured: isSmsConfigured(),
     push: send ? { sentAt: send.sent_at.toISOString(), recipients: send.recipients.length } : null,
     groupTextedAt: group ? group.texted_at.toISOString() : null,
   };
@@ -2575,6 +2621,51 @@ export async function sendOutreachPush(userId: string, tournamentId: string, mes
   const { sendPushToUsers } = await import('./push');
   await sendPushToUsers(recipients, { title: message.title.slice(0, 120), body: message.body.slice(0, 400), data: { tab: 'My Entries', sendId: id } }).catch(() => 0);
   return id;
+}
+
+// "Send texts for me": the app texts, one at a time, every member who still needs to pick, turned on
+// texts themselves and hasn't had this message from the app yet. Each one sent also counts as texted
+// (league_texts), so the commissioner's own Group text / One by one leaves them out.
+export async function sendOutreachSms(userId: string, tournamentId: string, kind: OutreachKind = 'open') {
+  const { isSmsConfigured, sendSms, autoTextBody } = await import('./sms');
+  if (!isSmsConfigured()) throw new Error('Texting from the app isn’t turned on yet. Send texts from your phone instead.');
+  const sql = db();
+  const league = await requireCommissionerLeague(sql, userId);
+  const season = picksSeason(tournamentId);
+  await assertLeaguePlays(sql, league, tournamentId as TournamentId, season);
+  const { getLockTimeOverrides } = await import('./lock-time-store');
+  const { currentTournamentMeta, effectiveLockTime } = await import('./tournament-config');
+  const lockAt = effectiveLockTime((await getLockTimeOverrides())[tournamentId as TournamentId], currentTournamentMeta(tournamentId as TournamentId)?.lockAtUtc) ?? null;
+  if (lockAt && Date.now() >= new Date(lockAt).getTime()) throw new Error('Picks are already locked for this tournament.');
+  const members = await outreachMembers(sql, league.id, userId, tournamentId, season);
+  const already = new Set((await sql<{ user_id: string }[]>`
+    select distinct user_id from sms_messages
+    where league_id = ${league.id} and tournament_id = ${tournamentId} and season = ${season} and kind = ${kind} and status = 'sent' and user_id is not null
+  `).map((r) => r.user_id));
+  const targets = members.filter((m) => !m.picked && m.can_sms && m.phone && !already.has(m.id)).slice(0, 200);
+  if (targets.length === 0) throw new Error('No one is left for the app to text. Members have to turn on texts themselves in Settings.');
+  const { MESSAGE_TOURNAMENT_NAMES, DOWNLOAD_LINK } = await import('./pool-message');
+  const tournamentName = MESSAGE_TOURNAMENT_NAMES[tournamentId] ?? tournamentId;
+  const result = { sent: 0, failed: 0, stopped: 0 };
+  // One at a time, so each member gets their own text (no group thread, replies come to the app).
+  for (const m of targets) {
+    const body = autoTextBody({ kind, tournamentName, leagueName: league.name, lockAt, timeZone: m.time_zone, link: DOWNLOAD_LINK });
+    const sent = await sendSms(m.phone!, body);
+    await sql`
+      insert into sms_messages (league_id, tournament_id, season, kind, user_id, to_phone, body, status, provider_id, error)
+      values (${league.id}, ${tournamentId}, ${season}, ${kind}, ${m.id}, ${m.phone}, ${body}, ${sent.status}, ${sent.providerId ?? null}, ${sent.error ?? null})
+    `;
+    if (sent.status === 'sent') {
+      result.sent++;
+      await sql`insert into league_texts (league_id, tournament_id, season, user_id, kind) values (${league.id}, ${tournamentId}, ${season}, ${m.id}, ${kind})`;
+    } else if (sent.status === 'opted_out') {
+      result.stopped++;
+      await sql`insert into sms_opt_outs (phone) values (${m.phone}) on conflict (phone) do nothing`;
+    } else {
+      result.failed++;
+    }
+  }
+  return result;
 }
 
 // The commissioner opened a text from the app: one member, or (memberId null) the group text.
@@ -2751,6 +2842,25 @@ export async function supportLeagueReport(leagueId: string) {
   const expired = !founder && (league.paid_season ?? 0) < season;
   const now = Date.now();
   const checks: string[] = [];
+  const { isSmsConfigured } = await import('./sms');
+  const [smsMembers] = await sql<{ on: number; stopped: number }[]>`
+    select count(*) filter (where u.phone is not null and u.sms_opt_in_at is not null)::int as on,
+      count(*) filter (where u.phone is not null and exists (select 1 from sms_opt_outs o where o.phone = u.phone))::int as stopped
+    from league_members m join users u on u.id = m.user_id where m.league_id = ${leagueId}
+  `;
+  const smsSends = await sql<{ tournament_id: string; season: number; kind: string; status: string; n: number; last: Date }[]>`
+    select tournament_id, season, kind, status, count(*)::int as n, max(sent_at) as last
+    from sms_messages where league_id = ${leagueId} group by 1, 2, 3, 4 order by max(sent_at) desc limit 12
+  `;
+  const smsReport = {
+    switchedOn: isSmsConfigured(),
+    membersWithTextsOn: smsMembers?.on ?? 0,
+    membersWhoRepliedStop: smsMembers?.stopped ?? 0,
+    sent: smsSends.map((r) => ({ tournament: r.tournament_id, season: r.season, message: r.kind, status: r.status, count: r.n, last: r.last.toISOString() })),
+  };
+  if (smsReport.switchedOn && members.length > 1 && smsReport.membersWithTextsOn === 0) {
+    checks.push('Texting from the app is on, but no member has turned on "Text me league reminders" (Settings → Mobile number), so "Send texts for me" has no one to text.');
+  }
   if (expired) {
     checks.push(`The season pass covers ${league.paid_season ?? 'no'} season, not ${season}: members can't make picks or join until the commissioner renews (Commish → "Leagues" → "Renew for this season").`);
   }
@@ -2863,6 +2973,8 @@ export async function supportLeagueReport(leagueId: string) {
     tournamentsPlayedThisSeason: TOURNAMENT_IDS.filter((tid) => !isExcluded(pool.seasonEvents, tid, season)),
     tournaments,
     recentAnnouncements: announcements.map((a) => ({ title: a.title, sentAt: a.sent_at.toISOString(), seenBy: `${a.seen} of ${a.recipients.length}` })),
+    // Texts from Golf Majors Pool (Message Your Pool → "Send texts for me"; see §15.13).
+    texts: smsReport,
     memberList: members.map((m) => ({
       name: m.display_name,
       role: m.role,
