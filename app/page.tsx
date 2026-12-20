@@ -8,7 +8,7 @@ import { DeleteAccountForm, EmailForm, LeagueGate, LeagueModal, PhoneForm } from
 import { PaywallModal } from './paywall';
 import { formatPhone, formatPhoneInput } from './lib/phone';
 import { PhoneStep, VenmoSetupStep, VerifyEmailGate } from './onboarding';
-import { SmsOptIn } from './sms-opt-in';
+import { SmsOptIn, SmsPrompt } from './sms-opt-in';
 import { VenmoMark } from './venmo-mark';
 import { ResetCodeStep } from './reset-code';
 import { MESSAGE_TOURNAMENT_NAMES } from './lib/pool-message';
@@ -1539,6 +1539,19 @@ export default function Page() {
         />
         ) : null}
         <PushPrompt compact={isMobile} marginTop={isMobile ? 10 : 16} onOpenTab={p.openTabFromPush} />
+        {/* While picks are open: a one-tap "Get a text when picks open?" (the member's own opt-in). */}
+        {pool.picksOpen?.[entriesTournamentId] === true && pool.lineupLocks?.[entriesTournamentId] !== true ? (
+          <SmsPrompt
+            userId={sessionUser.id}
+            phone={sessionUser.phone ?? null}
+            optedIn={sessionUser.smsOptIn === true}
+            tournamentId={entriesTournamentId}
+            tournamentLabel={TOURNAMENTS.find((t) => t.id === entriesTournamentId)?.name ?? 'This tournament'}
+            compact={isMobile}
+            marginTop={isMobile ? 10 : 16}
+            onSession={applySession}
+          />
+        ) : null}
         {mainTab === 'Standings' ? (
           <section
             style={{

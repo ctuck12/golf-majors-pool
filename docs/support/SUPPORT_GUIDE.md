@@ -169,6 +169,15 @@ divider line at the top right, over the "Commish" tab. Same menu for both; at th
   then says "This number replied STOP to our texts. To get them again, reply START to any text from Golf
   Majors Pool."); START turns them back on; HELP gets Twilio's help reply. Only the member can turn this on
   (a number a commissioner typed in never gets these texts). See §12 "Send texts for me" and §15.12.
+- **"Get a text when picks open?" card**: while a tournament's picks are open, members who haven't turned
+  texts on see this card on the main screen (under "Turn on notifications"). It shows the same wording
+  ("By tapping Yes, you agree…", rates, STOP/HELP, Terms · Privacy); members without a number type it in
+  the card. "Yes, text me" turns texts on (and saves the number); "Not now" hides it for that tournament,
+  and after two "Not now"s it stops asking. Not shown to a number that replied STOP. Remembered per phone/
+  browser, so it can show once more on a new device.
+  - **Q:** What's this "Get a text when picks open?" box? **A:** An optional reminder text from Golf
+    Majors Pool when your league's picks open and before they lock. Tap "Yes, text me" to get them or
+    "Not now" to hide it; you can change it anytime in Settings → Mobile number.
   - **Q:** How do I stop the texts? **A:** Reply STOP to any of them, or untick "Text me league
     reminders" in Settings → Mobile number.
   - **Q:** I turned texts on but my commissioner says I didn't get one. **A:** Texts only go out when the
