@@ -14,7 +14,7 @@ export function PgaProPill({ h = 8 }: { h?: number }) {
     <span
       aria-label="PGA club professional"
       title="PGA club professional"
-      style={{ display: 'inline-flex', alignItems: 'center', verticalAlign: 'middle', background: '#B09963', borderRadius: 4, padding: `${Math.round(h * 0.38)}px ${Math.round(h * 0.6)}px`, marginLeft: Math.round(h * 0.6), flexShrink: 0, lineHeight: 0 }}
+      style={{ display: 'inline-flex', alignItems: 'center', verticalAlign: 'middle', background: '#B09963', borderRadius: 3, padding: `${Math.round(h * 0.3)}px ${Math.round(h * 0.42)}px`, marginLeft: Math.round(h * 0.5), flexShrink: 0, lineHeight: 0 }}
     >
       <img src="/tab-names/pga.png" alt="PGA" style={{ display: 'block', height: h, width: 'auto', filter: 'brightness(0) invert(1)' }} />
     </span>
