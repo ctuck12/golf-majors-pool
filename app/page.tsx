@@ -291,6 +291,38 @@ export default function Page() {
   // Same for the Commish hub: on a tall screen (iPad) "Powered by" sits at the bottom, not under the buttons.
   const commishFill = !!sessionUser && mainTab === 'Commissioner Hub';
   const fillScreen = preCardShowing || reportAwaitingChoice || signedOutFill || myEntryFill || commishFill;
+  // A page sized to fit the screen can still come out a few pixels taller (zoom, safe areas), so a
+  // drag up from the bottom left it stuck part-way. Once the drag and its bounce settle, slide back to
+  // the top, as the top edge already does. Pages that are really longer than the screen scroll as usual.
+  useEffect(() => {
+    if (!fillScreen) return;
+    let touching = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const settle = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (touching || window.scrollY <= 0) return;
+        // Typing: iOS scrolls the field above the keyboard; leave that alone.
+        const el = document.activeElement;
+        if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) return;
+        const extra = document.documentElement.scrollHeight - window.innerHeight;
+        if (extra <= 80) window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 160);
+    };
+    const down = () => { touching = true; clearTimeout(timer); };
+    const up = () => { touching = false; settle(); };
+    window.addEventListener('touchstart', down, { passive: true });
+    window.addEventListener('touchend', up, { passive: true });
+    window.addEventListener('touchcancel', up, { passive: true });
+    window.addEventListener('scroll', settle, { passive: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('touchstart', down);
+      window.removeEventListener('touchend', up);
+      window.removeEventListener('touchcancel', up);
+      window.removeEventListener('scroll', settle);
+    };
+  }, [fillScreen]);
   // Pages with the "Powered by" line at the bottom; the Standings leaderboard ends the page without one,
   // so on phones it stops just past the leaderboard box instead of leaving an empty band.
   const showFooter = !!sessionUser && (mainTab !== 'Standings' || p.showFutureTournamentView);
