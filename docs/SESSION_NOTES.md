@@ -74,8 +74,13 @@ go in here. Update it at the end of a long session.
   Guide §15.13. Twilio setup (Dec 20): one Twilio account, business profile approved; toll-free number
   888-807-9341 in Messaging Service "Golf Majors Pool" (webhook set, Advanced Opt-Out on, branded
   STOP/START/HELP replies). RoundLink uses the same account with its own number and Messaging Service.
-  **Next:** submit Toll-Free Verification for the number (opt-in screenshot from Settings → Mobile number,
-  links to terms.html#texts and privacy.html#texts), then add the three Vercel env vars and redeploy.
+  **Toll-Free Verification submitted Dec 20, 2026 for both numbers (In Review).** Golf Majors Pool:
+  Account Notifications, web-form opt-in, proof page `public/sms-opt-in.html` (sign-up, Settings and the
+  one-tap card `SmsPrompt` in `app/sms-opt-in.tsx`, shown while picks are open). RoundLink (888-755-5423):
+  proof page `client/public/sms-opt-in.html` in that repo. Both list tuckerappstudio.com as the business
+  website. **Next:** set each Messaging Service's HELP reply to the registered text (with the support email);
+  when Twilio approves a number, add the three Vercel env vars to that app and redeploy. If rejected, read
+  the reason in Twilio and fix the registration rather than changing the app's opt-in.
 
 ## Branches not to merge
 
