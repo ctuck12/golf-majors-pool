@@ -1379,6 +1379,8 @@ deletes its text history but keeps a STOP. Each text costs us about 1–1.5¢. S
 `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_MESSAGING_SERVICE_SID` in Vercel; STOP/START replies come to
 `/api/sms/inbound`. Code: `app/lib/sms.ts`, `sendOutreachSms` / `updateUserPhone` in
 `app/lib/pool-store-postgres.ts`, `AutoTextCard` in `app/pool-outreach.tsx`, `app/sms-opt-in.tsx`.
+Public opt-in proof for the carriers' toll-free review: golfmajorspool.com/sms-opt-in.html (`public/sms-opt-in.html`,
+screenshots with sample data in `public/sms-opt-in/`); if the opt-in box or its wording changes, update that page too.
 
 ### 15.12 Other "why does it…" questions
 
