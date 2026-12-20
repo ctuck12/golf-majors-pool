@@ -85,12 +85,10 @@ go in here. Update it at the end of a long session.
 
 ## Still open
 
-- **App Store 1.1 (build 3) is waiting for review** (submitted Dec 19, 2026): new name/subtitle/keywords,
-  phone + iPad screenshots, and the native `@capacitor-community/in-app-review` plugin (rating prompt).
-  Until it's approved and installed, the App update workflow fails on its own (native change); after
-  each app-changing merge, run it by hand and check for "Delta update uploaded successfully":
-  `gh api -X POST repos/ctuck12/golf-majors-pool/actions/workflows/app-update.yml/dispatches -f ref=main -F 'inputs[native_build_installed]=true'`.
-  Once Apple approves 1.1, run it one last time; automatic updates work again after that.
+- **App Store 1.1 (build 3) was approved Dec 20, 2026** (new name/subtitle/keywords, phone + iPad
+  screenshots, the native `@capacitor-community/in-app-review` plugin). Phone updates ship on their own
+  again: the App update workflow runs after Checks pass on main (its automatic runs succeeded from
+  Dec 20). No more manual `native_build_installed` runs needed unless a future change adds a plugin.
 - Rating prompt, Smart App Banner and iPad screenshots are done (see `docs/marketing/APP_STORE_LISTING.md`).
 - Once the new in-app purchase sizes buy fine, remind the owner to take the old 6/12/25 IAPs
   **off sale** in App Store Connect. They should not be deleted.
