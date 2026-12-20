@@ -1,5 +1,5 @@
 # Golf Majors Pool — Support Guide
-<!-- guide-synced-through: 1e9e70b 2026-12-19 -->
+<!-- guide-synced-through: 5f9172b 2026-12-20 -->
 
 This is the playbook the support agent reads before drafting any reply. It describes what the app
 actually does today. **When the app changes, update this file in the same change.** A nightly sync
@@ -766,7 +766,7 @@ setup card (only until every required step is done), then the tools grouped by w
   - **"Season Setup"** (set once a season): "Tournaments This Season", "Entry Fees" (& Venmo; shows the
     fee and the Venmo members pay) and "Season Pool".
   - Then "Contact us" / "Sign out".
-- **Q:** The "Get ready" / "You're all set" box disappeared from my Commish tab. **A:** That's normal:
+- **Q:** The "Get ready for <season>" / "All set for <season>" box disappeared from my Commish tab. **A:** That's normal:
   it goes away once your season is set up, and comes back when the next season starts. To invite
   people, use Commish → "Members" → "Invites" (or the "Leagues" button at the top). To change a
   setting, use "Season Setup".
