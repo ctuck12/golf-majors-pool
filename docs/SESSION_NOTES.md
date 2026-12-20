@@ -67,11 +67,15 @@ go in here. Update it at the end of a long session.
 - The account menu header shows **COMMISSIONER** above the name for commissioners.
 - Tournament tab names are slightly bigger (`TournamentTabName` in `app/page.tsx`).
 
-- **Texting through Twilio** (branch `twilio-texting`): members tick "Text me league reminders" (sign-up,
+- **Texting through Twilio** (merged Dec 20, 2026): members tick "Text me league reminders" (sign-up,
   add-your-mobile step, Settings → Mobile number); commissioners get "Send texts for me" in Message Your
   Pool. Off until `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_MESSAGING_SERVICE_SID` are set in Vercel
   (add them only after Twilio approves the toll-free number). STOP/START webhook: `/api/sms/inbound`.
-  Guide §15.13. RoundLink gets the same setup from its own Twilio subaccount.
+  Guide §15.13. Twilio setup (Dec 20): one Twilio account, business profile approved; toll-free number
+  888-807-9341 in Messaging Service "Golf Majors Pool" (webhook set, Advanced Opt-Out on, branded
+  STOP/START/HELP replies). RoundLink uses the same account with its own number and Messaging Service.
+  **Next:** submit Toll-Free Verification for the number (opt-in screenshot from Settings → Mobile number,
+  links to terms.html#texts and privacy.html#texts), then add the three Vercel env vars and redeploy.
 
 ## Branches not to merge
 
