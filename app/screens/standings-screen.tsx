@@ -202,8 +202,8 @@ export function StandingsScreen({ p }: { p: PoolPage }) {
               gridTemplateColumns: (isMobile || p.stackColumns || showFutureTournamentView)
                 ? 'minmax(0, 1fr)'
                 : showFinalTournamentView
-                ? isLandscapePhone ? 'minmax(0, 1.4fr) minmax(300px, 1fr)' : 'minmax(0, 1.4fr) minmax(400px, 1fr)'
-                : isLandscapePhone ? 'minmax(0, 1.3fr) minmax(280px, 1fr)' : 'minmax(0, 1.4fr) minmax(400px, 1fr)',
+                ? isLandscapePhone ? 'minmax(0, 1.4fr) minmax(300px, 1fr)' : 'minmax(0, 1.55fr) minmax(400px, 1fr)'
+                : isLandscapePhone ? 'minmax(0, 1.3fr) minmax(280px, 1fr)' : 'minmax(0, 1.55fr) minmax(400px, 1fr)',
               gap: 20,
             }}
           >
