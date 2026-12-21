@@ -155,7 +155,9 @@ export function BonusPointsPopup({ p }: { p: PoolPage }) {
             >
               <div
                 onClick={(e) => e.stopPropagation()}
-                style={{ width: 'min(520px, calc(100vw - 32px))', maxHeight: 'calc(100vh - 32px - var(--safe-y))', overflowY: 'auto', background: selectedTournament === 'open' ? '#F4BC41' : '#f4f7fa', borderRadius: 20, boxShadow: '0 24px 60px rgba(9,34,51,0.35)' }}
+                // Desktop: as wide as the four leader cards need to keep every name on one line (at least 520px,
+                // never wider than the screen). Only those cards set the width; the rows below follow it.
+                style={{ ...(isMobile ? { width: 'min(520px, calc(100vw - 32px))' } : { width: 'fit-content', minWidth: 'min(520px, calc(100vw - 32px))', maxWidth: 'calc(100vw - 32px)' }), maxHeight: 'calc(100vh - 32px - var(--safe-y))', overflowY: 'auto', background: selectedTournament === 'open' ? '#F4BC41' : '#f4f7fa', borderRadius: 20, boxShadow: '0 24px 60px rgba(9,34,51,0.35)' }}
               >
                 {/* Solid color header */}
                 <div style={{ background: bpHeaderBg, borderRadius: '20px 20px 0 0', padding: isMobile ? '16px 18px 14px' : '18px 22px 16px', position: 'sticky', top: 0, zIndex: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -183,14 +185,14 @@ export function BonusPointsPopup({ p }: { p: PoolPage }) {
                       return (
                         <div key={cat.label} style={{ background: selectedTournament === 'open' ? '#F4BC41' : '#fff', borderRadius: 12, border: selectedTournament === 'open' ? '0.5px solid #000000' : '1px solid #e2e8ef', padding: '12px 14px', boxShadow: '0 2px 6px rgba(9,34,51,0.05)' }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, paddingBottom: 8, marginBottom: 8, borderBottom: (isMobile && selectedTournament === 'open') ? '0.75px solid #000000' : (isMobile && selectedTournament === 'players') ? '1px solid #f0f4f7' : selectedTournament === 'open' ? '0.5px solid #000000' : '1px solid #edf1f6' }}>
-                            <div style={{ fontSize: isMobile ? 12 : 13, fontWeight: 800, color: catHeaderColor, textTransform: 'uppercase', letterSpacing: '0.06em', lineHeight: 1.3 }}>
+                            <div style={{ fontSize: isMobile ? 12 : 13, fontWeight: 800, color: catHeaderColor, textTransform: 'uppercase', letterSpacing: '0.06em', lineHeight: 1.3, ...(isMobile ? {} : { whiteSpace: 'nowrap' }) }}>
                               {isLowRnd && isMobile ? 'Tournament Low Round' : cat.label}{isLowRnd && lowToParLabel ? <span style={{ color: (lowToPar !== null && lowToPar < 0) ? '#c0392b' : '#6b7b88', fontWeight: 600, textTransform: 'none', letterSpacing: 0 }}>{lowToParLabel}</span> : null}{(() => { const fieldKey = BONUS_FIELD_KEYS[cat.label]; const unpicked = fieldKey ? unpickedBonusFor(fieldKey) : []; if (unpicked.length === 0) return null; return <button className="tap-target" aria-label={`Who else had ${cat.label}`} onClick={() => setBonusInfoPopup({ title: cat.label, entries: unpicked })} style={{ background: 'none', border: 'none', padding: '0 0 0 3px', cursor: 'pointer', fontSize: 14, color: '#000000', lineHeight: 1, verticalAlign: 'middle', touchAction: 'manipulation' }}>ⓘ</button>; })()}
                             </div>
                           </div>
                           {hasEarners ? (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                               {earners.map((p) => (
-                                <div key={p.id} style={{ fontSize: 13, color: selectedTournament === 'open' ? '#000000' : '#0f1720', fontWeight: 700 }}>
+                                <div key={p.id} style={{ fontSize: 13, color: selectedTournament === 'open' ? '#000000' : '#0f1720', fontWeight: 700, ...(isMobile ? {} : { whiteSpace: 'nowrap' }) }}>
                                   {bonusFlag(p.name)}{p.name}
                                   {isLowRnd && p.lowRoundIds?.length ? (
                                     <span style={{ color: selectedTournament === 'open' ? '#173b63' : '#607282', fontWeight: 500, fontSize: 11 }}>{' '}({p.lowRoundIds.map(r => `R${r}`).join(', ')})</span>
@@ -207,14 +209,14 @@ export function BonusPointsPopup({ p }: { p: PoolPage }) {
                   </div>
 
                   {/* Section divider */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '4px 0 2px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '4px 0 2px', contain: 'inline-size' }}>
                     <div style={{ flex: 1, height: 1, background: selectedTournament === 'open' ? '#000000' : '#c8d3dc' }} />
                     <span style={{ fontSize: 10, fontWeight: 800, color: selectedTournament === 'open' ? '#000000' : '#5f7180', letterSpacing: '0.12em', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>Individual Achievements</span>
                     <div style={{ flex: 1, height: 1, background: selectedTournament === 'open' ? '#000000' : '#c8d3dc' }} />
                   </div>
 
-                  {/* Collapsible achievement rows */}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {/* Collapsible achievement rows: they take the width the leader cards set, never widen it. */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6, contain: 'inline-size' }}>
                     {collapsibleCats.map((cat) => {
                       const isOpen = expandedBonusCategories.has(cat.label);
                       const earnerCount = pickedPlayers.filter(cat.filter).length;
