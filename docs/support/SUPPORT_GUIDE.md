@@ -48,7 +48,8 @@ everything in §4 to Clayton.
 ## 4. Always escalate to Clayton (never auto-send)
 
 - Refunds only when the customer is angry, claims fraud or an unauthorized charge, or paid some way
-  other than the App Store. Ordinary refund requests get the Apple answer in §10.
+  other than the App Store. Ordinary refund requests get the Apple answer in §10. **Every refund of a
+  pass paid by card on the website (Stripe) goes to Clayton**: only he can refund those.
 - Money disputes between members or with a commissioner (the app never holds money — see §9).
 - Account deletion, an email change, a commissioner hand-over or applying a pass asked by someone
   who isn't a verified sender, or refused by the agent's action twice (§17).
@@ -533,9 +534,12 @@ Golf Majors Pool for every league at once, not by commissioners.
 
 ## 10. League season pass (commissioners)
 
-- A one-time purchase per league per season, bought in the iPhone app (Apple In-App Purchase).
-  **Nothing renews automatically.** It can't be bought on the website (the website says "New league
-  passes are bought in the Golf Majors Pool iPhone app").
+- A one-time purchase per league per season, bought either in the iPhone app (Apple In-App Purchase)
+  or on the website by card (Stripe's secure checkout page: card, Apple Pay or Google Pay). Same sizes,
+  same prices, same payback either way, and a pass bought in one works in the other (it belongs to the
+  league). **Nothing renews automatically.** (Until Dec 2026 the website couldn't sell passes and said
+  "New league passes are bought in the Golf Majors Pool iPhone app"; it still says that if card
+  payments are ever switched off.)
 - **Creating a league (iPhone app) is two steps** in the "Create a league" pop-up:
   1. **How it works** — "The money side, handled": set an entry fee, payouts worked out for you (the
      recommended plan), see who has paid (Entry Fee Tracker), your pass pays for itself; then "Why use
@@ -546,6 +550,20 @@ Golf Majors Pool for every league at once, not by commissioners.
      per member), the green "You get it back" note, then **Pay and create league · $price**. A back
      arrow in the header returns to step 1. "Have a promo code?" and unused passes are on this step.
   After the league is created the app opens straight to its **Commish** tab, on the "Get ready" checklist.
+- **Creating a league on the website** (golfmajorspool.com, signed in, email confirmed): the same
+  "Create a league" pop-up and the same two steps. On "Your pass" the button **Pay and create league ·
+  $price** opens Stripe's checkout page (the button says "Opening secure checkout…" for a moment). After
+  paying they come back to the site, see "Finishing your payment…" and then "<league> is ready"
+  ("Payment received. Next: set your entry fee and invite your group from the Commish tab.") with
+  **Go to my league**, which opens the Commish tab. Backing out of Stripe's page shows "Payment cancelled
+  — You weren't charged." Upgrade and Renew work the same way on the website ("Pay and upgrade" /
+  "Pay and renew" open Stripe's page). The fine print under the button says "One-time card payment on
+  Stripe's secure checkout page (card, Apple Pay or Google Pay), for this league and season only.
+  Promo codes are redeemed in the iPhone app." Stripe shows the charge as "League season pass · up to
+  N members" (or "League upgrade · A to B members").
+- If they close the tab right after paying, the league is still set up (Stripe tells our server
+  directly). If the league name was taken by someone else while they paid, the payment is saved as an
+  unused pass: they reopen "Create a league", type another name and tap "Use".
 - Prices by league size: up to 8 members $9.99 · 15 $24.99 · 30 $44.99 · 50 $79.99 · 100 $99.99.
   Upgrading to a bigger size costs only the difference. (Until December 2026 the sizes were 6 $8.99,
   12 $24.99 and 25 $49.99. Leagues on those were moved up to 8, 15 and 30 members for free, and an
@@ -578,10 +596,12 @@ Golf Majors Pool for every league at once, not by commissioners.
 - Where: Commish → the "Leagues" button on the "Viewing league" card → "This league's plan" → "Renew for
   this season" (when expired) or "Upgrade", then "Pay and renew" / "Pay and upgrade". Also the Commish
   tab "Get ready" checklist → "Renew for <season>" row → "Renew", or the red expired banner's "Renew".
-- Promo codes: "Have a promo code?" on the purchase screen (App Store offer codes). Once Apple confirms
-  it, the pass appears above; tap "Use".
-- **"I paid but it didn't apply":** reopen the purchase screen (signed in as the account that paid) — an
-  interrupted purchase is saved under "You have an unused pass"; tap "Use". The agent can check what
+- Promo codes: "Have a promo code?" on the purchase screen in the iPhone app (App Store offer codes).
+  Once Apple confirms it, the pass appears above; tap "Use". The website has no promo codes (the link
+  isn't shown there).
+- **"I paid but it didn't apply":** reopen the purchase screen (signed in as the account that paid), in
+  the app or on the website — an interrupted purchase (Apple or card) is saved under "You have an
+  unused pass"; tap "Use". The agent can check what
   the account has paid for (§17). If it still won't apply, escalate.
 - **Pass errors, explained:**
   - "We couldn't confirm that purchase yet. Wait a moment and try again; you won't be charged twice." → wait a minute and tap "Use" again.
@@ -594,17 +614,28 @@ Golf Majors Pool for every league at once, not by commissioners.
   - "This is a founder league: it is free and has no member limit." → nothing to buy.
   - "In-app purchases aren't set up yet." → escalate (server problem).
   - "Give your league a name (3+ letters) first." → type a league name before paying.
+  - Website only: "Card payments on the website aren't switched on yet. Buy the pass in the iPhone app for now." → card payments are off on the server; buy in the app, or escalate if they can't.
+  - Website only: "That payment hasn't gone through yet. If you were charged, it will finish on its own in a few minutes." → wait; it applies itself once Stripe confirms. Still nothing after an hour → `check-purchases`, then escalate.
+  - Website only: "That payment was made from a different account. Sign in with that account to use it." → they paid while signed in as another account; sign in as that one.
+  - Website only: "Your pass isn't set up yet" (after paying) → the message under it says why; the payment is saved as an unused pass: reopen the purchase screen and tap "Use".
 - **Applying an unused pass for them:** if the commissioner would rather we do it, the agent sends a
   confirmation link (`request-apply-pass`, §17) to renew or upgrade their league with the unused pass;
   they open it and tap "Use the pass". If they run several leagues or have several passes, ask which
-  one first. Using a pass to **create** a new league is only done in the app.
+  one first. Using a pass to **create** a new league is only done by them (app or website).
 - **Refunds:** season passes are bought through Apple, and **Apple decides refunds**, not us: we
   can't see their card or issue money back. Answer (don't escalate) with: request it at
   reportaproblem.apple.com → sign in with their Apple ID → "I'd like to" → "Request a refund" → pick
   the Golf Majors Pool purchase and a reason; Apple usually replies within a day or two (by email).
   If they haven't used the pass, mention they can still use it instead ("Use" on the purchase screen).
   Escalate only if they're angry, say the charge was fraud or not theirs, or paid some way other than
-  the App Store.
+  the App Store. **Paid by card on the website?** Apple can't refund that: escalate to Clayton (he
+  refunds through Stripe; a refunded pass that was already used is his call).
+- **Q:** Can I start a league on the website instead of the app? **A:** Yes. Sign in at
+  golfmajorspool.com, open Account → Leagues → "Create a league", and pay by card, Apple Pay or Google Pay on the
+  secure checkout page. Your league is ready as soon as you come back, and it works in the iPhone app too.
+- **Q:** I paid on the website but closed the page. Did it go through? **A:** Yes: the league is set up
+  either way. Sign in again and it's there. If the name you picked was taken meanwhile, open
+  "Create a league", type a new name and tap "Use" on your unused pass.
 
 ## 11. The app
 
@@ -1391,6 +1422,31 @@ deletes its text history but keeps a STOP. Each text costs us about 1–1.5¢. S
 Public opt-in proof for the carriers' toll-free review: golfmajorspool.com/sms-opt-in.html (`public/sms-opt-in.html`,
 screenshots with sample data in `public/sms-opt-in/`); if the opt-in box or its wording changes, update that page too.
 
+### 15.14 Paying for a pass on the website (Stripe)
+
+- **Rule:** on the website the pass is paid by card on Stripe's hosted checkout page; in the iPhone app
+  it stays Apple In-App Purchase (the app never shows the card option). Same products, same prices
+  (an upgrade costs the App Store's upgrade price), so the payback (§15.2) is identical.
+- **Why:** desktop visitors could see Golf Majors Pool but had to switch to an iPhone to start a
+  league. Apple's rules don't allow a card option inside the iPhone app, so it's website only.
+- **How it's applied:** before sending them to Stripe the server runs the same checks as the app
+  (name free, right size, commissioner only). What the pass is for (create with name and Venmo choice,
+  upgrade, renew) travels with the payment. When they come back, or when Stripe's webhook arrives
+  first (tab closed), the server reads the payment from Stripe, records it as one pass (id
+  "stripe:<checkout id>", store "stripe", with the amount charged) and spends it. Whichever arrives
+  second sees it's already used, so nobody gets two leagues or is charged twice. If it can't be
+  applied (name taken meanwhile), it stays as an unused pass, exactly like an interrupted Apple purchase.
+- **Example:** a commissioner on a laptop picks "Up to 30 members", pays $44.99 on Stripe's page, comes
+  back to "Saturday Skins is ready". The support league report shows the pass under `passPurchases` as
+  "website (card payment through Stripe)", charged $44.99, and the payback is $9 from each of 5 pots.
+- **Refunds:** Apple refunds App Store passes; Stripe card payments are refunded only by Clayton in
+  the Stripe dashboard (the agent escalates).
+- **Code:** `app/lib/stripe.ts` (Stripe API, webhook signature), `app/lib/web-pass.ts` (finishing a
+  payment), `redeemWebPurchase` in `app/lib/pool-store-postgres.ts`, routes
+  `app/api/leagues/passes/web-checkout`, `.../web-complete`, `app/api/stripe/webhook`; the screens are
+  `app/paywall.tsx` and `app/pass-checkout-return.tsx`; prices from `webPassOffer` in
+  `app/lib/league-passes.ts`.
+
 ### 15.12 Other "why does it…" questions
 
 - **"Payouts went up / changed."** More people put picks in (the pot is live), or the commissioner
@@ -1539,7 +1595,7 @@ From address matches the account's sign-in email (AGENT.md "Verify the sender").
 | Sign-in paused ("Too many sign-in attempts") | `clear-lockout` | They can sign in now; if unsure of the password, use "Forgot password?". |
 | Forgot password / reset email never came / link expired | `send-password-reset` | We sent a fresh reset email to the address they sign in with (code + link, 1 hour). |
 | Verification code never came / expired | `resend-verification` | We sent a new code (30 minutes); enter it on "Check your email". |
-| "I paid for a pass but it didn't apply" | `check-purchases` | If there's an unused pass: open the purchase screen in the iPhone app and tap "Use" (or we can send a link, below). If none, escalate. |
+| "I paid for a pass but it didn't apply" | `check-purchases` | If there's an unused pass: open the purchase screen (iPhone app or website) and tap "Use" (or we can send a link, below). If none, escalate. |
 
 **Changes confirmed by link.** For these the agent only sends a confirmation link to the account's own
 sign-in email; nothing changes until the owner opens it and taps the button on the page (opening it

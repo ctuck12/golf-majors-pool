@@ -121,3 +121,25 @@ export type PassAction =
   | { type: 'create'; name: string; venmoEnabled?: boolean }
   | { type: 'upgrade'; leagueId: string }
   | { type: 'renew'; leagueId: string };
+
+// A pass sold on the website (Stripe): only today's sizes, at the same price as the App Store, so
+// the payback works the same. Returns null for anything else (legacy sizes aren't sold any more).
+export function webPassOffer(productId: string, season: number) {
+  const product = parsePassProduct(productId);
+  if (!product) return null;
+  if (product.kind === 'season' && productId === seasonPassProductId(product.tier)) {
+    return {
+      amountCents: Math.round(tierInfo(product.tier).priceUsd * 100),
+      name: `League season pass · up to ${product.tier} members`,
+      description: `Golf Majors Pool, ${season} season (The Players through The Open). One-time payment; nothing renews.`,
+    };
+  }
+  if (product.kind === 'upgrade' && productId === upgradeProductId(product.from, product.to)) {
+    return {
+      amountCents: Math.round(upgradePriceUsd(product.from, product.to) * 100),
+      name: `League upgrade · ${product.from} to ${product.to} members`,
+      description: `Golf Majors Pool, ${season} season. One-time payment; nothing renews.`,
+    };
+  }
+  return null;
+}

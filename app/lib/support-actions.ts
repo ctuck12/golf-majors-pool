@@ -183,7 +183,7 @@ async function checkPurchases(user: UserLookupRow): Promise<Result> {
     status: 200,
     outcome: unused.length ? 'unused_passes' : 'none_unused',
     message: unused.length
-      ? `${unused.length} paid pass(es) not used yet. They open the purchase screen in the iPhone app (signed in as this account) and tap "Use" on the unused pass.`
+      ? `${unused.length} paid pass(es) not used yet. They open Create a league (or Upgrade / Renew) in the iPhone app or on the website, signed in as this account, and tap "Use" on the unused pass.`
       : 'No paid-but-unused passes on this account.',
     extra: {
       unused: unused.map((p) => ({ pass: passLabel(p.product_id), purchasedAt: p.purchased_at?.toISOString() ?? null })),

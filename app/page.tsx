@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic';
 import { settleViewAfterKeyboard } from './native-bridge';
 import { DeleteAccountForm, EmailForm, LeagueGate, LeagueModal, PhoneForm } from './league-panel';
 import { PaywallModal } from './paywall';
+import { PassCheckoutReturn } from './pass-checkout-return';
 import { formatPhone, formatPhoneInput } from './lib/phone';
 import { PhoneStep, VenmoSetupStep, VerifyEmailGate } from './onboarding';
 import { SmsOptIn, SmsPrompt } from './sms-opt-in';
@@ -1278,6 +1279,8 @@ export default function Page() {
             onOpenPaywall={setPaywallMode}
           />
         ) : null}
+
+        <PassCheckoutReturn<SessionPayload> onSession={(payload) => { applySession(payload); setPendingJoinCode(''); setMainTab('Commissioner Hub'); }} />
 
         <PaywallModal<SessionPayload>
           key={paywallMode ? JSON.stringify(paywallMode) : 'closed'}

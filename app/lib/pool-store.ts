@@ -178,6 +178,8 @@ export const listUnusedPasses = async (userId: string) =>
   (await postgresOnly()).listUnusedPasses(userId);
 export const redeemPass = async (userId: string, productId: string, action: PassAction) =>
   (await postgresOnly()).redeemPass(userId, productId, action);
+export const redeemWebPurchase = async (...args: Parameters<typeof import('./pool-store-postgres').redeemWebPurchase>) =>
+  (await postgresOnly()).redeemWebPurchase(...args);
 export const regenerateJoinCode = async (requestingUserId: string, customCode?: string) =>
   (await postgresOnly()).regenerateJoinCode(requestingUserId, customCode);
 export const getAnnouncementStatus = async (userId: string) => (await postgresOnly()).getAnnouncementStatus(userId);

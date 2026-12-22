@@ -7,7 +7,7 @@ import type { PaymentStatus } from './pool-store-shared';
 import { getTournamentMeta, latestStartedSeason, picksSeason, POOL_SEASONS } from './tournament-config';
 import { eventName, eventStatus, eventsLockedAt, isExcluded, isSeasonEventStatus, type SeasonEvents, type SeasonEventStatus } from './season-events';
 import { currentSeason, parsePassProduct, passPriceUsd, tierForLimit, tierInfo, type LeagueTier, type PassAction } from './league-passes';
-import { fetchPassPurchases } from './revenuecat';
+import { fetchPassPurchases, purchasesConfigured } from './revenuecat';
 import {
   canCreateLeagues,
   EMPTY_SESSION,
@@ -1833,7 +1833,7 @@ async function recordPurchases(sql: AnySql, userId: string, purchases: Awaited<R
 
 // Passes this user bought that haven't been used yet.
 export async function listUnusedPasses(userId: string) {
-  const purchases = await fetchPassPurchases(userId);
+  const purchases = purchasesConfigured() ? await fetchPassPurchases(userId) : [];
   const sql = db();
   await recordPurchases(sql, userId, purchases);
   return sql<{ id: string; product_id: string; purchased_at: Date | null }[]>`
@@ -1845,7 +1845,7 @@ export async function listUnusedPasses(userId: string) {
 
 // Spends one confirmed, unused purchase of this product on the action. Returns the league id.
 export async function redeemPass(userId: string, productId: string, action: PassAction) {
-  const purchases = await fetchPassPurchases(userId);
+  const purchases = purchasesConfigured() ? await fetchPassPurchases(userId) : [];
 
   return db().begin(async (sql) => {
     await recordPurchases(sql, userId, purchases);
@@ -1862,40 +1862,74 @@ export async function redeemPass(userId: string, productId: string, action: Pass
       throw new Error("We couldn't confirm that purchase yet. Wait a moment and try again; you won't be charged twice.");
     }
 
-    let leagueId: string;
-    let season: number | null = null;
-    if (plan.kind === 'create') {
-      const league = await createLeagueTx(sql, userId, {
-        name: plan.name,
-        plan: tierInfo(plan.tier).plan,
-        memberLimit: plan.tier,
-        paidSeason: plan.season,
-        venmoEnabled: plan.venmoEnabled,
-      });
-      leagueId = league.id;
-      season = plan.season;
-    } else if (plan.kind === 'upgrade') {
-      leagueId = plan.leagueId;
-      season = currentSeason();
-      await sql`
-        update leagues set plan = ${tierInfo(plan.tier).plan}, member_limit = ${plan.tier} where id = ${leagueId}
-      `;
-    } else {
-      leagueId = plan.leagueId;
-      season = plan.season;
-      await sql`
-        update leagues set plan = ${tierInfo(plan.tier).plan}, member_limit = ${plan.tier}, paid_season = ${season}
-        where id = ${leagueId}
-      `;
-    }
+    return applyPassPlan(sql, userId, plan, credit.id);
+  });
+}
 
-    await sql`update users set active_league_id = ${leagueId} where id = ${userId}`;
+// Puts a validated plan into effect and marks the credit spent. Returns the league id.
+async function applyPassPlan(sql: TxSql, userId: string, plan: PassPlan, creditId: string) {
+  let leagueId: string;
+  let season: number | null = null;
+  if (plan.kind === 'create') {
+    const league = await createLeagueTx(sql, userId, {
+      name: plan.name,
+      plan: tierInfo(plan.tier).plan,
+      memberLimit: plan.tier,
+      paidSeason: plan.season,
+      venmoEnabled: plan.venmoEnabled,
+    });
+    leagueId = league.id;
+    season = plan.season;
+  } else if (plan.kind === 'upgrade') {
+    leagueId = plan.leagueId;
+    season = currentSeason();
     await sql`
-      update league_purchases
-      set league_id = ${leagueId}, action = ${plan.kind}, season = ${season}, redeemed_at = now()
-      where id = ${credit.id}
+      update leagues set plan = ${tierInfo(plan.tier).plan}, member_limit = ${plan.tier} where id = ${leagueId}
     `;
-    return leagueId;
+  } else {
+    leagueId = plan.leagueId;
+    season = plan.season;
+    await sql`
+      update leagues set plan = ${tierInfo(plan.tier).plan}, member_limit = ${plan.tier}, paid_season = ${season}
+      where id = ${leagueId}
+    `;
+  }
+
+  await sql`update users set active_league_id = ${leagueId} where id = ${userId}`;
+  await sql`
+    update league_purchases
+    set league_id = ${leagueId}, action = ${plan.kind}, season = ${season}, redeemed_at = now()
+    where id = ${creditId}
+  `;
+  return leagueId;
+}
+
+// A card payment made on the website (Stripe Checkout), confirmed with Stripe by the caller.
+// Records it as a credit and, unless it was already used (the browser and Stripe's webhook can
+// both get here), spends it on the action chosen before paying. If the action can no longer be
+// done (say the league name was taken in the meantime), the credit stays unused: the person can
+// apply it from the same screen, and support can see it.
+export async function redeemWebPurchase(
+  userId: string,
+  purchase: { id: string; productId: string; isSandbox: boolean; purchasedAt: Date | null; amountCents: number | null },
+  action: PassAction,
+) {
+  const sql = db();
+  await sql`
+    insert into league_purchases (id, user_id, product_id, store, is_sandbox, purchased_at, paid_cents)
+    values (${purchase.id}, ${userId}, ${purchase.productId}, 'stripe', ${purchase.isSandbox}, ${purchase.purchasedAt}, ${purchase.amountCents})
+    on conflict (id) do nothing
+  `;
+  return sql.begin(async (tx) => {
+    const [credit] = await tx<{ id: string; user_id: string; product_id: string; league_id: string | null; redeemed_at: Date | null }[]>`
+      select id, user_id, product_id, league_id, redeemed_at from league_purchases where id = ${purchase.id} for update
+    `;
+    if (!credit || credit.user_id !== userId || credit.product_id !== purchase.productId) {
+      throw new Error('That payment belongs to a different account.');
+    }
+    if (credit.redeemed_at) return { leagueId: credit.league_id, alreadyApplied: true };
+    const plan = await validatePassAction(tx, userId, purchase.productId, action);
+    return { leagueId: await applyPassPlan(tx, userId, plan, credit.id), alreadyApplied: false };
   });
 }
 
@@ -2949,6 +2983,12 @@ export async function supportLeagueReport(leagueId: string) {
         : null,
     };
   });
+  // Passes spent on this league: where each was bought (the iPhone app through Apple, or the
+  // website by card through Stripe) and what it did.
+  const passRows = await db()<{ product_id: string; store: string | null; action: string | null; season: number | null; redeemed_at: Date; paid_cents: number | null; is_sandbox: boolean }[]>`
+    select product_id, store, action, season, redeemed_at, paid_cents, is_sandbox from league_purchases
+    where league_id = ${leagueId} and redeemed_at is not null order by redeemed_at
+  `;
   const seasonPool = pool.seasonPools?.[season];
   return {
     name: league.name,
@@ -2962,6 +3002,15 @@ export async function supportLeagueReport(leagueId: string) {
     memberLimit: founder ? null : league.member_limit,
     // This season's pass cost and the planned payback from each tournament the league plays.
     seasonPassPayback: pool.passPayback ?? null,
+    passPurchases: passRows.map((r) => ({
+      pass: r.product_id,
+      boughtIn: r.store === 'stripe' ? 'website (card payment through Stripe)' : 'iPhone app (Apple)',
+      usedTo: r.action,
+      season: r.season,
+      at: r.redeemed_at.toISOString(),
+      ...(r.paid_cents !== null ? { charged: `$${(r.paid_cents / 100).toFixed(2)}` } : {}),
+      ...(r.is_sandbox ? { test: true } : {}),
+    })),
     venmo: venmoOn ? "on (entry fees go to the commissioner's Venmo)" : 'off',
     paymentNote: venmoOn ? null : pool.paymentNote ?? null,
     payoutPlan: describePlanForSupport(pool.payoutPlan),

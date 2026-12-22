@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowLeft, BadgeDollarSign, Check, ClipboardCheck, RotateCcw, Trophy, Users, X } from 'lucide-react';
 import { VenmoMark } from './venmo-mark';
+import { isNativeApp } from './native-bridge';
 import { GmpBadge } from './gmp-badge';
 import { FitTitle } from './fit-title';
 import {
@@ -89,6 +90,8 @@ export function PaywallModal<T extends SessionLike>({
   const [prices, setPrices] = useState<Map<string, StoreProduct>>(new Map());
   const [season, setSeason] = useState<number | null>(null);
   const [unused, setUnused] = useState<UnusedPass[]>([]);
+  // Website: card payments through Stripe's checkout page (the app uses Apple instead).
+  const [cardPayments, setCardPayments] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState('');
   // Creating a league starts on "How it works" (with the Venmo choice), then the pass.
@@ -131,10 +134,11 @@ export function PaywallModal<T extends SessionLike>({
     let cancelled = false;
     fetch('/api/leagues/passes')
       .then((res) => res.json())
-      .then((data: { season?: number; unused?: UnusedPass[] }) => {
+      .then((data: { season?: number; unused?: UnusedPass[]; cardPayments?: boolean }) => {
         if (cancelled) return;
         setSeason(data.season ?? null);
         setUnused(data.unused ?? []);
+        setCardPayments(data.cardPayments === true);
       })
       .catch(() => {});
     if (purchasesAvailable) {
@@ -172,6 +176,15 @@ export function PaywallModal<T extends SessionLike>({
     setBusy(productId);
     setError('');
     try {
+      if (!purchasesAvailable) {
+        // Website: the server checks the pass, then sends them to Stripe's checkout page. They come
+        // back to /?pass_checkout=<id>, where the pass is applied (see pass-checkout-return.tsx).
+        const { url } = await postJson<{ url?: string; error?: string }>('/api/leagues/passes/web-checkout', { productId, action: action() });
+        if (!url) throw new Error("Couldn't open the checkout page. Please try again.");
+        window.location.assign(url);
+        await wait(15_000);
+        return;
+      }
       await withTimeout('Checking the pass with our server', 20_000, postJson('/api/leagues/passes/check', { productId, action: action() }));
       const paid = await buyProduct(userId, productId);
       if (!paid) return;
@@ -199,6 +212,9 @@ export function PaywallModal<T extends SessionLike>({
     }
   };
 
+  // Passes can be bought here: Apple in the app, Stripe (card) on the website.
+  // (Never card payments inside the iPhone app: Apple requires its own in-app purchase there.)
+  const canBuy = purchasesAvailable || (cardPayments && !isNativeApp);
   const productIds = new Set(options.map((option) => option.productId));
   const usableUnused = unused.filter((pass) => productIds.has(pass.productId));
   const title = mode.kind === 'create' ? 'Create a league' : mode.kind === 'upgrade' ? 'Upgrade your league' : 'Renew your league';
@@ -306,8 +322,8 @@ export function PaywallModal<T extends SessionLike>({
           <div style={{ padding: mode.kind === 'create' ? '6px 18px 20px' : 20, display: 'grid', gap: 14 }}>
             <div style={{ fontSize: 13.5, color: '#5b6b79', lineHeight: 1.5, textAlign: mode.kind === 'create' ? 'center' : 'left' }}>{intro}</div>
 
-            {/* Name and unused (already paid) passes work anywhere; buying a new pass is app-only. */}
-            {mode.kind === 'create' && (purchasesAvailable || usableUnused.length > 0) ? (
+            {/* Name and unused (already paid) passes work anywhere. */}
+            {mode.kind === 'create' && (canBuy || usableUnused.length > 0) ? (
               <label style={{ display: 'grid', gap: 6 }}>
                 <span style={fieldLabel}>League name</span>
                 <input value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. The Sunday Skins Crew" maxLength={60} style={inputStyle} />
@@ -331,9 +347,9 @@ export function PaywallModal<T extends SessionLike>({
               </div>
             ) : null}
 
-            {!purchasesAvailable && error ? <div style={{ fontSize: 13, color: '#a61b1b', lineHeight: 1.5 }}>{error}</div> : null}
+            {!canBuy && error ? <div style={{ fontSize: 13, color: '#a61b1b', lineHeight: 1.5 }}>{error}</div> : null}
 
-            {!purchasesAvailable ? (
+            {!canBuy ? (
               <div style={{ border: '1px solid #d7e0e8', borderRadius: 14, padding: 14, background: '#fff', fontSize: 14, color: '#0f1720', lineHeight: 1.5 }}>
                 New league passes are bought in the <b>Golf Majors Pool</b> iPhone app. Open the app and sign in with this account to buy one.
               </div>
@@ -374,17 +390,20 @@ export function PaywallModal<T extends SessionLike>({
                 <button type="button" disabled={!selected || busy !== null || nameMissing} onClick={() => selected && void buy(selected)}
                   style={{ ...payButton, cursor: !selected || busy || nameMissing ? 'not-allowed' : 'pointer', opacity: !selected || nameMissing ? 0.5 : busy ? 0.7 : 1 }}>
                   {busy && busy === selected
-                    ? 'Processing…'
+                    ? purchasesAvailable ? 'Processing…' : 'Opening secure checkout…'
                     : `${mode.kind === 'create' ? 'Pay and create league' : mode.kind === 'upgrade' ? 'Pay and upgrade' : 'Pay and renew'}${selectedOption ? ` · ${priceOf(selectedOption)}` : ''}`}
                 </button>
                 {nameMissing && selected ? <div style={{ fontSize: 12, color: '#a15c00', textAlign: 'center', marginTop: -6 }}>Give your league a name (3+ letters) first.</div> : null}
-                <button type="button" onClick={() => void openPromoCode()}
+                {purchasesAvailable ? <button type="button" onClick={() => void openPromoCode()}
                   style={{ background: 'none', border: 'none', padding: 0, color: '#2f5f96', fontWeight: 800, fontSize: 14, cursor: 'pointer', textAlign: 'center', fontFamily: 'inherit' }}>
                   Have a promo code?
-                </button>
+                </button> : null}
                 {promoNote ? <div style={{ fontSize: 13, color: '#1f8d4e', lineHeight: 1.5 }}>{promoNote}</div> : null}
                 <div style={{ fontSize: 11.5, color: '#627280', lineHeight: 1.5, textAlign: 'center' }}>
-                  One-time purchase through Apple, for this league and season only. Nothing renews automatically. The app never collects or pays out prize money.
+                  {purchasesAvailable
+                    ? 'One-time purchase through Apple, for this league and season only.'
+                    : 'One-time card payment on Stripe\u2019s secure checkout page (card, Apple Pay or Google Pay), for this league and season only. Promo codes are redeemed in the iPhone app.'}{' '}
+                  Nothing renews automatically. The app never collects or pays out prize money.
                 </div>
               </>
             )}

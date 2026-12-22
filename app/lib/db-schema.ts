@@ -103,6 +103,8 @@ create table if not exists league_purchases (
   redeemed_at timestamptz
 );
 create index if not exists league_purchases_user_idx on league_purchases(user_id);
+-- What a website (Stripe) payment actually charged, in cents. Null for App Store purchases.
+alter table league_purchases add column if not exists paid_cents integer;
 
 -- Venmo payments: each user's Venmo username (no @), each league's entry fee per tournament,
 -- which commissioner collects entry fees, and the winners a commissioner has paid.

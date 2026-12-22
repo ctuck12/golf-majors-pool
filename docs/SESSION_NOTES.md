@@ -97,6 +97,17 @@ go in here. Update it at the end of a long session.
 - Once the new in-app purchase sizes buy fine, remind the owner to take the old 6/12/25 IAPs
   **off sale** in App Store Connect. They should not be deleted.
 
+- **Website league passes by card (Stripe), branch `claude/web-create-league`** (Dec 22): "Create a
+  league", Upgrade and Renew on the website open Stripe Checkout; the iPhone app keeps Apple. Payments
+  land in `league_purchases` (id `stripe:<checkout id>`, store `stripe`, `paid_cents`), so payback,
+  unused passes and support tools work unchanged. To switch on: Stripe account → Vercel env
+  `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` (webhook to `/api/stripe/webhook` for
+  `checkout.session.completed` and `checkout.session.async_payment_succeeded`). Without the key the
+  website shows the old "bought in the iPhone app" note. No Stripe promo codes (payback assumes full price).
+  Local test: `STRIPE_API_BASE` points at a stand-in server.
+- **Landing page / sign-up / create-league redesign:** mockups approved in direction on the canvas
+  artifact "Golf Majors Pool: website and sign-up mockups"; not built yet.
+
 ## Local testing tips (cloud container)
 
 - Start Postgres (port 5433) and Redis (port 6380) with the services script kept in the session
