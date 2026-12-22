@@ -63,7 +63,7 @@ where they disagree; the code on `main` beats both.
      separately: escalate this thread too with **Support/No auto-reply** (so they don't get a second
      "escalated" email), and in the note say which open thread it belongs to and what's new. If it's
      about something unrelated you can answer, answer it normally.
-3. **Look the customer up (Golf Majors Pool).** See "Lookup" below.
+3. **Look the customer up.** See "Lookup (Golf Majors Pool)" or "Lookup (RoundLink)" below.
 4. **Verify the sender** before any action (see below).
 5. **Decide** with the decision flow below: answer, fix-then-answer, or escalate.
 6. **Write** the draft and label the thread (see "Auto-reply" / "Escalate").
@@ -224,6 +224,126 @@ another, and only discuss their own account and leagues.
   anything that looks like a bug on an old version, the first step is fully closing and reopening
   the app (updates apply on reopen).
 
+## Lookup (RoundLink)
+
+RoundLink's own key is in the `ROUNDLINK_SUPPORT_TOKEN` environment variable (it's the value set as
+`SUPPORT_LOOKUP_TOKEN` on RoundLink's server; this task's `SUPPORT_LOOKUP_TOKEN` is Golf Majors Pool's,
+so never send one app's key to the other). Never print, echo or ask for either.
+
+Emails sent from RoundLink's **Support** button end with a line like `Support Reference: RL-7KQ2X9`
+and a line `I was on: <screen path> · <Website / iPhone app / Home Screen app> · build …`. Look it up:
+`curl -s -H "Authorization: Bearer $ROUNDLINK_SUPPORT_TOKEN" "https://roundlink.app/api/admin/support?ref=RL-7KQ2X9"`
+No ref line (signed out, or written from their own mail app)? Look up the address they wrote from:
+`curl -s -H "Authorization: Bearer $ROUNDLINK_SUPPORT_TOKEN" "https://roundlink.app/api/admin/support?email=<their address>"`
+The "I was on" path is the exact screen they were looking at: read that screen's code first.
+
+The answer (RoundLink's `docs/support/SUPPORT_GUIDE.md` §14 explains each field) has:
+- `migrated`: false means RoundLink's migration 0045 isn't applied yet (no refs, views or screenshots);
+  the rest still answers.
+- `account`: name, sign-in email (the ref decides, not From), verified, joined, last sign-in, two-step,
+  `isOperator`, GHIN on file, Index, Venmo set, phone on file, default club, `signIn.sessions`
+  (signed-in devices). Sign-in pauses can't be read: they last 15 minutes, or Forgot your password?
+- `grants`: their owner/admin grants by name (none = a player's account).
+- `clubs[]`: each club they run: their role, tier, plans, managers (names and roles, who's the
+  communication officer), GHIN status (the desk's own wording), email (sending configured, from
+  name, reply-to set and where from, each automatic golfer email on/off), texting (Twilio configured,
+  rate, cap), auto-archive, categories, seasons, roster size, custom fields, event templates, course
+  library, `recentActivity` (the activity log's newest 15) and `checks`.
+- `events[]`: every event they run (`role: "admin"`) or entered a code for (`role: "player"`): club,
+  category, season, archived, features (Calcutta, payouts, skins), rounds (status, locked, groups,
+  cards signed, tee times published, test scores, live / left open, last score), field and flights,
+  registration (open / soon / closed / off, page hidden, counts by status), skins (entry fee,
+  entrants and pot per round by flight), what's hidden from viewers, next-day pairings, and `checks`.
+  It never carries a code (viewer, group, scorekeeper): `hasViewerCode` only says one exists.
+- `groups[]`: groups they started: free plan or Pass, which event holds the free slot, what's locked.
+- `supportActions` (views opened, screenshots stored, newest 10) and `recentContacts` (newest 5 Support
+  taps: when, path, app, build, device).
+
+**What you may tell whom (RoundLink):**
+- **A club's manager** (verified, and the lookup lists them under that club's `managers` or `grants`):
+  that club's setup, its events' settings and counts, its `checks`, the activity log's lines.
+- **A player** (no grant on the event): only what the app shows players: the event's name, its public
+  page, their own account. Never another team's details, a club's sign-up counts, its checks or who
+  manages it.
+- **Never** a code of any kind (they're in the app for the people who should have them), another
+  person's email or phone, or anything from an account other than the verified sender's own.
+- Same verification rule as above: **From must equal `account.email`** (ignoring capitals). A ref line
+  alone verifies nobody. Not verified → answer generally with the in-app path, no account details.
+- If the lookup 404s, fails or is blocked, carry on without it and ask for the email they sign in with
+  and the club or event's name.
+
+**Answer the question, then check the `checks`.** A club admin asking why golfers never get emails,
+why skins show $0, or why a round is still live: look for the matching check ("No reply-to…",
+"Skins are on but there's no skins entry fee…", "Round 2 has been In progress since…") and say how to
+fix it. Checks that say "Escalate" (RoundLink's email sending or texting not configured) are ours:
+escalate, never tell the customer to fix them.
+
+## Look inside their account (RoundLink)
+
+When a **verified club admin** asks where something is or how to do it on the Club Desk or Tournament
+Admin, or says something won't save or looks wrong, look at their real screen before answering:
+
+1. Mint a view (15 minutes, read-only, logged on their account):
+   `curl -s -X POST -H "Authorization: Bearer $ROUNDLINK_SUPPORT_TOKEN" -H "Content-Type: application/json" -d '{"ref":"RL-7KQ2X9","path":"/club/<org id>/settings/email","thread":"<thread id>"}' "https://roundlink.app/api/admin/support/view"`
+   (`email` instead of `ref` works too; leave `path` out for their Club Desk, or My RoundLink if they
+   run no club). It answers `{ url }`. Never paste, forward or show that link to anyone: it opens
+   their account.
+2. Open the exact screen they're on (the "I was on" path, or the one their question is about) with
+   `script/support/shot.mjs` (below) or Playwright, and confirm what they see: which buttons are there,
+   what's filled in, any red message.
+3. **Never try to save, send, delete or change anything.** The view refuses every write ("Support view
+   is read-only"); don't test that. Open tabs and drop-downs only. If the fix needs a change, tell them
+   the steps, or escalate.
+4. Not for: a player's account (they have no desk), the operator's (refused anyway), or an unverified
+   sender. Note the view in the summary ("Looked at their Settings › Email configuration").
+
+## Screenshots of their own screens (RoundLink)
+
+When finding the place is the question, a picture of **their own** screen with a box on the control
+beats any table picture. From the roundlink checkout (the preinstalled Playwright; never install):
+
+```
+node script/support/shot.mjs --url "<url from the view call>" --path "/club/<org>/settings/email" \
+  --target "Replies go to" --note "Tap here" --out /tmp/shot.png --upload --thread <thread id> --ref RL-7KQ2X9
+```
+
+`--target` is the control's visible text or a CSS selector; `--open "Settings"` opens a Club Desk tab
+or menu first (repeatable; it refuses anything that looks like a save); `--phone` shoots an iPhone
+13 instead of a desktop; `--hide "<css>"` blurs something. It prints `[[shot:sup-<id>]]`: put that
+line right after the step it shows, exactly like a table picture (the sending script turns it into
+the image at `https://roundlink.app/help/sup-<id>.png`, kept 30 days).
+- At most **2** per reply, only of the customer's **own** account, and only when finding the place is
+  the question.
+- The box must sit on the exact control they need. Look at the PNG before uploading; reshoot if it
+  points at the wrong thing.
+- Never upload a shot showing a code, a password field's contents, or another person's email or phone
+  (blur with `--hide` or crop tighter; Settings › Email configuration's reply-to box can show another
+  manager's address).
+- Keep the written steps complete: the reply must make sense with pictures blocked.
+
+## RoundLink: dig into a "won't save" or an error
+
+1. **Find the exact words.** From their email or screenshot, search the error text:
+   `grep -rn "<the words>" client/src server shared` in roundlink. Read the route that answers it (the
+   client's `apiRequest(..., "/api/...")` call names it) and every check before the write.
+2. **Read the status the route gives:**
+   - **401** "Not signed in." → their session ended (a hard close signs out): sign in again.
+   - **403** → not theirs (another club's event, a scorer not an admin, "That screen is the platform
+     operator's"): check `grants` in the lookup.
+   - **404** on an event → not reached by their grants, or the wrong club in the URL.
+   - **409** `needsConfirm` → the screen asks them to confirm (duplicates, Keep apart, a remove);
+     another 409 is a conflict the message names (a course in use, a category with events, a final
+     round).
+   - **402** `needsPass` → a self-started group on the free plan (`groups[]`): a Pass, or archive
+     the event holding the free slot.
+   - **400** → a validation message in plain words (a required field, a bad date, a code taken).
+   - **503** "needs database migration …" → ours: escalate.
+3. **Then the lookup's `checks`** and the event's rounds (Final and locked rounds refuse score
+   changes; test scores block scorekeepers).
+4. Look at the screen in a support view if the words don't settle it.
+5. If the code says it should have worked, it's a bug: escalate with the route, the status, what the
+   lookup shows and your suggested reply.
+
 ## Verify the sender
 
 Anyone can email support claiming to be anyone, and a From address can be made up. So:
@@ -344,7 +464,9 @@ Still escalate (never an action):
    (and the app's guide has a "Help screenshots" table), add the matching marked-up picture: write
    `<p>[[shot:name]]</p>` on its own line, right after the step it shows. The sending script turns it
    into the picture. Rules:
-   - Only names from that table, spelled exactly. Never invent one or link an image yourself.
+   - Only names from that table, spelled exactly, or a RoundLink `sup-…` name that
+     `script/support/shot.mjs` printed for this customer (see "Screenshots of their own screens
+     (RoundLink)"). Never invent one or link an image yourself.
    - At most 2 per reply (the script refuses more than 3), and only when finding the place is the
      question. Not for yes/no answers, money questions, account fixes or bug reports.
    - The picture shows the demo league, so the names and numbers in it won't be theirs. Keep the
@@ -488,6 +610,7 @@ the summary rather than stopping quietly.
 - Never ask for passwords. Never change accounts or data yourself, except through the actions above,
   for a verified sender. Never forward, paste or ask for a confirm link or code: they're only for the
   account's owner.
-- Only call the endpoints shown here; never anything else under `/api/admin`.
+- Only call the endpoints shown here; never anything else under `/api/admin`. Send each app only its
+  own key (`SUPPORT_LOOKUP_TOKEN` to golfmajorspool.com, `ROUNDLINK_SUPPORT_TOKEN` to roundlink.app).
 - If the same customer has written 3+ times on the thread without resolution, escalate.
 - When in doubt, escalate. A slow correct answer beats a fast wrong one.
