@@ -781,58 +781,101 @@ export function LeagueGate<T extends SessionLike>({
 }) {
   const [createOpen, setCreateOpen] = useState(false);
   const firstName = displayName.trim().split(/\s+/)[0] || displayName;
-  // Two cards side by side on a wide screen, stacked on a phone.
-  const cardStyle: CSSProperties = { background: '#fff', borderRadius: 22, padding: 22, border: '1px solid #e3e9f0', boxShadow: '0 18px 40px rgba(9, 34, 51, 0.08)', display: 'grid', gap: 14, alignContent: 'start' };
-  const iconStyle = (bg: string, fg: string): CSSProperties => ({ width: 42, height: 42, borderRadius: 12, background: bg, color: fg, display: 'grid', placeItems: 'center', flexShrink: 0 });
   return (
-    <section style={{ marginTop: 24, display: 'flex', justifyContent: 'center' }}>
-      <div style={{ width: 'min(880px, calc(100vw - 32px))', display: 'grid', gap: 18 }}>
-        <div style={{ textAlign: 'center', display: 'grid', gap: 6 }}>
-          <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#2f5f96' }}>Last step</div>
-          <div style={{ fontSize: 28, fontWeight: 900, color: '#0f1720', letterSpacing: '-0.02em' }}>You&apos;re in, {firstName}.</div>
-          <div style={{ fontSize: 15, color: '#5b6b79', lineHeight: 1.5 }}>Now get into a league. You can be in more than one.</div>
-        </div>
+    <section className="lg">
+      <style>{GATE_CSS}</style>
+      <div className="lg-hero">
+        <div className="lg-kicker"><span><Check size={12} strokeWidth={3.5} /></span>Account ready · last step</div>
+        <h1>You&apos;re in, {firstName}.</h1>
+        <p>Now get into a league. Join your group with their code, or start your own and run it. You can be in more than one.</p>
+      </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: 16 }}>
-          <div style={cardStyle}>
-            <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-              <span style={iconStyle('#e6f4fc', '#0b6fa4')}><Users size={20} /></span>
-              <div>
-                <div style={{ fontSize: 19, fontWeight: 900, color: '#0f1720' }}>Join a league</div>
-                <div style={{ fontSize: 13.5, color: '#5b6b79' }}>I have a code or invite link. Free.</div>
-              </div>
-            </div>
+      <div className="lg-cards">
+        <div className="lg-card">
+          <div className="lg-card-top">
+            <span className="lg-icon lg-icon-sky"><Users size={22} /></span>
+            <span className="lg-tag">Free</span>
+          </div>
+          <h2>Join a league</h2>
+          <p className="lg-desc">Got a code or an invite link from your commissioner? Enter the 6-character code.</p>
+          <div className="lg-join">
             <JoinForm<T> key={initialJoinCode} initialCode={initialJoinCode} leagueName={initialJoinName} onSession={onSession} />
           </div>
-
-          <div style={{ ...cardStyle, background: 'linear-gradient(180deg, #ffffff 0%, #f3f8fd 100%)' }}>
-            <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-              <span style={iconStyle('#0a2540', '#fff')}><Plus size={20} /></span>
-              <div>
-                <div style={{ fontSize: 19, fontWeight: 900, color: '#0f1720' }}>Start a league</div>
-                <div style={{ fontSize: 13.5, color: '#5b6b79' }}>I&apos;ll be the commissioner and invite people.</div>
-              </div>
-            </div>
-            <div style={{ fontSize: 14, color: '#33414d', lineHeight: 1.55 }}>
-              You set the entry fee and invite your group. The app does the scoring, payouts and reminders. One season pass, paid back to you from the pots.
-            </div>
-            {canCreateLeague ? (
-              createOpen ? <CreateForm<T> onSession={onSession} /> : (
-                <button type="button" onClick={() => setCreateOpen(true)} style={primaryButton(false)}>Set up my league</button>
-              )
-            ) : (
-              <button type="button" onClick={() => onOpenPaywall({ kind: 'create' })} style={primaryButton(false)}>Set up my league</button>
-            )}
-          </div>
         </div>
 
-        <button type="button" onClick={onSignOut} style={{ justifySelf: 'center', minHeight: 44, background: 'none', border: 'none', color: '#5b6b79', fontSize: 14, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}>
-          <LogOut size={15} /> Sign out
-        </button>
+        <div className="lg-card lg-card-dark">
+          <div className="lg-card-top">
+            <span className="lg-icon lg-icon-gold"><Trophy size={22} /></span>
+            <span className="lg-tag lg-tag-dark">You&apos;re the commissioner</span>
+          </div>
+          <h2>Start a league</h2>
+          <p className="lg-desc">You set the entry fee and invite your group. The app does the scoring, payouts and reminders.</p>
+          <ul className="lg-points">
+            <li><Check size={14} strokeWidth={3} /> One season pass, from $9.99</li>
+            <li><Check size={14} strokeWidth={3} /> Paid back to you from the pots</li>
+            <li><Check size={14} strokeWidth={3} /> Free for every member</li>
+          </ul>
+          {canCreateLeague && createOpen ? (
+            <div className="lg-create"><CreateForm<T> onSession={onSession} /></div>
+          ) : (
+            <button type="button" className="lg-start" onClick={() => (canCreateLeague ? setCreateOpen(true) : onOpenPaywall({ kind: 'create' }))}>
+              Set up my league <ChevronRight size={18} strokeWidth={3} />
+            </button>
+          )}
+        </div>
       </div>
+
+      <button type="button" onClick={onSignOut} className="lg-out">
+        <LogOut size={15} /> Sign out
+      </button>
     </section>
   );
 }
+
+// The "You're in" screen's look: a navy band with the greeting and two cards lifted over it.
+const GATE_CSS = `
+.lg{margin:22px auto 0;width:min(940px,100%);font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+.lg *{box-sizing:border-box}
+.lg-hero{border-radius:28px;padding:40px 36px 112px;color:#fff;text-align:center;background:radial-gradient(700px 320px at 85% -20%,#1d5a8f 0%,rgba(29,90,143,0) 60%),linear-gradient(165deg,#0a2540 0%,#0d2f52 60%,#081b30 100%);box-shadow:0 24px 64px rgba(9,34,51,.18)}
+.lg-kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#8fd3f5;background:rgba(61,181,234,.12);border:1px solid rgba(61,181,234,.35);border-radius:999px;padding:6px 14px 6px 6px}
+.lg-kicker span{width:20px;height:20px;border-radius:50%;background:#3db5ea;color:#0a2540;display:grid;place-items:center}
+.lg-hero h1{margin:16px 0 0;font-size:44px;line-height:1.05;font-weight:900;letter-spacing:-.035em}
+.lg-hero p{margin:12px auto 0;max-width:560px;font-size:16.5px;line-height:1.55;color:#c3d6e8}
+.lg-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin:-80px 24px 0;position:relative}
+.lg-card{display:flex;flex-direction:column;background:#fff;border-radius:26px;padding:26px;border:1px solid #e3e9f0;box-shadow:0 30px 70px rgba(10,37,64,.16)}
+.lg-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lg-icon{width:52px;height:52px;border-radius:16px;display:grid;place-items:center}
+.lg-icon-sky{background:linear-gradient(135deg,#3db5ea,#1d8fcf);color:#fff;box-shadow:0 10px 22px rgba(29,143,207,.32)}
+.lg-icon-gold{background:linear-gradient(135deg,#f2c46b,#d9a441);color:#0a2540;box-shadow:0 10px 22px rgba(217,164,65,.35)}
+.lg-tag{font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#0a6b37;background:#e3f5ea;border-radius:999px;padding:5px 11px}
+.lg-tag-dark{color:#ffe2a8;background:rgba(217,164,65,.16);border:1px solid rgba(217,164,65,.4)}
+.lg-card h2{margin:20px 0 0;font-size:26px;font-weight:900;letter-spacing:-.02em;color:#0b1b2e}
+.lg-desc{margin:8px 0 18px;font-size:15px;line-height:1.55;color:#5b6b7c}
+.lg-join{margin-top:auto}
+.lg-join input{min-height:58px!important;border-radius:16px!important;border:1.5px solid #d7e0e8!important;background:#f7fafc!important;font-size:20px!important;letter-spacing:.3em!important;text-align:center;font-weight:900!important;color:#0a2540!important}
+.lg-join input::placeholder{letter-spacing:.05em;font-weight:700;font-size:16px}
+.lg-join input:focus{outline:none;border-color:#3db5ea!important;background:#fff!important;box-shadow:0 0 0 5px rgba(61,181,234,.16)}
+.lg-join button[type=submit],.lg-create button[type=submit]{min-height:54px!important;border-radius:16px!important;font-size:16px!important}
+.lg-card-dark{background:radial-gradient(420px 220px at 100% 0%,rgba(217,164,65,.18),transparent 60%),linear-gradient(165deg,#0d2f52 0%,#0a2540 100%);border-color:#0a2540;color:#fff}
+.lg-card-dark h2{color:#fff}
+.lg-card-dark .lg-desc{color:#c3d6e8}
+.lg-points{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:10px}
+.lg-points li{display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:700;color:#e6eef6}
+.lg-points svg{color:#3db5ea}
+.lg-start{margin-top:auto;min-height:56px;display:flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:16px;background:#3db5ea;color:#0a2540;font-size:16.5px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 14px 30px rgba(61,181,234,.3);transition:transform .15s}
+.lg-start:hover{transform:translateY(-1px)}
+.lg-create{background:#fff;border-radius:18px;padding:14px;color:#0b1b2e}
+.lg-out{display:flex;align-items:center;gap:6px;margin:22px auto 0;min-height:44px;background:none;border:none;color:#5b6b79;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+@media (max-width:760px){
+  .lg{margin-top:14px}
+  .lg-hero{border-radius:24px;padding:28px 20px 96px}
+  .lg-hero h1{font-size:32px}
+  .lg-hero p{font-size:15px}
+  .lg-cards{margin:-72px 10px 0;gap:14px}
+  .lg-card{padding:22px 20px;border-radius:24px}
+  .lg-card h2{font-size:23px}
+}
+`;
 
 // The "Leagues" panel, shown in a modal from the account menu or the Commissioner Hub.
 export function LeagueModal<T extends SessionLike>({
