@@ -46,6 +46,17 @@ go in here. Update it at the end of a long session.
 
 ## Recently shipped (Dec 2026)
 
+- **Landing "Everything, live" panel** (`app/landing-page.tsx`): five silent recordings of the real
+  app (`public/landing/live/*.mp4`, 600×1300) in a real-iPhone frame (`.lp-phone-feat`, `.lp-phone-swipe`
+  on phones). Recorded at a 430×932 viewport with an injected 9:41 status bar and tap pointer; player
+  stats were route-faked to show all 6 + 6 strokes-gained. The US Open has no Tournament/Season stats
+  toggle in the app on purpose, so profiles show season stats only.
+- **Promo video v4** (`public/videos/promo.mp4`, 1:45): energetic narration, opening of tournament
+  row + "GOLF'S BIGGEST TOURNAMENTS", then "EVERY SHOT.", then "YOUR WHOLE GROUP.", then the logo; real-iPhone
+  phones; end card with App Store + "Coming soon to Google Play" + web. The build files (scene page,
+  timeline, voice lines) lived in the session scratchpad and are not in the repo.
+- **Sign-up screen**: no App Store link; Terms/Privacy/Help and Powered by sit near the bottom.
+
 - **Change sign-in email** (Settings → Email):
   - The user types a new email and taps Send code, then answers an "Is this email right?" popup.
   - A 6-digit code goes to the new address and is entered in six boxes (`app/code-boxes.tsx`). The
@@ -119,5 +130,7 @@ go in here. Update it at the end of a long session.
 - Run a dev server on a spare port with its own database and Redis db number.
   - Use `FAKE_NOW=<iso date>` with a fake-date preload to show a tournament week.
   - Set `RESEND_API_KEY=test` and add a preload that captures outgoing mail to a log file.
+- Demo league `demo-video` in the store-shots DB: `scripts/store-shots/live-uso.mts` turns the
+  final US Open into live round 2 (`restore` puts final back). Demo members have Venmo names set locally.
 - After killing dev servers, delete `.next/dev`. Stale route types break `tsc`.
 - Take screenshots with Playwright, which is pre-installed: `require('playwright')`.
