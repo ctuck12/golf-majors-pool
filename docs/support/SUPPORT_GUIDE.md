@@ -105,7 +105,7 @@ owns".)
 
 **The website's front page:** signed out, golfmajorspool.com (in any browser, phone or computer) opens
 a front page that explains the game, the commissioner tools, Venmo, notifications, scoring and the
-pass prices, with a one-minute narrated promo video (what the app does, not a step-by-step lesson) and questions at the bottom. The full step-by-step "How to play" video is in the app, on the Details tab. Its buttons lead to the
+pass prices, with a narrated promo video of under two minutes (what the app does, not a step-by-step lesson: league setup, Venmo entry fees, golfer research, live scoring, alerts, paying winners) and questions at the bottom. The full step-by-step "How to play" video is in the app, on the Details tab. Its buttons lead to the
 sign-in screen (below): **Sign in** (top right, and "I have an account: sign in"), **Create a free account** /
 **Create account**, and **Start your league** / **Start a league as commissioner** (these open Create
 account; once signed up, the new member starts a league as usual). On a phone the links sit behind the
@@ -118,7 +118,7 @@ password-reset links skip the front page and open the sign-in screen directly. T
 front page: it opens straight to sign-in.
 
 **Q:** The video on the front page doesn't show me how to make picks.
-**A:** That one-minute video is a quick look at what the app does. The full step-by-step "How to play"
+**A:** That short promo video (under two minutes) is a quick look at what the app does. The full step-by-step "How to play"
 video is in the app: open the **Details** tab and tap **Watch the How-To Video**.
 
 **Q:** I went to golfmajorspool.com and don't see where to log in.

@@ -175,11 +175,11 @@ export function LandingPage({ onSignIn, onCreateAccount, onStartLeague }: Props)
         <div className="lp-wrap lp-split">
           <div className="lp-col">
             <div className="lp-eyebrow">Watch it work</div>
-            <h2 id="lp-video" className="lp-h2">The whole game in one minute.</h2>
+            <h2 id="lp-video" className="lp-h2">The whole game in under two minutes.</h2>
             <p className="lp-body">Six golfers, a salary cap and live scoring on every hole. See the standings, scorecards, alerts and payouts that make a major week more fun with your group.</p>
           </div>
           <div className="lp-col lp-video">
-            <video controls preload="none" playsInline poster="/videos/promo-poster.jpg" src="/videos/promo.mp4" aria-label="Golf Majors Pool in one minute" />
+            <video controls preload="none" playsInline poster="/videos/promo-poster.jpg" src="/videos/promo.mp4" aria-label="Golf Majors Pool in under two minutes" />
           </div>
         </div>
       </section>
