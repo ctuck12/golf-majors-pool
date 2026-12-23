@@ -456,7 +456,7 @@ const CSS = `
 .cl-card ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .cl-card li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:#33414d}
 .cl-card li span{width:20px;height:20px;border-radius:50%;background:#e3f5ea;color:#1f8d4e;display:grid;place-items:center;flex-shrink:0}
-.cl-order{border-radius:24px;padding:22px;color:#fff;background:radial-gradient(400px 200px at 100% 0%,rgba(217,164,65,.22),transparent 60%),linear-gradient(165deg,#164a7c,#0d2f52);border:1.5px solid rgba(80,196,244,.6);box-shadow:0 0 0 5px rgba(80,196,244,.12),0 24px 50px rgba(10,37,64,.3)}
+.cl-order{border-radius:24px;padding:24px 22px 22px;color:#fff;background:linear-gradient(90deg,#3db5ea,#9be0ff 50%,#3db5ea) top/100% 4px no-repeat,radial-gradient(600px 300px at 90% -10%,rgba(155,224,255,.30),rgba(155,224,255,0) 60%),radial-gradient(500px 260px at 0% 110%,rgba(61,181,234,.18),rgba(61,181,234,0) 60%),linear-gradient(160deg,#1f5a96 0%,#164a7e 50%,#113d6a 100%);border:1px solid rgba(155,224,255,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 24px 50px rgba(10,37,64,.35)}
 .cl-order-h{font-size:12.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#8fd3f5;margin-bottom:8px}
 .cl-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.12);font-size:14px;color:#c3d6e8}
 .cl-row b{color:#fff;white-space:nowrap}

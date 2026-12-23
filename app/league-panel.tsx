@@ -836,7 +836,7 @@ export function LeagueGate<T extends SessionLike>({
 const GATE_CSS = `
 .lg{margin:22px auto 0;width:min(940px,100%);font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
 .lg *{box-sizing:border-box}
-.lg-hero{border-radius:28px;padding:40px 36px 112px;color:#fff;text-align:center;background:radial-gradient(700px 320px at 85% -20%,rgba(80,196,244,.28) 0%,rgba(80,196,244,0) 60%),linear-gradient(165deg,#164a7c 0%,#103a63 60%,#0c2f52 100%);border:1.5px solid rgba(80,196,244,.55);box-shadow:0 0 0 5px rgba(80,196,244,.12),0 24px 64px rgba(9,34,51,.22)}
+.lg-hero{border-radius:28px;padding:40px 36px 112px;color:#fff;text-align:center;background:linear-gradient(90deg,#3db5ea,#9be0ff 50%,#3db5ea) top/100% 4px no-repeat,radial-gradient(600px 300px at 90% -10%,rgba(155,224,255,.30),rgba(155,224,255,0) 60%),radial-gradient(500px 260px at 0% 110%,rgba(61,181,234,.18),rgba(61,181,234,0) 60%),linear-gradient(160deg,#1f5a96 0%,#164a7e 50%,#113d6a 100%);border:1px solid rgba(155,224,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 24px 60px rgba(17,61,106,.30)}
 .lg-kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#8fd3f5;background:rgba(61,181,234,.12);border:1px solid rgba(61,181,234,.35);border-radius:999px;padding:6px 14px 6px 6px}
 .lg-kicker span{width:20px;height:20px;border-radius:50%;background:#3db5ea;color:#0a2540;display:grid;place-items:center}
 .lg-hero h1{margin:16px 0 0;font-size:44px;line-height:1.05;font-weight:900;letter-spacing:-.035em}
