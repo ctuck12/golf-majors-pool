@@ -104,7 +104,7 @@ owns".)
 ## 5. Account
 
 **The website's front page:** signed out, golfmajorspool.com (in any browser, phone or computer) opens
-a front page that explains the game, the commissioner tools, Venmo, notifications, scoring and the
+a front page that explains the game, the commissioner tools, Venmo, notifications, scoring (the full points table: strokes, bonuses, round leaders, every finishing position down to missed cut −10, the same as the Details tab's Scoring System), league options and the
 pass prices, with a narrated promo video of under two minutes (what the app does, not a step-by-step lesson: league setup, Venmo entry fees, golfer research, live scoring, alerts, paying winners) and questions at the bottom. The full step-by-step "How to play" video is in the app, on the Details tab. Its buttons lead to the
 sign-in screen (below): **Sign in** (top right, and "I have an account: sign in"), **Create a free account** /
 **Create account**, and **Start your league** / **Start a league as commissioner** (these open Create
