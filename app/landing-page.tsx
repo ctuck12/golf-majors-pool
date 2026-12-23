@@ -21,15 +21,16 @@ type Props = {
 
 // Each feature plays a short screen recording from the app on a phone (public/landing/live/).
 const FEATURES = [
-  { title: 'Live league standings', body: 'Points, holes left and tiebreak for every entry, updated as shots are hit. See the projected cut, open Bonus Points, and watch the medals land when it goes final.', vid: 'standings' },
+  { title: 'Make your picks', body: 'Pick 6 golfers under the salary cap. Tap ⓘ on any golfer for his bio, season stats, results and record at the event, or search the field by name.', vid: 'picks' },
+  { title: 'Live pool standings', body: 'Points, holes left and tiebreak for every entry, updated as shots are hit. See the projected cut and open Bonus Points.', vid: 'standings' },
   { title: 'Your roster and everyone else’s', body: 'Tap any entry to see their 6 golfers. Tap a round score for that golfer’s scorecard, then Previous Rounds for the rest.', vid: 'roster' },
-  { title: 'How every point was scored', body: 'Tap a golfer on any roster: pars, birdies, bogeys and finish points, one line each.', vid: 'points' },
-  { title: 'Live leaderboard', body: 'Full field or picked only. Your golfers are marked, tap one to see who picked him, or tap any golfer for his scorecard.', vid: 'leaderboard' },
-  { title: 'Golfer profiles', body: 'Tap ⓘ for a bio, season stats, every result this season and his record at this major.', vid: 'profile' },
+  { title: 'How every point was scored', body: 'Tap a golfer on any roster: pars, birdies, eagles, bogeys and finish points, one line each.', vid: 'points' },
+  { title: 'Live leaderboard', body: 'Full field or picked only, or search for a golfer. Tap one to see who picked him, or open his scorecard.', vid: 'leaderboard' },
+  { title: 'Final results', body: 'Medals land on the winners when it goes final. The commissioner opens Pay Winners and pays each one on Venmo in a tap.', vid: 'final' },
 ];
 
-// Order on phones: the pop-ups people ask about first (roster, points breakdown, scorecard).
-const SWIPE_ORDER = [1, 2, 3, 0, 4];
+// Phones show the same order, one swipe card each.
+const SWIPE_ORDER = [0, 1, 2, 3, 4, 5];
 
 const NOTIFICATIONS = [
   { title: 'Masters picks are open', when: 'Mon', body: 'Pick your 6 before Thursday’s first tee time.' },
@@ -106,7 +107,7 @@ const ICONS = {
   ticket: 'M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4zM13 6v12',
 };
 // Same order as FEATURES.
-const FEATURE_ICONS = [ICONS.chart, ICONS.users, ICONS.star, ICONS.list, ICONS.user];
+const FEATURE_ICONS = [ICONS.flag, ICONS.chart, ICONS.users, ICONS.star, ICONS.list, ICONS.trophy];
 
 function Icon({ d }: { d: string }) {
   return (
@@ -131,7 +132,13 @@ function SwipeClip({ name, label }: { name: string; label: string }) {
 
 export function LandingPage({ onSignIn, onCreateAccount, onStartLeague }: Props) {
   const [menu, setMenu] = useState(false);
-  const [feature, setFeature] = useState(1);
+  const [feature, setFeature] = useState(0);
+  // Load the next clip's first frame ahead of time, so the switch is seamless (roster → points
+  // continues from the same open roster).
+  useEffect(() => {
+    const next = new Image();
+    next.src = `/landing/live/${FEATURES[(feature + 1) % FEATURES.length].vid}.jpg`;
+  }, [feature]);
   // Desktop: each feature's clip plays once, then the next one starts, until someone picks one
   // (then that clip loops). The bar under the chosen item follows the clip.
   const [auto, setAuto] = useState(true);

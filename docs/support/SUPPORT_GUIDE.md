@@ -112,11 +112,14 @@ account; once signed up, the new member starts a league as usual). On a phone th
 menu button (three lines, top right) and a bar at the bottom keeps **Get the app** and **Create a free
 account** in reach (so the top of the page has no big App Store or Create buttons on a phone; **Sign in**
 is top right, and the top shows a shorter line and the app screens right under the headline). The "Everything, live" section plays short silent recordings of the real app on a
-phone, one per item: **Live league standings** (scrolling, the projected cut, the Bonus Points pop-up, then
-the final results with medals), **Your roster and everyone else's** (an entry's roster, a round scorecard,
-swiping across the holes, Previous Rounds), **How every point was scored** (a golfer's points breakdown), **Live leaderboard** (full
-field / picked only, searching for a golfer, tapping him to see who picked him, a scorecard) and **Golfer profiles** (bio, season
-stats, season results, record at this major). On a computer there is one phone beside the list: each clip
+phone, one per item, in this order: **Make your picks** (the pick sheet, a golfer's ⓘ profile with bio, season
+stats, season results and record at the event, adding golfers and searching the field), **Live pool standings**
+(scrolling, the projected cut, the Bonus Points pop-up), **Your roster and everyone else's** (an entry's roster,
+a round scorecard, swiping across the holes, Previous Rounds), **How every point was scored** (picks up from that
+roster: one golfer's full points breakdown, then a weaker one's), **Live leaderboard** (full field / picked
+only, searching for a golfer, tapping him to see who picked him, a scorecard) and **Final results** (the medals
+and "Final Results" once a tournament is final, then the commissioner's Pay Winners, paying each winner on
+Venmo). The clips use a demo league. On a computer there is one phone beside the list: each clip
 plays once and the next item starts, with a bar showing how far along it is; picking an item stops that and
 loops its clip. On a phone the items are cards to swipe through, and the card on screen plays its clip. **‹ Home** on the sign-in screen comes back here. Invite links (/?join=CODE) and
 password-reset links skip the front page and open the sign-in screen directly. The iPhone app has no
