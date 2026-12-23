@@ -105,7 +105,7 @@ owns".)
 
 **The website's front page:** signed out, golfmajorspool.com (in any browser, phone or computer) opens
 a front page that explains the game, the commissioner tools, Venmo, notifications, scoring and the
-pass prices, with a short "How to play" video and questions at the bottom. Its buttons lead to the
+pass prices, with a one-minute narrated promo video (what the app does, not a step-by-step lesson) and questions at the bottom. The full step-by-step "How to play" video is in the app, on the Details tab. Its buttons lead to the
 sign-in screen (below): **Sign in** (top right, and "I have an account: sign in"), **Create a free account** /
 **Create account**, and **Start your league** / **Start a league as commissioner** (these open Create
 account; once signed up, the new member starts a league as usual). On a phone the links sit behind the
@@ -113,9 +113,13 @@ menu button (three lines, top right) and a bar at the bottom keeps **Get the app
 account** in reach (so the top of the page has no big App Store or Create buttons on a phone; **Sign in**
 is top right, and the top shows a shorter line and the app screens right under the headline). On a phone the "Everything, live" section is a row of app screens to swipe through: an
 entry's roster, how the points were scored, a golfer's scorecard, standings, golfer profiles and the
-leaderboard. **‹ Home** on the sign-in screen comes back here. Invite links (/?join=CODE) and
+leaderboard. On a computer the same section shows two phones, an entry's roster in front with a golfer's scorecard behind; picking another item in the list beside them swaps the screens. **‹ Home** on the sign-in screen comes back here. Invite links (/?join=CODE) and
 password-reset links skip the front page and open the sign-in screen directly. The iPhone app has no
 front page: it opens straight to sign-in.
+
+**Q:** The video on the front page doesn't show me how to make picks.
+**A:** That one-minute video is a quick look at what the app does. The full step-by-step "How to play"
+video is in the app: open the **Details** tab and tap **Watch the How-To Video**.
 
 **Q:** I went to golfmajorspool.com and don't see where to log in.
 **A:** Tap **Sign in** at the top right of the page (on a phone it's next to the menu button). It opens the

@@ -145,11 +145,11 @@ export function LandingPage({ onSignIn, onCreateAccount, onStartLeague }: Props)
         <div className="lp-wrap lp-split">
           <div className="lp-col">
             <div className="lp-eyebrow">Watch it work</div>
-            <h2 id="lp-video" className="lp-h2">See how to play in a couple of minutes.</h2>
-            <p className="lp-body">A short narrated walkthrough, filmed in the real app: making picks under the salary cap, how scoring works, and following your league live.</p>
+            <h2 id="lp-video" className="lp-h2">The whole game in one minute.</h2>
+            <p className="lp-body">Six golfers, a salary cap and live scoring on every hole. See the standings, scorecards, alerts and payouts that make a major week more fun with your group.</p>
           </div>
           <div className="lp-col lp-video">
-            <video controls preload="none" playsInline poster="/videos/how-to-play-poster.jpg" src="/videos/how-to-play.mp4" aria-label="How to play Golf Majors Pool" />
+            <video controls preload="none" playsInline poster="/videos/promo-poster.jpg" src="/videos/promo.mp4" aria-label="Golf Majors Pool in one minute" />
           </div>
         </div>
       </section>
@@ -424,7 +424,7 @@ const CSS = `
 .lp-center{text-align:center}
 .lp-body{margin:16px 0 0;font-size:18px;line-height:1.6;color:#3d4d5e}
 .lp-body-light{color:#c3d6e8}
-.lp-video video{width:100%;aspect-ratio:16/10;border-radius:24px;background:#0a2540;box-shadow:0 30px 70px rgba(10,37,64,.28);object-fit:contain}
+.lp-video video{width:100%;aspect-ratio:16/9;border-radius:24px;background:#0a2540;box-shadow:0 30px 70px rgba(10,37,64,.28);object-fit:contain}
 .lp-grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:40px}
 .lp-card{background:#fff;border:1px solid #e3e9f0;border-radius:20px;padding:26px}
 .lp-card h3{margin:18px 0 0;font-size:19px;font-weight:800}
