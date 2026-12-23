@@ -4,6 +4,7 @@
 import type { ReactNode } from 'react';
 import { ArrowLeft, Lock, Smartphone, Users } from 'lucide-react';
 import { APP_STORE_URL } from './lib/pool-message';
+import { NotificationCard } from './notification-card';
 
 // The website's sign-in / create-account screen (never in the iPhone app, which keeps its own card).
 // Same look as the website's front page: a navy panel on the left with the pitch and the app's
@@ -63,10 +64,7 @@ export function AuthScreen({ mode, onMode, onHome, joinName, error, children }: 
         <div className="au-art au-hide-m" aria-hidden="true">
           <div className="au-phone au-phone-back"><img src="/landing/f-leaderboard.jpg" alt="" /></div>
           <div className="au-phone au-phone-front"><img src="/landing/a-standings.jpg" alt="" /></div>
-          <div className="au-toast">
-            <img src="/landing/mark.png" alt="" />
-            <div><b>You’re in the money</b><span>You moved up to 3rd in your league.</span></div>
-          </div>
+          <NotificationCard className="au-toast" />
         </div>
       </aside>
 
@@ -132,10 +130,7 @@ const CSS = `
 .au-phone img{display:block;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:31px;background:#fff}
 .au-phone-back{left:12%;top:40px;width:230px;height:480px;transform:rotate(-6deg);opacity:.85}
 .au-phone-front{left:38%;top:0;width:250px;height:520px}
-.au-toast{position:absolute;left:4%;top:120px;width:240px;display:flex;gap:10px;align-items:flex-start;background:#fff;color:#0b1b2e;border-radius:16px;padding:12px 14px;box-shadow:0 18px 40px rgba(0,0,0,.35);font-size:12px;line-height:1.35}
-.au-toast img{width:30px;height:33px;flex-shrink:0}
-.au-toast b{display:block;font-size:13px;font-weight:800}
-.au-toast span{color:#4a5a6b}
+.au-toast{left:2%;top:130px;width:290px;z-index:2}
 .au-main{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 32px;background:radial-gradient(700px 500px at 100% 0%,rgba(61,181,234,.14),transparent 60%),radial-gradient(600px 500px at 0% 100%,rgba(29,90,143,.08),transparent 60%)}
 .au-card{width:100%;max-width:480px;background:#fff;border:1px solid #e3e9f0;border-radius:28px;padding:32px;box-shadow:0 30px 80px rgba(10,37,64,.14)}
 .au-head h2{margin:0;font-size:30px;line-height:1.1;font-weight:900;letter-spacing:-.025em}

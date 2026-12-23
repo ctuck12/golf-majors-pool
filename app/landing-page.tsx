@@ -4,6 +4,7 @@
 import { useState } from 'react';
 import { LEAGUE_TIERS } from './lib/league-passes';
 import { APP_STORE_URL } from './lib/pool-message';
+import { NotificationCard } from './notification-card';
 
 // The website's front page for people who aren't signed in (never shown in the iPhone app, which
 // opens straight to sign-in). Explains the game, the commissioner's money side and pricing, with
@@ -120,10 +121,7 @@ export function LandingPage({ onSignIn, onCreateAccount, onStartLeague }: Props)
           <div className="lp-hero-art" aria-hidden="true">
             <div className="lp-phone lp-phone-back"><img src="/landing/f-leaderboard.jpg" alt="" /></div>
             <div className="lp-phone lp-phone-front"><img src="/landing/a-standings.jpg" alt="" /></div>
-            <div className="lp-toast lp-toast-1">
-              <img src="/landing/mark.png" alt="" />
-              <div><b>You’re in the money</b><span>You moved up to 3rd in your league.</span></div>
-            </div>
+            <NotificationCard className="lp-toast-1" />
             <div className="lp-toast lp-toast-2"><small>Bonus points</small><b>Eagle · +8</b><span>Scored live, hole by hole</span></div>
           </div>
         </div>
@@ -385,8 +383,7 @@ const CSS = `
 .lp-toast{position:absolute;background:#fff;color:#0b1b2e;border-radius:16px;padding:12px 14px;box-shadow:0 18px 40px rgba(0,0,0,.3);font-size:12px;line-height:1.35}
 .lp-toast b{display:block;font-size:13px;font-weight:800}
 .lp-toast span{color:#4a5a6b}
-.lp-toast-1{right:0;top:150px;width:250px;display:flex;gap:10px;align-items:flex-start}
-.lp-toast-1 img{width:32px;height:35px;flex-shrink:0}
+.lp-toast-1{right:-10px;top:150px;width:290px}
 .lp-toast-2{left:0;top:470px;width:220px}
 .lp-toast-2 small{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;color:#0b6fa4;text-transform:uppercase}
 .lp-strip{background:#fff;border-bottom:1px solid #e3e9f0;padding:28px 24px}

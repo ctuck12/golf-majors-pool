@@ -456,14 +456,14 @@ const CSS = `
 .cl-card ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .cl-card li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:#33414d}
 .cl-card li span{width:20px;height:20px;border-radius:50%;background:#e3f5ea;color:#1f8d4e;display:grid;place-items:center;flex-shrink:0}
-.cl-order{border-radius:24px;padding:22px;color:#fff;background:radial-gradient(400px 200px at 100% 0%,rgba(255,255,255,.16),transparent 60%),linear-gradient(160deg,#4a86c5 0%,#2f5f96 100%);border:1px solid rgba(255,255,255,.3);box-shadow:0 24px 50px rgba(23,59,99,.26)}
-.cl-order-h{font-size:12.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#d6ecfb;margin-bottom:8px}
-.cl-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.2);font-size:14px;color:#eaf2fb}
-.cl-row b{color:#fff;white-space:nowrap}
-.cl-gold{color:#ffe08a!important}
+.cl-order{border-radius:24px;padding:22px;color:#0a2540;background:radial-gradient(400px 200px at 100% 0%,rgba(255,255,255,.28),transparent 60%),linear-gradient(160deg,#50c4f4 0%,#44b8ea 100%);border:1px solid rgba(255,255,255,.4);box-shadow:0 24px 50px rgba(23,59,99,.2)}
+.cl-order-h{font-size:12.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#0a2540;opacity:.75;margin-bottom:8px}
+.cl-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid rgba(10,37,64,.15);font-size:14px;color:#173b63}
+.cl-row b{color:#0a2540;white-space:nowrap}
+.cl-gold{color:#064d27!important}
 .cl-order-total{display:flex;justify-content:space-between;align-items:baseline;padding-top:14px;font-weight:800;font-size:15px}
-.cl-order-total b{font-size:30px;font-weight:900;color:#fff;letter-spacing:-.02em}
-.cl-order p{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:#dbe8f5}
+.cl-order-total b{font-size:30px;font-weight:900;color:#0a2540;letter-spacing:-.02em}
+.cl-order p{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:#173b63}
 @media (max-width:980px){
   .cl-body{flex-direction:column;align-items:stretch}
   .cl-side{position:static;flex:none}
