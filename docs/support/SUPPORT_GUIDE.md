@@ -579,11 +579,11 @@ Golf Majors Pool for every league at once, not by commissioners.
      choice sets the league's Venmo switch (changeable any time in Commish → Entry Fees).
   2. **Choose your league size** — five size cards (price and cost per member each; 30 is marked "Most
      popular"), the green "You get it back" box with how much comes back from each tournament pot
-     (e.g. "PLY $5 · MST $5 …" for a 15-member pass), then **Pay $price and create league**. The back arrow
+     (one box per tournament with its amount, e.g. $5 each for a 15-member pass), then **Pay $price and create league**. The back arrow
      (top left) returns to step 1. Unused passes ("You have an unused pass" → "Use") and, in the app,
      "Have a promo code?" are on this step.
-  3. **<league> is ready** — "League created and paid", the invite link with **Copy link** (on a phone:
-     **Share**), the league code, the next steps (set the entry fee, choose a payout plan, season race on
+  3. **<league> is ready** — "League created and paid", the league code in big letter boxes, the invite
+     link with **Copy link** (on a phone: **Share**), the next steps (set the entry fee, choose a payout plan, season race on
      or off) and **Go to my league**, which opens the Commish tab (a Venmo league then asks for the
      commissioner's Venmo username: "Add your Venmo").
 - **On the website** step 2's button opens Stripe's checkout page (it says "Opening secure checkout…"

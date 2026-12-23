@@ -61,10 +61,8 @@ export function PassCheckoutReturn<T extends { error?: string; pool?: { name?: s
   // A new league (or an upgrade/renewal) is ready: the invite link and code, and what's next.
   if (phase.kind === 'done' && phase.joinCode) {
     return (
-      <div style={{ position: 'fixed', inset: 0, zIndex: 970, background: '#f5f8fb', overflowY: 'auto', fontFamily: 'Inter, system-ui, -apple-system, sans-serif' }}>
-        <div role="dialog" aria-live="polite" style={{ maxWidth: 560, margin: '0 auto', padding: 'calc(28px + env(safe-area-inset-top)) 16px 40px' }}>
-          <LeagueReady name={phase.leagueName ?? 'Your league'} joinCode={phase.joinCode} onDone={close} />
-        </div>
+      <div role="dialog" aria-live="polite" style={{ position: 'fixed', inset: 0, zIndex: 970, background: '#eef3f8', overflowY: 'auto' }}>
+        <LeagueReady name={phase.leagueName ?? 'Your league'} joinCode={phase.joinCode} onDone={close} />
       </div>
     );
   }
