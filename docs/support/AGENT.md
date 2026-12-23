@@ -184,6 +184,10 @@ No ref line? Look up the address they wrote from instead:
     `tournamentsPlayedThisSeason`, `recentAnnouncements` (title, when, seen by how many), `texts` (texting from the app: whether it's switched on, members with texts on, members who replied STOP, recent sends by tournament and status; see the guide §15.13)
   - `seasonPassPayback`: what this season's pass cost (`paid`) and the planned whole-dollar payback
     from each tournament the league plays (`shares`)
+  - `passPurchases`: every pass used on this league: which `pass`, `boughtIn` (iPhone app through
+    Apple, or website by card through Stripe), `usedTo` (create, upgrade or renew), `season`, when
+    (`at`), what a website payment `charged`, and `test` for a test purchase. Stripe ones: refunds are
+    Clayton's only (SUPPORT_GUIDE §4, §10)
   - `tournaments[]`, each for the event on show (`name` includes the year): `leagueStatus`,
     `lockAtUtc`, `picksOpen`, `locked`, `entryFee`, `membersWithPicks` / `membersWithoutPicks`, `pot`
     (entry fee × members with picks in, paid or not), `seasonPassShare` (taken out first),

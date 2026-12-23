@@ -1,5 +1,5 @@
 # Golf Majors Pool — Support Guide
-<!-- guide-synced-through: 7cc7cb7 2026-12-22 -->
+<!-- guide-synced-through: f101e83 2026-12-23 -->
 
 This is the playbook the support agent reads before drafting any reply. It describes what the app
 actually does today. **When the app changes, update this file in the same change.** A nightly sync
@@ -106,12 +106,12 @@ owns".)
 **The website's front page:** signed out, golfmajorspool.com (in any browser, phone or computer) opens
 a front page that explains the game, the commissioner tools, Venmo, notifications, scoring and the
 pass prices, with a short "How to play" video and questions at the bottom. Its buttons lead to the
-usual sign-in card: **Sign in** (top right, and "I have an account: sign in"), **Create a free account** /
+sign-in screen (below): **Sign in** (top right, and "I have an account: sign in"), **Create a free account** /
 **Create account**, and **Start your league** / **Start a league as commissioner** (these open Create
 account; once signed up, the new member starts a league as usual). On a phone the links sit behind the
 menu button (three lines, top right) and a bar at the bottom keeps **Get the app** and **Create a free
-account** in reach. The sign-in card has **Back to home** above it. Invite links (/?join=CODE) and
-password-reset links skip the front page and open the sign-in card directly. The iPhone app has no
+account** in reach. **‹ Home** on the sign-in screen comes back here. Invite links (/?join=CODE) and
+password-reset links skip the front page and open the sign-in screen directly. The iPhone app has no
 front page: it opens straight to sign-in.
 
 **Q:** I went to golfmajorspool.com and don't see where to log in.
@@ -305,8 +305,8 @@ The agent can also send a new code to the account's own address (§17).
     league to join." and the code filled in; they tap **"Join league"**.
   - iPhone **without the app**: goes to the App Store. A new install can't carry the link through, so
     after installing they open the app, create an account and type the League Code from the message.
-  - Computer / Android: the website, "Create account" with "Create your account to join <league>." and the
-    code filled in (or sign in, then the Leagues panel opens on Join as above).
+  - Computer / Android: the website's sign-in screen, headed "You're invited to <league>.", with the
+    **Create account** and **Sign in** tabs and the code filled in (or sign in, then the Leagues panel opens on Join as above).
   - The invite is remembered for 24 hours (so it survives signing up, the email code, or closing the app),
     until they join or close the Leagues panel. Links sent before Dec 2026 have no league name; they still
     fill in the code. Some email apps (e.g. Gmail) open links in their own browser, which goes to the App
@@ -653,6 +653,8 @@ Golf Majors Pool for every league at once, not by commissioners.
   - Website only: "Card payments on the website aren't switched on yet. Buy the pass in the iPhone app for now." → card payments are off on the server; buy in the app, or escalate if they can't.
   - Website only: "That payment hasn't gone through yet. If you were charged, it will finish on its own in a few minutes." → wait; it applies itself once Stripe confirms. Still nothing after an hour → `check-purchases`, then escalate.
   - Website only: "That payment was made from a different account. Sign in with that account to use it." → they paid while signed in as another account; sign in as that one.
+  - Website only: "Sign in to finish setting up your pass." → they came back from paying signed out (or in another browser); sign in as the account that paid. The league is set up anyway once Stripe tells us, or the pass is waiting as an unused pass ("Use").
+  - "In the iPhone app, passes are bought through the App Store." → card payment is website only; in the app, buy with Apple.
   - Website only: "Your pass isn't set up yet" (after paying) → the message under it says why; the payment is saved as an unused pass: reopen the purchase screen and tap "Use".
 - **Applying an unused pass for them:** if the commissioner would rather we do it, the agent sends a
   confirmation link (`request-apply-pass`, §17) to renew or upgrade their league with the unused pass;
