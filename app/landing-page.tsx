@@ -128,7 +128,6 @@ export function LandingPage({ onSignIn, onCreateAccount, onStartLeague }: Props)
             <div className="lp-phone lp-phone-back"><img src="/landing/f-leaderboard.jpg" alt="" /></div>
             <div className="lp-phone lp-phone-front"><img src="/landing/a-standings.jpg" alt="" /></div>
             <NotificationCard className="lp-toast-1" />
-            <div className="lp-toast lp-toast-2"><small>Bonus points</small><b>Eagle · +8</b><span>Scored live, hole by hole</span></div>
           </div>
         </div>
       </header>
@@ -359,8 +358,9 @@ const CSS = `
 .lp-only-m{display:none!important}
 .lp-hero{background:radial-gradient(1200px 600px at 80% 10%,#1d5a8f 0%,rgba(29,90,143,0) 60%),linear-gradient(160deg,#0a2540 0%,#0d2f52 55%,#081b30 100%);color:#fff;padding:0 24px 96px}
 .lp-nav{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0}
-.lp-logo{height:48px;width:auto}
+.lp-logo{height:66px;width:auto;margin:-9px 0;display:block}
 .lp-nav-right{display:flex;align-items:center;gap:26px}
+.lp-nav-right>*{white-space:nowrap}
 .lp .lp-link{color:#cfe3f5;text-decoration:none;font-size:15px;font-weight:600}
 .lp .lp-link:hover{color:#fff}
 .lp-btn-ghost{color:#fff;background:transparent;font-size:15px;font-weight:700;padding:10px 16px;min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.35)}
@@ -400,8 +400,6 @@ const CSS = `
 .lp-toast b{display:block;font-size:13px;font-weight:800}
 .lp-toast span{color:#4a5a6b}
 .lp-toast-1{right:-10px;top:150px;width:290px}
-.lp-toast-2{left:0;top:470px;width:220px}
-.lp-toast-2 small{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;color:#0b6fa4;text-transform:uppercase}
 .lp-strip{background:#fff;border-bottom:1px solid #e3e9f0;padding:28px 24px}
 .lp-strip-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
 .lp-strip b{display:block;font-size:30px;font-weight:900;letter-spacing:-.02em}
@@ -503,13 +501,13 @@ const CSS = `
   .lp-grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .lp-tiers{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-@media (max-width:380px){.lp-hero-art{zoom:.74!important}.lp-pill{font-size:9.5px!important;padding:6px 10px!important}}
+@media (max-width:380px){.lp-logo{height:42px!important;margin:-4px 0!important}.lp-hero-art{zoom:.74!important}.lp-pill{font-size:9.5px!important;padding:6px 10px!important}}
 @media (max-width:760px){
   .lp-only-m{display:flex!important}
   .lp-hide-m{display:none!important}
   .lp-hero{padding:0 20px 44px}
   .lp-nav{padding:14px 0}
-  .lp-logo{height:36px}
+  .lp-logo{height:50px;margin:-7px 0}
   .lp-nav-right{gap:10px}
   .lp-hero-row{margin-top:8px;gap:24px}
   .lp-hero-copy{flex-basis:100%}
@@ -527,7 +525,6 @@ const CSS = `
   .lp-hero-art .lp-phone-back{left:0;top:56px;width:230px;height:470px}
   .lp-hero-art .lp-phone-front{left:165px;top:0;width:250px;height:520px}
   .lp-hero-art .lp-toast-1{left:12px;right:auto;top:230px;width:340px}
-  .lp-hero-art .lp-toast-2{left:auto;right:4px;top:400px;width:200px}
   .lp-chips{order:5;justify-content:center;margin-top:24px}
   .lp-fine{order:6;text-align:center;margin-top:16px}
   .lp-strip{padding:22px 20px}
