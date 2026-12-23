@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { AlertTriangle, Check, ChevronDown, ChevronRight, Copy, KeyRound, Layers, LogOut, Mail, Pencil, Plus, RefreshCw, Share, Shuffle, Trash2, Trophy, Users, X } from 'lucide-react';
+import { AlertTriangle, Check, ChevronRight, Copy, KeyRound, Layers, LogOut, Mail, Pencil, Plus, RefreshCw, Share, Shuffle, Trash2, Trophy, Users, X } from 'lucide-react';
 import { formatPhone, formatPhoneInput, normalizePhone } from './lib/phone';
 import { DOWNLOAD_LINK } from './lib/pool-message';
 import { tierForLimit, type LeagueTier } from './lib/league-passes';
@@ -53,27 +53,6 @@ const primaryButton = (busy: boolean, disabled = false): CSSProperties => ({
   boxShadow: disabled ? 'none' : '0 6px 14px rgba(23,59,99,0.22)',
 });
 
-// A tappable row that opens a form under it (Join a league, Create a league).
-function ActionRow({ icon, title, sub, open, onToggle, children, compact = false }: { icon: ReactNode; title: string; sub: string; open: boolean; onToggle: () => void; children: ReactNode; compact?: boolean }) {
-  return (
-    <div style={{ border: open ? `1.5px solid ${navy}` : '1px solid #e4ebf2', borderRadius: 16, background: '#fff', overflow: 'hidden' }}>
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={open}
-        style={{ width: '100%', display: 'flex', alignItems: 'center', gap: compact ? 10 : 12, padding: compact ? '8px 10px' : '11px 12px', background: open ? '#f4f8fc' : '#fff', border: 'none', cursor: 'pointer', textAlign: 'left', font: 'inherit' }}
-      >
-        <span style={{ width: compact ? 30 : 34, height: compact ? 30 : 34, borderRadius: compact ? 9 : 10, background: '#edf3fa', color: navy, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{icon}</span>
-        <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: 'block', fontSize: 14.5, fontWeight: 800, color: '#0f1720' }}>{title}</span>
-          <span style={{ display: 'block', fontSize: 12, color: '#5f6f7c', marginTop: 1 }}>{sub}</span>
-        </span>
-        <ChevronDown size={17} color="#a3b1bf" style={{ flexShrink: 0, transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s ease' }} />
-      </button>
-      {open ? <div style={{ padding: '4px 14px 14px', borderTop: '1px solid #e6ecf2', paddingTop: 14 }}>{children}</div> : null}
-    </div>
-  );
-}
 
 const secondaryButton: CSSProperties = {
   border: '1px solid #d7e0e8',
@@ -801,36 +780,54 @@ export function LeagueGate<T extends SessionLike>({
   onOpenPaywall: (mode: PaywallMode) => void;
 }) {
   const [createOpen, setCreateOpen] = useState(false);
+  const firstName = displayName.trim().split(/\s+/)[0] || displayName;
+  // Two cards side by side on a wide screen, stacked on a phone.
+  const cardStyle: CSSProperties = { background: '#fff', borderRadius: 22, padding: 22, border: '1px solid #e3e9f0', boxShadow: '0 18px 40px rgba(9, 34, 51, 0.08)', display: 'grid', gap: 14, alignContent: 'start' };
+  const iconStyle = (bg: string, fg: string): CSSProperties => ({ width: 42, height: 42, borderRadius: 12, background: bg, color: fg, display: 'grid', placeItems: 'center', flexShrink: 0 });
   return (
     <section style={{ marginTop: 24, display: 'flex', justifyContent: 'center' }}>
-      <div style={{ width: 'min(480px, calc(100vw - 48px))', background: '#fff', borderRadius: 24, padding: 22, boxShadow: '0 18px 40px rgba(9, 34, 51, 0.08)', display: 'grid', gap: 18 }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <Users size={18} color="#2f5f96" />
-            <div style={{ fontSize: 20, fontWeight: 900 }}>Join a league</div>
+      <div style={{ width: 'min(880px, calc(100vw - 32px))', display: 'grid', gap: 18 }}>
+        <div style={{ textAlign: 'center', display: 'grid', gap: 6 }}>
+          <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#2f5f96' }}>Last step</div>
+          <div style={{ fontSize: 28, fontWeight: 900, color: '#0f1720', letterSpacing: '-0.02em' }}>You&apos;re in, {firstName}.</div>
+          <div style={{ fontSize: 15, color: '#5b6b79', lineHeight: 1.5 }}>Now get into a league. You can be in more than one.</div>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: 16 }}>
+          <div style={cardStyle}>
+            <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+              <span style={iconStyle('#e6f4fc', '#0b6fa4')}><Users size={20} /></span>
+              <div>
+                <div style={{ fontSize: 19, fontWeight: 900, color: '#0f1720' }}>Join a league</div>
+                <div style={{ fontSize: 13.5, color: '#5b6b79' }}>I have a code or invite link. Free.</div>
+              </div>
+            </div>
+            <JoinForm<T> key={initialJoinCode} initialCode={initialJoinCode} leagueName={initialJoinName} onSession={onSession} />
           </div>
-          <div style={{ marginTop: 8, fontSize: 14, color: '#5b6b79', lineHeight: 1.5 }}>
-            Welcome, {displayName}. Enter the league code your commissioner sent you, or open their invite link.
+
+          <div style={{ ...cardStyle, background: 'linear-gradient(180deg, #ffffff 0%, #f3f8fd 100%)' }}>
+            <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+              <span style={iconStyle('#0a2540', '#fff')}><Plus size={20} /></span>
+              <div>
+                <div style={{ fontSize: 19, fontWeight: 900, color: '#0f1720' }}>Start a league</div>
+                <div style={{ fontSize: 13.5, color: '#5b6b79' }}>I&apos;ll be the commissioner and invite people.</div>
+              </div>
+            </div>
+            <div style={{ fontSize: 14, color: '#33414d', lineHeight: 1.55 }}>
+              You set the entry fee and invite your group. The app does the scoring, payouts and reminders. One season pass, paid back to you from the pots.
+            </div>
+            {canCreateLeague ? (
+              createOpen ? <CreateForm<T> onSession={onSession} /> : (
+                <button type="button" onClick={() => setCreateOpen(true)} style={primaryButton(false)}>Set up my league</button>
+              )
+            ) : (
+              <button type="button" onClick={() => onOpenPaywall({ kind: 'create' })} style={primaryButton(false)}>Set up my league</button>
+            )}
           </div>
         </div>
 
-        <JoinForm<T> key={initialJoinCode} initialCode={initialJoinCode} leagueName={initialJoinName} onSession={onSession} />
-
-        <div style={{ borderTop: '1px solid #eef2f6', paddingTop: 14 }}>
-          <div style={sectionLabel}>Or start your own</div>
-          {canCreateLeague ? (
-            <ActionRow icon={<Plus size={18} />} title="Create a league" sub="Start your own pool and invite friends" open={createOpen} onToggle={() => setCreateOpen((v) => !v)}>
-              <CreateForm<T> onSession={onSession} />
-            </ActionRow>
-          ) : (
-            <button type="button" onClick={() => onOpenPaywall({ kind: 'create' })} style={{ ...secondaryButton, width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-              <Plus size={16} /> Create a league
-            </button>
-          )}
-        </div>
-
-        <button type="button" onClick={onSignOut} style={{ ...secondaryButton, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-          <LogOut size={16} /> Sign out
+        <button type="button" onClick={onSignOut} style={{ justifySelf: 'center', minHeight: 44, background: 'none', border: 'none', color: '#5b6b79', fontSize: 14, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}>
+          <LogOut size={15} /> Sign out
         </button>
       </div>
     </section>

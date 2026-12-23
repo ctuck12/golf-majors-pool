@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { isNativeApp, settleViewAfterKeyboard } from './native-bridge';
 import { LandingPage } from './landing-page';
+import { AuthScreen } from './auth-screen';
 import { DeleteAccountForm, EmailForm, LeagueGate, LeagueModal, PhoneForm } from './league-panel';
 import { PaywallModal } from './paywall';
 import { PassCheckoutReturn } from './pass-checkout-return';
@@ -754,6 +755,335 @@ export default function Page() {
       ) : null}
     </div>
   ) : null;
+  // The sign-in / create-account card: the page's own layout in the iPhone app, the two-panel
+  // AuthScreen on the website (which adds the tabs, steps and error itself).
+  const webAuth = !isNativeApp;
+  const authCard = (
+            <div
+              style={webAuth ? { display: 'flex', flexDirection: 'column' } : {
+                width: 'min(480px, calc(100vw - 48px))',
+                minHeight: 344,
+                background: '#fff',
+                borderRadius: 24,
+                padding: 22,
+                boxShadow: '0 18px 40px rgba(9, 34, 51, 0.08)',
+                display: 'flex',
+                flexDirection: 'column',
+              }}
+            >
+              {webAuth ? null : <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
+                {authMode === 'login' ? <LogIn size={18} color="#2f5f96" /> : <UserPlus size={18} color="#2f5f96" />}
+                <div style={{ fontSize: 20, fontWeight: 900 }}>
+                  {authMode === 'login' ? 'Sign in' : 'Create account'}
+                </div>
+              </div>}
+              {pendingJoinCode && !webAuth ? (
+                <div style={{ marginTop: -6, marginBottom: 14, fontSize: 14, color: '#33414d', lineHeight: 1.4 }}>
+                  {authMode === 'login' ? 'Sign in' : 'Create your account'} to join <b>{pendingJoinName || `league ${pendingJoinCode}`}</b>.
+                </div>
+              ) : null}
+
+              <form
+                onSubmit={(e) => { e.preventDefault(); authMode === 'login' ? handleLogin() : handleRegister(); }}
+                style={{ display: 'grid', gap: 12, flex: 1 }}
+              >
+                {authMode === 'register' ? (
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                    <input
+                      value={registerForm.firstName}
+                      onChange={(event) => setRegisterForm({ ...registerForm, firstName: event.target.value })}
+                      placeholder="First name"
+                      autoComplete="given-name"
+                      style={{ ...fieldStyle(), minWidth: 0 }}
+                    />
+                    <input
+                      value={registerForm.lastName}
+                      onChange={(event) => setRegisterForm({ ...registerForm, lastName: event.target.value })}
+                      placeholder="Last name"
+                      autoComplete="family-name"
+                      style={{ ...fieldStyle(), minWidth: 0 }}
+                    />
+                  </div>
+                ) : null}
+
+                <input
+                  value={authMode === 'login' ? loginForm.email : registerForm.email}
+                  onChange={(event) =>
+                    authMode === 'login'
+                      ? setLoginForm({ ...loginForm, email: event.target.value })
+                      : setRegisterForm({ ...registerForm, email: event.target.value })
+                  }
+                  placeholder="Email"
+                  type="email"
+                  inputMode="email"
+                  autoComplete={authMode === 'login' ? 'username' : 'email'}
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  style={fieldStyle()}
+                />
+                {authMode === 'register' ? (
+                  <input
+                    value={registerForm.phone}
+                    onChange={(event) => setRegisterForm({ ...registerForm, phone: formatPhoneInput(event.target.value) })}
+                    placeholder="Mobile number (optional)"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    style={fieldStyle()}
+                  />
+                ) : null}
+                {authMode === 'register' && registerForm.phone.trim() ? (
+                  <SmsOptIn checked={registerForm.smsOptIn} onChange={(smsOptIn) => setRegisterForm({ ...registerForm, smsOptIn })} />
+                ) : null}
+                <div style={{ display: 'flex', alignItems: 'center', borderRadius: 14, border: '1px solid #d7e0e8', background: '#fff' }}>
+                  <input
+                    type={showAuthPassword ? 'text' : 'password'}
+                    value={authMode === 'login' ? loginForm.password : registerForm.password}
+                    onChange={(event) =>
+                      authMode === 'login'
+                        ? setLoginForm({ ...loginForm, password: event.target.value })
+                        : setRegisterForm({ ...registerForm, password: event.target.value })
+                    }
+                    placeholder={authMode === 'login' ? 'Password' : 'Password (8+ characters)'}
+                    autoComplete={authMode === 'login' ? 'current-password' : 'new-password'}
+                    style={{ flex: 1, border: 'none', outline: 'none', padding: '12px 14px', fontSize: 15, background: 'transparent', minWidth: 0 }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowAuthPassword((v) => !v)}
+                    aria-label={showAuthPassword ? 'Hide password' : 'Show password'}
+                    style={{ padding: '0 12px', background: 'none', border: 'none', cursor: 'pointer', color: '#5f6f7c', display: 'flex', alignItems: 'center', flexShrink: 0 }}
+                  >
+                    {showAuthPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+                {authMode === 'register' ? (
+                  <label style={{ display: 'grid', gap: 6 }}>
+                  <span style={{ fontSize: 12, fontWeight: 800, color: '#5b6b79' }}>League code (optional, from your commissioner&apos;s invite)</span>
+                  <input
+                    value={registerForm.joinCode}
+                    onChange={(event) => setRegisterForm({ ...registerForm, joinCode: event.target.value.toUpperCase() })}
+                    placeholder="League code (optional)"
+                    autoCapitalize="characters"
+                    autoComplete="off"
+                    style={fieldStyle()}
+                  />
+                  </label>
+                ) : null}
+                <button
+                  type="submit"
+                  style={{
+                    border: 'none',
+                    borderRadius: 16,
+                    padding: '14px 16px',
+                    background: headerSolid,
+                    color: '#fff',
+                    fontSize: 15,
+                    fontWeight: 900,
+                    cursor: authBusy ? 'wait' : 'pointer',
+                  }}
+                  disabled={authBusy}
+                >
+                  {authBusy ? (authMode === 'login' ? 'Signing in…' : 'Creating your account…') : authMode === 'login' ? 'Sign in' : 'Create account'}
+                </button>
+                {authMode === 'register' ? (
+                  <div style={{ fontSize: 12, color: '#5f6f7c', lineHeight: 1.45, textAlign: 'center' }}>
+                    By creating an account you agree to the{' '}
+                    <a href="https://golfmajorspool.com/terms.html" target="_blank" rel="noreferrer" style={{ color: '#2f5f96' }}>Terms of Use</a>
+                    {' '}and{' '}
+                    <a href="https://golfmajorspool.com/privacy.html" target="_blank" rel="noreferrer" style={{ color: '#2f5f96' }}>Privacy Policy</a>, and confirm you&apos;re 18 or older.
+                  </div>
+                ) : null}
+              </form>
+
+              {authMode === 'register' && !webAuth && (
+                <button
+                  onClick={() => { setAuthMode('login'); setAuthError(''); }}
+                  style={{ marginTop: 14, border: 'none', background: 'transparent', color: '#2f5f96', fontSize: 13, fontWeight: 700, cursor: 'pointer', padding: 0 }}
+                >
+                  Already have an account? Tap here to sign in
+                </button>
+              )}
+
+              {authMode === 'login' && (
+                <div style={{ marginTop: 10, fontSize: 13, fontWeight: 700, color: '#2f5f96', display: 'flex', gap: 4, justifyContent: 'center', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setForgotOpen(true);
+                      setForgotEmail('');
+                      setForgotEmailExists(false);
+                      setForgotNewPassword('');
+                      setForgotMessage('');
+                      setForgotSent(false);
+                      setResetToken(null);
+                      setShowForgotNewPassword(false);
+                    }}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: '#2f5f96', fontSize: 13, fontWeight: 700, textDecoration: 'underline' }}
+                  >
+                    Forgot password?
+                  </button>
+                  {REGISTRATION_OPEN && !webAuth && (
+                    <>
+                      <span style={{ color: '#5b6b79' }}>or sign up</span>
+                      <button
+                        type="button"
+                        onClick={() => { setAuthMode('register'); setAuthError(''); }}
+                        style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: '#2f5f96', fontSize: 13, fontWeight: 700, textDecoration: 'underline' }}
+                      >
+                        here
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+
+              {forgotOpen && (
+                <div
+                  onClick={() => setForgotOpen(false)}
+                  style={{ position: 'fixed', inset: 0, background: 'rgba(9,20,34,0.62)', backdropFilter: 'blur(7px)', WebkitBackdropFilter: 'blur(7px)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}
+                >
+                  <div
+                    onClick={(e) => e.stopPropagation()}
+                    style={{ background: '#fff', borderRadius: 20, padding: 28, width: '100%', maxWidth: 400, boxShadow: '0 18px 48px rgba(9,34,51,0.25)' }}
+                  >
+                    {forgotSent && !forgotEmailExists ? null : <div style={{ fontSize: 18, fontWeight: 900, color: '#0f1720', marginBottom: 16 }}>Forgot Password</div>}
+
+                    {forgotSent && !forgotEmailExists ? (
+                      <ResetCodeStep
+                        email={forgotEmail.trim()}
+                        onBack={() => { setForgotSent(false); setForgotMessage(''); }}
+                        onVerified={(token) => { setResetToken(token); setForgotEmailExists(true); setForgotNewPassword(''); setForgotMessage(''); }}
+                      />
+                    ) : !forgotEmailExists ? (
+                      <>
+                        <input
+                          type="email"
+                          value={forgotEmail}
+                          onChange={(e) => setForgotEmail(e.target.value)}
+                          placeholder="Enter your email"
+                          style={{ ...fieldStyle(), width: '100%', boxSizing: 'border-box' }}
+                        />
+                        {forgotMessage && (
+                          <div style={{ marginTop: 10, fontSize: 13, color: forgotSent ? '#1f8d4e' : '#a61b1b' }}>{forgotMessage}</div>
+                        )}
+                        <button
+                          type="button"
+                          disabled={forgotBusy}
+                          onClick={async () => {
+                            setForgotBusy(true);
+                            setForgotMessage('');
+                            setForgotSent(false);
+                            try {
+                              const res = await fetch('/api/auth/reset-password', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ email: forgotEmail }),
+                              });
+                              const data = await res.json();
+                              if (data.sent) {
+                                setForgotSent(true);
+                                setForgotMessage(data.message);
+                              } else {
+                                setForgotMessage(data.error ?? 'Something went wrong. Please try again.');
+                              }
+                            } catch {
+                              setForgotMessage('Something went wrong. Please try again.');
+                            } finally {
+                              setForgotBusy(false);
+                            }
+                          }}
+                          style={{ marginTop: 14, width: '100%', border: 'none', borderRadius: 14, padding: '13px 16px', background: 'linear-gradient(135deg, #487dc2 0%, #3c6ea9 100%)', color: '#fff', fontSize: 15, fontWeight: 900, cursor: forgotBusy ? 'wait' : 'pointer' }}
+                        >
+                          {forgotBusy ? 'Checking…' : 'Continue'}
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <div style={{ fontSize: 14, color: '#5b6b79', marginBottom: 12 }}>
+                          Enter your new password below.
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', borderRadius: 14, border: '1px solid #d7e0e8', background: '#fff' }}>
+                          <input
+                            type={showForgotNewPassword ? 'text' : 'password'}
+                            value={forgotNewPassword}
+                            onChange={(e) => setForgotNewPassword(e.target.value)}
+                            placeholder="New password (min 8 chars)"
+                            style={{ flex: 1, border: 'none', outline: 'none', padding: '12px 14px', fontSize: 15, background: 'transparent', minWidth: 0 }}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowForgotNewPassword((v) => !v)}
+                            style={{ padding: '0 12px', background: 'none', border: 'none', cursor: 'pointer', color: '#5f6f7c', display: 'flex', alignItems: 'center', flexShrink: 0 }}
+                          >
+                            {showForgotNewPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                          </button>
+                        </div>
+                        {forgotMessage && (
+                          <div style={{ marginTop: 10, fontSize: 13, color: forgotMessage === 'Password updated successfully.' ? '#1f8d4e' : '#a61b1b' }}>{forgotMessage}</div>
+                        )}
+                        <button
+                          type="button"
+                          disabled={forgotBusy}
+                          onClick={async () => {
+                            setForgotBusy(true);
+                            setForgotMessage('');
+                            try {
+                              const res = await fetch('/api/auth/reset-password', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ token: resetToken, newPassword: forgotNewPassword }),
+                              });
+                              const data = await res.json();
+                              if (res.ok) {
+                                setForgotMessage('Password updated successfully.');
+                                // The reset signed them in; reload so the app picks up the new session.
+                                setTimeout(() => window.location.replace('/'), 1500);
+                              } else {
+                                setForgotMessage(data.error ?? 'Something went wrong.');
+                              }
+                            } catch {
+                              setForgotMessage('Something went wrong. Please try again.');
+                            } finally {
+                              setForgotBusy(false);
+                            }
+                          }}
+                          style={{ marginTop: 14, width: '100%', border: 'none', borderRadius: 14, padding: '13px 16px', background: 'linear-gradient(135deg, #315f95 0%, #284f7d 100%)', color: '#fff', fontSize: 15, fontWeight: 900, cursor: forgotBusy ? 'wait' : 'pointer' }}
+                        >
+                          {forgotBusy ? 'Updating…' : 'Update password'}
+                        </button>
+                      </>
+                    )}
+                    {forgotSent && !forgotEmailExists ? null : (
+                    <button
+                      type="button"
+                      onClick={() => setForgotOpen(false)}
+                      style={{ marginTop: 12, width: '100%', border: '1px solid #d7e0e8', borderRadius: 14, padding: '11px 16px', background: '#fff', color: '#5b6b79', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}
+                    >
+                      Cancel
+                    </button>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+  );
+
+  if (!sessionUser && webAuth) {
+    return (
+      <AuthScreen
+        mode={authMode === 'login' ? 'login' : 'register'}
+        onMode={(mode) => { setAuthMode(mode); setAuthError(''); }}
+        onHome={pendingJoinCode ? undefined : () => { setLandingOpen(true); setAuthError(''); window.scrollTo(0, 0); }}
+        joinName={pendingJoinCode ? pendingJoinName || `league ${pendingJoinCode}` : undefined}
+        error={authError || undefined}
+      >
+        {authCard}
+      </AuthScreen>
+    );
+  }
+
   return (
     <FounderLeagueContext.Provider value={isFounderPool}>
     <TipsProvider
@@ -923,324 +1253,7 @@ export default function Page() {
               ...(isMobile ? { flex: 1 } : { minHeight: 'calc(100vh - 300px)' }),
             }}
           >
-            {!isNativeApp && !pendingJoinCode ? (
-              <button
-                type="button"
-                onClick={() => { setLandingOpen(true); setAuthError(''); window.scrollTo(0, 0); }}
-                style={{ alignSelf: 'center', marginBottom: 12, minHeight: 40, background: 'none', border: 'none', cursor: 'pointer', color: '#2f5f96', fontSize: 14, fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: 4 }}
-              >
-                <ChevronLeft size={16} /> Back to home
-              </button>
-            ) : null}
-            <div
-              style={{
-                width: 'min(480px, calc(100vw - 48px))',
-                minHeight: 344,
-                background: '#fff',
-                borderRadius: 24,
-                padding: 22,
-                boxShadow: '0 18px 40px rgba(9, 34, 51, 0.08)',
-                display: 'flex',
-                flexDirection: 'column',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
-                {authMode === 'login' ? <LogIn size={18} color="#2f5f96" /> : <UserPlus size={18} color="#2f5f96" />}
-                <div style={{ fontSize: 20, fontWeight: 900 }}>
-                  {authMode === 'login' ? 'Sign in' : 'Create account'}
-                </div>
-              </div>
-              {pendingJoinCode ? (
-                <div style={{ marginTop: -6, marginBottom: 14, fontSize: 14, color: '#33414d', lineHeight: 1.4 }}>
-                  {authMode === 'login' ? 'Sign in' : 'Create your account'} to join <b>{pendingJoinName || `league ${pendingJoinCode}`}</b>.
-                </div>
-              ) : null}
-
-              <form
-                onSubmit={(e) => { e.preventDefault(); authMode === 'login' ? handleLogin() : handleRegister(); }}
-                style={{ display: 'grid', gap: 12, flex: 1 }}
-              >
-                {authMode === 'register' ? (
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                    <input
-                      value={registerForm.firstName}
-                      onChange={(event) => setRegisterForm({ ...registerForm, firstName: event.target.value })}
-                      placeholder="First name"
-                      autoComplete="given-name"
-                      style={{ ...fieldStyle(), minWidth: 0 }}
-                    />
-                    <input
-                      value={registerForm.lastName}
-                      onChange={(event) => setRegisterForm({ ...registerForm, lastName: event.target.value })}
-                      placeholder="Last name"
-                      autoComplete="family-name"
-                      style={{ ...fieldStyle(), minWidth: 0 }}
-                    />
-                  </div>
-                ) : null}
-
-                <input
-                  value={authMode === 'login' ? loginForm.email : registerForm.email}
-                  onChange={(event) =>
-                    authMode === 'login'
-                      ? setLoginForm({ ...loginForm, email: event.target.value })
-                      : setRegisterForm({ ...registerForm, email: event.target.value })
-                  }
-                  placeholder="Email"
-                  type="email"
-                  inputMode="email"
-                  autoComplete={authMode === 'login' ? 'username' : 'email'}
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  style={fieldStyle()}
-                />
-                {authMode === 'register' ? (
-                  <input
-                    value={registerForm.phone}
-                    onChange={(event) => setRegisterForm({ ...registerForm, phone: formatPhoneInput(event.target.value) })}
-                    placeholder="Mobile number (optional)"
-                    type="tel"
-                    inputMode="tel"
-                    autoComplete="tel"
-                    style={fieldStyle()}
-                  />
-                ) : null}
-                {authMode === 'register' && registerForm.phone.trim() ? (
-                  <SmsOptIn checked={registerForm.smsOptIn} onChange={(smsOptIn) => setRegisterForm({ ...registerForm, smsOptIn })} />
-                ) : null}
-                <div style={{ display: 'flex', alignItems: 'center', borderRadius: 14, border: '1px solid #d7e0e8', background: '#fff' }}>
-                  <input
-                    type={showAuthPassword ? 'text' : 'password'}
-                    value={authMode === 'login' ? loginForm.password : registerForm.password}
-                    onChange={(event) =>
-                      authMode === 'login'
-                        ? setLoginForm({ ...loginForm, password: event.target.value })
-                        : setRegisterForm({ ...registerForm, password: event.target.value })
-                    }
-                    placeholder={authMode === 'login' ? 'Password' : 'Password (8+ characters)'}
-                    autoComplete={authMode === 'login' ? 'current-password' : 'new-password'}
-                    style={{ flex: 1, border: 'none', outline: 'none', padding: '12px 14px', fontSize: 15, background: 'transparent', minWidth: 0 }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowAuthPassword((v) => !v)}
-                    aria-label={showAuthPassword ? 'Hide password' : 'Show password'}
-                    style={{ padding: '0 12px', background: 'none', border: 'none', cursor: 'pointer', color: '#5f6f7c', display: 'flex', alignItems: 'center', flexShrink: 0 }}
-                  >
-                    {showAuthPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </button>
-                </div>
-                {authMode === 'register' ? (
-                  <label style={{ display: 'grid', gap: 6 }}>
-                  <span style={{ fontSize: 12, fontWeight: 800, color: '#5b6b79' }}>League code (optional, from your commissioner&apos;s invite)</span>
-                  <input
-                    value={registerForm.joinCode}
-                    onChange={(event) => setRegisterForm({ ...registerForm, joinCode: event.target.value.toUpperCase() })}
-                    placeholder="League code (optional)"
-                    autoCapitalize="characters"
-                    autoComplete="off"
-                    style={fieldStyle()}
-                  />
-                  </label>
-                ) : null}
-                <button
-                  type="submit"
-                  style={{
-                    border: 'none',
-                    borderRadius: 16,
-                    padding: '14px 16px',
-                    background: headerSolid,
-                    color: '#fff',
-                    fontSize: 15,
-                    fontWeight: 900,
-                    cursor: authBusy ? 'wait' : 'pointer',
-                  }}
-                  disabled={authBusy}
-                >
-                  {authBusy ? (authMode === 'login' ? 'Signing in…' : 'Creating your account…') : authMode === 'login' ? 'Sign in' : 'Create account'}
-                </button>
-                {authMode === 'register' ? (
-                  <div style={{ fontSize: 12, color: '#5f6f7c', lineHeight: 1.45, textAlign: 'center' }}>
-                    By creating an account you agree to the{' '}
-                    <a href="https://golfmajorspool.com/terms.html" target="_blank" rel="noreferrer" style={{ color: '#2f5f96' }}>Terms of Use</a>
-                    {' '}and{' '}
-                    <a href="https://golfmajorspool.com/privacy.html" target="_blank" rel="noreferrer" style={{ color: '#2f5f96' }}>Privacy Policy</a>, and confirm you&apos;re 18 or older.
-                  </div>
-                ) : null}
-              </form>
-
-              {authMode === 'register' && (
-                <button
-                  onClick={() => { setAuthMode('login'); setAuthError(''); }}
-                  style={{ marginTop: 14, border: 'none', background: 'transparent', color: '#2f5f96', fontSize: 13, fontWeight: 700, cursor: 'pointer', padding: 0 }}
-                >
-                  Already have an account? Tap here to sign in
-                </button>
-              )}
-
-              {authMode === 'login' && (
-                <div style={{ marginTop: 10, fontSize: 13, fontWeight: 700, color: '#2f5f96', display: 'flex', gap: 4, justifyContent: 'center', flexWrap: 'wrap' }}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setForgotOpen(true);
-                      setForgotEmail('');
-                      setForgotEmailExists(false);
-                      setForgotNewPassword('');
-                      setForgotMessage('');
-                      setForgotSent(false);
-                      setResetToken(null);
-                      setShowForgotNewPassword(false);
-                    }}
-                    style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: '#2f5f96', fontSize: 13, fontWeight: 700, textDecoration: 'underline' }}
-                  >
-                    Forgot password?
-                  </button>
-                  {REGISTRATION_OPEN && (
-                    <>
-                      <span style={{ color: '#5b6b79' }}>or sign up</span>
-                      <button
-                        type="button"
-                        onClick={() => { setAuthMode('register'); setAuthError(''); }}
-                        style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: '#2f5f96', fontSize: 13, fontWeight: 700, textDecoration: 'underline' }}
-                      >
-                        here
-                      </button>
-                    </>
-                  )}
-                </div>
-              )}
-
-              {forgotOpen && (
-                <div
-                  onClick={() => setForgotOpen(false)}
-                  style={{ position: 'fixed', inset: 0, background: 'rgba(9,20,34,0.62)', backdropFilter: 'blur(7px)', WebkitBackdropFilter: 'blur(7px)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}
-                >
-                  <div
-                    onClick={(e) => e.stopPropagation()}
-                    style={{ background: '#fff', borderRadius: 20, padding: 28, width: '100%', maxWidth: 400, boxShadow: '0 18px 48px rgba(9,34,51,0.25)' }}
-                  >
-                    {forgotSent && !forgotEmailExists ? null : <div style={{ fontSize: 18, fontWeight: 900, color: '#0f1720', marginBottom: 16 }}>Forgot Password</div>}
-
-                    {forgotSent && !forgotEmailExists ? (
-                      <ResetCodeStep
-                        email={forgotEmail.trim()}
-                        onBack={() => { setForgotSent(false); setForgotMessage(''); }}
-                        onVerified={(token) => { setResetToken(token); setForgotEmailExists(true); setForgotNewPassword(''); setForgotMessage(''); }}
-                      />
-                    ) : !forgotEmailExists ? (
-                      <>
-                        <input
-                          type="email"
-                          value={forgotEmail}
-                          onChange={(e) => setForgotEmail(e.target.value)}
-                          placeholder="Enter your email"
-                          style={{ ...fieldStyle(), width: '100%', boxSizing: 'border-box' }}
-                        />
-                        {forgotMessage && (
-                          <div style={{ marginTop: 10, fontSize: 13, color: forgotSent ? '#1f8d4e' : '#a61b1b' }}>{forgotMessage}</div>
-                        )}
-                        <button
-                          type="button"
-                          disabled={forgotBusy}
-                          onClick={async () => {
-                            setForgotBusy(true);
-                            setForgotMessage('');
-                            setForgotSent(false);
-                            try {
-                              const res = await fetch('/api/auth/reset-password', {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ email: forgotEmail }),
-                              });
-                              const data = await res.json();
-                              if (data.sent) {
-                                setForgotSent(true);
-                                setForgotMessage(data.message);
-                              } else {
-                                setForgotMessage(data.error ?? 'Something went wrong. Please try again.');
-                              }
-                            } catch {
-                              setForgotMessage('Something went wrong. Please try again.');
-                            } finally {
-                              setForgotBusy(false);
-                            }
-                          }}
-                          style={{ marginTop: 14, width: '100%', border: 'none', borderRadius: 14, padding: '13px 16px', background: 'linear-gradient(135deg, #487dc2 0%, #3c6ea9 100%)', color: '#fff', fontSize: 15, fontWeight: 900, cursor: forgotBusy ? 'wait' : 'pointer' }}
-                        >
-                          {forgotBusy ? 'Checking…' : 'Continue'}
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <div style={{ fontSize: 14, color: '#5b6b79', marginBottom: 12 }}>
-                          Enter your new password below.
-                        </div>
-                        <div style={{ display: 'flex', alignItems: 'center', borderRadius: 14, border: '1px solid #d7e0e8', background: '#fff' }}>
-                          <input
-                            type={showForgotNewPassword ? 'text' : 'password'}
-                            value={forgotNewPassword}
-                            onChange={(e) => setForgotNewPassword(e.target.value)}
-                            placeholder="New password (min 8 chars)"
-                            style={{ flex: 1, border: 'none', outline: 'none', padding: '12px 14px', fontSize: 15, background: 'transparent', minWidth: 0 }}
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowForgotNewPassword((v) => !v)}
-                            style={{ padding: '0 12px', background: 'none', border: 'none', cursor: 'pointer', color: '#5f6f7c', display: 'flex', alignItems: 'center', flexShrink: 0 }}
-                          >
-                            {showForgotNewPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                          </button>
-                        </div>
-                        {forgotMessage && (
-                          <div style={{ marginTop: 10, fontSize: 13, color: forgotMessage === 'Password updated successfully.' ? '#1f8d4e' : '#a61b1b' }}>{forgotMessage}</div>
-                        )}
-                        <button
-                          type="button"
-                          disabled={forgotBusy}
-                          onClick={async () => {
-                            setForgotBusy(true);
-                            setForgotMessage('');
-                            try {
-                              const res = await fetch('/api/auth/reset-password', {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ token: resetToken, newPassword: forgotNewPassword }),
-                              });
-                              const data = await res.json();
-                              if (res.ok) {
-                                setForgotMessage('Password updated successfully.');
-                                // The reset signed them in; reload so the app picks up the new session.
-                                setTimeout(() => window.location.replace('/'), 1500);
-                              } else {
-                                setForgotMessage(data.error ?? 'Something went wrong.');
-                              }
-                            } catch {
-                              setForgotMessage('Something went wrong. Please try again.');
-                            } finally {
-                              setForgotBusy(false);
-                            }
-                          }}
-                          style={{ marginTop: 14, width: '100%', border: 'none', borderRadius: 14, padding: '13px 16px', background: 'linear-gradient(135deg, #315f95 0%, #284f7d 100%)', color: '#fff', fontSize: 15, fontWeight: 900, cursor: forgotBusy ? 'wait' : 'pointer' }}
-                        >
-                          {forgotBusy ? 'Updating…' : 'Update password'}
-                        </button>
-                      </>
-                    )}
-                    {forgotSent && !forgotEmailExists ? null : (
-                    <button
-                      type="button"
-                      onClick={() => setForgotOpen(false)}
-                      style={{ marginTop: 12, width: '100%', border: '1px solid #d7e0e8', borderRadius: 14, padding: '11px 16px', background: '#fff', color: '#5b6b79', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}
-                    >
-                      Cancel
-                    </button>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
+            {authCard}
             <div style={{ marginTop: 'auto', paddingTop: isMobile ? 28 : 36 }}>
               <PoweredBy size={isMobile ? 0.95 : 1} />
             </div>

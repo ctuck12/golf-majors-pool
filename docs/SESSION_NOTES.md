@@ -105,11 +105,13 @@ go in here. Update it at the end of a long session.
   `checkout.session.completed` and `checkout.session.async_payment_succeeded`). Without the key the
   website shows the old "bought in the iPhone app" note. No Stripe promo codes (payback assumes full price).
   Local test: `STRIPE_API_BASE` points at a stand-in server.
-- **Sign-up / create-league redesign:** the website front page is built (`app/landing-page.tsx`, shown
-  signed out on the web only; responsive, phone layout at ≤760px). Still only mockups on the canvas
-  artifact "Golf Majors Pool: website and sign-up mockups": the two-panel create-account screen and the
-  3-step website create-league flow (the sign-in card and league setup are unchanged for now).
-
+- **Website redesign (built Dec 2026):** front page `app/landing-page.tsx`; website sign-in /
+  create-account screen `app/auth-screen.tsx` (wraps the page's usual form; the iPhone app keeps its old
+  card); "You're in" join-or-start screen (`LeagueGate` in `app/league-panel.tsx`); full-screen
+  3-step "Create a league" (`app/create-league-flow.tsx`, used by `PaywallModal` for mode 'create' in the
+  app and on the web; upgrade/renew keep the pop-up). Stripe's return URL carries `pass_kind` so a new
+  league gets the invite screen (`LeagueReady`). Mockups: canvas artifact "Golf Majors Pool: website and
+  sign-up mockups".
 ## Local testing tips (cloud container)
 
 - Start Postgres (port 5433) and Redis (port 6380) with the services script kept in the session

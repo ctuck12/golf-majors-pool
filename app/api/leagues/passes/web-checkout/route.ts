@@ -44,7 +44,7 @@ export async function POST(request: Request) {
       description: offer.description,
       amountCents: offer.amountCents,
       metadata: { user_id: session.user.id, product_id: productId, action: JSON.stringify(stored), season: String(season) },
-      successUrl: `${origin}/?pass_checkout={CHECKOUT_SESSION_ID}`,
+      successUrl: `${origin}/?pass_checkout={CHECKOUT_SESSION_ID}&pass_kind=${stored.type}`,
       cancelUrl: `${origin}/?pass_checkout=cancelled`,
     });
     if (!checkout.url) throw new Error("Couldn't open the checkout page. Please try again.");

@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowLeft, BadgeDollarSign, Check, ClipboardCheck, RotateCcw, Trophy, Users, X } from 'lucide-react';
-import { VenmoMark } from './venmo-mark';
+import { Check, RotateCcw, Users, X } from 'lucide-react';
 import { isNativeApp } from './native-bridge';
 import { GmpBadge } from './gmp-badge';
 import { FitTitle } from './fit-title';
@@ -15,6 +14,7 @@ import {
   type LeagueTier,
   type PassAction,
 } from './lib/league-passes';
+import { CreateLeagueFlow, type CreateStep } from './create-league-flow';
 import { buyProduct, loadProducts, purchasesAvailable, redeemPromoCode, withTimeout, type StoreProduct } from './purchases';
 
 // The league pass paywall: create a league, upgrade its member limit, or renew it for a new
@@ -31,17 +31,6 @@ type SessionLike = { error?: string };
 type UnusedPass = { id: string; productId: string };
 
 const navy = '#173b63';
-
-const inputStyle: CSSProperties = {
-  width: '100%',
-  boxSizing: 'border-box',
-  borderRadius: 14,
-  border: '1px solid #d7e0e8',
-  padding: '12px 14px',
-  fontSize: 16,
-  background: '#fff',
-  color: '#0f1720',
-};
 
 async function postJson<T extends SessionLike>(url: string, body: unknown): Promise<T> {
   const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -95,10 +84,12 @@ export function PaywallModal<T extends SessionLike>({
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState('');
   // Creating a league starts on "How it works" (with the Venmo choice), then the pass.
-  const [step, setStep] = useState<'intro' | 'pay'>('intro');
+  const [step, setStep] = useState<CreateStep>('intro');
   const [venmo, setVenmo] = useState<boolean | null>(null);
+  // The new league, once its pass is applied in the app: shown on the "ready" step with its invite.
+  const [ready, setReady] = useState<{ name: string; joinCode: string } | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const goTo = (next: 'intro' | 'pay') => { setStep(next); setError(''); scrollRef.current?.scrollTo(0, 0); };
+  const goTo = (next: CreateStep) => { setStep(next); setError(''); scrollRef.current?.scrollTo(0, 0); document.querySelector('.cl')?.scrollTo(0, 0); };
 
   const options = mode ? optionsFor(mode) : [];
 
@@ -161,6 +152,12 @@ export function PaywallModal<T extends SessionLike>({
       try {
         const payload = await postJson<T>('/api/leagues/passes/redeem', { productId, action: action() });
         onSession(payload);
+        const pool = (payload as { pool?: { name?: string; joinCode?: string } | null }).pool;
+        if (mode.kind === 'create' && pool?.joinCode) {
+          setReady({ name: pool.name ?? name.trim(), joinCode: pool.joinCode });
+          goTo('ready');
+          return;
+        }
         onClose();
         return;
       } catch (err) {
@@ -217,27 +214,49 @@ export function PaywallModal<T extends SessionLike>({
   const canBuy = purchasesAvailable || (cardPayments && !isNativeApp);
   const productIds = new Set(options.map((option) => option.productId));
   const usableUnused = unused.filter((pass) => productIds.has(pass.productId));
-  const title = mode.kind === 'create' ? 'Create a league' : mode.kind === 'upgrade' ? 'Upgrade your league' : 'Renew your league';
+  const title = mode.kind === 'upgrade' ? 'Upgrade your league' : 'Renew your league';
   const intro =
     mode.kind === 'create'
       ? `A season pass covers your league for the ${season ?? ''} majors season. Pick the size you need; you can upgrade later and only pay the difference.`
       : mode.kind === 'upgrade'
         ? `${mode.leagueName} has ${mode.memberCount} members. Pick a bigger size; you only pay the difference.`
         : `${mode.leagueName}'s pass has expired. Renew it for the ${season ?? ''} season (it has ${mode.memberCount} members).`;
-  const nameMissing = mode.kind === 'create' && name.trim().length < 3;
-  const onIntro = mode.kind === 'create' && step === 'intro';
   const selectedOption = options.find((option) => option.productId === selected) ?? null;
   const priceOf = (option: (typeof options)[number]) => prices.get(option.productId)?.priceString ?? `$${option.usd.toFixed(2)}`;
+
+  if (mode.kind === 'create') {
+    return (
+      <CreateLeagueFlow
+        step={step}
+        onStep={goTo}
+        onClose={onClose}
+        name={name}
+        onName={setName}
+        venmo={venmo}
+        onVenmo={setVenmo}
+        season={season}
+        options={options}
+        selected={selected}
+        onSelect={setSelected}
+        priceOf={(option) => priceOf(option as (typeof options)[number])}
+        canBuy={canBuy}
+        appPurchases={purchasesAvailable}
+        unused={usableUnused}
+        busy={busy}
+        error={error}
+        onBuy={(productId) => void buy(productId)}
+        onUseUnused={(productId) => void applyUnusedPass(productId)}
+        onPromo={() => void openPromoCode()}
+        promoNote={promoNote}
+        ready={ready}
+      />
+    );
+  }
 
   return (
     <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(9,20,34,0.62)', backdropFilter: 'blur(7px)', WebkitBackdropFilter: 'blur(7px)', zIndex: 960, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
       <div ref={scrollRef} onClick={(event) => event.stopPropagation()} style={{ width: 'min(460px, calc(100vw - 32px))', maxHeight: 'calc(100svh - 32px - var(--safe-y))', overflowY: 'auto', background: '#f6f9fc', borderRadius: 20, boxShadow: '0 24px 60px rgba(9,34,51,0.3)' }}>
         <div style={{ background: 'linear-gradient(135deg, #0f2744 0%, #173b63 55%, #2f5f96 100%)', padding: '16px 20px', display: 'flex', alignItems: 'center', gap: 10, position: 'sticky', top: 0, zIndex: 2 }}>
-          {mode.kind === 'create' && step === 'pay' ? (
-            <button type="button" onClick={() => goTo('intro')} aria-label="Back" style={headerButton}>
-              <ArrowLeft size={16} />
-            </button>
-          ) : null}
           <FitTitle>{title}</FitTitle>
           <GmpBadge height={34} style={{ margin: '-4px 0', marginLeft: 'auto' }} />
           <button type="button" onClick={onClose} aria-label="Close" style={headerButton}>
@@ -245,90 +264,10 @@ export function PaywallModal<T extends SessionLike>({
           </button>
         </div>
 
-        {mode.kind === 'create' ? <StepDots step={step} /> : null}
+          <div style={{ padding: 20, display: 'grid', gap: 14 }}>
+            <div style={{ fontSize: 13.5, color: '#5b6b79', lineHeight: 1.5 }}>{intro}</div>
 
-        {onIntro ? (
-          <div style={{ padding: '6px 18px 20px', display: 'grid', gap: 14 }}>
-            <div style={{ textAlign: 'center', display: 'grid', gap: 4 }}>
-              <div style={{ fontSize: 19, fontWeight: 900, color: '#0f1720' }}>The money side, handled</div>
-              <div style={{ fontSize: 13.5, color: '#5b6b79', lineHeight: 1.45 }}>
-                You run the pool. The app does the math, keeps track of who paid, and tells you who to pay.
-              </div>
-            </div>
-
-            <div style={card}>
-              {[
-                { icon: <BadgeDollarSign size={18} />, title: 'Set an entry fee', sub: 'Pick a fee per tournament. Members see what they owe the moment they submit picks.' },
-                { icon: <Trophy size={18} />, title: 'Payouts worked out for you', sub: 'Choose a payout plan once (or tap to use ours: 3rd doubles their entry fee, 1st gets 70% of what\u2019s left, 2nd the rest). Each place’s amount updates as entries come in.' },
-                { icon: <ClipboardCheck size={18} />, title: 'See who has paid', sub: 'The Entry Fee Tracker shows paid and unpaid at a glance. Text the whole pool from the app when it’s time to pay.' },
-                { icon: <RotateCcw size={18} />, title: 'Your pass pays for itself', sub: 'With entry fees, the pass cost comes back to you out of the pots, split evenly over your tournaments, before winners are paid.' },
-              ].map((row, i) => (
-                <div key={row.title} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '11px 0', borderTop: i ? '1px solid #eef2f6' : 'none' }}>
-                  <span style={{ width: 34, height: 34, borderRadius: 10, background: 'linear-gradient(135deg, #173b63 0%, #2f5f96 100%)', color: '#fff', display: 'grid', placeItems: 'center', flexShrink: 0 }}>{row.icon}</span>
-                  <span>
-                    <span style={{ display: 'block', fontSize: 14.5, fontWeight: 800, color: '#0f1720' }}>{row.title}</span>
-                    <span style={{ display: 'block', fontSize: 12.5, color: '#5b6b79', lineHeight: 1.45, marginTop: 2 }}>{row.sub}</span>
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            <div style={{ ...card, background: 'linear-gradient(180deg, #ffffff 0%, #eef7ff 100%)', border: '1px solid #cfe5fb' }}>
-              <div style={{ fontSize: 15, fontWeight: 900, color: '#0f1720', display: 'flex', alignItems: 'center', gap: 6, padding: '10px 0 4px' }}>
-                Why use <VenmoMark tone="blue" height="0.85em" />
-              </div>
-              {[
-                'Members pay in one tap right after picks, with the amount and note filled in.',
-                'Payments show up in your Entry Fee Tracker as "Sent on Venmo", so you just confirm them.',
-                'Pay winners from Pay Winners in a few taps: each amount is filled in for you.',
-                'No chasing cash or doing math at the end of the week.',
-              ].map((line) => (
-                <div key={line} style={{ display: 'flex', gap: 9, alignItems: 'flex-start', padding: '5px 0', fontSize: 13, color: '#24384d', lineHeight: 1.45 }}>
-                  <span style={{ width: 18, height: 18, borderRadius: 999, background: '#008CFF', color: '#fff', display: 'grid', placeItems: 'center', flexShrink: 0, marginTop: 1 }}><Check size={11} strokeWidth={3} /></span>
-                  {line}
-                </div>
-              ))}
-              <div style={{ height: 8 }} />
-            </div>
-
-            <div style={{ display: 'grid', gap: 8 }}>
-              <div style={{ fontSize: 14, fontWeight: 900, color: '#0f1720' }}>How will members pay entry fees?</div>
-              {([
-                { on: true, sub: 'One-tap payments, tracked for you.' },
-                { on: false, sub: 'Cash, Zelle, whatever you like. You mark who has paid.' },
-              ] as const).map((opt) => {
-                const picked = venmo === opt.on;
-                const color = opt.on ? '#008CFF' : navy;
-                return (
-                  <button key={String(opt.on)} type="button" onClick={() => setVenmo(opt.on)}
-                    style={{ display: 'flex', alignItems: 'center', gap: 10, textAlign: 'left', padding: '11px 12px', borderRadius: 14, cursor: 'pointer', border: picked ? `2px solid ${color}` : '1px solid #d7e0e8', background: picked ? (opt.on ? '#eef7ff' : '#eef4fb') : '#fff', margin: picked ? 0 : 1, fontFamily: 'inherit' }}>
-                    <span style={{ width: 18, height: 18, borderRadius: 999, flexShrink: 0, border: picked ? `5px solid ${color}` : '1.5px solid #aab7c4', background: '#fff' }} />
-                    <span>
-                      <span style={{ display: 'block', fontSize: 14, fontWeight: 800, color: '#0f1720' }}>{opt.on ? <>Use <VenmoMark tone="blue" height="0.8em" /></> : 'Another way'}</span>
-                      <span style={{ display: 'block', fontSize: 12, color: '#5b6b79', lineHeight: 1.4, marginTop: 1 }}>{opt.sub}</span>
-                    </span>
-                  </button>
-                );
-              })}
-              <div style={{ fontSize: 11.5, color: '#627280' }}>You can change this any time in the Commish tab → Entry Fees. The app never holds or sends prize money; members pay you directly.</div>
-            </div>
-
-            <button type="button" disabled={venmo === null} onClick={() => goTo('pay')}
-              style={{ ...payButton, opacity: venmo === null ? 0.5 : 1, cursor: venmo === null ? 'not-allowed' : 'pointer' }}>
-              Continue
-            </button>
-          </div>
-        ) : (
-          <div style={{ padding: mode.kind === 'create' ? '6px 18px 20px' : 20, display: 'grid', gap: 14 }}>
-            <div style={{ fontSize: 13.5, color: '#5b6b79', lineHeight: 1.5, textAlign: mode.kind === 'create' ? 'center' : 'left' }}>{intro}</div>
-
-            {/* Name and unused (already paid) passes work anywhere. */}
-            {mode.kind === 'create' && (canBuy || usableUnused.length > 0) ? (
-              <label style={{ display: 'grid', gap: 6 }}>
-                <span style={fieldLabel}>League name</span>
-                <input value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. The Sunday Skins Crew" maxLength={60} style={inputStyle} />
-              </label>
-            ) : null}
+            {/* Unused (already paid) passes. */}
 
             {usableUnused.length > 0 ? (
               <div style={{ display: 'grid', gap: 8 }}>
@@ -337,8 +276,8 @@ export function PaywallModal<T extends SessionLike>({
                   const product = parsePassProduct(pass.productId);
                   const label = product?.kind === 'upgrade' ? `Upgrade ${product.from} → ${product.to} members` : `Season pass · up to ${product?.kind === 'season' ? product.tier : ''} members`;
                   return (
-                    <button key={pass.id} type="button" disabled={busy !== null || nameMissing} onClick={() => void applyUnusedPass(pass.productId)}
-                      style={{ textAlign: 'left', borderRadius: 14, padding: '12px 14px', border: '2px solid #1f8d4e', background: '#f1f8f4', cursor: busy || nameMissing ? 'not-allowed' : 'pointer', opacity: nameMissing ? 0.6 : 1, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, fontFamily: 'inherit' }}>
+                    <button key={pass.id} type="button" disabled={busy !== null} onClick={() => void applyUnusedPass(pass.productId)}
+                      style={{ textAlign: 'left', borderRadius: 14, padding: '12px 14px', border: '2px solid #1f8d4e', background: '#f1f8f4', cursor: busy ? 'not-allowed' : 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, fontFamily: 'inherit' }}>
                       <span style={{ fontWeight: 800, color: '#0f1720' }}>{label}</span>
                       <span style={{ fontWeight: 800, color: '#1f8d4e' }}>{busy === pass.productId ? 'Applying…' : 'Use'}</span>
                     </button>
@@ -387,13 +326,12 @@ export function PaywallModal<T extends SessionLike>({
 
                 {error ? <div style={{ fontSize: 13, color: '#a61b1b', lineHeight: 1.5 }}>{error}</div> : null}
 
-                <button type="button" disabled={!selected || busy !== null || nameMissing} onClick={() => selected && void buy(selected)}
-                  style={{ ...payButton, cursor: !selected || busy || nameMissing ? 'not-allowed' : 'pointer', opacity: !selected || nameMissing ? 0.5 : busy ? 0.7 : 1 }}>
+                <button type="button" disabled={!selected || busy !== null} onClick={() => selected && void buy(selected)}
+                  style={{ ...payButton, cursor: !selected || busy ? 'not-allowed' : 'pointer', opacity: !selected ? 0.5 : busy ? 0.7 : 1 }}>
                   {busy && busy === selected
                     ? purchasesAvailable ? 'Processing…' : 'Opening secure checkout…'
-                    : `${mode.kind === 'create' ? 'Pay and create league' : mode.kind === 'upgrade' ? 'Pay and upgrade' : 'Pay and renew'}${selectedOption ? ` · ${priceOf(selectedOption)}` : ''}`}
+                    : `${mode.kind === 'upgrade' ? 'Pay and upgrade' : 'Pay and renew'}${selectedOption ? ` · ${priceOf(selectedOption)}` : ''}`}
                 </button>
-                {nameMissing && selected ? <div style={{ fontSize: 12, color: '#a15c00', textAlign: 'center', marginTop: -6 }}>Give your league a name (3+ letters) first.</div> : null}
                 {purchasesAvailable ? <button type="button" onClick={() => void openPromoCode()}
                   style={{ background: 'none', border: 'none', padding: 0, color: '#2f5f96', fontWeight: 800, fontSize: 14, cursor: 'pointer', textAlign: 'center', fontFamily: 'inherit' }}>
                   Have a promo code?
@@ -408,32 +346,11 @@ export function PaywallModal<T extends SessionLike>({
               </>
             )}
           </div>
-        )}
       </div>
     </div>
   );
 }
 
-function StepDots({ step }: { step: 'intro' | 'pay' }) {
-  return (
-    <div style={{ display: 'flex', justifyContent: 'center', gap: 18, padding: '14px 0 6px', fontSize: 11.5, fontWeight: 800, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
-      {(['intro', 'pay'] as const).map((s, i) => {
-        const on = s === step;
-        const done = step === 'pay' && s === 'intro';
-        return (
-          <span key={s} style={{ display: 'flex', alignItems: 'center', gap: 6, color: on ? navy : '#8a98a6' }}>
-            <span style={{ width: 20, height: 20, borderRadius: 999, display: 'grid', placeItems: 'center', fontSize: 11, background: on || done ? navy : '#dfe7ef', color: on || done ? '#fff' : '#6b7b88' }}>
-              {done ? <Check size={12} strokeWidth={3} /> : i + 1}
-            </span>
-            {s === 'intro' ? 'How it works' : 'Your pass'}
-          </span>
-        );
-      })}
-    </div>
-  );
-}
-
 const headerButton: CSSProperties = { background: 'rgba(255,255,255,0.2)', border: 'none', color: '#fff', borderRadius: 8, width: 30, height: 30, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 };
-const card: CSSProperties = { background: '#fff', border: '1px solid #e2e9f0', borderRadius: 16, padding: '2px 14px', boxShadow: '0 4px 14px rgba(15,39,68,0.05)' };
 const fieldLabel: CSSProperties = { fontSize: 11, textTransform: 'uppercase', fontWeight: 800, color: '#5b6b79', letterSpacing: '0.05em' };
 const payButton: CSSProperties = { border: 'none', borderRadius: 14, padding: '14px 16px', background: 'linear-gradient(135deg, #173b63 0%, #2f5f96 100%)', color: '#fff', fontSize: 15.5, fontWeight: 800, boxShadow: '0 10px 22px rgba(23,59,99,0.25)', fontFamily: 'inherit' };

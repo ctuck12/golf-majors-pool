@@ -122,7 +122,17 @@ sign-in screen, where you can also tap "Forgot password?".
 **A:** Yes. On golfmajorspool.com tap **Start your league** (or **Create a free account**), create your
 account and confirm your email, then start your league and pay for its pass by card.
 
-**Signing up:** "Create account" (on the sign-in screen tap "or sign up"): first and last name, email,
+**The website's sign-in screen** (golfmajorspool.com): a navy panel on the left ("Your seat at the majors
+is one minute away.", or "Welcome back." for Sign in) and the form on the right, with two tabs at the top:
+**Create account** and **Sign in**. On a phone the panel is a short header above the form, with "Prefer the
+app? Get it on the App Store" under it. "‹ Home" goes back to the front page. Invite links say "You're
+invited to <league>." The iPhone app keeps its own simpler sign-in card ("or sign up here").
+
+**After sign-up, with no league yet** (website and app): "You're in, <first name>." with two cards: **Join a
+league** (enter the code → "Join league") and **Start a league** (→ **Set up my league**, which opens Create a
+league; see §10). "Sign out" is under them.
+
+**Signing up:** "Create account" (website: the **Create account** tab; app: on the sign-in screen tap "or sign up"): first and last name, email,
 a password of 8+ characters ("Password (8+ characters)"; iPhone can suggest a strong one), and a mobile number (optional: "Mobile number (optional)"). The league code ("League code (optional)"; an invite link fills it in)
 can be entered here or later. We email a 6-digit verification code; a new code can be requested once a
 minute. Email must be verified before saving picks, joining a league with a code after sign-up (a code
@@ -559,27 +569,34 @@ Golf Majors Pool for every league at once, not by commissioners.
   league). **Nothing renews automatically.** (Until Dec 2026 the website couldn't sell passes and said
   "New league passes are bought in the Golf Majors Pool iPhone app"; it still says that if card
   payments are ever switched off.)
-- **Creating a league (iPhone app) is two steps** in the "Create a league" pop-up:
-  1. **How it works** — "The money side, handled": set an entry fee, payouts worked out for you (the
-     recommended plan), see who has paid (Entry Fee Tracker), your pass pays for itself; then "Why use
-     Venmo" and the question "How will members pay entry fees?" ("Use Venmo" or "Another way"). They
-     must pick one, then tap **Continue**. The choice sets the league's Venmo switch (changeable any time
-     in Commish → Entry Fees).
-  2. **Your pass** — "League name", "League size" (each size shows its price and about how much that is
-     per member), the green "You get it back" note, then **Pay and create league · $price**. A back
-     arrow in the header returns to step 1. "Have a promo code?" and unused passes are on this step.
-  After the league is created the app opens straight to its **Commish** tab, on the "Get ready" checklist.
-- **Creating a league on the website** (golfmajorspool.com, signed in, email confirmed): the same
-  "Create a league" pop-up and the same two steps. On "Your pass" the button **Pay and create league ·
-  $price** opens Stripe's checkout page (the button says "Opening secure checkout…" for a moment). After
-  paying they come back to the site, see "Finishing your payment…" and then "<league> is ready"
-  ("Payment received. Next: set your entry fee and invite your group from the Commish tab.") with
-  **Go to my league**, which opens the Commish tab. Backing out of Stripe's page shows "Payment cancelled
-  — You weren't charged." Upgrade and Renew work the same way on the website ("Pay and upgrade" /
-  "Pay and renew" open Stripe's page). The fine print under the button says "One-time card payment on
-  Stripe's secure checkout page (card, Apple Pay or Google Pay), for this league and season only.
-  Promo codes are redeemed in the iPhone app." Stripe shows the charge as "League season pass · up to
-  N members" (or "League upgrade · A to B members").
+- **Creating a league is a full screen, "Create a league", with three steps** (same on the website and
+  in the iPhone app; on a computer a side column shows "You'll be the commissioner", "Included with
+  every pass" and, on step 2, "Your order" with the payback; on a phone those sit under the steps).
+  It opens from **Set up my league** (the screen new members see, below), or from Account → Leagues →
+  "Create a league". "Close" (top right) leaves without paying.
+  1. **Start your league** — "League name" (3+ letters) and "How will members pay entry fees?" ("Use
+     Venmo" (Recommended) or "Another way"). Both are needed before **Continue to league size**. The
+     choice sets the league's Venmo switch (changeable any time in Commish → Entry Fees).
+  2. **Choose your league size** — five size cards (price and cost per member each; 30 is marked "Most
+     popular"), the green "You get it back" box with how much comes back from each tournament pot
+     (e.g. "PLY $5 · MST $5 …" for a 15-member pass), then **Pay $price and create league**. The back arrow
+     (top left) returns to step 1. Unused passes ("You have an unused pass" → "Use") and, in the app,
+     "Have a promo code?" are on this step.
+  3. **<league> is ready** — "League created and paid", the invite link with **Copy link** (on a phone:
+     **Share**), the league code, the next steps (set the entry fee, choose a payout plan, season race on
+     or off) and **Go to my league**, which opens the Commish tab (a Venmo league then asks for the
+     commissioner's Venmo username: "Add your Venmo").
+- **On the website** step 2's button opens Stripe's checkout page (it says "Opening secure checkout…"
+  for a moment). After paying they come back to the site, see "Finishing your payment…" and then the
+  "<league> is ready" screen above. Backing out of Stripe's page shows "Payment cancelled — You weren't
+  charged." Upgrade and Renew keep their pop-up and work the same way on the website ("Pay and upgrade" /
+  "Pay and renew" open Stripe's page; afterwards a short "<league> is ready" dialog with **Go to my
+  league**). The fine print under the pay button says "Card, Apple Pay or Google Pay on Stripe's secure
+  checkout page, for this league and season only. A pass bought here works in the iPhone app too. Promo
+  codes are redeemed in the iPhone app." Stripe shows the charge as "League season pass · up to N
+  members" (or "League upgrade · A to B members").
+- If the league name is already taken, step 2 says "A league with that name already exists. Please
+  choose a different name." before anything is charged: tap the back arrow and rename.
 - If they close the tab right after paying, the league is still set up (Stripe tells our server
   directly). If the league name was taken by someone else while they paid, the payment is saved as an
   unused pass: they reopen "Create a league", type another name and tap "Use".
@@ -650,8 +667,11 @@ Golf Majors Pool for every league at once, not by commissioners.
   the App Store. **Paid by card on the website?** Apple can't refund that: escalate to Clayton (he
   refunds through Stripe; a refunded pass that was already used is his call).
 - **Q:** Can I start a league on the website instead of the app? **A:** Yes. Sign in at
-  golfmajorspool.com, open Account → Leagues → "Create a league", and pay by card, Apple Pay or Google Pay on the
-  secure checkout page. Your league is ready as soon as you come back, and it works in the iPhone app too.
+  golfmajorspool.com and tap **Set up my league** (or open Account → Leagues → "Create a league"), name it,
+  pick a size and pay by card, Apple Pay or Google Pay on the secure checkout page. Your league is ready as
+  soon as you come back, with your invite link to copy, and it works in the iPhone app too.
+- **Q:** Where's my invite link after I made the league? **A:** It's on the "<league> is ready" screen
+  right after you pay (**Copy link**, or **Share** on a phone). Later: Commish → "Members" → "Invites".
 - **Q:** I paid on the website but closed the page. Did it go through? **A:** Yes: the league is set up
   either way. Sign in again and it's there. If the name you picked was taken meanwhile, open
   "Create a league", type a new name and tap "Use" on your unused pass.
@@ -1456,7 +1476,7 @@ screenshots with sample data in `public/sms-opt-in/`); if the opt-in box or its 
   second sees it's already used, so nobody gets two leagues or is charged twice. If it can't be
   applied (name taken meanwhile), it stays as an unused pass, exactly like an interrupted Apple purchase.
 - **Example:** a commissioner on a laptop picks "Up to 30 members", pays $44.99 on Stripe's page, comes
-  back to "Saturday Skins is ready". The support league report shows the pass under `passPurchases` as
+  back to "Saturday Skins is ready" (the invite screen, `LeagueReady` in `app/create-league-flow.tsx`). The support league report shows the pass under `passPurchases` as
   "website (card payment through Stripe)", charged $44.99, and the payback is $9 from each of 5 pots.
 - **Refunds:** Apple refunds App Store passes; Stripe card payments are refunded only by Clayton in
   the Stripe dashboard (the agent escalates).

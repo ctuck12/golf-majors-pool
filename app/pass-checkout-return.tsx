@@ -2,23 +2,27 @@
 
 import { useEffect, useState } from 'react';
 import { Check, X } from 'lucide-react';
+import { LeagueReady } from './create-league-flow';
 
 // Back from Stripe's checkout page (website league passes): /?pass_checkout=<checkout id> after
 // paying, /?pass_checkout=cancelled after backing out. Finishes the pass with our server (it checks
 // the payment with Stripe), then hands the refreshed session to the page.
 
-type Phase = { kind: 'working' } | { kind: 'done'; leagueName: string | null } | { kind: 'error'; message: string } | { kind: 'cancelled' };
+type Phase = { kind: 'working' } | { kind: 'done'; leagueName: string | null; joinCode: string | null } | { kind: 'error'; message: string } | { kind: 'cancelled' };
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export function PassCheckoutReturn<T extends { error?: string; pool?: { name?: string } | null }>({ onSession }: { onSession: (payload: T) => void }) {
+export function PassCheckoutReturn<T extends { error?: string; pool?: { name?: string; joinCode?: string } | null }>({ onSession }: { onSession: (payload: T) => void }) {
   const [phase, setPhase] = useState<Phase | null>(null);
 
   useEffect(() => {
     const url = new URL(window.location.href);
     const id = url.searchParams.get('pass_checkout');
     if (!id) return;
+    // "create" for a new league (shown the invite screen); "upgrade" / "renew" get the short dialog.
+    const kind = url.searchParams.get('pass_kind');
     url.searchParams.delete('pass_checkout');
+    url.searchParams.delete('pass_kind');
     window.history.replaceState(null, '', url.pathname + url.search + url.hash);
     if (id === 'cancelled') {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- reads the checkout result from the address bar once on load
@@ -37,7 +41,7 @@ export function PassCheckoutReturn<T extends { error?: string; pool?: { name?: s
         const payload = (await res?.json().catch(() => ({}))) as T | undefined;
         if (res?.ok && payload) {
           onSession(payload);
-          setPhase({ kind: 'done', leagueName: payload.pool?.name ?? null });
+          setPhase({ kind: 'done', leagueName: payload.pool?.name ?? null, joinCode: kind === 'create' || kind === null ? payload.pool?.joinCode ?? null : null });
           return;
         }
         message = payload?.error ?? message;
@@ -53,6 +57,17 @@ export function PassCheckoutReturn<T extends { error?: string; pool?: { name?: s
   if (!phase) return null;
   const close = () => setPhase(null);
   const done = phase.kind === 'done';
+
+  // A new league (or an upgrade/renewal) is ready: the invite link and code, and what's next.
+  if (phase.kind === 'done' && phase.joinCode) {
+    return (
+      <div style={{ position: 'fixed', inset: 0, zIndex: 970, background: '#f5f8fb', overflowY: 'auto', fontFamily: 'Inter, system-ui, -apple-system, sans-serif' }}>
+        <div role="dialog" aria-live="polite" style={{ maxWidth: 560, margin: '0 auto', padding: 'calc(28px + env(safe-area-inset-top)) 16px 40px' }}>
+          <LeagueReady name={phase.leagueName ?? 'Your league'} joinCode={phase.joinCode} onDone={close} />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div onClick={phase.kind === 'working' ? undefined : close} style={{ position: 'fixed', inset: 0, background: 'rgba(9,20,34,0.62)', backdropFilter: 'blur(7px)', WebkitBackdropFilter: 'blur(7px)', zIndex: 970, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
