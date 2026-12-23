@@ -876,6 +876,16 @@ const GATE_CSS = `
   .lg-card{padding:22px 20px;border-radius:24px}
   .lg-card h2{font-size:23px}
 }
+/* Greeting sits on the page itself (no box), so only the logo header is a navy block above the cards. */
+.lg-hero{background:none;border:none;box-shadow:none;color:#0a2540;padding:30px 24px 28px}
+.lg-kicker{color:#0a6b37;background:#e6f6ec;border-color:#bfe6cc}
+.lg-kicker span{background:#16a34a;color:#fff}
+.lg-hero p{color:#4a5a6b}
+.lg-cards{margin:0 24px}
+@media (max-width:760px){
+  .lg-hero{padding:22px 12px 22px}
+  .lg-cards{margin:0 10px}
+}
 `;
 
 // The "Leagues" panel, shown in a modal from the account menu or the Commissioner Hub.

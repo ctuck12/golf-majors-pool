@@ -385,7 +385,7 @@ const CSS = `
 .cl-sub{margin:12px 0 0;max-width:640px;font-size:17px;line-height:1.55;color:#c3d6e8}
 .cl-body{max-width:1160px;margin:-80px auto 0;padding:0 24px 64px;display:flex;gap:24px;align-items:flex-start;position:relative}
 .cl-main{flex:1;min-width:0;background:#fff;border-radius:28px;padding:32px;box-shadow:0 30px 70px rgba(10,37,64,.16);border:1px solid #e3e9f0}
-.cl-side{flex:0 0 340px;display:grid;gap:16px;position:sticky;top:24px}
+.cl-side{flex:0 0 340px;display:grid;gap:16px;position:sticky;top:24px;margin-top:118px}
 .cl-label{display:block;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#5b6b7c;margin-bottom:12px}
 .cl-label-gap{margin-top:30px}
 .cl-field{display:block}
@@ -466,7 +466,7 @@ const CSS = `
 .cl-order p{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:#9fbad3}
 @media (max-width:980px){
   .cl-body{flex-direction:column;align-items:stretch}
-  .cl-side{position:static;flex:none}
+  .cl-side{position:static;flex:none;margin-top:0}
   .cl-tiers{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:20px}
 }
 @media (max-width:760px){
