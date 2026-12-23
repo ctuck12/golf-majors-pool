@@ -60,16 +60,20 @@ const FINISH_PTS: readonly PtsRow[] = [
   ['9th', '+9'], ['10th', '+8'], ['11th–15th', '+7'], ['16th–20th', '+6'], ['21st–25th', '+5'], ['26th–30th', '+3'], ['31st–40th', '+1'], ['Missed cut', '−10', 'mc'],
 ];
 
+function PtsRow({ row: [label, pts, kind, mark, num], marks }: { row: PtsRow; marks?: boolean }) {
+  return (
+    <div className={`lp-pg-r${kind === 'mc' ? ' lp-pg-mc' : ''}`}>
+      <span>{marks && <i className={`lp-mk lp-mk-${mark}`}>{num}</i>}{label}</span>
+      <b className={kind ? 'lp-neg' : ''}>{pts}</b>
+    </div>
+  );
+}
+
 function PtsGroup({ title, rows, marks }: { title: string; rows: readonly PtsRow[]; marks?: boolean }) {
   return (
     <div className="lp-pg">
       <div className="lp-pg-h">{title}</div>
-      {rows.map(([label, pts, kind, mark, num]) => (
-        <div key={label} className={`lp-pg-r${kind === 'mc' ? ' lp-pg-mc' : ''}`}>
-          <span>{marks && <i className={`lp-mk lp-mk-${mark}`}>{num}</i>}{label}</span>
-          <b className={kind ? 'lp-neg' : ''}>{pts}</b>
-        </div>
-      ))}
+      <div className="lp-pg-body">{rows.map((r) => <PtsRow key={r[0]} row={r} marks={marks} />)}</div>
     </div>
   );
 }
@@ -347,21 +351,20 @@ export function LandingPage({ onSignIn, onCreateAccount, onStartLeague }: Props)
                 <div className="lp-eyebrow">Scoring</div>
                 <h2 id="lp-score" className="lp-h3">Every hole counts. So does the finish.</h2>
               </div>
-              <p className="lp-pts-sub">Each golfer scores on every hole, earns bonuses, and adds points for where he finishes. Ties go to the closest guess of the champion’s score.</p>
+              <p className="lp-pts-sub">Points for every hole, every bonus and every finish. Ties go to the closest guess of the champion’s score.</p>
             </div>
             <div className="lp-board">
-              <div className="lp-board-col">
-                <PtsGroup title="Strokes" rows={STROKE_PTS} marks />
-              </div>
-              <div className="lp-board-col">
+              <PtsGroup title="Strokes" rows={STROKE_PTS} marks />
+              <div className="lp-board-stack">
                 <PtsGroup title="Bonuses" rows={BONUS_PTS} />
                 <PtsGroup title="Round leaders" rows={LEADER_PTS} />
               </div>
-              <div className="lp-board-col">
-                <PtsGroup title="Finishing position" rows={FINISH_PTS.slice(0, 8)} />
-              </div>
-              <div className="lp-board-col">
-                <PtsGroup title="Finishing position" rows={FINISH_PTS.slice(8)} />
+              <div className="lp-pg lp-pg-finish">
+                <div className="lp-pg-h">Finishing position</div>
+                <div className="lp-pg-split">
+                  <div>{FINISH_PTS.slice(0, 8).map((r) => <PtsRow key={r[0]} row={r} />)}</div>
+                  <div>{FINISH_PTS.slice(8).map((r) => <PtsRow key={r[0]} row={r} />)}</div>
+                </div>
               </div>
             </div>
           </div>
@@ -373,35 +376,35 @@ export function LandingPage({ onSignIn, onCreateAccount, onStartLeague }: Props)
             </div>
             <div className="lp-rules-grid">
               <div className="lp-rule">
-                <div className="lp-rule-art lp-ra-fee"><span>$</span><b>30</b><small>per tournament</small></div>
-                <div className="lp-rule-t"><b>Entry fee</b><span>Any amount, or play free</span></div>
+                <div className="lp-rule-art lp-ra-fee"><small>$</small>30</div>
+                <div className="lp-rule-t"><b>Entry fee</b><span>Per tournament, or play free</span></div>
               </div>
               <div className="lp-rule">
                 <div className="lp-rule-art lp-ra-pay">
-                  {[['2nd', '$100', 46], ['1st', '$230', 66], ['3rd', '$60', 32]].map(([l, v, h]) => (
-                    <div key={l as string}><small>{v}</small><i style={{ height: h as number }} /><em>{l}</em></div>
+                  {[['2nd', 62], ['1st', 100], ['3rd', 40]].map(([l, h]) => (
+                    <div key={l as string}><i style={{ height: `${h}%` }} /><em>{l}</em></div>
                   ))}
                 </div>
                 <div className="lp-rule-t"><b>Payout plan</b><span>Winner only, top 2 or top 3</span></div>
               </div>
               <div className="lp-rule">
                 <div className="lp-rule-art lp-ra-majors">
-                  {[1, 1, 1, 0, 1].map((on, i) => <i key={i} className={on ? 'on' : ''}>{on ? '✓' : '–'}</i>)}
-                  <small>4 of 5 this season</small>
+                  <div>{[1, 1, 1, 0, 1].map((on, i) => <i key={i} className={on ? 'on' : ''} />)}</div>
+                  <em>4 of 5 majors</em>
                 </div>
                 <div className="lp-rule-t"><b>Choose your majors</b><span>Play all five or skip any</span></div>
               </div>
               <div className="lp-rule">
                 <div className="lp-rule-art lp-ra-race">
-                  {[['1', 'Pat', 92], ['2', 'Josh', 78], ['3', 'Megan', 64]].map(([r, n, w]) => (
-                    <div key={r as string}><em>{r}</em><span>{n}</span><i style={{ width: `${w}%` }} /></div>
+                  {[['1', 100], ['2', 82], ['3', 66]].map(([r, w]) => (
+                    <div key={r as string}><em>{r}</em><i style={{ width: `${w}%` }} /></div>
                   ))}
                 </div>
                 <div className="lp-rule-t"><b>Season-long race</b><span>Its own buy-in and payouts</span></div>
               </div>
               <div className="lp-rule">
                 <div className="lp-rule-art lp-ra-hand">
-                  <span className="lp-av">PS</span><i>→</i><span className="lp-av lp-av2">JP<em>Commish</em></span>
+                  <span className="lp-av">PS</span><i aria-hidden="true" /><span className="lp-av lp-av2">JP</span>
                 </div>
                 <div className="lp-rule-t"><b>Hand it off</b><span>Pass the role on anytime</span></div>
               </div>
@@ -665,64 +668,64 @@ const CSS = `
 .lp-checks li::before{content:'✓';position:absolute;left:0;color:#0b6fa4;font-weight:900}
 .lp-small{margin:20px 0 0;font-size:15px;line-height:1.65;color:#3d4d5e}
 .lp-pts-head{display:flex;justify-content:space-between;align-items:flex-end;gap:40px}
-.lp-pts-sub{margin:0;max-width:440px;font-size:15px;line-height:1.6;color:#4a5a6b}
-.lp-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px;align-items:start}
-.lp-pg{border:1.5px solid #0a2540;border-radius:12px;overflow:hidden;background:#fff}
-.lp-pg+.lp-pg{margin-top:14px}
-.lp-pg-h{background:#173b63;color:#fff;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:8px 14px 7px}
-.lp-pg-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 14px;height:40px;font-size:15px;font-weight:600;color:#0b1b2e;white-space:nowrap}
+.lp-pts-sub{margin:0;max-width:470px;text-wrap:balance!important;font-size:15px;line-height:1.6;color:#4a5a6b}
+.lp-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px;align-items:stretch}
+.lp-board-stack{display:flex;flex-direction:column;gap:14px}
+.lp-board-stack .lp-pg{flex:1;display:flex;flex-direction:column}
+.lp-board-stack .lp-pg-body{flex:1;display:flex;flex-direction:column}
+.lp-board-stack .lp-pg-r{flex:1}
+.lp-pg-finish{grid-column:span 2}
+.lp-pg-split{display:grid;grid-template-columns:1fr 1fr}
+.lp-pg-split>div+div{border-left:1px solid #e3e9f0}
+.lp-pg{border:1px solid #cdd8e4;border-radius:12px;overflow:hidden;background:#fff}
+.lp-pg-h{background:#173b63;color:#fff;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:9px 14px 8px}
+.lp-pg-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 14px;min-height:40px;font-size:15px;font-weight:600;color:#0b1b2e;white-space:nowrap}
 .lp-pg-r+.lp-pg-r{border-top:1px solid #edf1f5}
 .lp-pg-r span{display:flex;align-items:center;gap:10px}
-.lp-pg-r b{font-weight:900;color:#173b63;font-variant-numeric:tabular-nums}
-.lp-pg-r b.lp-neg{color:#cc2944}
-.lp-pg-mc{background:#fff1f3}
-.lp-mk{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:800;color:#0b1b2e;flex-shrink:0}
-.lp-mk-c1{border:1.5px solid #0a7a3e;border-radius:50%;color:#0a7a3e}
-.lp-mk-c2,.lp-mk-c3{border:1.5px solid #0a7a3e;border-radius:50%;color:#0a7a3e;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #0a7a3e}
-.lp-mk-c3{background:#0a7a3e;color:#fff}
-.lp-mk-p{color:#6b7f95}
-.lp-mk-s1{border:1.5px solid #cc2944;color:#cc2944}
-.lp-mk-s2,.lp-mk-s3{border:1.5px solid #cc2944;color:#cc2944;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #cc2944}
-.lp-mk-s3{background:#cc2944;color:#fff}
-.lp-rules{margin-top:16px;border-radius:24px;padding:34px;color:#fff;background:radial-gradient(600px 300px at 90% 0%,rgba(61,181,234,.28),transparent 70%),linear-gradient(135deg,#0a2540,#123a63)}
-.lp-rules .lp-eyebrow{color:#7cc8f5}
-.lp-rules-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:24px}
-.lp-rule{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:16px 16px 18px;display:flex;flex-direction:column;transition:transform .2s,background .2s}
-.lp-rule:hover{transform:translateY(-3px);background:rgba(255,255,255,.11)}
-.lp-rule-t{margin-top:16px;display:flex;flex-direction:column;gap:4px;min-width:0}
-.lp-rule-t b{font-size:17px;font-weight:800;white-space:nowrap}
-.lp-rule-t span{font-size:13.5px;color:#b8cbe0;white-space:nowrap}
-.lp-rule-art{height:112px;border-radius:12px;background:#fff;color:#0a2540;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
-.lp-ra-fee{flex-direction:row;align-items:baseline;gap:2px}
-.lp-ra-fee span{font-size:26px;font-weight:800;color:#0b6fa4}
-.lp-ra-fee b{font-size:52px;font-weight:900;letter-spacing:-.03em}
-.lp-ra-fee small{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:11px;font-weight:700;color:#6b7f95;letter-spacing:.06em;text-transform:uppercase}
-.lp-ra-pay{align-items:flex-end;gap:10px;padding-bottom:10px}
-.lp-ra-pay div{display:flex;flex-direction:column;align-items:center;gap:3px}
-.lp-ra-pay small{font-size:11px;font-weight:800;color:#0a7a3e}
-.lp-ra-pay i{display:block;width:34px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#e9c46a,#d9a441)}
-.lp-ra-pay div:nth-child(1) i{background:linear-gradient(180deg,#cfd8e3,#a9b6c6)}
-.lp-ra-pay div:nth-child(3) i{background:linear-gradient(180deg,#e0a77a,#c27c4a)}
-.lp-ra-pay em{font-style:normal;font-size:11px;font-weight:800;color:#24364a}
-.lp-ra-majors{flex-wrap:wrap;align-content:center;gap:5px;padding:0 8px}
-.lp-ra-majors i{width:24px;height:24px;border-radius:8px;background:#e9eef4;color:#8a9aad;font-style:normal;font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center}
-.lp-ra-majors i.on{background:#16a34a;color:#fff}
-.lp-ra-majors small{width:100%;text-align:center;font-size:11px;font-weight:700;color:#6b7f95;letter-spacing:.04em;text-transform:uppercase;margin-top:6px}
-.lp-ra-race{flex-direction:column;align-items:stretch;justify-content:center;gap:7px;padding:0 14px}
-.lp-ra-race div{display:grid;grid-template-columns:14px 44px 1fr;align-items:center;gap:6px;font-size:12px;font-weight:700}
-.lp-ra-race em{font-style:normal;font-weight:900;color:#0b6fa4}
-.lp-ra-race i{height:9px;border-radius:5px;background:linear-gradient(90deg,#3db5ea,#0b6fa4)}
-.lp-ra-race div:first-child i{background:linear-gradient(90deg,#e9c46a,#d9a441)}
-.lp-ra-hand{gap:10px}
-.lp-av{width:46px;height:46px;border-radius:50%;background:#e6f4fc;color:#0b6fa4;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;position:relative}
-.lp-av2{background:#0a2540;color:#fff;box-shadow:0 0 0 3px #e9c46a}
-.lp-av2 em{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px;font-weight:800;background:#e9c46a;color:#0a2540;border-radius:999px;padding:2px 7px;letter-spacing:.04em;text-transform:uppercase}
-.lp-ra-hand>i{font-style:normal;font-size:22px;font-weight:900;color:#0b6fa4;animation:lpNudge 1.6s ease-in-out infinite}
-@keyframes lpNudge{0%,100%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
-@media (max-width:1180px){.lp-rules-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.lp-pg-r b{font-weight:800;color:#173b63;font-variant-numeric:tabular-nums}
+.lp-pg-r b.lp-neg{color:#c0262f}
+.lp-pg-mc{background:#fdf2f3}
+.lp-mk{width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:700;color:#5b6b7c;flex-shrink:0}
+.lp-mk-c1,.lp-mk-c2,.lp-mk-c3{border:1.25px solid #173b63;border-radius:50%;color:#173b63}
+.lp-mk-c2,.lp-mk-c3{box-shadow:0 0 0 2px #fff,0 0 0 3.25px #173b63}
+.lp-mk-s1,.lp-mk-s2,.lp-mk-s3{border:1.25px solid #c0262f;color:#c0262f}
+.lp-mk-s2,.lp-mk-s3{box-shadow:0 0 0 2px #fff,0 0 0 3.25px #c0262f}
+.lp-rules{margin-top:16px;border-radius:24px;padding:38px 34px 34px;color:#fff;background:linear-gradient(135deg,#0a2540,#102f52)}
+.lp-rules .lp-eyebrow{color:#d4b26a}
+.lp-rules-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:28px;border-top:1px solid rgba(255,255,255,.12)}
+.lp-rule{padding:24px 22px 4px;display:flex;flex-direction:column}
+.lp-rule+.lp-rule{border-left:1px solid rgba(255,255,255,.12)}
+.lp-rule-t{margin-top:20px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.lp-rule-t b{font-size:16px;font-weight:700;letter-spacing:-.005em;white-space:nowrap}
+.lp-rule-t span{font-size:13.5px;color:#9fb4cc;white-space:nowrap}
+.lp-rule-art{height:72px;display:flex;align-items:flex-end;color:#fff}
+.lp-ra-fee{font-size:56px;font-weight:300;letter-spacing:-.04em;line-height:1;align-items:flex-end;gap:2px}
+.lp-ra-fee small{font-size:24px;font-weight:400;color:#d4b26a;margin-bottom:28px}
+.lp-ra-fee em{font-style:normal;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#9fb4cc;margin:0 0 6px 10px}
+.lp-ra-pay{gap:10px}
+.lp-ra-pay div{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}
+.lp-ra-pay i{display:block;width:26px;max-height:calc(100% - 18px);border-radius:3px 3px 0 0;background:rgba(255,255,255,.22)}
+.lp-ra-pay div:nth-child(2) i{background:#d4b26a}
+.lp-ra-pay em{font-style:normal;font-size:11px;font-weight:600;color:#9fb4cc;letter-spacing:.04em}
+.lp-ra-majors{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:12px;padding-bottom:4px}
+.lp-ra-majors div{display:flex;gap:8px}
+.lp-ra-majors i{width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35)}
+.lp-ra-majors i.on{background:#d4b26a;border-color:#d4b26a}
+.lp-ra-majors em{font-style:normal;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#9fb4cc}
+.lp-ra-race{flex-direction:column;align-items:stretch;justify-content:flex-end;gap:9px;padding-bottom:4px}
+.lp-ra-race div{display:grid;grid-template-columns:14px 1fr;align-items:center;gap:8px}
+.lp-ra-race em{font-style:normal;font-size:11px;font-weight:700;color:#9fb4cc}
+.lp-ra-race i{height:5px;border-radius:3px;background:rgba(255,255,255,.22)}
+.lp-ra-race div:first-child i{background:#d4b26a}
+.lp-ra-hand{align-items:center;gap:12px;padding-bottom:6px;height:72px;align-content:flex-end}
+.lp-av{width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);color:#cfdcea;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;margin-top:auto}
+.lp-av2{border-color:#d4b26a;color:#d4b26a}
+.lp-ra-hand>i{margin-top:auto;margin-bottom:20px;width:34px;height:1.5px;background:linear-gradient(90deg,rgba(255,255,255,.35),#d4b26a);position:relative}
+.lp-ra-hand>i::after{content:'';position:absolute;right:-1px;top:-4px;width:8px;height:8px;border-top:1.5px solid #d4b26a;border-right:1.5px solid #d4b26a;transform:rotate(45deg)}
+@media (max-width:1180px){.lp-rules-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.lp-rule:nth-child(4){border-left:0}.lp-rule:nth-child(n+4){border-top:1px solid rgba(255,255,255,.12)}}
 @media (max-width:1000px){.lp-board{grid-template-columns:repeat(2,minmax(0,1fr))}.lp-pts-head{flex-direction:column;align-items:flex-start;gap:12px}}
-@media (max-width:760px){.lp-pts.lp-card-lg{padding:22px 16px}.lp-pts .lp-h3,.lp-pts .lp-eyebrow,.lp-pts-sub{padding:0 4px}.lp-board{gap:8px;margin-top:18px}.lp-pg+.lp-pg{margin-top:8px}.lp-pg-h{font-size:9.5px;padding:7px 8px 6px;letter-spacing:.08em}.lp-pg-r{font-size:12px;padding:0 8px;height:31px;gap:4px}.lp-pg-r span{gap:6px}.lp-mk{width:18px;height:18px;font-size:10px}
-.lp-rules{padding:22px 18px}.lp-rules-grid{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:18px}.lp-rule{flex-direction:row;align-items:center;gap:14px;padding:10px}.lp-rule-art{width:150px;height:112px;flex:none;zoom:.72}.lp-rule-t{margin-top:0}.lp-rule-t b{font-size:16px}.lp-rule-t span{font-size:13.5px}}
+@media (max-width:760px){.lp-pts.lp-card-lg{padding:22px 16px}.lp-pts .lp-h3,.lp-pts .lp-eyebrow,.lp-pts-sub{padding:0 4px}.lp-board{gap:8px;margin-top:18px}.lp-board-stack{gap:8px}.lp-pg-h{font-size:9.5px;padding:7px 8px 6px;letter-spacing:.08em}.lp-pg-r{font-size:12px;padding:0 8px;min-height:31px;gap:4px}.lp-pg-r span{gap:6px}.lp-mk{width:18px;height:18px;font-size:10px}
+.lp-rules{padding:24px 20px 10px}.lp-rules-grid{grid-template-columns:minmax(0,1fr);margin-top:18px}.lp-rule{flex-direction:row;align-items:center;gap:18px;padding:16px 0}.lp-rule+.lp-rule{border-left:0;border-top:1px solid rgba(255,255,255,.12)}.lp-rule-art{width:104px;flex:none;height:56px}.lp-ra-fee{font-size:44px}.lp-ra-fee small{font-size:19px;margin-bottom:22px}.lp-ra-fee em{display:none}.lp-ra-hand{height:56px}.lp-av{width:36px;height:36px;font-size:12px}.lp-ra-hand>i{width:20px;margin-bottom:17px}.lp-ra-majors i{width:14px;height:14px}.lp-ra-majors div{gap:6px}.lp-rule-t{margin-top:0}}
 
 .lp-tiers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:40px}
 .lp-tier{display:flex;flex-direction:column;align-items:center;gap:2px;padding:26px 12px;border-radius:20px;background:#f7fafc;border:2px solid #e3e9f0;color:#0b1b2e}
