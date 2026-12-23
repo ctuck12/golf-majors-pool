@@ -836,11 +836,11 @@ export function LeagueGate<T extends SessionLike>({
 const GATE_CSS = `
 .lg{margin:22px auto 0;width:min(940px,100%);font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
 .lg *{box-sizing:border-box}
-.lg-hero{border-radius:28px;padding:40px 36px 112px;color:#0a2540;text-align:center;background:radial-gradient(700px 320px at 85% -20%,rgba(255,255,255,.28) 0%,rgba(255,255,255,0) 60%),linear-gradient(160deg,#50c4f4 0%,#44b8ea 100%);box-shadow:0 24px 64px rgba(23,59,99,.18)}
-.lg-kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#0a2540;background:rgba(255,255,255,.35);border:1px solid rgba(10,37,64,.18);border-radius:999px;padding:6px 14px 6px 6px}
-.lg-kicker span{width:20px;height:20px;border-radius:50%;background:#0a2540;color:#fff;display:grid;place-items:center}
+.lg-hero{border-radius:28px;padding:40px 36px 112px;color:#fff;text-align:center;background:radial-gradient(700px 320px at 85% -20%,rgba(80,196,244,.28) 0%,rgba(80,196,244,0) 60%),linear-gradient(165deg,#164a7c 0%,#103a63 60%,#0c2f52 100%);border:1.5px solid rgba(80,196,244,.55);box-shadow:0 0 0 5px rgba(80,196,244,.12),0 24px 64px rgba(9,34,51,.22)}
+.lg-kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#8fd3f5;background:rgba(61,181,234,.12);border:1px solid rgba(61,181,234,.35);border-radius:999px;padding:6px 14px 6px 6px}
+.lg-kicker span{width:20px;height:20px;border-radius:50%;background:#3db5ea;color:#0a2540;display:grid;place-items:center}
 .lg-hero h1{margin:16px 0 0;font-size:44px;line-height:1.05;font-weight:900;letter-spacing:-.035em}
-.lg-hero p{margin:12px auto 0;max-width:560px;font-size:16.5px;line-height:1.55;color:#173b63}
+.lg-hero p{margin:12px auto 0;max-width:560px;font-size:16.5px;line-height:1.55;color:#c3d6e8}
 .lg-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin:-80px 24px 0;position:relative}
 .lg-card{display:flex;flex-direction:column;background:#fff;border-radius:26px;padding:26px;border:1px solid #e3e9f0;box-shadow:0 30px 70px rgba(10,37,64,.16)}
 .lg-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -856,7 +856,7 @@ const GATE_CSS = `
 .lg-join input::placeholder{letter-spacing:.05em;font-weight:700;font-size:16px}
 .lg-join input:focus{outline:none;border-color:#3db5ea!important;background:#fff!important;box-shadow:0 0 0 5px rgba(61,181,234,.16)}
 .lg-join button[type=submit],.lg-create button[type=submit]{min-height:54px!important;border-radius:16px!important;font-size:16px!important}
-.lg-card-dark{background:radial-gradient(420px 220px at 100% 0%,rgba(217,164,65,.18),transparent 60%),linear-gradient(165deg,#0d2f52 0%,#0a2540 100%);border-color:#0a2540;color:#fff}
+.lg-card-dark{background:radial-gradient(420px 220px at 100% 0%,rgba(217,164,65,.18),transparent 60%),linear-gradient(165deg,#0d2f52 0%,#0a2540 100%);border:1.5px solid rgba(80,196,244,.45);color:#fff;box-shadow:0 30px 70px rgba(9,34,51,.35)}
 .lg-card-dark h2{color:#fff}
 .lg-card-dark .lg-desc{color:#c3d6e8}
 .lg-points{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:10px}

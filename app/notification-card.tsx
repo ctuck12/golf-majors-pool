@@ -12,7 +12,7 @@ export function NotificationCard({ className = '' }: { className?: string }) {
       <div className="nt-text">
         <div className="nt-app"><span>Golf Majors Pool</span><time>now</time></div>
         <b>You’re in the money 💰</b>
-        <span className="nt-msg">You moved up to 3rd in your league.</span>
+        <span className="nt-msg">You moved up to 3rd in your league, which pays $60.</span>
       </div>
     </div>
   );
