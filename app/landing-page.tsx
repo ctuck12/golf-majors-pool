@@ -66,7 +66,7 @@ function AppStoreBadge({ compact = false }: { compact?: boolean }) {
 
 export function LandingPage({ onSignIn, onCreateAccount, onStartLeague }: Props) {
   const [menu, setMenu] = useState(false);
-  const [feature, setFeature] = useState(0);
+  const [feature, setFeature] = useState(1);
   const [tier, setTier] = useState(2);
   const [faq, setFaq] = useState(0);
   const picked = LEAGUE_TIERS[tier];
@@ -119,7 +119,7 @@ export function LandingPage({ onSignIn, onCreateAccount, onStartLeague }: Props)
               <button type="button" className="lp-btn-sky lp-btn-lg" onClick={onCreateAccount}>Create a free account</button>
             </div>
             <button type="button" className="lp-textlink lp-hide-m" onClick={onSignIn}>I have an account: sign in</button>
-            <p className="lp-fine">Free to join a league. Play here on the web or in the iPhone app. Android is coming to Google Play.</p>
+            <p className="lp-fine">Free to join a league. Play here on the web or in the iPhone app. <span className="lp-nowrap">Android is coming to Google Play.</span></p>
             <div className="lp-chips">
               {['The Players', 'The Masters', 'PGA Championship', 'U.S. Open', 'The Open'].map((t) => <span key={t}>{t}</span>)}
             </div>
@@ -220,7 +220,11 @@ export function LandingPage({ onSignIn, onCreateAccount, onStartLeague }: Props)
               ))}
             </div>
             <div className="lp-col lp-feat-art">
-              <div className="lp-phone lp-phone-feat"><img src={FEATURES[feature].img} alt={FEATURES[feature].title} /></div>
+              {/* Two screens: the chosen one in front, a second pop-up behind it (the scorecard, or the roster when the scorecard is chosen). */}
+              <div className="lp-feat-stack">
+                <div className="lp-phone lp-phone-feat2"><img src={FEATURES[feature === 3 ? 1 : 3].img} alt="" /></div>
+                <div className="lp-phone lp-phone-feat"><img src={FEATURES[feature].img} alt={FEATURES[feature].title} /></div>
+              </div>
             </div>
           </div>
         </div>
@@ -389,8 +393,9 @@ const CSS = `
 .lp-store-text b{font-size:21px;font-weight:700;letter-spacing:-.01em}
 .lp-textlink{display:block;margin-top:16px;background:none;border:none;padding:6px 0;color:#fff;font-weight:700;font-size:16px;text-decoration:underline;text-underline-offset:4px}
 .lp-fine{margin:10px 0 0;font-size:14px;color:#9fbad3}
-.lp-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
-.lp-chips span{font-size:13px;font-weight:700;color:#dbe9f6;border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:7px 12px}
+.lp-nowrap{white-space:nowrap}
+.lp-chips{display:flex;flex-wrap:nowrap;gap:8px;margin-top:26px}
+.lp-chips span{font-size:13px;font-weight:700;color:#dbe9f6;border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:7px 11px;white-space:nowrap}
 .lp-hero-art{flex:1 1 480px;min-width:0;position:relative;height:620px}
 .lp-phone{position:absolute;background:#050d18;border-radius:44px;padding:10px;box-shadow:0 40px 80px rgba(0,0,0,.45)}
 .lp-phone img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:34px;background:#fff}
@@ -399,7 +404,7 @@ const CSS = `
 .lp-toast{position:absolute;background:#fff;color:#0b1b2e;border-radius:16px;padding:12px 14px;box-shadow:0 18px 40px rgba(0,0,0,.3);font-size:12px;line-height:1.35}
 .lp-toast b{display:block;font-size:13px;font-weight:800}
 .lp-toast span{color:#4a5a6b}
-.lp-toast-1{right:-10px;top:150px;width:290px}
+.lp-toast-1{right:-10px;top:270px;width:290px}
 .lp-strip{background:#fff;border-bottom:1px solid #e3e9f0;padding:28px 24px}
 .lp-strip-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
 .lp-strip b{display:block;font-size:30px;font-weight:900;letter-spacing:-.02em}
@@ -447,7 +452,9 @@ const CSS = `
 .lp-tab span{font-size:15px;line-height:1.55;color:#3d4d5e}
 .lp-tab-on{background:#fff;border-color:#3db5ea;box-shadow:0 10px 28px rgba(10,37,64,.10)}
 .lp-feat-art{display:flex;justify-content:center}
-.lp-phone-feat{position:relative;width:300px;height:630px;border-radius:46px;padding:11px;box-shadow:0 40px 80px rgba(10,37,64,.3)}
+.lp-feat-stack{position:relative;width:540px;max-width:100%;height:640px}
+.lp-phone-feat{position:absolute;right:0;top:0;width:300px;height:630px;border-radius:46px;padding:11px;box-shadow:0 40px 80px rgba(10,37,64,.3)}
+.lp-phone-feat2{position:absolute;left:0;top:50px;width:260px;height:550px;border-radius:42px;padding:10px;transform:rotate(-5deg);box-shadow:0 30px 60px rgba(10,37,64,.25)}
 .lp-notifs{display:flex;flex-direction:column;gap:12px;background:linear-gradient(160deg,#0d2f52,#0a2540);border-radius:28px;padding:28px}
 .lp-notif{background:rgba(255,255,255,.96);border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
 .lp-notif img{width:32px;height:35px;flex-shrink:0}
@@ -497,6 +504,7 @@ const CSS = `
 .lp-bar{position:fixed;left:0;right:0;bottom:0;z-index:20;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid #e3e9f0;box-shadow:0 -8px 24px rgba(10,37,64,.10);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .lp-bar .lp-store-sm{min-height:50px;padding:0 14px;gap:8px;font-size:14px;font-weight:700;flex:0 0 auto;border:none}
 .lp-bar .lp-btn-navy{flex:1;min-height:50px;padding:0 12px}
+@media (max-width:1240px){.lp-chips{flex-wrap:wrap}}
 @media (max-width:1000px){
   .lp-grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .lp-tiers{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -525,7 +533,8 @@ const CSS = `
   .lp-hero-art .lp-phone-back{left:0;top:56px;width:230px;height:470px}
   .lp-hero-art .lp-phone-front{left:165px;top:0;width:250px;height:520px}
   .lp-hero-art .lp-toast-1{left:12px;right:auto;top:230px;width:340px}
-  .lp-chips{order:5;justify-content:center;margin-top:24px}
+  .lp-chips{order:5;justify-content:center;flex-wrap:wrap;margin-top:24px}
+  .lp-nowrap{white-space:normal}
   .lp-fine{order:6;text-align:center;margin-top:16px}
   .lp-strip{padding:22px 20px}
   .lp-strip-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}

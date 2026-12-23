@@ -1,7 +1,7 @@
 'use client';
 
 // Inside the iPhone app, sends this page's /api calls to the live site (no-op on the web).
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
 import { isNativeApp, settleViewAfterKeyboard } from './native-bridge';
 import { LandingPage } from './landing-page';
@@ -25,7 +25,7 @@ import { formatVenmo } from '@/app/lib/venmo';
 import { AlertCircle, CircleUserRound, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Eye, EyeOff, KeyRound, Layers, LogIn, LogOut, Mail, Settings, Smartphone, Trash2, Trophy, UserPlus, UserRound, Wallet } from 'lucide-react';
 import { FounderLeagueContext, TournamentTabName } from './tournament-wordmark';
 import { useEscapeClosesPopups } from './escape-close';
-import { REGISTRATION_OPEN, SALARY_CAP, REQUIRED_GOLFERS, TOURNAMENTS, TOURNAMENT_TAB_LOGOS, TOURNAMENT_TAB_WORDMARKS, FOUNDER_TAB_FULL_LOGOS, KNOCKOUT_TAB_LOGOS, TOURNAMENT_TAB_LOGO_HEIGHTS, TOURNAMENT_CARD_WIDTH, TOURNAMENT_CARD_HEIGHT, MAIN_TABS, REPORT_OPTIONS, REPORT_TOURNAMENT_SOLID, fieldStyle, type TournamentId, type ReportType, type PoolInfo, type SessionPayload } from './pool-data';
+import { REGISTRATION_OPEN, SALARY_CAP, REQUIRED_GOLFERS, TOURNAMENTS, TOURNAMENT_TAB_LOGOS, TOURNAMENT_TAB_WORDMARKS, FOUNDER_TAB_FULL_LOGOS, KNOCKOUT_TAB_LOGOS, TOURNAMENT_TAB_LOGO_HEIGHTS, TOURNAMENT_CARD_WIDTH, TOURNAMENT_CARD_HEIGHT, MAIN_TABS, STORAGE_PREFIX, REPORT_OPTIONS, REPORT_TOURNAMENT_SOLID, fieldStyle, type TournamentId, type ReportType, type PoolInfo, type SessionPayload } from './pool-data';
 import { usePoolPage } from './pool-page-state';
 import { usePopupScrollLock } from './popup-scroll-lock';
 import { OPEN_HOW_TO_EVENT, TipSpot, TipsProvider } from './tips';
@@ -86,6 +86,13 @@ const WEEK_NAMES: Record<TournamentId, string> = {
 };
 
 // The app's one page. Its state and logic live in usePoolPage() (app/pool-page-state.tsx).
+const subscribeNever = () => () => {};
+function readBootState(): 'landing' | 'app' {
+  let saved = false;
+  try { saved = !!window.localStorage.getItem(`${STORAGE_PREFIX}:session`); } catch {}
+  return !isNativeApp && !saved && !window.location.search && !window.location.hash ? 'landing' : 'app';
+}
+
 export default function Page() {
   const p = usePoolPage();
   useEscapeClosesPopups();
@@ -289,6 +296,15 @@ export default function Page() {
   // below; "Back to home" on that card returns here. Invite and password-reset links skip it.
   const [landingOpen, setLandingOpen] = useState(() => !isNativeApp);
   const showLanding = landingOpen && !isNativeApp && !sessionUser && !pendingJoinCode && !forgotOpen;
+  // First-load flash guard (see the loading screen below). bootShowsLanding: a plain website visit
+  // (no invite, reset or checkout link) on a device with no saved sign-in.
+  const bootState = useSyncExternalStore(subscribeNever, readBootState, () => 'server');
+  const bootMounted = bootState !== 'server';
+  const bootShowsLanding = bootState === 'landing';
+  // The head script paints the page navy for signed-out visits until React is up; drop that once mounted.
+  useEffect(() => {
+    if (bootMounted) document.getElementById('boot-style')?.remove();
+  }, [bootMounted]);
   const leaveLanding = (mode: 'login' | 'register') => {
     setAuthMode(mode);
     setAuthError('');
@@ -402,6 +418,19 @@ export default function Page() {
   }, [preCardShowing, selectedTournament]);
 
   if ((sessionLoading || serverUnreachable) && !sessionUser) {
+    // Website first load: until the page is running in the browser, show a plain screen (the head
+    // script in layout.tsx colours it navy for signed-out visitors, light for signed-in ones), then go
+    // straight to the front page for a signed-out visitor instead of flashing "Loading your pool...".
+    if (!bootMounted) return <div className="boot-screen" aria-hidden="true" />;
+    if (bootShowsLanding && landingOpen && !isNativeApp && !pendingJoinCode && !forgotOpen) {
+      return (
+        <LandingPage
+          onSignIn={() => leaveLanding('login')}
+          onCreateAccount={() => leaveLanding('register')}
+          onStartLeague={() => leaveLanding('register')}
+        />
+      );
+    }
     return (
       <div
         style={{

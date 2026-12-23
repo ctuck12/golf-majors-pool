@@ -54,7 +54,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={inter.className}>
+    <html lang="en" className={inter.className} suppressHydrationWarning>
+      <head>
+        {/* Before anything paints: mark signed-out website visits so the first-load screen is the front
+            page's navy rather than the app's light loading screen (see .boot-screen in globals.css). */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var n=window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform();var s=localStorage.getItem('golf-pool-live:session');var site=!(n||s||location.search);document.documentElement.setAttribute('data-boot',site?'site':'app');if(site){var st=document.createElement('style');st.id='boot-style';st.textContent='html,body{background:#0a2540!important}';document.head.appendChild(st)}}catch(e){}`,
+          }}
+        />
+      </head>
       <body>
         <div className="app-root">{children}</div>
         <StatusTint />

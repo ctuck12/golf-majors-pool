@@ -248,3 +248,8 @@ html.no-page-scroll body {
   position: absolute;
   inset: -9px 0;
 }
+
+/* First-load screen before the page runs (page.tsx). Signed-out website visits (data-boot="site", set
+   by the head script in layout.tsx) get the front page's navy so there is no light flash. */
+.boot-screen { min-height: 100svh; background: linear-gradient(180deg, #f7fbff 0%, #edf3fb 100%); }
+html[data-boot='site'] .boot-screen { background: linear-gradient(160deg, #0a2540 0%, #0d2f52 55%, #081b30 100%); }
