@@ -114,8 +114,8 @@ account** in reach (so the top of the page has no big App Store or Create button
 is top right, and the top shows a shorter line and the app screens right under the headline). The "Everything, live" section plays short silent recordings of the real app on a
 phone, one per item: **Live league standings** (scrolling, the projected cut, the Bonus Points pop-up, then
 the final results with medals), **Your roster and everyone else's** (an entry's roster, a round scorecard,
-Previous Rounds), **How every point was scored** (a golfer's points breakdown), **Live leaderboard** (full
-field / picked only, tapping a golfer to see who picked him, a scorecard) and **Golfer profiles** (bio, season
+swiping across the holes, Previous Rounds), **How every point was scored** (a golfer's points breakdown), **Live leaderboard** (full
+field / picked only, searching for a golfer, tapping him to see who picked him, a scorecard) and **Golfer profiles** (bio, season
 stats, season results, record at this major). On a computer there is one phone beside the list: each clip
 plays once and the next item starts, with a bar showing how far along it is; picking an item stops that and
 loops its clip. On a phone the items are cards to swipe through, and the card on screen plays its clip. **‹ Home** on the sign-in screen comes back here. Invite links (/?join=CODE) and

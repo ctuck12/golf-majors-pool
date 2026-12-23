@@ -670,10 +670,10 @@ const CSS = `
 .lp-tab-txt{display:flex;flex-direction:column;gap:4px;min-width:0}
 .lp-tab:not(.lp-tab-on):hover{background:rgba(255,255,255,.7)}
 .lp-tab-prog{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#3db5ea;transform-origin:left;transform:scaleX(0)}
-.lp-feat-glow{position:absolute;left:50%;top:50%;width:460px;height:460px;margin:-230px 0 0 -230px;border-radius:50%;background:radial-gradient(circle,#3db5ea 0%,#0b6fa4 50%,#0a2540 100%);box-shadow:0 0 0 16px rgba(61,181,234,.14),0 0 0 34px rgba(61,181,234,.07)}
+.lp-feat-glow{position:absolute;left:50%;top:50%;width:480px;height:480px;margin:-240px 0 0 -240px;border-radius:50%;background:radial-gradient(circle,#3db5ea 0%,#0b6fa4 50%,#0a2540 100%);box-shadow:0 0 0 16px rgba(61,181,234,.14),0 0 0 34px rgba(61,181,234,.07)}
 .lp-float{position:absolute;z-index:3;display:flex;flex-direction:column;background:#fff;border-radius:16px;padding:10px 14px;font-weight:800;font-size:15px;color:#0a2540;box-shadow:0 16px 36px rgba(10,37,64,.2)}
 .lp-float small{font-weight:600;font-size:12px;color:#6b7f95;margin-top:2px}
-.lp-float-live{left:calc(50% - 196px);top:34px;flex-direction:row;align-items:center;gap:8px;background:#d6283a;color:#fff;letter-spacing:.1em;font-size:13px;border-radius:10px;padding:8px 12px}
+.lp-float-live{left:calc(50% - 205px);top:56px;flex-direction:row;align-items:center;gap:8px;background:#d6283a;color:#fff;letter-spacing:.1em;font-size:13px;border-radius:10px;padding:8px 12px}
 .lp-float-live i{width:8px;height:8px;border-radius:50%;background:#fff;animation:lpPulse 1.4s ease-in-out infinite}
 @keyframes lpPulse{50%{opacity:.3}}
 .lp-tabs{display:flex;flex-direction:column;gap:8px}
@@ -682,9 +682,14 @@ const CSS = `
 .lp-tab span{font-size:15px;line-height:1.55;color:#3d4d5e}
 .lp-tab-on{background:#fff;border-color:#3db5ea;box-shadow:0 10px 28px rgba(10,37,64,.10)}
 .lp-feat-art{display:flex;justify-content:center}
-.lp-feat-stack{position:relative;width:540px;max-width:100%;height:640px}
+.lp-feat-stack{position:relative;width:540px;max-width:100%;height:680px}
 .lp-phone video{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:34px;background:#fff;display:block}
-.lp-phone-feat{position:absolute;z-index:2;left:50%;top:50%;width:342px;height:572px;margin:-286px 0 0 -171px;border-radius:46px;padding:11px;box-shadow:0 40px 80px rgba(10,37,64,.3)}
+/* A real iPhone: 600×1300 screen (the clips carry the status bar and Dynamic Island), thin black bezel, titanium edge, side buttons */
+.lp-phone-feat{position:absolute;z-index:2;left:50%;top:50%;width:311px;height:650px;margin:-325px 0 0 -155.5px;border-radius:52px;padding:10px}
+.lp-phone-feat,.lp-phone-swipe{background:#0c0d10;box-shadow:0 0 0 1.5px #9aa0a8,0 0 0 3px #3b3e44,0 40px 80px rgba(10,37,64,.32)}
+.lp-phone-feat video,.lp-phone-swipe video{border-radius:42px}
+.lp-phone-feat::before,.lp-phone-swipe::before{content:'';position:absolute;left:-4.5px;top:19%;width:3px;height:5.5%;border-radius:2px 0 0 2px;background:#8a9098;box-shadow:0 52px 0 #8a9098}
+.lp-phone-feat::after,.lp-phone-swipe::after{content:'';position:absolute;right:-4.5px;top:25%;width:3px;height:9%;border-radius:0 2px 2px 0;background:#8a9098}
 .lp-notifs{display:flex;flex-direction:column;gap:12px;background:linear-gradient(160deg,#0d2f52,#0a2540);border-radius:28px;padding:28px}
 .lp-notif{background:rgba(255,255,255,.96);border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
 .lp-notif img{width:32px;height:35px;flex-shrink:0}
@@ -857,11 +862,12 @@ const CSS = `
   .lp-art2{flex:none;width:470px;height:640px;zoom:.66;margin:0 auto}
   .lp-swipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;margin:28px -20px 0;padding:6px 20px 18px;scrollbar-width:none}
   .lp-swipe::-webkit-scrollbar{display:none}
-  .lp-swipe-card{flex:0 0 78%;max-width:300px;margin:0;scroll-snap-align:center;display:flex;flex-direction:column;gap:14px}
-  .lp-phone-swipe{position:relative;width:100%;aspect-ratio:618/1050;height:auto;border-radius:38px;padding:9px;box-shadow:0 24px 50px rgba(10,37,64,.25)}
+  .lp-swipe-card{flex:0 0 72%;max-width:270px;margin:0;scroll-snap-align:center;display:flex;flex-direction:column;gap:14px}
+  .lp-phone-swipe{position:relative;width:100%;height:auto;border-radius:44px;padding:8px}
+  .lp-phone-swipe video{height:auto;aspect-ratio:600/1300;border-radius:36px}
   .lp-swipe-card figcaption{display:flex;flex-direction:column;gap:4px;padding:0 4px;min-height:96px}
-  .lp-swipe-card b{font-size:17px;font-weight:800;color:#0b1b2e}
-  .lp-swipe-card span{font-size:14.5px;line-height:1.5;color:#3d4d5e}
+  .lp-swipe-card b{font-size:17px;font-weight:800;color:#0b1b2e;text-wrap:balance}
+  .lp-swipe-card span{font-size:14.5px;line-height:1.5;color:#3d4d5e;text-wrap:pretty}
   .lp-swipe-hint{justify-content:center;margin:2px 0 0;font-size:13px;font-weight:700;color:#5b6b7c;text-align:center}
   .lp-notifs{padding:18px;border-radius:22px}
   .lp-tiers{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:28px -20px 0;padding:4px 20px 12px;gap:12px}
