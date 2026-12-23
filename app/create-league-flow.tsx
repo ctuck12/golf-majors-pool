@@ -451,10 +451,12 @@ const CSS = `
 .cl-commish div{padding:4px 20px 20px}
 .cl-commish b{display:block;font-size:17px;font-weight:900}
 .cl-commish p{margin:8px 0 0;font-size:13.5px;line-height:1.6;color:#c3d6e8}
-.cl-card{background:#fff;border:1px solid #e3e9f0;border-radius:24px;padding:20px;box-shadow:0 10px 30px rgba(10,37,64,.06)}
-.cl-card-h{display:block;font-size:15px;font-weight:900;margin-bottom:12px}
-.cl-card ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.cl-card li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:#33414d}
+.cl-card{position:relative;overflow:hidden;border-radius:24px;padding:22px 22px 20px 30px;color:#0a2540;background:linear-gradient(180deg,#ffffff 0%,#f6f9fc 100%);border:1px solid #dbe5ef;box-shadow:0 1px 0 #fff inset,0 2px 6px rgba(10,37,64,.06),0 22px 48px rgba(10,37,64,.22)}
+.cl-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:linear-gradient(180deg,#3db5ea 0%,#1d6fb0 45%,#0a2540 100%)}
+.cl-card-h{display:block;font-size:12.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#1d6fb0;margin-bottom:12px}
+.cl-card ul{list-style:none;margin:0;padding:0;display:grid}
+.cl-card li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #e6edf4;font-size:14px;line-height:1.45;color:#4a5a6b}
+.cl-card li:last-child{border-bottom:none;padding-bottom:0}
 .cl-card li span{width:20px;height:20px;border-radius:50%;background:#e3f5ea;color:#1f8d4e;display:grid;place-items:center;flex-shrink:0}
 .cl-order{position:relative;overflow:hidden;border-radius:24px;padding:22px 22px 20px 30px;color:#0a2540;background:linear-gradient(180deg,#ffffff 0%,#f6f9fc 100%);border:1px solid #dbe5ef;box-shadow:0 1px 0 #fff inset,0 2px 6px rgba(10,37,64,.06),0 22px 48px rgba(10,37,64,.22)}
 .cl-order::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:linear-gradient(180deg,#3db5ea 0%,#1d6fb0 45%,#0a2540 100%)}
