@@ -106,7 +106,10 @@ export function LandingPage({ onSignIn, onCreateAccount, onStartLeague }: Props)
           <div className="lp-hero-copy">
             <div className="lp-pill"><span className="lp-dot" />Live scoring for golf’s five biggest weeks</div>
             <h1 className="lp-h1">Your majors pool, run for you.</h1>
-            <p className="lp-lead">
+            <p className="lp-lead lp-lead-m lp-only-m">
+              Pick 6 golfers for each major. Every shot is scored live and every payout worked out, paid on Venmo.
+            </p>
+            <p className="lp-lead lp-hide-m">
               Pick 6 golfers under a $50,000 salary cap for The Players, the Masters, the PGA Championship, the U.S. Open and
               The Open. Golf Majors Pool scores every shot live, ranks your league to the second, and works out every payout.
               The commissioner just collects and pays, right from Venmo.
@@ -500,6 +503,7 @@ const CSS = `
   .lp-grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .lp-tiers{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+@media (max-width:380px){.lp-hero-art{zoom:.74!important}.lp-pill{font-size:9.5px!important;padding:6px 10px!important}}
 @media (max-width:760px){
   .lp-only-m{display:flex!important}
   .lp-hide-m{display:none!important}
@@ -513,7 +517,19 @@ const CSS = `
   .lp-lead{font-size:17px}
   .lp-ctas{flex-direction:column;align-items:stretch}
   .lp-ctas .lp-store{justify-content:center}
-  .lp-hero-art{flex:none;width:560px;height:620px;zoom:.6;margin:0 auto}
+  /* Phone hero: pill, headline, short line, then the phone shots right away; tournaments centered under. */
+  .lp-hero-row{flex-direction:column;align-items:stretch;gap:0;margin-top:18px}
+  .lp-hero-copy{display:contents}
+  .lp-pill{order:1;align-self:flex-start;white-space:nowrap;font-size:10.5px;letter-spacing:.03em;padding:6px 12px;gap:8px}
+  .lp-h1{order:2;margin-top:16px}
+  .lp-lead-m{order:3;display:block!important;margin-top:12px;font-size:16.5px;line-height:1.5}
+  .lp-hero-art{order:4;flex:none;width:420px;height:540px;zoom:.82;margin:26px auto 0}
+  .lp-hero-art .lp-phone-back{left:0;top:56px;width:230px;height:470px}
+  .lp-hero-art .lp-phone-front{left:165px;top:0;width:250px;height:520px}
+  .lp-hero-art .lp-toast-1{left:12px;right:auto;top:230px;width:340px}
+  .lp-hero-art .lp-toast-2{left:auto;right:4px;top:400px;width:200px}
+  .lp-chips{order:5;justify-content:center;margin-top:24px}
+  .lp-fine{order:6;text-align:center;margin-top:16px}
   .lp-strip{padding:22px 20px}
   .lp-strip-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
   .lp-strip b{font-size:24px}

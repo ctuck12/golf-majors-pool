@@ -111,7 +111,7 @@ sign-in screen (below): **Sign in** (top right, and "I have an account: sign in"
 account; once signed up, the new member starts a league as usual). On a phone the links sit behind the
 menu button (three lines, top right) and a bar at the bottom keeps **Get the app** and **Create a free
 account** in reach (so the top of the page has no big App Store or Create buttons on a phone; **Sign in**
-is top right). On a phone the "Everything, live" section is a row of app screens to swipe through: an
+is top right, and the top shows a shorter line and the app screens right under the headline). On a phone the "Everything, live" section is a row of app screens to swipe through: an
 entry's roster, how the points were scored, a golfer's scorecard, standings, golfer profiles and the
 leaderboard. **‹ Home** on the sign-in screen comes back here. Invite links (/?join=CODE) and
 password-reset links skip the front page and open the sign-in screen directly. The iPhone app has no
