@@ -113,7 +113,7 @@ menu button (three lines, top right) and a bar at the bottom keeps **Get the app
 account** in reach (so the top of the page has no big App Store or Create buttons on a phone; **Sign in**
 is top right, and the top shows a shorter line and the app screens right under the headline). On a phone the "Everything, live" section is a row of app screens to swipe through: an
 entry's roster, how the points were scored, a golfer's scorecard, standings, golfer profiles and the
-leaderboard. On a computer the same section shows two phones, an entry's roster in front with a golfer's scorecard behind; picking another item in the list beside them swaps the screens. **‹ Home** on the sign-in screen comes back here. Invite links (/?join=CODE) and
+leaderboard. On a computer the same section shows two phones, an entry's roster in front with a golfer's scorecard behind; the list beside them steps through the items on its own every few seconds, and picking one stops that and swaps the screens. **‹ Home** on the sign-in screen comes back here. Invite links (/?join=CODE) and
 password-reset links skip the front page and open the sign-in screen directly. The iPhone app has no
 front page: it opens straight to sign-in.
 

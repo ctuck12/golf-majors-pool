@@ -1,7 +1,7 @@
 'use client';
 /* eslint-disable @next/next/no-img-element -- small static images from /public */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { LEAGUE_TIERS } from './lib/league-passes';
 import { APP_STORE_URL } from './lib/pool-message';
 import { NotificationCard } from './notification-card';
@@ -64,9 +64,39 @@ function AppStoreBadge({ compact = false }: { compact?: boolean }) {
   );
 }
 
+const ICONS = {
+  user: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+  users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
+  flag: 'M5 22V3M5 4h12l-2.5 4L17 12H5',
+  trophy: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4',
+  chart: 'M4 20V10M10 20V4M16 20v-7M2 20h20',
+  star: 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z',
+  grid: 'M3 4h18v16H3zM3 10h18M3 15h18M9 4v16M15 4v16',
+  list: 'M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01',
+};
+// Same order as FEATURES.
+const FEATURE_ICONS = [ICONS.chart, ICONS.users, ICONS.star, ICONS.grid, ICONS.list, ICONS.user];
+
+function Icon({ d }: { d: string }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+  );
+}
+
 export function LandingPage({ onSignIn, onCreateAccount, onStartLeague }: Props) {
   const [menu, setMenu] = useState(false);
   const [feature, setFeature] = useState(1);
+  // Desktop features list steps through itself every few seconds until someone picks one.
+  const [auto, setAuto] = useState(true);
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    if (!auto) return;
+    const id = window.setInterval(() => {
+      setFeature((f) => (f + 1) % FEATURES.length);
+      setTick((n) => n + 1);
+    }, 6000);
+    return () => window.clearInterval(id);
+  }, [auto]);
   const [tier, setTier] = useState(2);
   const [faq, setFaq] = useState(0);
   const picked = LEAGUE_TIERS[tier];
@@ -157,16 +187,38 @@ export function LandingPage({ onSignIn, onCreateAccount, onStartLeague }: Props)
       <section id="how" className="lp-sec" aria-labelledby="lp-how">
         <div className="lp-wrap">
           <div className="lp-eyebrow">How it works</div>
-          <h2 id="lp-how" className="lp-h2 lp-narrow">Four steps from group chat to a real pool.</h2>
-          <div className="lp-grid4">
-            {[
-              ['1', 'Create your account', 'Here or in the iPhone app. Name, email, password. Confirm your email with a 6-digit code and you’re in.'],
-              ['2', 'Start or join a league', 'Whoever starts the league is its commissioner. They share an invite link or code, and members join free.'],
-              ['3', 'Pick 6 before each major', 'Picks open once the field is set and lock at the first tee time. Change them as often as you like until then.'],
-              ['4', 'Watch live, get paid', 'Standings move with every shot. When it’s final, the commissioner pays the winners in a few taps on Venmo.'],
-            ].map(([n, t, b]) => (
-              <div key={n} className="lp-card"><span className={n === '4' ? 'lp-num lp-num-sky' : 'lp-num'}>{n}</span><h3>{t}</h3><p>{b}</p></div>
-            ))}
+          <h2 id="lp-how" className="lp-h2 lp-wide">Four steps from group chat to a real pool.</h2>
+          <div className="lp-steps">
+            <div className="lp-step">
+              <div className="lp-step-top"><span className="lp-step-n">01</span><span className="lp-step-ic"><Icon d={ICONS.user} /></span></div>
+              <h3>Create your account</h3>
+              <p>Here or in the iPhone app. Name, email and password, then confirm with a 6-digit code.</p>
+              <div className="lp-step-art lp-code" aria-hidden="true">{['4', '8', '1', '2', '0', '7'].map((d, i) => <span key={i}>{d}</span>)}</div>
+            </div>
+            <div className="lp-step">
+              <div className="lp-step-top"><span className="lp-step-n">02</span><span className="lp-step-ic"><Icon d={ICONS.users} /></span></div>
+              <h3>Start or join a league</h3>
+              <p>Whoever starts it is the commissioner. They share an invite link or code, and members join free.</p>
+              <div className="lp-step-art lp-invite" aria-hidden="true">
+                <span className="lp-invite-code"><small>Invite code</small>BIRDIE26</span>
+                <span className="lp-faces">{['JP', 'SK', 'MD', 'EC'].map((f) => <i key={f}>{f}</i>)}<b>+12</b></span>
+              </div>
+            </div>
+            <div className="lp-step">
+              <div className="lp-step-top"><span className="lp-step-n">03</span><span className="lp-step-ic"><Icon d={ICONS.flag} /></span></div>
+              <h3>Pick 6 before each major</h3>
+              <p>Picks open once the field is set and lock at the first tee time. Change them until then.</p>
+              <div className="lp-step-art lp-capbar" aria-hidden="true">
+                <div className="lp-capbar-top"><span>Salary cap</span><b>$1,000 left</b></div>
+                <div className="lp-capbar-segs">{[0, 1, 2, 3, 4, 5].map((i) => <i key={i} />)}</div>
+              </div>
+            </div>
+            <div className="lp-step lp-step-hi">
+              <div className="lp-step-top"><span className="lp-step-n">04</span><span className="lp-step-ic"><Icon d={ICONS.trophy} /></span></div>
+              <h3>Watch live, get paid</h3>
+              <p>Standings move with every shot. When it’s final, the commissioner pays winners on Venmo.</p>
+              <div className="lp-step-art lp-paid" aria-hidden="true"><span className="lp-paid-dot">$</span><span><b>You got paid $230</b><small>1st place · via Venmo</small></span></div>
+            </div>
           </div>
         </div>
       </section>
@@ -198,8 +250,8 @@ export function LandingPage({ onSignIn, onCreateAccount, onStartLeague }: Props)
       <section id="features" className="lp-sec" aria-labelledby="lp-feat">
         <div className="lp-wrap">
           <div className="lp-eyebrow">Everything, live</div>
-          <h2 id="lp-feat" className="lp-h2 lp-narrow">Know exactly where you stand, up to the second.</h2>
-          <p className="lp-body lp-narrow">Nothing to calculate. Every point is shown and explained, for you and for every other entry in your league.</p>
+          <h2 id="lp-feat" className="lp-h2 lp-wide">Know exactly where you stand, up to the second.</h2>
+          <p className="lp-body lp-wide">Nothing to calculate. Every point is shown and explained, for you and for every other entry in your league.</p>
           {/* Phone: swipe through the screens (roster, points, scorecard pop-ups first) instead of the tab list. */}
           <div className="lp-swipe lp-only-m" aria-label="Features">
             {SWIPE_ORDER.map((i) => (
@@ -210,18 +262,25 @@ export function LandingPage({ onSignIn, onCreateAccount, onStartLeague }: Props)
             ))}
           </div>
           <p className="lp-swipe-hint lp-only-m">Swipe to see more →</p>
-          <div className="lp-split lp-feat lp-hide-m">
+          <div className="lp-split lp-feat lp-feat-panel lp-hide-m">
             <div className="lp-col lp-tabs" role="tablist" aria-label="Features">
               {FEATURES.map((f, i) => (
-                <button key={f.title} type="button" role="tab" aria-selected={feature === i} className={feature === i ? 'lp-tab lp-tab-on' : 'lp-tab'} onClick={() => setFeature(i)}>
-                  <b>{f.title}</b>
-                  {feature === i ? <span>{f.body}</span> : null}
+                <button key={f.title} type="button" role="tab" aria-selected={feature === i} className={feature === i ? 'lp-tab lp-tab-on' : 'lp-tab'} onClick={() => { setAuto(false); setFeature(i); }}>
+                  <span className="lp-tab-ic"><Icon d={FEATURE_ICONS[i]} /></span>
+                  <span className="lp-tab-txt">
+                    <b>{f.title}</b>
+                    {feature === i ? <span>{f.body}</span> : null}
+                  </span>
+                  {feature === i && auto ? <i key={tick} className="lp-tab-prog" /> : null}
                 </button>
               ))}
             </div>
             <div className="lp-col lp-feat-art">
               {/* Two screens: the chosen one in front, a second pop-up behind it (the scorecard, or the roster when the scorecard is chosen). */}
               <div className="lp-feat-stack">
+                <div className="lp-feat-glow" aria-hidden="true" />
+                <span className="lp-float lp-float-live" aria-hidden="true"><i />LIVE</span>
+                <span className="lp-float lp-float-pts" aria-hidden="true">+3 Birdie<small>Round 2 · hole 14</small></span>
                 <div className="lp-phone lp-phone-feat2"><img src={FEATURES[feature === 3 ? 1 : 3].img} alt="" /></div>
                 <div className="lp-phone lp-phone-feat"><img src={FEATURES[feature].img} alt={FEATURES[feature].title} /></div>
               </div>
@@ -419,7 +478,10 @@ const CSS = `
 .lp-eyebrow-light{color:#8fd3f5}
 .lp-h2{margin:12px 0 0;font-size:42px;line-height:1.1;font-weight:900;letter-spacing:-.03em}
 .lp-h3{margin:10px 0 0;font-size:28px;line-height:1.15;font-weight:900;letter-spacing:-.02em}
+.lp h1,.lp h2,.lp h3{text-wrap:balance}
+.lp p,.lp li,.lp-tab span,.lp figcaption span{text-wrap:pretty}
 .lp-narrow{max-width:780px}
+.lp-wide{max-width:1100px}
 .lp .lp-mx{margin-left:auto;margin-right:auto}
 .lp-center{text-align:center}
 .lp-body{margin:16px 0 0;font-size:18px;line-height:1.6;color:#3d4d5e}
@@ -446,6 +508,58 @@ const CSS = `
 .lp-phone-c1{left:10px;top:0;width:280px;height:600px;border:1px solid rgba(255,255,255,.08)}
 .lp-phone-c2{left:190px;top:120px;width:260px;height:520px;border:1px solid rgba(255,255,255,.08)}
 .lp-feat{margin-top:40px}
+/* How it works: four steps, each with a little piece of the app */
+.lp-steps{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:44px}
+.lp-steps::before{content:'';position:absolute;left:8%;right:8%;top:47px;border-top:2px dashed #b9d7ec;z-index:0}
+.lp-step{position:relative;z-index:1;display:flex;flex-direction:column;background:#fff;border:1px solid #e3e9f0;border-radius:22px;padding:24px 22px 22px;box-shadow:0 14px 34px rgba(10,37,64,.07);overflow:hidden;transition:transform .2s,box-shadow .2s}
+.lp-step::after{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#3db5ea,#0a2540)}
+.lp-step:hover{transform:translateY(-4px);box-shadow:0 22px 44px rgba(10,37,64,.13)}
+.lp-step-top{display:flex;align-items:center;justify-content:space-between}
+.lp-step-n{font-size:40px;font-weight:900;letter-spacing:-.04em;line-height:1;background:linear-gradient(135deg,#3db5ea,#0a2540);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lp-step-ic{width:46px;height:46px;border-radius:14px;background:#0a2540;color:#8fd3f5;display:flex;align-items:center;justify-content:center}
+.lp-step-hi{background:linear-gradient(165deg,#0d2f52,#0a2540);border-color:#0a2540;color:#fff}
+.lp-step-hi .lp-step-ic{background:#3db5ea;color:#0a2540}
+.lp-step-hi .lp-step-n{background:linear-gradient(135deg,#8fd3f5,#3db5ea);-webkit-background-clip:text;background-clip:text}
+.lp-step h3{margin:18px 0 0;font-size:19px;font-weight:800;white-space:nowrap;letter-spacing:-.01em}
+.lp-step p{margin:8px 0 0;font-size:15px;line-height:1.55;color:#4a5a6b;flex:1}
+.lp-step-hi p{color:#c3d6e8}
+.lp-step-art{margin-top:18px;border-radius:14px;background:#f1f6fb;padding:12px;min-height:64px;display:flex;align-items:center}
+.lp-code{gap:6px;justify-content:center}
+.lp-code span{width:30px;height:38px;border-radius:8px;background:#fff;border:1.5px solid #cfe0ee;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;color:#0a2540}
+.lp-code span:nth-child(-n+4){border-color:#3db5ea}
+.lp-invite{justify-content:space-between;gap:8px}
+.lp-invite-code{display:flex;flex-direction:column;font-weight:900;font-size:16px;letter-spacing:.06em;color:#0a2540}
+.lp-invite-code small{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6b7f95}
+.lp-faces{display:flex;align-items:center}
+.lp-faces i,.lp-faces b{width:30px;height:30px;border-radius:50%;border:2px solid #f1f6fb;margin-left:-8px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:10.5px;font-weight:800;color:#fff;background:#0a2540}
+.lp-faces i:nth-child(2){background:#3db5ea}.lp-faces i:nth-child(3){background:#0b6fa4}.lp-faces i:nth-child(4){background:#d9a441}
+.lp-faces b{background:#fff;color:#0a2540;border-color:#cfe0ee}
+.lp-capbar{flex-direction:column;align-items:stretch;gap:8px}
+.lp-capbar-top{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:#6b7f95}
+.lp-capbar-top b{color:#15803d}
+.lp-capbar-segs{display:flex;gap:4px}
+.lp-capbar-segs i{flex:1;height:12px;border-radius:6px;background:#22c55e}
+.lp-step-hi .lp-step-art{background:rgba(255,255,255,.08)}
+.lp-paid{gap:12px}
+.lp-paid-dot{width:36px;height:36px;border-radius:50%;background:#008CFF;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.lp-paid b{display:block;font-size:15px;color:#fff}
+.lp-paid small{display:block;font-size:12px;color:#a9c2dc;margin-top:2px}
+/* Everything, live (computer): a soft panel, icon tabs that step through on their own, floating chips */
+.lp-feat-panel{overflow:hidden;background:radial-gradient(700px 500px at 85% 40%,#d9eefb 0%,rgba(217,238,251,0) 70%),linear-gradient(180deg,#ffffff,#f3f8fc);border:1px solid #e3e9f0;border-radius:32px;padding:36px 40px;box-shadow:0 20px 50px rgba(10,37,64,.06)}
+.lp-tab{position:relative;flex-direction:row!important;align-items:center!important;gap:16px!important;overflow:hidden}
+.lp-tab-ic{width:44px;height:44px;flex-shrink:0;border-radius:13px;background:#e6f0f8;color:#0b6fa4;display:flex;align-items:center;justify-content:center;transition:background .2s,color .2s}
+.lp-tab-on .lp-tab-ic{background:#0a2540;color:#8fd3f5}
+.lp-tab-txt{display:flex;flex-direction:column;gap:4px;min-width:0}
+.lp-tab:not(.lp-tab-on):hover{background:rgba(255,255,255,.7)}
+.lp-tab-prog{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#3db5ea;transform-origin:left;animation:lpProg 6s linear forwards}
+@keyframes lpProg{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.lp-feat-glow{position:absolute;left:50%;top:50%;width:640px;height:640px;margin:-320px 0 0 -320px;border-radius:50%;background:radial-gradient(circle,#3db5ea 0%,#0b6fa4 50%,#0a2540 100%);box-shadow:0 0 0 18px rgba(61,181,234,.14),0 0 0 40px rgba(61,181,234,.07)}
+.lp-float{position:absolute;z-index:3;display:flex;flex-direction:column;background:#fff;border-radius:16px;padding:10px 14px;font-weight:800;font-size:15px;color:#0a2540;box-shadow:0 16px 36px rgba(10,37,64,.2)}
+.lp-float small{font-weight:600;font-size:12px;color:#6b7f95;margin-top:2px}
+.lp-float-live{left:6px;top:8px;flex-direction:row;align-items:center;gap:8px;background:#d6283a;color:#fff;letter-spacing:.1em;font-size:13px;border-radius:10px;padding:8px 12px}
+.lp-float-live i{width:8px;height:8px;border-radius:50%;background:#fff;animation:lpPulse 1.4s ease-in-out infinite}
+@keyframes lpPulse{50%{opacity:.3}}
+.lp-float-pts{left:-20px;bottom:40px;border-left:4px solid #16a34a}
 .lp-tabs{display:flex;flex-direction:column;gap:8px}
 .lp-tab{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;text-align:left;padding:16px 20px;min-height:56px;border-radius:16px;background:transparent;border:1.5px solid transparent;color:#0b1b2e}
 .lp-tab b{font-size:17px;font-weight:800}
@@ -453,8 +567,8 @@ const CSS = `
 .lp-tab-on{background:#fff;border-color:#3db5ea;box-shadow:0 10px 28px rgba(10,37,64,.10)}
 .lp-feat-art{display:flex;justify-content:center}
 .lp-feat-stack{position:relative;width:540px;max-width:100%;height:640px}
-.lp-phone-feat{position:absolute;right:0;top:0;width:300px;height:630px;border-radius:46px;padding:11px;box-shadow:0 40px 80px rgba(10,37,64,.3)}
-.lp-phone-feat2{position:absolute;left:0;top:50px;width:260px;height:550px;border-radius:42px;padding:10px;transform:rotate(-5deg);box-shadow:0 30px 60px rgba(10,37,64,.25)}
+.lp-phone-feat{position:absolute;z-index:2;right:0;top:0;width:300px;height:630px;border-radius:46px;padding:11px;box-shadow:0 40px 80px rgba(10,37,64,.3)}
+.lp-phone-feat2{position:absolute;z-index:1;left:0;top:50px;width:260px;height:550px;border-radius:42px;padding:10px;transform:rotate(-5deg);box-shadow:0 30px 60px rgba(10,37,64,.25)}
 .lp-notifs{display:flex;flex-direction:column;gap:12px;background:linear-gradient(160deg,#0d2f52,#0a2540);border-radius:28px;padding:28px}
 .lp-notif{background:rgba(255,255,255,.96);border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
 .lp-notif img{width:32px;height:35px;flex-shrink:0}
@@ -506,7 +620,9 @@ const CSS = `
 .lp-bar .lp-btn-navy{flex:1;min-height:50px;padding:0 12px}
 @media (max-width:1240px){.lp-chips{flex-wrap:wrap}}
 @media (max-width:1000px){
-  .lp-grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lp-grid4,.lp-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lp-steps::before{display:none}
+  .lp-step h3{white-space:normal}
   .lp-tiers{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (max-width:380px){.lp-logo{height:42px!important;margin:-4px 0!important}.lp-hero-art{zoom:.74!important}.lp-pill{font-size:9.5px!important;padding:6px 10px!important}}
@@ -546,7 +662,7 @@ const CSS = `
   .lp-body{font-size:16px}
   .lp-split{gap:28px}
   .lp-col,.lp-col-wide{flex-basis:100%}
-  .lp-grid4,.lp-grid2{grid-template-columns:minmax(0,1fr)}
+  .lp-grid4,.lp-grid2,.lp-steps{grid-template-columns:minmax(0,1fr)}
   .lp-card-lg{padding:24px}
   .lp-art2{flex:none;width:470px;height:640px;zoom:.66;margin:0 auto}
   .lp-phone-feat{width:250px;height:525px;border-radius:40px}
