@@ -848,7 +848,7 @@ const GATE_CSS = `
 .lg-icon-sky{background:linear-gradient(135deg,#3db5ea,#1d8fcf);color:#fff;box-shadow:0 10px 22px rgba(29,143,207,.32)}
 .lg-icon-gold{background:linear-gradient(135deg,#f2c46b,#d9a441);color:#0a2540;box-shadow:0 10px 22px rgba(217,164,65,.35)}
 .lg-tag{font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#0a6b37;background:#e3f5ea;border-radius:999px;padding:5px 11px}
-.lg-tag-dark{color:#fff3d6;background:rgba(10,37,64,.22);border:1px solid rgba(255,226,168,.55)}
+.lg-tag-dark{color:#ffe2a8;background:rgba(217,164,65,.16);border:1px solid rgba(217,164,65,.4)}
 .lg-card h2{margin:20px 0 0;font-size:26px;font-weight:900;letter-spacing:-.02em;color:#0b1b2e}
 .lg-desc{margin:8px 0 18px;font-size:15px;line-height:1.55;color:#5b6b7c}
 .lg-join{margin-top:auto}
@@ -856,13 +856,13 @@ const GATE_CSS = `
 .lg-join input::placeholder{letter-spacing:.05em;font-weight:700;font-size:16px}
 .lg-join input:focus{outline:none;border-color:#3db5ea!important;background:#fff!important;box-shadow:0 0 0 5px rgba(61,181,234,.16)}
 .lg-join button[type=submit],.lg-create button[type=submit]{min-height:54px!important;border-radius:16px!important;font-size:16px!important}
-.lg-card-dark{background:radial-gradient(420px 220px at 100% 0%,rgba(255,255,255,.16),transparent 60%),linear-gradient(160deg,#4a86c5 0%,#3a73b3 100%);border:1px solid rgba(255,255,255,.35);color:#fff;box-shadow:0 30px 70px rgba(23,59,99,.28)}
+.lg-card-dark{background:radial-gradient(420px 220px at 100% 0%,rgba(217,164,65,.18),transparent 60%),linear-gradient(165deg,#0d2f52 0%,#0a2540 100%);border-color:#0a2540;color:#fff}
 .lg-card-dark h2{color:#fff}
-.lg-card-dark .lg-desc{color:#eaf2fb}
+.lg-card-dark .lg-desc{color:#c3d6e8}
 .lg-points{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:10px}
-.lg-points li{display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:700;color:#fff}
-.lg-points svg{color:#d6f0ff}
-.lg-start{margin-top:auto;min-height:56px;display:flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:16px;background:#fff;color:#173b63;font-size:16.5px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 14px 30px rgba(10,37,64,.22);transition:transform .15s}
+.lg-points li{display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:700;color:#e6eef6}
+.lg-points svg{color:#3db5ea}
+.lg-start{margin-top:auto;min-height:56px;display:flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:16px;background:#3db5ea;color:#0a2540;font-size:16.5px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 14px 30px rgba(61,181,234,.3);transition:transform .15s}
 .lg-start:hover{transform:translateY(-1px)}
 .lg-create{background:#fff;border-radius:18px;padding:14px;color:#0b1b2e}
 .lg-out{display:flex;align-items:center;gap:10px;margin:24px auto 0;border:1px solid #cfdbe7;border-radius:999px;padding:7px 22px 7px 7px;background:linear-gradient(180deg,#ffffff 0%,#f1f6fb 100%);color:#173b63;font-size:15px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 8px 20px rgba(23,59,99,.14),inset 0 1px 0 #fff}
