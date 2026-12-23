@@ -103,6 +103,25 @@ owns".)
 
 ## 5. Account
 
+**The website's front page:** signed out, golfmajorspool.com (in any browser, phone or computer) opens
+a front page that explains the game, the commissioner tools, Venmo, notifications, scoring and the
+pass prices, with a short "How to play" video and questions at the bottom. Its buttons lead to the
+usual sign-in card: **Sign in** (top right, and "I have an account: sign in"), **Create a free account** /
+**Create account**, and **Start your league** / **Start a league as commissioner** (these open Create
+account; once signed up, the new member starts a league as usual). On a phone the links sit behind the
+menu button (three lines, top right) and a bar at the bottom keeps **Get the app** and **Create a free
+account** in reach. The sign-in card has **Back to home** above it. Invite links (/?join=CODE) and
+password-reset links skip the front page and open the sign-in card directly. The iPhone app has no
+front page: it opens straight to sign-in.
+
+**Q:** I went to golfmajorspool.com and don't see where to log in.
+**A:** Tap **Sign in** at the top right of the page (on a phone it's next to the menu button). It opens the
+sign-in screen, where you can also tap "Forgot password?".
+
+**Q:** Can I start a league from the website?
+**A:** Yes. On golfmajorspool.com tap **Start your league** (or **Create a free account**), create your
+account and confirm your email, then start your league and pay for its pass by card.
+
 **Signing up:** "Create account" (on the sign-in screen tap "or sign up"): first and last name, email,
 a password of 8+ characters ("Password (8+ characters)"; iPhone can suggest a strong one), and a mobile number (optional: "Mobile number (optional)"). The league code ("League code (optional)"; an invite link fills it in)
 can be entered here or later. We email a 6-digit verification code; a new code can be requested once a

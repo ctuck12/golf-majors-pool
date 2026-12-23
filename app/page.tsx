@@ -3,7 +3,8 @@
 // Inside the iPhone app, sends this page's /api calls to the live site (no-op on the web).
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { settleViewAfterKeyboard } from './native-bridge';
+import { isNativeApp, settleViewAfterKeyboard } from './native-bridge';
+import { LandingPage } from './landing-page';
 import { DeleteAccountForm, EmailForm, LeagueGate, LeagueModal, PhoneForm } from './league-panel';
 import { PaywallModal } from './paywall';
 import { PassCheckoutReturn } from './pass-checkout-return';
@@ -283,6 +284,16 @@ export default function Page() {
     || (p.selectedReport === 'Player Performance Summary' && !p.ppfTournament)
     || (p.selectedReport === 'Pool Standings History' && !p.pshTournament)
   );
+  // The website's front page (signed out, never in the iPhone app). Its buttons open the sign-in card
+  // below; "Back to home" on that card returns here. Invite and password-reset links skip it.
+  const [landingOpen, setLandingOpen] = useState(() => !isNativeApp);
+  const showLanding = landingOpen && !isNativeApp && !sessionUser && !pendingJoinCode && !forgotOpen;
+  const leaveLanding = (mode: 'login' | 'register') => {
+    setAuthMode(mode);
+    setAuthError('');
+    setLandingOpen(false);
+    window.scrollTo(0, 0);
+  };
   // Signed out on a phone: the sign-in screen fills exactly one screen (header at the top, "Powered by"
   // near the bottom), so nothing is cut off or needs scrolling.
   const signedOutFill = isMobile && !sessionUser;
@@ -453,6 +464,16 @@ export default function Page() {
           </section>
         </div>
       </div>
+    );
+  }
+
+  if (showLanding) {
+    return (
+      <LandingPage
+        onSignIn={() => leaveLanding('login')}
+        onCreateAccount={() => leaveLanding('register')}
+        onStartLeague={() => leaveLanding('register')}
+      />
     );
   }
 
@@ -902,6 +923,15 @@ export default function Page() {
               ...(isMobile ? { flex: 1 } : { minHeight: 'calc(100vh - 300px)' }),
             }}
           >
+            {!isNativeApp && !pendingJoinCode ? (
+              <button
+                type="button"
+                onClick={() => { setLandingOpen(true); setAuthError(''); window.scrollTo(0, 0); }}
+                style={{ alignSelf: 'center', marginBottom: 12, minHeight: 40, background: 'none', border: 'none', cursor: 'pointer', color: '#2f5f96', fontSize: 14, fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: 4 }}
+              >
+                <ChevronLeft size={16} /> Back to home
+              </button>
+            ) : null}
             <div
               style={{
                 width: 'min(480px, calc(100vw - 48px))',
