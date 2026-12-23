@@ -3,7 +3,6 @@
 
 import type { ReactNode } from 'react';
 import { ArrowLeft, Lock, Smartphone, Users } from 'lucide-react';
-import { APP_STORE_URL } from './lib/pool-message';
 import { NotificationCard } from './notification-card';
 import { PoweredBy } from './powered-by';
 
@@ -94,16 +93,14 @@ export function AuthScreen({ mode, onMode, onHome, joinName, error, children }: 
           <span><Users size={14} /> Free to join</span>
           <span><Smartphone size={14} /> Web and iPhone</span>
         </div>
-        <a className="au-app" href={APP_STORE_URL ?? '#'} target="_blank" rel="noreferrer">
-          <svg width="18" height="21" viewBox="0 0 24 28" aria-hidden="true"><path fill="currentColor" d="M19.6 14.9c0-3.2 2.6-4.7 2.7-4.8-1.5-2.2-3.8-2.5-4.6-2.5-1.9-.2-3.8 1.1-4.8 1.1s-2.5-1.1-4.1-1.1C6.7 7.6 4.7 8.8 3.6 10.8c-2.3 4-.6 9.9 1.6 13.1 1.1 1.6 2.4 3.4 4 3.3 1.6-.1 2.2-1 4.2-1s2.5 1 4.2 1c1.7 0 2.8-1.6 3.9-3.2 1.2-1.8 1.7-3.6 1.7-3.7-.1 0-3.6-1.4-3.6-5.4zM16.5 5.4c.9-1.1 1.5-2.6 1.3-4.1-1.3.1-2.8.9-3.7 1.9-.8.9-1.5 2.4-1.3 3.9 1.4.1 2.8-.7 3.7-1.7z" /></svg>
-          Prefer the app? Get it on the App Store
-        </a>
-        <p className="au-foot">
-          <a href="https://golfmajorspool.com/terms.html" target="_blank" rel="noreferrer">Terms</a>
-          <a href="https://golfmajorspool.com/privacy.html" target="_blank" rel="noreferrer">Privacy</a>
-          <a href="mailto:support@golfmajorspool.com">Help</a>
-        </p>
-        <div className="au-powered"><PoweredBy size={0.85} /></div>
+        <div className="au-bottom">
+          <p className="au-foot">
+            <a href="https://golfmajorspool.com/terms.html" target="_blank" rel="noreferrer">Terms</a>
+            <a href="https://golfmajorspool.com/privacy.html" target="_blank" rel="noreferrer">Privacy</a>
+            <a href="mailto:support@golfmajorspool.com">Help</a>
+          </p>
+          <div className="au-powered"><PoweredBy size={0.85} /></div>
+        </div>
       </main>
     </div>
   );
@@ -163,12 +160,13 @@ const CSS = `
 .au-trust{margin-top:20px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;font-size:13px;font-weight:700;color:#5b6b7c}
 .au-trust span{display:inline-flex;align-items:center;gap:6px}
 .au-trust svg{color:#0b6fa4}
-.au-app{margin-top:16px;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 18px;border-radius:14px;background:#0a2540;color:#fff;font-weight:800;font-size:14.5px;text-decoration:none;box-shadow:0 10px 24px rgba(10,37,64,.2)}
+.au-bottom{display:flex;flex-direction:column;align-items:center;margin-top:28px}
 .au-foot{margin:18px 0 0;display:flex;gap:18px;font-size:13px}
 .au-foot a{color:#5b6b7c}
 .au-powered{margin-top:14px}
 /* Computer: the whole screen fits without scrolling. The card is compact and the right column
-   (card, trust line, App Store button, links, Powered by) is centered in one screen's height; the
+   (card and trust line) is centered in one screen's height, with the links and Powered by
+   pinned near the bottom; the
    left panel's phones are decoration and are cut off at the bottom. */
 @media (min-width:761px){
   .au{height:100svh;overflow:hidden}
@@ -191,8 +189,9 @@ const CSS = `
   .au-card form button[type=submit]{min-height:48px!important;font-size:16px!important;border-radius:14px!important;margin-top:2px}
   .au-card form p{font-size:12px!important;line-height:1.45!important}
   .au-trust{margin-top:14px}
-  .au-app{margin-top:12px;min-height:42px;font-size:14px}
-  .au-foot{margin-top:10px}
+  .au-main{padding-bottom:84px}
+  .au-bottom{position:absolute;left:0;right:0;bottom:22px;margin:0}
+  .au-foot{margin-top:0}
   .au-powered{margin-top:10px}
 }
 @media (min-width:761px) and (max-height:760px){
@@ -204,7 +203,6 @@ const CSS = `
   .au-card form div:has(> input[autocomplete$="password"]) > input{min-height:37px!important}
   .au-card form button[type=submit]{min-height:44px!important}
   .au-trust{margin-top:10px}
-  .au-app{margin-top:8px;min-height:38px}
   .au-h1{font-size:40px}
   .au-pill{margin-top:32px}
 }
@@ -222,6 +220,5 @@ const CSS = `
   .au-card{padding:22px 18px;border-radius:24px}
   .au-head h2{font-size:25px}
   .au-tabs{margin:18px 0 16px}
-  .au-app{width:100%}
 }
 `;

@@ -131,8 +131,10 @@ account and confirm your email, then start your league and pay for its pass by c
 
 **The website's sign-in screen** (golfmajorspool.com): a navy panel on the left ("Your seat at the majors
 is one minute away.", or "Welcome back." for Sign in) and the form on the right, with two tabs at the top:
-**Create account** and **Sign in**. On a phone the panel is a short header above the form, with "Prefer the
-app? Get it on the App Store" under it. "‹ Home" goes back to the front page. Invite links say "You're
+**Create account** and **Sign in**. On a phone the panel is a short header above the form. Under the form:
+"Secure sign-in · Free to join · Web and iPhone", then Terms · Privacy · Help and "Powered by Tucker App
+Studio" near the bottom of the screen (there is no App Store button on this screen; the front page has it).
+"‹ Home" goes back to the front page. Invite links say "You're
 invited to <league>." The iPhone app keeps its own simpler sign-in card ("or sign up here").
 
 **After sign-up, with no league yet** (website and app): "You're in, <first name>." with two cards: **Join a
