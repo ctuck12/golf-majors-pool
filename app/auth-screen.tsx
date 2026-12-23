@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { ArrowLeft, Lock, Smartphone, Users } from 'lucide-react';
 import { APP_STORE_URL } from './lib/pool-message';
 import { NotificationCard } from './notification-card';
+import { PoweredBy } from './powered-by';
 
 // The website's sign-in / create-account screen (never in the iPhone app, which keeps its own card).
 // Same look as the website's front page: a navy panel on the left with the pitch and the app's
@@ -102,6 +103,7 @@ export function AuthScreen({ mode, onMode, onHome, joinName, error, children }: 
           <a href="https://golfmajorspool.com/privacy.html" target="_blank" rel="noreferrer">Privacy</a>
           <a href="mailto:support@golfmajorspool.com">Help</a>
         </p>
+        <div className="au-powered"><PoweredBy size={0.85} /></div>
       </main>
     </div>
   );
@@ -164,6 +166,48 @@ const CSS = `
 .au-app{margin-top:16px;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 18px;border-radius:14px;background:#0a2540;color:#fff;font-weight:800;font-size:14.5px;text-decoration:none;box-shadow:0 10px 24px rgba(10,37,64,.2)}
 .au-foot{margin:18px 0 0;display:flex;gap:18px;font-size:13px}
 .au-foot a{color:#5b6b7c}
+.au-powered{margin-top:14px}
+/* Computer: the whole screen fits without scrolling. The card is compact and the right column
+   (card, trust line, App Store button, links, Powered by) is centered in one screen's height; the
+   left panel's phones are decoration and are cut off at the bottom. */
+@media (min-width:761px){
+  .au{height:100svh;overflow:hidden}
+  .au-side{min-height:0;height:100svh}
+  .au-art{min-height:0}
+  .au-main{height:100svh;padding:20px 32px;overflow-y:auto}
+  .au-card{max-width:440px;padding:22px 28px 20px;border-radius:24px}
+  .au-head h2{font-size:25px}
+  .au-head p{margin-top:4px;font-size:14px}
+  .au-tabs{margin:14px 0 12px;padding:4px}
+  .au-tab{min-height:38px;font-size:14px}
+  .au-steps{margin-bottom:12px;gap:6px;justify-content:space-between}
+  .au-steps li{font-size:12px;gap:6px}
+  .au-steps li + li::before{width:12px}
+  .au-card form{gap:9px!important}
+  .au-card form input:not([type=checkbox]){min-height:44px!important;font-size:15px!important;border-radius:12px!important}
+  .au-card form div:has(> input[autocomplete$="password"]){border-radius:12px!important}
+  .au-card form div:has(> input[autocomplete$="password"]) > input{min-height:41px!important}
+  .au-card form label > span{font-size:12px!important}
+  .au-card form button[type=submit]{min-height:48px!important;font-size:16px!important;border-radius:14px!important;margin-top:2px}
+  .au-card form p{font-size:12px!important;line-height:1.45!important}
+  .au-trust{margin-top:14px}
+  .au-app{margin-top:12px;min-height:42px;font-size:14px}
+  .au-foot{margin-top:10px}
+  .au-powered{margin-top:10px}
+}
+@media (min-width:761px) and (max-height:760px){
+  .au-card{padding:18px 26px 16px}
+  .au-head p{display:none}
+  .au-tabs{margin:12px 0 10px}
+  .au-card form{gap:7px!important}
+  .au-card form input:not([type=checkbox]){min-height:40px!important}
+  .au-card form div:has(> input[autocomplete$="password"]) > input{min-height:37px!important}
+  .au-card form button[type=submit]{min-height:44px!important}
+  .au-trust{margin-top:10px}
+  .au-app{margin-top:8px;min-height:38px}
+  .au-h1{font-size:40px}
+  .au-pill{margin-top:32px}
+}
 @media (max-width:1100px){.au-side{padding:32px 36px 0}.au-h1{font-size:40px}.au-phone-front{left:32%}.au-phone-back{left:2%}}
 @media (max-width:760px){
   .au{flex-direction:column}
