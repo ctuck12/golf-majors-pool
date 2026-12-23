@@ -111,9 +111,14 @@ sign-in screen (below): **Sign in** (top right, and "I have an account: sign in"
 account; once signed up, the new member starts a league as usual). On a phone the links sit behind the
 menu button (three lines, top right) and a bar at the bottom keeps **Get the app** and **Create a free
 account** in reach (so the top of the page has no big App Store or Create buttons on a phone; **Sign in**
-is top right, and the top shows a shorter line and the app screens right under the headline). On a phone the "Everything, live" section is a row of app screens to swipe through: an
-entry's roster, how the points were scored, a golfer's scorecard, standings, golfer profiles and the
-leaderboard. On a computer the same section shows two phones, an entry's roster in front with a golfer's scorecard behind; the list beside them steps through the items on its own every few seconds, and picking one stops that and swaps the screens. **‹ Home** on the sign-in screen comes back here. Invite links (/?join=CODE) and
+is top right, and the top shows a shorter line and the app screens right under the headline). The "Everything, live" section plays short silent recordings of the real app on a
+phone, one per item: **Live league standings** (scrolling, the projected cut, the Bonus Points pop-up, then
+the final results with medals), **Your roster and everyone else's** (an entry's roster, a round scorecard,
+Previous Rounds), **How every point was scored** (a golfer's points breakdown), **Live leaderboard** (full
+field / picked only, tapping a golfer to see who picked him, a scorecard) and **Golfer profiles** (bio, season
+stats, season results, record at this major). On a computer there is one phone beside the list: each clip
+plays once and the next item starts, with a bar showing how far along it is; picking an item stops that and
+loops its clip. On a phone the items are cards to swipe through, and the card on screen plays its clip. **‹ Home** on the sign-in screen comes back here. Invite links (/?join=CODE) and
 password-reset links skip the front page and open the sign-in screen directly. The iPhone app has no
 front page: it opens straight to sign-in.
 

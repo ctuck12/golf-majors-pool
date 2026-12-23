@@ -3,7 +3,7 @@
 
 import { PoweredBy } from './powered-by';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { LEAGUE_TIERS } from './lib/league-passes';
 import { APP_STORE_URL } from './lib/pool-message';
 import { NotificationCard } from './notification-card';
@@ -19,17 +19,17 @@ type Props = {
   onStartLeague: () => void;
 };
 
+// Each feature plays a short screen recording from the app on a phone (public/landing/live/).
 const FEATURES = [
-  { title: 'Live league standings', body: 'Points, holes left and tiebreak for every entry, updated as shots are hit. Payout bubbles show what each place is worth.', img: '/landing/a-standings.jpg' },
-  { title: 'Your roster and everyone else’s', body: 'Tap any entry to see their 6 golfers, salaries, position and points this round.', img: '/landing/b-roster.jpg' },
-  { title: 'How every point was scored', body: 'Pars, birdies, bogeys, bonuses and finish points, golfer by golfer.', img: '/landing/c-breakdown.jpg' },
-  { title: 'Hole-by-hole scorecards', body: 'Each golfer’s card for every round, with birdies and bogeys marked.', img: '/landing/d-scorecard.jpg' },
-  { title: 'Full field or picked only', body: 'The whole tournament leaderboard, or just the golfers someone in your pool picked.', img: '/landing/f-leaderboard.jpg' },
-  { title: 'Golfer profiles', body: 'Bio, world ranking, season stats and major history before you pick.', img: '/landing/g-info.jpg' },
+  { title: 'Live league standings', body: 'Points, holes left and tiebreak for every entry, updated as shots are hit. See the projected cut, open Bonus Points, and watch the medals land when it goes final.', vid: 'standings' },
+  { title: 'Your roster and everyone else’s', body: 'Tap any entry to see their 6 golfers. Tap a round score for that golfer’s scorecard, then Previous Rounds for the rest.', vid: 'roster' },
+  { title: 'How every point was scored', body: 'Tap a golfer on any roster: pars, birdies, bogeys and finish points, one line each.', vid: 'points' },
+  { title: 'Live leaderboard', body: 'Full field or picked only. Your golfers are marked, tap one to see who picked him, or tap any golfer for his scorecard.', vid: 'leaderboard' },
+  { title: 'Golfer profiles', body: 'Tap ⓘ for a bio, season stats, every result this season and his record at this major.', vid: 'profile' },
 ];
 
 // Order on phones: the pop-ups people ask about first (roster, points breakdown, scorecard).
-const SWIPE_ORDER = [1, 2, 3, 0, 5, 4];
+const SWIPE_ORDER = [1, 2, 3, 0, 4];
 
 const NOTIFICATIONS = [
   { title: 'Masters picks are open', when: 'Mon', body: 'Pick your 6 before Thursday’s first tee time.' },
@@ -106,7 +106,7 @@ const ICONS = {
   ticket: 'M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4zM13 6v12',
 };
 // Same order as FEATURES.
-const FEATURE_ICONS = [ICONS.chart, ICONS.users, ICONS.star, ICONS.grid, ICONS.list, ICONS.user];
+const FEATURE_ICONS = [ICONS.chart, ICONS.users, ICONS.star, ICONS.list, ICONS.user];
 
 function Icon({ d }: { d: string }) {
   return (
@@ -114,20 +114,40 @@ function Icon({ d }: { d: string }) {
   );
 }
 
+// Phone swipe card: plays its clip on a loop while it is mostly on screen, paused otherwise.
+function SwipeClip({ name, label }: { name: string; label: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { v.play().catch(() => {}); } else { v.pause(); }
+    }, { threshold: 0.6 });
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+  return <video ref={ref} src={`/landing/live/${name}.mp4`} poster={`/landing/live/${name}.jpg`} aria-label={label} muted playsInline loop preload="metadata" />;
+}
+
 export function LandingPage({ onSignIn, onCreateAccount, onStartLeague }: Props) {
   const [menu, setMenu] = useState(false);
   const [feature, setFeature] = useState(1);
-  // Desktop features list steps through itself every few seconds until someone picks one.
+  // Desktop: each feature's clip plays once, then the next one starts, until someone picks one
+  // (then that clip loops). The bar under the chosen item follows the clip.
   const [auto, setAuto] = useState(true);
-  const [tick, setTick] = useState(0);
+  const featVid = useRef<HTMLVideoElement>(null);
+  const featProg = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (!auto) return;
-    const id = window.setInterval(() => {
-      setFeature((f) => (f + 1) % FEATURES.length);
-      setTick((n) => n + 1);
-    }, 6000);
-    return () => window.clearInterval(id);
-  }, [auto]);
+    const v = featVid.current;
+    if (!v) return;
+    let raf = 0;
+    const step = () => {
+      if (featProg.current && v.duration) featProg.current.style.transform = `scaleX(${v.currentTime / v.duration})`;
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [feature]);
   const [tier, setTier] = useState(2);
   const [faq, setFaq] = useState(0);
   const picked = LEAGUE_TIERS[tier];
@@ -288,7 +308,7 @@ export function LandingPage({ onSignIn, onCreateAccount, onStartLeague }: Props)
             {SWIPE_ORDER.map((i) => (
               <figure key={FEATURES[i].title} className="lp-swipe-card">
                 <figcaption><b>{FEATURES[i].title}</b><span>{FEATURES[i].body}</span></figcaption>
-                <div className="lp-phone lp-phone-swipe"><img src={FEATURES[i].img} alt={FEATURES[i].title} loading="lazy" /></div>
+                <div className="lp-phone lp-phone-swipe"><SwipeClip name={FEATURES[i].vid} label={FEATURES[i].title} /></div>
               </figure>
             ))}
           </div>
@@ -302,18 +322,30 @@ export function LandingPage({ onSignIn, onCreateAccount, onStartLeague }: Props)
                     <b>{f.title}</b>
                     {feature === i ? <span>{f.body}</span> : null}
                   </span>
-                  {feature === i && auto ? <i key={tick} className="lp-tab-prog" /> : null}
+                  {feature === i && auto ? <i ref={featProg} className="lp-tab-prog" /> : null}
                 </button>
               ))}
             </div>
             <div className="lp-col lp-feat-art">
-              {/* Two screens: the chosen one in front, a second pop-up behind it (the scorecard, or the roster when the scorecard is chosen). */}
+              {/* One phone playing the chosen feature's recording from the app. */}
               <div className="lp-feat-stack">
                 <div className="lp-feat-glow" aria-hidden="true" />
                 <span className="lp-float lp-float-live" aria-hidden="true"><i />LIVE</span>
-                <span className="lp-float lp-float-pts" aria-hidden="true">+3 Birdie<small>Round 2 · hole 14</small></span>
-                <div className="lp-phone lp-phone-feat2"><img src={FEATURES[feature === 3 ? 1 : 3].img} alt="" /></div>
-                <div className="lp-phone lp-phone-feat"><img src={FEATURES[feature].img} alt={FEATURES[feature].title} /></div>
+                <div className="lp-phone lp-phone-feat">
+                  <video
+                    key={FEATURES[feature].vid}
+                    ref={featVid}
+                    src={`/landing/live/${FEATURES[feature].vid}.mp4`}
+                    poster={`/landing/live/${FEATURES[feature].vid}.jpg`}
+                    aria-label={FEATURES[feature].title}
+                    autoPlay
+                    muted
+                    playsInline
+                    loop={!auto}
+                    preload="auto"
+                    onEnded={() => { if (auto) setFeature((f) => (f + 1) % FEATURES.length); }}
+                  />
+                </div>
               </div>
             </div>
           </div>
@@ -637,15 +669,13 @@ const CSS = `
 .lp-tab-on .lp-tab-ic{background:#0a2540;color:#8fd3f5}
 .lp-tab-txt{display:flex;flex-direction:column;gap:4px;min-width:0}
 .lp-tab:not(.lp-tab-on):hover{background:rgba(255,255,255,.7)}
-.lp-tab-prog{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#3db5ea;transform-origin:left;animation:lpProg 6s linear forwards}
-@keyframes lpProg{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-.lp-feat-glow{position:absolute;left:50%;top:50%;width:640px;height:640px;margin:-320px 0 0 -320px;border-radius:50%;background:radial-gradient(circle,#3db5ea 0%,#0b6fa4 50%,#0a2540 100%);box-shadow:0 0 0 18px rgba(61,181,234,.14),0 0 0 40px rgba(61,181,234,.07)}
+.lp-tab-prog{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#3db5ea;transform-origin:left;transform:scaleX(0)}
+.lp-feat-glow{position:absolute;left:50%;top:50%;width:460px;height:460px;margin:-230px 0 0 -230px;border-radius:50%;background:radial-gradient(circle,#3db5ea 0%,#0b6fa4 50%,#0a2540 100%);box-shadow:0 0 0 16px rgba(61,181,234,.14),0 0 0 34px rgba(61,181,234,.07)}
 .lp-float{position:absolute;z-index:3;display:flex;flex-direction:column;background:#fff;border-radius:16px;padding:10px 14px;font-weight:800;font-size:15px;color:#0a2540;box-shadow:0 16px 36px rgba(10,37,64,.2)}
 .lp-float small{font-weight:600;font-size:12px;color:#6b7f95;margin-top:2px}
-.lp-float-live{left:6px;top:8px;flex-direction:row;align-items:center;gap:8px;background:#d6283a;color:#fff;letter-spacing:.1em;font-size:13px;border-radius:10px;padding:8px 12px}
+.lp-float-live{left:calc(50% - 196px);top:34px;flex-direction:row;align-items:center;gap:8px;background:#d6283a;color:#fff;letter-spacing:.1em;font-size:13px;border-radius:10px;padding:8px 12px}
 .lp-float-live i{width:8px;height:8px;border-radius:50%;background:#fff;animation:lpPulse 1.4s ease-in-out infinite}
 @keyframes lpPulse{50%{opacity:.3}}
-.lp-float-pts{left:-20px;bottom:40px;border-left:4px solid #16a34a}
 .lp-tabs{display:flex;flex-direction:column;gap:8px}
 .lp-tab{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;text-align:left;padding:16px 20px;min-height:56px;border-radius:16px;background:transparent;border:1.5px solid transparent;color:#0b1b2e}
 .lp-tab b{font-size:17px;font-weight:800}
@@ -653,8 +683,8 @@ const CSS = `
 .lp-tab-on{background:#fff;border-color:#3db5ea;box-shadow:0 10px 28px rgba(10,37,64,.10)}
 .lp-feat-art{display:flex;justify-content:center}
 .lp-feat-stack{position:relative;width:540px;max-width:100%;height:640px}
-.lp-phone-feat{position:absolute;z-index:2;right:0;top:0;width:300px;height:630px;border-radius:46px;padding:11px;box-shadow:0 40px 80px rgba(10,37,64,.3)}
-.lp-phone-feat2{position:absolute;z-index:1;left:0;top:50px;width:260px;height:550px;border-radius:42px;padding:10px;transform:rotate(-5deg);box-shadow:0 30px 60px rgba(10,37,64,.25)}
+.lp-phone video{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:34px;background:#fff;display:block}
+.lp-phone-feat{position:absolute;z-index:2;left:50%;top:50%;width:342px;height:572px;margin:-286px 0 0 -171px;border-radius:46px;padding:11px;box-shadow:0 40px 80px rgba(10,37,64,.3)}
 .lp-notifs{display:flex;flex-direction:column;gap:12px;background:linear-gradient(160deg,#0d2f52,#0a2540);border-radius:28px;padding:28px}
 .lp-notif{background:rgba(255,255,255,.96);border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
 .lp-notif img{width:32px;height:35px;flex-shrink:0}
@@ -825,11 +855,10 @@ const CSS = `
   .lp-grid4,.lp-grid2,.lp-steps{grid-template-columns:minmax(0,1fr)}
   .lp-card-lg{padding:24px}
   .lp-art2{flex:none;width:470px;height:640px;zoom:.66;margin:0 auto}
-  .lp-phone-feat{width:250px;height:525px;border-radius:40px}
   .lp-swipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;margin:28px -20px 0;padding:6px 20px 18px;scrollbar-width:none}
   .lp-swipe::-webkit-scrollbar{display:none}
   .lp-swipe-card{flex:0 0 78%;max-width:300px;margin:0;scroll-snap-align:center;display:flex;flex-direction:column;gap:14px}
-  .lp-phone-swipe{position:relative;width:100%;aspect-ratio:600/1300;height:auto;border-radius:38px;padding:9px;box-shadow:0 24px 50px rgba(10,37,64,.25)}
+  .lp-phone-swipe{position:relative;width:100%;aspect-ratio:618/1050;height:auto;border-radius:38px;padding:9px;box-shadow:0 24px 50px rgba(10,37,64,.25)}
   .lp-swipe-card figcaption{display:flex;flex-direction:column;gap:4px;padding:0 4px;min-height:96px}
   .lp-swipe-card b{font-size:17px;font-weight:800;color:#0b1b2e}
   .lp-swipe-card span{font-size:14.5px;line-height:1.5;color:#3d4d5e}
