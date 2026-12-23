@@ -26,6 +26,9 @@ const FEATURES = [
   { title: 'Golfer profiles', body: 'Bio, world ranking, season stats and major history before you pick.', img: '/landing/g-info.jpg' },
 ];
 
+// Order on phones: the pop-ups people ask about first (roster, points breakdown, scorecard).
+const SWIPE_ORDER = [1, 2, 3, 0, 5, 4];
+
 const NOTIFICATIONS = [
   { title: 'Masters picks are open', when: 'Mon', body: 'Pick your 6 before Thursday’s first tee time.' },
   { title: 'Picks lock soon', when: 'Thu', body: 'About 2 hours left to make your Masters picks.' },
@@ -108,11 +111,11 @@ export function LandingPage({ onSignIn, onCreateAccount, onStartLeague }: Props)
               The Open. Golf Majors Pool scores every shot live, ranks your league to the second, and works out every payout.
               The commissioner just collects and pays, right from Venmo.
             </p>
-            <div className="lp-ctas">
+            <div className="lp-ctas lp-hide-m">
               <AppStoreBadge />
               <button type="button" className="lp-btn-sky lp-btn-lg" onClick={onCreateAccount}>Create a free account</button>
             </div>
-            <button type="button" className="lp-textlink" onClick={onSignIn}>I have an account: sign in</button>
+            <button type="button" className="lp-textlink lp-hide-m" onClick={onSignIn}>I have an account: sign in</button>
             <p className="lp-fine">Free to join a league. Play here on the web or in the iPhone app. Android is coming to Google Play.</p>
             <div className="lp-chips">
               {['The Players', 'The Masters', 'PGA Championship', 'U.S. Open', 'The Open'].map((t) => <span key={t}>{t}</span>)}
@@ -195,7 +198,17 @@ export function LandingPage({ onSignIn, onCreateAccount, onStartLeague }: Props)
           <div className="lp-eyebrow">Everything, live</div>
           <h2 id="lp-feat" className="lp-h2 lp-narrow">Know exactly where you stand, up to the second.</h2>
           <p className="lp-body lp-narrow">Nothing to calculate. Every point is shown and explained, for you and for every other entry in your league.</p>
-          <div className="lp-split lp-feat">
+          {/* Phone: swipe through the screens (roster, points, scorecard pop-ups first) instead of the tab list. */}
+          <div className="lp-swipe lp-only-m" aria-label="Features">
+            {SWIPE_ORDER.map((i) => (
+              <figure key={FEATURES[i].title} className="lp-swipe-card">
+                <figcaption><b>{FEATURES[i].title}</b><span>{FEATURES[i].body}</span></figcaption>
+                <div className="lp-phone lp-phone-swipe"><img src={FEATURES[i].img} alt={FEATURES[i].title} loading="lazy" /></div>
+              </figure>
+            ))}
+          </div>
+          <p className="lp-swipe-hint lp-only-m">Swipe to see more →</p>
+          <div className="lp-split lp-feat lp-hide-m">
             <div className="lp-col lp-tabs" role="tablist" aria-label="Features">
               {FEATURES.map((f, i) => (
                 <button key={f.title} type="button" role="tab" aria-selected={feature === i} className={feature === i ? 'lp-tab lp-tab-on' : 'lp-tab'} onClick={() => setFeature(i)}>
@@ -515,6 +528,14 @@ const CSS = `
   .lp-card-lg{padding:24px}
   .lp-art2{flex:none;width:470px;height:640px;zoom:.66;margin:0 auto}
   .lp-phone-feat{width:250px;height:525px;border-radius:40px}
+  .lp-swipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;margin:28px -20px 0;padding:6px 20px 18px;scrollbar-width:none}
+  .lp-swipe::-webkit-scrollbar{display:none}
+  .lp-swipe-card{flex:0 0 78%;max-width:300px;margin:0;scroll-snap-align:center;display:flex;flex-direction:column;gap:14px}
+  .lp-phone-swipe{position:relative;width:100%;aspect-ratio:600/1300;height:auto;border-radius:38px;padding:9px;box-shadow:0 24px 50px rgba(10,37,64,.25)}
+  .lp-swipe-card figcaption{display:flex;flex-direction:column;gap:4px;padding:0 4px;min-height:96px}
+  .lp-swipe-card b{font-size:17px;font-weight:800;color:#0b1b2e}
+  .lp-swipe-card span{font-size:14.5px;line-height:1.5;color:#3d4d5e}
+  .lp-swipe-hint{justify-content:center;margin:2px 0 0;font-size:13px;font-weight:700;color:#5b6b7c;text-align:center}
   .lp-notifs{padding:18px;border-radius:22px}
   .lp-tiers{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:28px -20px 0;padding:4px 20px 12px;gap:12px}
   .lp-tier{flex:0 0 150px;scroll-snap-align:start}
