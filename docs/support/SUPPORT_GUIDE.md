@@ -137,19 +137,25 @@ sign-in screen, where you can also tap "Forgot password?".
 **A:** Yes. On golfmajorspool.com tap **Start your league** (or **Create a free account**), create your
 account and confirm your email, then start your league and pay for its pass by card.
 
-**The website's sign-in screen** (golfmajorspool.com): a navy panel on the left ("Your seat at the majors
+**The sign-in screen** (website and iPhone app alike): a navy panel on the left ("Your seat at the majors
 is one minute away.", or "Welcome back." for Sign in) and the form on the right, with two tabs at the top:
-**Create account** and **Sign in**. On a phone the panel is a short header above the form. Under the form:
-"Secure sign-in · Free to join · Web and iPhone", then Terms · Privacy · Help and "Powered by Tucker App
+**Create account** and **Sign in**. On a phone the panel is a short header above the form, and under the form
+a "What you get" card (live standings, Venmo, alerts, free to join). On a computer the line under the form is
+"Secure sign-in · Free to join · Web and iPhone". Then Terms · Privacy · Help and "Powered by Tucker App
 Studio" near the bottom of the screen (there is no App Store button on this screen; the front page has it).
 "‹ Home" goes back to the front page. Invite links say "You're
-invited to <league>." The iPhone app keeps its own simpler sign-in card ("or sign up here").
+invited to <league>." The iPhone app shows the same screen without "‹ Home" (the app has no front page),
+with the navy header as a rounded card below the clock.
+
+**Q:** The app's sign-in screen looks different since the update. Is that right?
+**A:** Yes. The iPhone app now uses the same sign-in and create-account screen as the website: tap **Create
+account** or **Sign in** at the top of the form. Your account and password are unchanged.
 
 **After sign-up, with no league yet** (website and app): "You're in, <first name>." with two cards: **Join a
 league** (enter the code → "Join league") and **Start a league** (→ **Set up my league**, which opens Create a
 league; see §10). "Sign out" is under them.
 
-**Signing up:** "Create account" (website: the **Create account** tab; app: on the sign-in screen tap "or sign up"): first and last name, email,
+**Signing up:** "Create account" (the **Create account** tab at the top of the form, on the website and in the app): first and last name, email,
 a password of 8+ characters ("Password (8+ characters)"; iPhone can suggest a strong one), and a mobile number (optional: "Mobile number (optional)"). The league code ("League code (optional)"; an invite link fills it in)
 can be entered here or later. We email a 6-digit verification code; a new code can be requested once a
 minute. Email must be verified before saving picks, joining a league with a code after sign-up (a code

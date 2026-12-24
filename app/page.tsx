@@ -22,10 +22,10 @@ import { PushAskSheet, PushPrompt, usePushAskPending } from './push-client';
 import { currentTournamentMeta, effectiveLockTime } from '@/app/lib/tournament-config';
 import { EntryFeesModal, ModalHeaderContext, PayWinnersModal, VenmoFallbackNotice, VenmoModal, VenmoPrompt } from './venmo-ui';
 import { formatVenmo } from '@/app/lib/venmo';
-import { AlertCircle, CircleUserRound, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Eye, EyeOff, KeyRound, Layers, LogIn, LogOut, Mail, Settings, Smartphone, Trash2, Trophy, UserPlus, UserRound, Wallet } from 'lucide-react';
+import { AlertCircle, CircleUserRound, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Eye, EyeOff, KeyRound, Layers, LogOut, Mail, Settings, Smartphone, Trash2, Trophy, UserRound, Wallet } from 'lucide-react';
 import { FounderLeagueContext, TournamentTabName } from './tournament-wordmark';
 import { useEscapeClosesPopups } from './escape-close';
-import { REGISTRATION_OPEN, SALARY_CAP, REQUIRED_GOLFERS, TOURNAMENTS, TOURNAMENT_TAB_LOGOS, TOURNAMENT_TAB_WORDMARKS, FOUNDER_TAB_FULL_LOGOS, KNOCKOUT_TAB_LOGOS, TOURNAMENT_TAB_LOGO_HEIGHTS, TOURNAMENT_CARD_WIDTH, TOURNAMENT_CARD_HEIGHT, MAIN_TABS, STORAGE_PREFIX, REPORT_OPTIONS, REPORT_TOURNAMENT_SOLID, fieldStyle, type TournamentId, type ReportType, type PoolInfo, type SessionPayload } from './pool-data';
+import { SALARY_CAP, REQUIRED_GOLFERS, TOURNAMENTS, TOURNAMENT_TAB_LOGOS, TOURNAMENT_TAB_WORDMARKS, FOUNDER_TAB_FULL_LOGOS, KNOCKOUT_TAB_LOGOS, TOURNAMENT_TAB_LOGO_HEIGHTS, TOURNAMENT_CARD_WIDTH, TOURNAMENT_CARD_HEIGHT, MAIN_TABS, STORAGE_PREFIX, REPORT_OPTIONS, REPORT_TOURNAMENT_SOLID, fieldStyle, type TournamentId, type ReportType, type PoolInfo, type SessionPayload } from './pool-data';
 import { usePoolPage } from './pool-page-state';
 import { usePopupScrollLock } from './popup-scroll-lock';
 import { OPEN_HOW_TO_EVENT, TipSpot, TipsProvider } from './tips';
@@ -784,33 +784,12 @@ export default function Page() {
       ) : null}
     </div>
   ) : null;
-  // The sign-in / create-account card: the page's own layout in the iPhone app, the two-panel
-  // AuthScreen on the website (which adds the tabs, steps and error itself).
-  const webAuth = !isNativeApp;
+  // The sign-in / create-account form, shown inside AuthScreen (website and iPhone app alike), which
+  // adds the header, tabs, steps and error around it.
   const authCard = (
             <div
-              style={webAuth ? { display: 'flex', flexDirection: 'column' } : {
-                width: 'min(480px, calc(100vw - 48px))',
-                minHeight: 344,
-                background: '#fff',
-                borderRadius: 24,
-                padding: 22,
-                boxShadow: '0 18px 40px rgba(9, 34, 51, 0.08)',
-                display: 'flex',
-                flexDirection: 'column',
-              }}
+              style={{ display: 'flex', flexDirection: 'column' }}
             >
-              {webAuth ? null : <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
-                {authMode === 'login' ? <LogIn size={18} color="#2f5f96" /> : <UserPlus size={18} color="#2f5f96" />}
-                <div style={{ fontSize: 20, fontWeight: 900 }}>
-                  {authMode === 'login' ? 'Sign in' : 'Create account'}
-                </div>
-              </div>}
-              {pendingJoinCode && !webAuth ? (
-                <div style={{ marginTop: -6, marginBottom: 14, fontSize: 14, color: '#33414d', lineHeight: 1.4 }}>
-                  {authMode === 'login' ? 'Sign in' : 'Create your account'} to join <b>{pendingJoinName || `league ${pendingJoinCode}`}</b>.
-                </div>
-              ) : null}
 
               <form
                 onSubmit={(e) => { e.preventDefault(); authMode === 'login' ? handleLogin() : handleRegister(); }}
@@ -926,14 +905,6 @@ export default function Page() {
                 ) : null}
               </form>
 
-              {authMode === 'register' && !webAuth && (
-                <button
-                  onClick={() => { setAuthMode('login'); setAuthError(''); }}
-                  style={{ marginTop: 14, border: 'none', background: 'transparent', color: '#2f5f96', fontSize: 13, fontWeight: 700, cursor: 'pointer', padding: 0 }}
-                >
-                  Already have an account? Tap here to sign in
-                </button>
-              )}
 
               {authMode === 'login' && (
                 <div style={{ marginTop: 10, fontSize: 13, fontWeight: 700, color: '#2f5f96', display: 'flex', gap: 4, justifyContent: 'center', flexWrap: 'wrap' }}>
@@ -953,18 +924,6 @@ export default function Page() {
                   >
                     Forgot password?
                   </button>
-                  {REGISTRATION_OPEN && !webAuth && (
-                    <>
-                      <span style={{ color: '#5b6b79' }}>or sign up</span>
-                      <button
-                        type="button"
-                        onClick={() => { setAuthMode('register'); setAuthError(''); }}
-                        style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: '#2f5f96', fontSize: 13, fontWeight: 700, textDecoration: 'underline' }}
-                      >
-                        here
-                      </button>
-                    </>
-                  )}
                 </div>
               )}
 
@@ -1099,12 +1058,12 @@ export default function Page() {
             </div>
   );
 
-  if (!sessionUser && webAuth) {
+  if (!sessionUser) {
     return (
       <AuthScreen
         mode={authMode === 'login' ? 'login' : 'register'}
         onMode={(mode) => { setAuthMode(mode); setAuthError(''); }}
-        onHome={pendingJoinCode ? undefined : () => { setLandingOpen(true); setAuthError(''); window.scrollTo(0, 0); }}
+        onHome={pendingJoinCode || isNativeApp ? undefined : () => { setLandingOpen(true); setAuthError(''); window.scrollTo(0, 0); }}
         joinName={pendingJoinCode ? pendingJoinName || `league ${pendingJoinCode}` : undefined}
         error={authError || undefined}
       >
@@ -1267,29 +1226,6 @@ export default function Page() {
           ) : null}
         </header>
 
-        {!sessionUser ? (
-          <section
-            style={{
-              marginTop: 24,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              // Fill the rest of the screen so the "Powered by" mark sits near the bottom: the header
-              // above takes ~160px on phones (~255px on desktop) plus the page's bottom padding. Phones
-              // shrink the app with CSS zoom, so the screen height is divided back by it.
-              // On phones the page itself is a full-screen column (fillScreen), so this just takes the
-              // space left under the header.
-              ...(isMobile ? { flex: 1 } : { minHeight: 'calc(100vh - 300px)' }),
-            }}
-          >
-            {authCard}
-            <div style={{ marginTop: 'auto', paddingTop: isMobile ? 28 : 36 }}>
-              <PoweredBy size={isMobile ? 0.95 : 1} />
-            </div>
-          </section>
-        ) : (
-        <></>
-        )}
 
         {authError ? (
           <div

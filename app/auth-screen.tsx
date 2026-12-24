@@ -2,11 +2,11 @@
 /* eslint-disable @next/next/no-img-element -- small static images from /public */
 
 import type { ReactNode } from 'react';
-import { ArrowLeft, Lock, Smartphone, Users } from 'lucide-react';
+import { ArrowLeft, BellRing, ChartNoAxesColumn, Lock, Smartphone, Users, Wallet } from 'lucide-react';
 import { NotificationCard } from './notification-card';
 import { PoweredBy } from './powered-by';
 
-// The website's sign-in / create-account screen (never in the iPhone app, which keeps its own card).
+// The sign-in / create-account screen, on the website and in the iPhone app alike.
 // Same look as the website's front page: a navy panel on the left with the pitch and the app's
 // screens, the form card on the right. On phones (≤ 760px) the panel is a short header and the card
 // fills the screen. The form is the page's usual sign-in form, passed in as children (restyled
@@ -88,7 +88,15 @@ export function AuthScreen({ mode, onMode, onHome, joinName, error, children }: 
           {children}
           {error ? <div className="au-error" role="alert">{error}</div> : null}
         </div>
-        <div className="au-trust">
+        {/* Phones: what you get, filling the space under the form (the side panel's list is hidden there). */}
+        <div className="au-perks au-only-m">
+          <div className="au-perks-h">What you get</div>
+          <div className="au-perk"><span><ChartNoAxesColumn size={18} /></span><div><b>Live standings</b>All five majors, scored shot by shot.</div></div>
+          <div className="au-perk"><span><Wallet size={18} /></span><div><b>Pay and get paid on Venmo</b>Every amount and note filled in for you.</div></div>
+          <div className="au-perk"><span><BellRing size={18} /></span><div><b>Alerts that matter</b>Pick reminders, and a ping when you’re winning.</div></div>
+          <div className="au-perk"><span><Users size={18} /></span><div><b>Free to join</b>Only a league’s commissioner buys a pass.</div></div>
+        </div>
+        <div className="au-trust au-hide-m">
           <span><Lock size={14} /> Secure sign-in</span>
           <span><Users size={14} /> Free to join</span>
           <span><Smartphone size={14} /> Web and iPhone</span>
@@ -212,7 +220,7 @@ const CSS = `
   .au-only-m{display:inline!important}
   .au-hide-m{display:none!important}
   .au-side{position:relative;min-height:0;flex:none;max-width:none;padding:14px 20px 92px}
-  .au-logo{height:34px}
+  .au-logo{height:42px}
   .au-home{min-height:38px;padding:0 12px}
   .au-h1{margin-top:22px;font-size:30px}
   .au-lead{font-size:15px;margin-top:10px}
@@ -220,5 +228,22 @@ const CSS = `
   .au-card{padding:22px 18px;border-radius:24px}
   .au-head h2{font-size:25px}
   .au-tabs{margin:18px 0 16px}
+  .au-steps{gap:4px;justify-content:space-between}
+  .au-steps li{font-size:11.5px;gap:5px}
+  .au-steps li + li::before{width:8px}
+  /* The footer sits at the very bottom, with the perks card filling the space above it. */
+  .au-main{flex:1}
+  .au-bottom{margin-top:auto;padding-top:24px}
+  .au-perks{display:grid!important;gap:14px;width:100%;margin-top:14px;background:#fff;border:1px solid #e3e9f0;border-radius:24px;padding:20px 18px;box-shadow:0 18px 44px rgba(10,37,64,.08)}
+  .au-perks-h{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#0b6fa4}
+  .au-perk{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.45;color:#5b6b7c;text-wrap:pretty}
+  .au-perk b{display:block;font-size:15px;color:#0b1b2e}
+  .au-perk>span{width:38px;height:38px;flex-shrink:0;border-radius:12px;background:#e6f0f8;color:#0b6fa4;display:grid;place-items:center}
 }
+/* iPhone app: no Home button or front page. The clock and battery stay dark, so the strip behind them
+   stays light and the navy header is a rounded card below it, like the app's own header; the screen
+   fills what's left after the safe areas. */
+.native-app .au{min-height:calc(100svh - var(--app-pad-y))}
+.native-app .au-side{margin:6px 10px 0;border-radius:28px;padding-top:22px}
+.native-app .au-main{padding-bottom:16px}
 `;
