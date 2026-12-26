@@ -40,6 +40,9 @@ const REFRESH_BELOW = 3600;        // rebuild a cache when it has <1h left (TTL 
 const MAX_REBUILDS_PER_RUN = 5;    // cap rebuilds per invocation so a cold start warms gradually, never bursts
 const REBUILD_GAP_MS = 400;        // small gap between builds to stay gentle on the upstream APIs
 
+const EMPTY_PREFIX = 'tourn-stat-empty:v1:'; // a tournament table that came back empty on every attempt
+const EMPTY_BACKOFF_S = 86400;     // ...isn't asked again for a day
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export async function GET(request: Request) {
@@ -146,6 +149,10 @@ export async function GET(request: Request) {
       let ttl = -2;
       try { ttl = await redis.ttl(`tourn-stat-lb:v13:${eventId}:${key}`); } catch { /* cold */ }
       if (ttl > REFRESH_BELOW) { results[label] = `warm(${ttl}s)`; continue; }
+      // A table the source came back empty for (ESPN reads 0 for every golfer at some events) waits a
+      // day before it is asked again, so it can't use up the per-run cap and starve every other table.
+      const emptyKey = `${EMPTY_PREFIX}${eventId}:${key}`;
+      try { if (await redis.get(emptyKey)) { results[label] = 'emptyRecently'; continue; } } catch { /* ask anyway */ }
       if (rebuilds >= MAX_REBUILDS_PER_RUN) { results[label] = 'deferred'; continue; }
       rebuilds++;
       for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
@@ -155,6 +162,7 @@ export async function GET(request: Request) {
             const data = await res.json().catch(() => null) as { entries?: unknown[] } | null;
             if (Array.isArray(data?.entries) && data!.entries.length > 0) { results[label] = `rebuilt(${data!.entries.length})`; break; }
             results[label] = `empty:attempt${attempt}`;
+            if (attempt === MAX_ATTEMPTS) { try { await redis.set(emptyKey, '1', 'EX', EMPTY_BACKOFF_S); } catch { /* retried next run */ } }
           } else { results[label] = `${res.status}:attempt${attempt}`; }
         } catch (e) { results[label] = `err:attempt${attempt}:${String(e)}`; }
       }
