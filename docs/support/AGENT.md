@@ -249,7 +249,8 @@ The answer (RoundLink's `docs/support/SUPPORT_GUIDE.md` §14 explains each field
   (signed-in devices). Sign-in pauses can't be read: they last 15 minutes, or Forgot your password?
 - `grants`: their owner/admin grants by name (none = a player's account).
 - `clubs[]`: each club they run: their role, tier, plans, managers (names and roles, who's the
-  communication officer), GHIN status (the desk's own wording), email (sending configured, from
+  email reply contact), `caddieFeedback` (helpful / not-helpful counts for the desk's AI, and the latest
+  thumbs-down questions), GHIN status (the desk's own wording), email (sending configured, from
   name, reply-to set and where from, each automatic golfer email on/off), texting (Twilio configured,
   rate, cap), auto-archive, categories, seasons, roster size, custom fields, event templates, course
   library, `recentActivity` (the activity log's newest 15) and `checks`.

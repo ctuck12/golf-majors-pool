@@ -1,5 +1,5 @@
 # Golf Majors Pool — Support Guide
-<!-- guide-synced-through: ec52cb6 2026-12-26 -->
+<!-- guide-synced-through: 332d077 2026-12-27 -->
 
 This is the playbook the support agent reads before drafting any reply. It describes what the app
 actually does today. **When the app changes, update this file in the same change.** A nightly sync
@@ -663,7 +663,7 @@ Golf Majors Pool for every league at once, not by commissioners.
   - "Only a commissioner can buy passes for this league." → only the commissioner buys.
   - "This is a founder league: it is free and has no member limit." → nothing to buy.
   - "In-app purchases aren't set up yet." → escalate (server problem).
-  - "Give your league a name (3+ letters) first." → type a league name before paying.
+  - "Give your league a name (3+ letters)." → type a league name before paying.
   - Website only: "Card payments on the website aren't switched on yet. Buy the pass in the iPhone app for now." → card payments are off on the server; buy in the app, or escalate if they can't.
   - Website only: "That payment hasn't gone through yet. If you were charged, it will finish on its own in a few minutes." → wait; it applies itself once Stripe confirms. Still nothing after an hour → `check-purchases`, then escalate.
   - Website only: "That payment was made from a different account. Sign in with that account to use it." → they paid while signed in as another account; sign in as that one.
