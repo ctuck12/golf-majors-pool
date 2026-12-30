@@ -1,5 +1,5 @@
 # Golf Majors Pool — Support Guide
-<!-- guide-synced-through: caa9dac 2026-12-29 -->
+<!-- guide-synced-through: 9325986 2026-12-30 -->
 
 This is the playbook the support agent reads before drafting any reply. It describes what the app
 actually does today. **When the app changes, update this file in the same change.** A nightly sync
