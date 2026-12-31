@@ -1,4 +1,4 @@
-<!-- lessons-reviewed-through: 2026-12-30 -->
+<!-- lessons-reviewed-through: 2026-12-31 -->
 # Support lessons (Golf Majors Pool + RoundLink)
 
 Corrections learned from real support email. The nightly learning run (`LEARNING.md`) adds them when
