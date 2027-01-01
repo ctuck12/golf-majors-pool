@@ -236,10 +236,10 @@ export function LandingPage({ onSignIn, onCreateAccount, onStartLeague }: Props)
 
       <section className="lp-strip" aria-label="The game at a glance">
         <div className="lp-wrap lp-strip-grid">
-          <div><b>5 majors</b><span>Each one its own contest, plus an optional season race.</span></div>
+          <div><b>5 tournaments</b><span>The four majors plus The Players, each its own contest, with an optional season race.</span></div>
           <div><b>6 golfers</b><span>Under a $50,000 cap. Favorites cost more, so strategy matters.</span></div>
           <div><b>Every shot</b><span>Birdies, bogeys, streaks and finish points, scored live.</span></div>
-          <div><b>$0 of math</b><span>Pots, payouts, tiebreaks and the season pass, all worked out.</span></div>
+          <div><b>Zero math</b><span>Pots, payouts, tiebreaks and the season pass: the app works it all out.</span></div>
         </div>
       </section>
 
@@ -578,7 +578,7 @@ const CSS = `
 .lp-strip{background:#fff;border-bottom:1px solid #e3e9f0;padding:28px 24px}
 .lp-strip-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
 .lp-strip b{display:block;font-size:30px;font-weight:900;letter-spacing:-.02em}
-.lp-strip span{display:block;font-size:14px;color:#5b6b7c;margin-top:4px;line-height:1.45}
+.lp-strip span{display:block;font-size:14px;color:#5b6b7c;margin-top:4px;line-height:1.45;text-wrap:balance}
 .lp-sec{padding:96px 24px}
 .lp-white{background:#fff;border-top:1px solid #e3e9f0;border-bottom:1px solid #e3e9f0}
 .lp-dark{background:#0a2540;color:#fff}
@@ -759,7 +759,7 @@ const CSS = `
   .lp-how{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:40px}
   .lp-tiers{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-@media (max-width:380px){.lp-logo{height:42px!important;margin:-4px 0!important}.lp-hero-art{zoom:.74!important}.lp-pill{font-size:9.5px!important;padding:6px 10px!important}}
+@media (max-width:380px){.lp-strip b{font-size:19px!important;white-space:nowrap}.lp-logo{height:42px!important;margin:-4px 0!important}.lp-hero-art{zoom:.74!important}.lp-pill{font-size:9.5px!important;padding:6px 10px!important}}
 @media (max-width:760px){
   .lp-only-m{display:flex!important}
   .lp-hide-m{display:none!important}
