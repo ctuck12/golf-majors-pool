@@ -100,6 +100,13 @@ go in here. Update it at the end of a long session.
   proof page `client/public/sms-opt-in.html` in that repo. Both list tuckerappstudio.com as the business
   website. Both Messaging Services' HELP replies match the registered text. **Next:** when Twilio approves a number, add the three Vercel env vars to that app and redeploy. If rejected, read
   the reason in Twilio and fix the registration rather than changing the app's opt-in.
+  **Jan 1, 2027:** both numbers were rejected ("End Business Details Must Be Accurate and Complete"; RoundLink's
+  second try: "DBA Name Must Be Accurately Provided"). Both resubmitted with: legal name Tucker App Studio LLC (matches
+  IRS CP575G and the Texas filing; address as on the IRS letter), a first sentence tying the app to the LLC, formation
+  and EIN dates in Additional information (LLC is new, so databases may not list it), opt-in keyword START only.
+  RoundLink went in with DBA "RoundLink"; Golf Majors Pool went in WITHOUT a DBA (if it bounces for DBA, add
+  "Golf Majors Pool" and resubmit). Texas Assumed Name Certificates (Form 503) for both names were filed Jan 1
+  through SOSPortal (one already filed, one pending the Jan 4 reopening).
 
 ## Branches not to merge
 
