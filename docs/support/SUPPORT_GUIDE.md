@@ -106,21 +106,30 @@ owns".)
 **The website's front page:** signed out, golfmajorspool.com (in any browser, phone or computer) opens
 a front page that explains the game, the commissioner tools, Venmo, notifications, scoring (the full points table: strokes, bonuses, round leaders, every finishing position down to missed cut −10, the same as the Details tab's Scoring System), league options and the
 pass prices, with a narrated promo video of under two minutes (what the app does, not a step-by-step lesson: league setup, Venmo entry fees, golfer research, live scoring, alerts, paying winners) and questions at the bottom. The full step-by-step "How to play" video is in the app, on the Details tab. Its buttons lead to the
-sign-in screen (below): **Sign in** (top right, and "I have an account: sign in"), **Create a free account** /
-**Create account**, and **Start your league** / **Start a league as commissioner** (these open Create
-account; once signed up, the new member starts a league as usual). On a phone the links sit behind the
+sign-in screen (below): **Sign in** (top right), **Create account** (top right) / **Create a free account**, and **Start your league** / **Start a league as commissioner** (these open Create
+account; once signed up, the new member starts a league as usual). Under the headline sit the **App Store**
+badge and a **Google Play** badge marked "Coming soon" (the Android app isn't out yet, so it doesn't open anything). On a phone the links sit behind the
 menu button (three lines, top right) and a bar at the bottom keeps **Get the app** and **Create a free
 account** in reach (so the top of the page has no big App Store or Create buttons on a phone; **Sign in**
 is top right, and the top shows a shorter line and the app screens right under the headline). The "Everything, live" section plays short silent recordings of the real app on a
-phone, one per item: **Live league standings** (scrolling, the projected cut, the Bonus Points pop-up, then
-the final results with medals), **Your roster and everyone else's** (an entry's roster, a round scorecard,
-swiping across the holes, Previous Rounds), **How every point was scored** (a golfer's points breakdown), **Live leaderboard** (full
-field / picked only, searching for a golfer, tapping him to see who picked him, a scorecard) and **Golfer profiles** (bio, season
-stats, season results, record at this major). On a computer there is one phone beside the list: each clip
-plays once and the next item starts, with a bar showing how far along it is; picking an item stops that and
-loops its clip. On a phone the items are cards to swipe through, and the card on screen plays its clip. **‹ Home** on the sign-in screen comes back here. Invite links (/?join=CODE) and
+phone, one per item, in this order: **Pick your roster** (the pick sheet, a golfer's ⓘ profile with bio, season
+stats, season results and record at the event, adding golfers and searching the field, the remaining salary and
+average left per spot, the tiebreaker, **Submit roster**, the Confirm Your Roster pop-up, **Submit & pay** and
+"Now opening Venmo", ending on My Entry with the $30 entry pending), **Live pool standings**
+(scrolling, the projected cut), **Your roster and everyone else's** (an entry's roster,
+a round scorecard, swiping across the holes, Previous Rounds), **How every point was scored** (picks up from that
+roster: one golfer's full points breakdown, then a weaker one's, then the Bonus Points pop-up and its
+**Points System**), **Live leaderboard** (full field / picked only, searching for a golfer, tapping him to see
+who picked him, then a golfer's ⓘ profile and its tabs) and **Final results** (the medals
+and "Final Results" once a tournament is final, then the commissioner's Pay Winners, paying each winner on
+Venmo). The clips use a demo league. On a computer there is one phone beside the list: each clip
+plays once and the next item starts, with a bar showing how far along it is; clicking an item jumps to its
+clip (bar included) and the cycle carries on from there. On a phone the items are cards to swipe through, and the card on screen plays its clip. **‹ Home** on the sign-in screen comes back here. Invite links (/?join=CODE) and
 password-reset links skip the front page and open the sign-in screen directly. The iPhone app has no
 front page: it opens straight to sign-in.
+
+**Q:** Where's the Android app? I see a Google Play button.
+**A:** It's coming soon to Google Play, which is why the button says "Coming soon" and doesn't open anything yet. Until then you can play on golfmajorspool.com in any browser on your Android phone: everything works there, including making picks and paying on Venmo.
 
 **Q:** The video on the front page doesn't show me how to make picks.
 **A:** That short promo video (under two minutes) is a quick look at what the app does. The full step-by-step "How to play"
@@ -134,19 +143,25 @@ sign-in screen, where you can also tap "Forgot password?".
 **A:** Yes. On golfmajorspool.com tap **Start your league** (or **Create a free account**), create your
 account and confirm your email, then start your league and pay for its pass by card.
 
-**The website's sign-in screen** (golfmajorspool.com): a navy panel on the left ("Your seat at the majors
+**The sign-in screen** (website and iPhone app alike): a navy panel on the left ("Your seat at the majors
 is one minute away.", or "Welcome back." for Sign in) and the form on the right, with two tabs at the top:
-**Create account** and **Sign in**. On a phone the panel is a short header above the form. Under the form:
-"Secure sign-in · Free to join · Web and iPhone", then Terms · Privacy · Help and "Powered by Tucker App
+**Create account** and **Sign in**. On a phone the panel is a short header above the form, and under the form
+a "What you get" card (live standings, Venmo, alerts, free to join). On a computer the line under the form is
+"Secure sign-in · Free to join · Web and iPhone". Then Terms · Privacy · Help and "Powered by Tucker App
 Studio" near the bottom of the screen (there is no App Store button on this screen; the front page has it).
 "‹ Home" goes back to the front page. Invite links say "You're
-invited to <league>." The iPhone app keeps its own simpler sign-in card ("or sign up here").
+invited to <league>." The iPhone app shows the same screen without "‹ Home" (the app has no front page),
+with the navy header as a rounded card below the clock.
+
+**Q:** The app's sign-in screen looks different since the update. Is that right?
+**A:** Yes. The iPhone app now uses the same sign-in and create-account screen as the website: tap **Create
+account** or **Sign in** at the top of the form. Your account and password are unchanged.
 
 **After sign-up, with no league yet** (website and app): "You're in, <first name>." with two cards: **Join a
 league** (enter the code → "Join league") and **Start a league** (→ **Set up my league**, which opens Create a
 league; see §10). "Sign out" is under them.
 
-**Signing up:** "Create account" (website: the **Create account** tab; app: on the sign-in screen tap "or sign up"): first and last name, email,
+**Signing up:** "Create account" (the **Create account** tab at the top of the form, on the website and in the app): first and last name, email,
 a password of 8+ characters ("Password (8+ characters)"; iPhone can suggest a strong one), and a mobile number (optional: "Mobile number (optional)"). The league code ("League code (optional)"; an invite link fills it in)
 can be entered here or later. We email a 6-digit verification code; a new code can be requested once a
 minute. Email must be verified before saving picks, joining a league with a code after sign-up (a code
