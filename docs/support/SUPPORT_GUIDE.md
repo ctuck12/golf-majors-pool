@@ -115,7 +115,8 @@ is top right, and the top shows a shorter line and the app screens right under t
 phone, one per item, in this order: **Pick your roster** (the pick sheet, a golfer's ⓘ profile with bio, season
 stats, season results and record at the event, adding golfers and searching the field, the remaining salary and
 average left per spot, the tiebreaker, **Submit roster**, the Confirm Your Roster pop-up, **Submit & pay** and
-"Now opening Venmo", ending on My Entry with the $30 entry pending), **Live pool standings**
+"Now opening Venmo", the Venmo payment screen with the amount and note filled in and a tap on Pay, then
+back on My Entry with the $30 entry pending), **Live pool standings**
 (scrolling, the projected cut), **Your roster and everyone else's** (an entry's roster,
 a round scorecard, swiping across the holes, Previous Rounds), **How every point was scored** (picks up from that
 roster: one golfer's full points breakdown, then a weaker one's, then the Bonus Points pop-up and its
