@@ -530,7 +530,7 @@ const CSS = `
 .lp-only-m{display:none!important}
 .lp-hero{background:radial-gradient(1200px 600px at 80% 10%,#1d5a8f 0%,rgba(29,90,143,0) 60%),linear-gradient(160deg,#0a2540 0%,#0d2f52 55%,#081b30 100%);color:#fff;padding:0 24px 96px}
 .lp-nav{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0}
-.lp-logo{height:66px;width:auto;margin:-9px 0;display:block}
+.lp-logo{height:92px;width:auto;margin:-22px 0;display:block;transform:translateY(12px)}
 .lp-nav-right{display:flex;align-items:center;gap:26px}
 .lp-nav-right>*{white-space:nowrap}
 .lp .lp-link{color:#cfe3f5;text-decoration:none;font-size:15px;font-weight:600}
