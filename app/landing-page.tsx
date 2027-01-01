@@ -21,11 +21,11 @@ type Props = {
 
 // Each feature plays a short screen recording from the app on a phone (public/landing/live/).
 const FEATURES = [
-  { title: 'Make your picks', body: 'Pick 6 golfers under the salary cap. Tap ⓘ on any golfer for his bio, season stats, results and record at the event, or search the field by name.', vid: 'picks' },
-  { title: 'Live pool standings', body: 'Points, holes left and tiebreak for every entry, updated as shots are hit. See the projected cut and open Bonus Points.', vid: 'standings' },
+  { title: 'Pick your roster', body: 'Tap ⓘ on any golfer for his bio, stats, results and record at the event. Fill 6 spots under the cap with the average left per spot shown, add your tiebreaker and submit: Venmo opens with the entry fee filled in.', vid: 'picks' },
+  { title: 'Live pool standings', body: 'Points, holes left and tiebreak for every entry, updated as shots are hit, with the projected cut always in view.', vid: 'standings' },
   { title: 'Your roster and everyone else’s', body: 'Tap any entry to see their 6 golfers. Tap a round score for that golfer’s scorecard, then Previous Rounds for the rest.', vid: 'roster' },
-  { title: 'How every point was scored', body: 'Tap a golfer on any roster: pars, birdies, eagles, bogeys and finish points, one line each.', vid: 'points' },
-  { title: 'Live leaderboard', body: 'Full field or picked only, or search for a golfer. Tap one to see who picked him, or open his scorecard.', vid: 'leaderboard' },
+  { title: 'How every point was scored', body: 'Tap a golfer on any roster for every point, one line each. Bonus Points shows who earned each bonus, and Points System lays out the scoring.', vid: 'points' },
+  { title: 'Live leaderboard', body: 'Full field or picked only, or search for a golfer. Tap one to see who picked him, or tap ⓘ for his bio, stats and results.', vid: 'leaderboard' },
   { title: 'Final results', body: 'Medals land on the winners when it goes final. The commissioner opens Pay Winners and pays each one on Venmo in a tap.', vid: 'final' },
 ];
 
@@ -154,9 +154,8 @@ export function LandingPage({ onSignIn, onCreateAccount, onStartLeague }: Props)
     const next = new Image();
     next.src = `/landing/live/${FEATURES[(feature + 1) % FEATURES.length].vid}.jpg`;
   }, [feature]);
-  // Desktop: each feature's clip plays once, then the next one starts, until someone picks one
-  // (then that clip loops). The bar under the chosen item follows the clip.
-  const [auto, setAuto] = useState(true);
+  // Desktop: each feature's clip plays once, then the next one starts. Clicking an item jumps to
+  // its clip and the cycle carries on from there. The bar under the chosen item follows the clip.
   const featVid = useRef<HTMLVideoElement>(null);
   const featProg = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -332,13 +331,13 @@ export function LandingPage({ onSignIn, onCreateAccount, onStartLeague }: Props)
           <div className="lp-split lp-feat lp-feat-panel lp-hide-m">
             <div className="lp-col lp-tabs" role="tablist" aria-label="Features">
               {FEATURES.map((f, i) => (
-                <button key={f.title} type="button" role="tab" aria-selected={feature === i} className={feature === i ? 'lp-tab lp-tab-on' : 'lp-tab'} onClick={() => { setAuto(false); setFeature(i); }}>
+                <button key={f.title} type="button" role="tab" aria-selected={feature === i} className={feature === i ? 'lp-tab lp-tab-on' : 'lp-tab'} onClick={() => { if (i === feature && featVid.current) featVid.current.currentTime = 0; setFeature(i); }}>
                   <span className="lp-tab-ic"><Icon d={FEATURE_ICONS[i]} /></span>
                   <span className="lp-tab-txt">
                     <b>{f.title}</b>
                     {feature === i ? <span>{f.body}</span> : null}
                   </span>
-                  {feature === i && auto ? <i ref={featProg} className="lp-tab-prog" /> : null}
+                  {feature === i ? <i ref={featProg} className="lp-tab-prog" /> : null}
                 </button>
               ))}
             </div>
@@ -357,9 +356,8 @@ export function LandingPage({ onSignIn, onCreateAccount, onStartLeague }: Props)
                     autoPlay
                     muted
                     playsInline
-                    loop={!auto}
                     preload="auto"
-                    onEnded={() => { if (auto) setFeature((f) => (f + 1) % FEATURES.length); }}
+                    onEnded={() => { setFeature((f) => (f + 1) % FEATURES.length); }}
                   />
                 </div>
               </div>
