@@ -79,6 +79,21 @@ function PtsGroup({ title, rows, marks }: { title: string; rows: readonly PtsRow
   );
 }
 
+// Google Play's badge, marked "Coming soon" (the Android app isn't out yet, so it isn't a link).
+function GooglePlaySoon() {
+  return (
+    <span className="lp-store lp-store-soon" role="img" aria-label="Coming soon to Google Play">
+      <svg width="24" height="26" viewBox="0 0 46 50" aria-hidden="true">
+        <path d="M2 2.5 L25.5 25 L2 47.5 Q0 46.5 0 44 V6 Q0 3.5 2 2.5Z" fill="#00d7fe" />
+        <path d="M2 2.5 Q4 1.2 6.5 2.6 L33 17.6 L25.5 25Z" fill="#00f076" />
+        <path d="M2 47.5 Q4 48.8 6.5 47.4 L33 32.4 L25.5 25Z" fill="#ff3a44" />
+        <path d="M33 17.6 L42.5 23 Q45 24.4 45 25 Q45 25.6 42.5 27 L33 32.4 L25.5 25Z" fill="#ffd000" />
+      </svg>
+      <span className="lp-store-text"><small>COMING SOON TO</small><b>Google Play</b></span>
+    </span>
+  );
+}
+
 const payback = (price: number) => Math.ceil(Math.ceil(price) / 5);
 
 function AppStoreBadge({ compact = false }: { compact?: boolean }) {
@@ -202,12 +217,12 @@ export function LandingPage({ onSignIn, onCreateAccount, onStartLeague }: Props)
               The Open. Golf Majors Pool scores every shot live, ranks your league to the second, and works out every payout.
               The commissioner just collects and pays, right from Venmo.
             </p>
+            {/* Create account and Sign in are in the top bar, so the hero only carries the store badges. */}
             <div className="lp-ctas lp-hide-m">
               <AppStoreBadge />
-              <button type="button" className="lp-btn-sky lp-btn-lg" onClick={onCreateAccount}>Create a free account</button>
+              <GooglePlaySoon />
             </div>
-            <button type="button" className="lp-textlink lp-hide-m" onClick={onSignIn}>I have an account: sign in</button>
-            <p className="lp-fine">Free to join a league. Play here on the web or in the iPhone app. <span className="lp-nowrap">Android is coming to Google Play.</span></p>
+            <p className="lp-fine">Free to join a league. Play here on the web or in the iPhone app.</p>
             <div className="lp-chips">
               {['The Players', 'The Masters', 'PGA Championship', 'U.S. Open', 'The Open'].map((t) => <span key={t}>{t}</span>)}
             </div>
@@ -246,38 +261,32 @@ export function LandingPage({ onSignIn, onCreateAccount, onStartLeague }: Props)
         <div className="lp-wrap">
           <div className="lp-eyebrow">How it works</div>
           <h2 id="lp-how" className="lp-h2 lp-wide">Four steps from group chat to a real pool.</h2>
-          <div className="lp-steps">
-            <div className="lp-step">
-              <div className="lp-step-top"><span className="lp-step-n">01</span><span className="lp-step-ic"><Icon d={ICONS.user} /></span></div>
+          <ol className="lp-how">
+            <li>
+              <span className="lp-how-n">Step 1</span>
               <h3>Create your account</h3>
-              <p>Here or in the iPhone app. Name, email and password, then confirm with a 6-digit code.</p>
-              <div className="lp-step-art lp-code" aria-hidden="true">{['4', '8', '1', '2', '0', '7'].map((d, i) => <span key={i}>{d}</span>)}</div>
-            </div>
-            <div className="lp-step">
-              <div className="lp-step-top"><span className="lp-step-n">02</span><span className="lp-step-ic"><Icon d={ICONS.users} /></span></div>
+              <p>Here or in the iPhone app. Your name, email and a password, then a 6-digit code to confirm your email.</p>
+              <img src="/landing/how-1.jpg" alt="The Create your account screen" loading="lazy" />
+            </li>
+            <li>
+              <span className="lp-how-n">Step 2</span>
               <h3>Start or join a league</h3>
-              <p>Whoever starts it is the commissioner. They share an invite link or code, and members join free.</p>
-              <div className="lp-step-art lp-invite" aria-hidden="true">
-                <span className="lp-invite-code"><small>Invite code</small>BIRDIE26</span>
-                <span className="lp-faces">{['JP', 'SK', 'MD', 'EC'].map((f) => <i key={f}>{f}</i>)}<b>+12</b></span>
-              </div>
-            </div>
-            <div className="lp-step">
-              <div className="lp-step-top"><span className="lp-step-n">03</span><span className="lp-step-ic"><Icon d={ICONS.flag} /></span></div>
+              <p>Whoever starts the league is its commissioner. They send the invite link or code, and members join free.</p>
+              <img src="/landing/how-2.jpg" alt="A league's invite code, BIRDIE26, with Copy invite link" loading="lazy" />
+            </li>
+            <li>
+              <span className="lp-how-n">Step 3</span>
               <h3>Pick 6 before each major</h3>
-              <p>Picks open once the field is set and lock at the first tee time. Change them until then.</p>
-              <div className="lp-step-art lp-capbar" aria-hidden="true">
-                <div className="lp-capbar-top"><span>Salary cap</span><b>$1,000 left</b></div>
-                <div className="lp-capbar-segs">{[0, 1, 2, 3, 4, 5].map((i) => <i key={i} />)}</div>
-              </div>
-            </div>
-            <div className="lp-step lp-step-hi">
-              <div className="lp-step-top"><span className="lp-step-n">04</span><span className="lp-step-ic"><Icon d={ICONS.trophy} /></span></div>
+              <p>Picks open once the field is set and lock at the first tee time. You can change them until then.</p>
+              <img src="/landing/how-3.jpg" alt="A roster being built, with the salary left to spend" loading="lazy" />
+            </li>
+            <li>
+              <span className="lp-how-n">Step 4</span>
               <h3>Watch live, get paid</h3>
-              <p>Standings move with every shot. When it’s final, the commissioner pays winners on Venmo.</p>
-              <div className="lp-step-art lp-paid" aria-hidden="true"><span className="lp-paid-dot">$</span><span><b>You got paid $230</b><small>1st place · via Venmo</small></span></div>
-            </div>
-          </div>
+              <p>The standings move with every shot. When it’s final, the commissioner pays the winners on Venmo.</p>
+              <img src="/landing/how-4.jpg" alt="Pay Winners, with the 1st place payout ready to send on Venmo" loading="lazy" />
+            </li>
+          </ol>
         </div>
       </section>
 
@@ -409,45 +418,22 @@ export function LandingPage({ onSignIn, onCreateAccount, onStartLeague }: Props)
           </div>
 
           <div className="lp-rules">
-            <div className="lp-rules-head">
+            <div className="lp-rules-text">
               <div className="lp-eyebrow">Your league, your rules</div>
               <h2 className="lp-h3">Set it up exactly how your group plays.</h2>
+              <p className="lp-rules-intro">The commissioner sets these up in a couple of minutes, and any of them can change later.</p>
+              <dl className="lp-rules-list">
+                <div><dt>Entry fee</dt><dd>Any amount for each tournament, or play for free.</dd></div>
+                <div><dt>Payout plan</dt><dd>Winner takes all, top 2 or top 3. Ties split the money evenly.</dd></div>
+                <div><dt>Your majors</dt><dd>Play all five, or skip the ones your group sits out.</dd></div>
+                <div><dt>Season-long race</dt><dd>An optional race across the season, with its own buy-in and payouts.</dd></div>
+                <div><dt>Hand it off</dt><dd>Pass the commissioner role to another member anytime.</dd></div>
+              </dl>
             </div>
-            <div className="lp-rules-grid">
-              <div className="lp-rule">
-                <div className="lp-rule-art lp-ra-fee"><small>$</small>30</div>
-                <div className="lp-rule-t"><b>Entry fee</b><span>Per tournament, or play free</span></div>
-              </div>
-              <div className="lp-rule">
-                <div className="lp-rule-art lp-ra-pay">
-                  {[['2nd', 62], ['1st', 100], ['3rd', 40]].map(([l, h]) => (
-                    <div key={l as string}><i style={{ height: `${h}%` }} /><em>{l}</em></div>
-                  ))}
-                </div>
-                <div className="lp-rule-t"><b>Payout plan</b><span>Winner only, top 2 or top 3</span></div>
-              </div>
-              <div className="lp-rule">
-                <div className="lp-rule-art lp-ra-majors">
-                  <div>{[1, 1, 1, 0, 1].map((on, i) => <i key={i} className={on ? 'on' : ''} />)}</div>
-                  <em>4 of 5 majors</em>
-                </div>
-                <div className="lp-rule-t"><b>Choose your majors</b><span>Play all five or skip any</span></div>
-              </div>
-              <div className="lp-rule">
-                <div className="lp-rule-art lp-ra-race">
-                  {[['1', 100], ['2', 82], ['3', 66]].map(([r, w]) => (
-                    <div key={r as string}><em>{r}</em><i style={{ width: `${w}%` }} /></div>
-                  ))}
-                </div>
-                <div className="lp-rule-t"><b>Season-long race</b><span>Its own buy-in and payouts</span></div>
-              </div>
-              <div className="lp-rule">
-                <div className="lp-rule-art lp-ra-hand">
-                  <span className="lp-av">PS</span><i aria-hidden="true" /><span className="lp-av lp-av2">JP</span>
-                </div>
-                <div className="lp-rule-t"><b>Hand it off</b><span>Pass the role on anytime</span></div>
-              </div>
-            </div>
+            <figure className="lp-rules-shot">
+              <img src="/landing/rules-fees.jpg" alt="The Entry Fees screen, with a $30 fee for each of the five majors" loading="lazy" />
+              <figcaption>The commissioner’s Entry Fees screen in the app.</figcaption>
+            </figure>
           </div>
         </div>
       </section>
@@ -576,7 +562,9 @@ const CSS = `
 .lp-store-text small{font-size:11px;font-weight:500}
 .lp-store-text b{font-size:21px;font-weight:700;letter-spacing:-.01em}
 .lp-textlink{display:block;margin-top:16px;background:none;border:none;padding:6px 0;color:#fff;font-weight:700;font-size:16px;text-decoration:underline;text-underline-offset:4px}
-.lp-fine{margin:10px 0 0;font-size:14px;color:#9fbad3}
+.lp-fine{margin:22px 0 0;font-size:14px;color:#9fbad3}
+.lp-store-soon{cursor:default}
+.lp-store-soon .lp-store-text small{letter-spacing:.04em}
 .lp-nowrap{white-space:nowrap}
 .lp-chips{display:flex;flex-wrap:nowrap;gap:8px;margin-top:26px}
 .lp-chips span{font-size:13px;font-weight:700;color:#dbe9f6;border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:7px 11px;white-space:nowrap}
@@ -633,42 +621,6 @@ const CSS = `
 .lp-phone-c1{left:10px;top:0;width:280px;height:600px;border:1px solid rgba(255,255,255,.08)}
 .lp-phone-c2{left:190px;top:120px;width:260px;height:520px;border:1px solid rgba(255,255,255,.08)}
 .lp-feat{margin-top:40px}
-/* How it works: four steps, each with a little piece of the app */
-.lp-steps{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:44px}
-.lp-steps::before{content:'';position:absolute;left:8%;right:8%;top:47px;border-top:2px dashed #b9d7ec;z-index:0}
-.lp-step{position:relative;z-index:1;display:flex;flex-direction:column;background:#fff;border:1px solid #e3e9f0;border-radius:22px;padding:24px 22px 22px;box-shadow:0 14px 34px rgba(10,37,64,.07);overflow:hidden;transition:transform .2s,box-shadow .2s}
-.lp-step::after{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#3db5ea,#0a2540)}
-.lp-step:hover{transform:translateY(-4px);box-shadow:0 22px 44px rgba(10,37,64,.13)}
-.lp-step-top{display:flex;align-items:center;justify-content:space-between}
-.lp-step-n{font-size:40px;font-weight:900;letter-spacing:-.04em;line-height:1;background:linear-gradient(135deg,#3db5ea,#0a2540);-webkit-background-clip:text;background-clip:text;color:transparent}
-.lp-step-ic{width:46px;height:46px;border-radius:14px;background:#0a2540;color:#8fd3f5;display:flex;align-items:center;justify-content:center}
-.lp-step-hi{background:linear-gradient(165deg,#0d2f52,#0a2540);border-color:#0a2540;color:#fff}
-.lp-step-hi .lp-step-ic{background:#3db5ea;color:#0a2540}
-.lp-step-hi .lp-step-n{background:linear-gradient(135deg,#8fd3f5,#3db5ea);-webkit-background-clip:text;background-clip:text}
-.lp-step h3{margin:18px 0 0;font-size:19px;font-weight:800;white-space:nowrap;letter-spacing:-.01em}
-.lp-step p{margin:8px 0 0;font-size:15px;line-height:1.55;color:#4a5a6b;flex:1}
-.lp-step-hi p{color:#c3d6e8}
-.lp-step-art{margin-top:18px;border-radius:14px;background:#f1f6fb;padding:12px;min-height:64px;display:flex;align-items:center}
-.lp-code{gap:6px;justify-content:center}
-.lp-code span{width:30px;height:38px;border-radius:8px;background:#fff;border:1.5px solid #cfe0ee;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;color:#0a2540}
-.lp-code span:nth-child(-n+4){border-color:#3db5ea}
-.lp-invite{justify-content:space-between;gap:8px}
-.lp-invite-code{display:flex;flex-direction:column;font-weight:900;font-size:16px;letter-spacing:.06em;color:#0a2540}
-.lp-invite-code small{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6b7f95}
-.lp-faces{display:flex;align-items:center}
-.lp-faces i,.lp-faces b{width:30px;height:30px;border-radius:50%;border:2px solid #f1f6fb;margin-left:-8px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:10.5px;font-weight:800;color:#fff;background:#0a2540}
-.lp-faces i:nth-child(2){background:#3db5ea}.lp-faces i:nth-child(3){background:#0b6fa4}.lp-faces i:nth-child(4){background:#d9a441}
-.lp-faces b{background:#fff;color:#0a2540;border-color:#cfe0ee}
-.lp-capbar{flex-direction:column;align-items:stretch;gap:8px}
-.lp-capbar-top{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:#6b7f95}
-.lp-capbar-top b{color:#15803d}
-.lp-capbar-segs{display:flex;gap:4px}
-.lp-capbar-segs i{flex:1;height:12px;border-radius:6px;background:#22c55e}
-.lp-step-hi .lp-step-art{background:rgba(255,255,255,.08)}
-.lp-paid{gap:12px}
-.lp-paid-dot{width:36px;height:36px;border-radius:50%;background:#008CFF;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.lp-paid b{display:block;font-size:15px;color:#fff}
-.lp-paid small{display:block;font-size:12px;color:#a9c2dc;margin-top:2px}
 /* Everything, live (computer): a soft panel, icon tabs that step through on their own, floating chips */
 .lp-feat-panel{overflow:hidden;background:radial-gradient(700px 500px at 85% 40%,#d9eefb 0%,rgba(217,238,251,0) 70%),linear-gradient(180deg,#ffffff,#f3f8fc);border:1px solid #e3e9f0;border-radius:32px;padding:36px 40px;box-shadow:0 20px 50px rgba(10,37,64,.06)}
 .lp-tab{position:relative;flex-direction:row!important;align-items:center!important;gap:16px!important;overflow:hidden}
@@ -697,6 +649,24 @@ const CSS = `
 .lp-phone-feat video,.lp-phone-swipe video{border-radius:42px}
 .lp-phone-feat::before,.lp-phone-swipe::before{content:'';position:absolute;left:-4.5px;top:19%;width:3px;height:5.5%;border-radius:2px 0 0 2px;background:#8a9098;box-shadow:0 52px 0 #8a9098}
 .lp-phone-feat::after,.lp-phone-swipe::after{content:'';position:absolute;right:-4.5px;top:25%;width:3px;height:9%;border-radius:0 2px 2px 0;background:#8a9098}
+/* How it works: four plain steps, each with a real screen from the app */
+.lp-how{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+.lp-how li{display:flex;flex-direction:column;border-top:2px solid #0a2540;padding-top:16px}
+.lp-how-n{font-size:13px;font-weight:700;color:#0b6fa4}
+.lp-how h3{margin:6px 0 0;font-size:19px;font-weight:800;letter-spacing:-.01em;color:#0b1b2e}
+.lp-how p{flex:1;margin:8px 0 0;font-size:15px;line-height:1.55;color:#4a5a6b;text-wrap:pretty}
+.lp-how img{display:block;width:100%;aspect-ratio:720/655;object-fit:cover;object-position:top;margin-top:20px;border-radius:12px;border:1px solid #dfe7ef;background:#eef3f8}
+/* Your league, your rules: a plain list of the settings beside the real Entry Fees screen */
+.lp-rules{margin-top:64px;padding-top:56px;border-top:1px solid #dfe7ef;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:64px;align-items:center}
+.lp-rules-intro{text-wrap:pretty;margin:12px 0 0;font-size:16px;line-height:1.6;color:#4a5a6b;max-width:520px}
+.lp-rules-list{margin:28px 0 0;padding:0}
+.lp-rules-list>div{display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px;padding:15px 0;border-top:1px solid #e3e9f0}
+.lp-rules-list>div:last-child{border-bottom:1px solid #e3e9f0}
+.lp-rules-list dt{font-size:15.5px;font-weight:800;color:#0b1b2e}
+.lp-rules-list dd{margin:0;font-size:15px;line-height:1.5;color:#4a5a6b;text-wrap:pretty}
+.lp-rules-shot{margin:0;display:flex;flex-direction:column;align-items:center}
+.lp-rules-shot img{display:block;width:100%;max-width:340px;border-radius:22px;box-shadow:0 24px 60px rgba(10,37,64,.16)}
+.lp-rules-shot figcaption{margin-top:14px;font-size:13px;color:#6b7f95}
 .lp-notifs{display:flex;flex-direction:column;gap:12px;background:linear-gradient(160deg,#0d2f52,#0a2540);border-radius:28px;padding:28px}
 .lp-notif{background:rgba(255,255,255,.96);border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
 .lp-notif img{width:32px;height:35px;flex-shrink:0}
@@ -732,42 +702,8 @@ const CSS = `
 .lp-mk-c2,.lp-mk-c3{box-shadow:0 0 0 2px #fff,0 0 0 3.25px #173b63}
 .lp-mk-s1,.lp-mk-s2,.lp-mk-s3{border:1.25px solid #c0262f;color:#c0262f}
 .lp-mk-s2,.lp-mk-s3{box-shadow:0 0 0 2px #fff,0 0 0 3.25px #c0262f}
-.lp-rules{margin-top:16px;border-radius:24px;padding:38px 34px 34px;color:#fff;background:linear-gradient(135deg,#0a2540,#102f52)}
-.lp-rules .lp-eyebrow{color:#d4b26a}
-.lp-rules-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:28px;border-top:1px solid rgba(255,255,255,.12)}
-.lp-rule{padding:24px 22px 4px;display:flex;flex-direction:column}
-.lp-rule+.lp-rule{border-left:1px solid rgba(255,255,255,.12)}
-.lp-rule-t{margin-top:20px;display:flex;flex-direction:column;gap:5px;min-width:0}
-.lp-rule-t b{font-size:16px;font-weight:700;letter-spacing:-.005em;white-space:nowrap}
-.lp-rule-t span{font-size:13.5px;color:#9fb4cc;white-space:nowrap}
-.lp-rule-art{height:72px;display:flex;align-items:flex-end;color:#fff}
-.lp-ra-fee{font-size:56px;font-weight:300;letter-spacing:-.04em;line-height:1;align-items:flex-end;gap:2px}
-.lp-ra-fee small{font-size:24px;font-weight:400;color:#d4b26a;margin-bottom:28px}
-.lp-ra-fee em{font-style:normal;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#9fb4cc;margin:0 0 6px 10px}
-.lp-ra-pay{gap:10px}
-.lp-ra-pay div{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}
-.lp-ra-pay i{display:block;width:26px;max-height:calc(100% - 18px);border-radius:3px 3px 0 0;background:rgba(255,255,255,.22)}
-.lp-ra-pay div:nth-child(2) i{background:#d4b26a}
-.lp-ra-pay em{font-style:normal;font-size:11px;font-weight:600;color:#9fb4cc;letter-spacing:.04em}
-.lp-ra-majors{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:12px;padding-bottom:4px}
-.lp-ra-majors div{display:flex;gap:8px}
-.lp-ra-majors i{width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35)}
-.lp-ra-majors i.on{background:#d4b26a;border-color:#d4b26a}
-.lp-ra-majors em{font-style:normal;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#9fb4cc}
-.lp-ra-race{flex-direction:column;align-items:stretch;justify-content:flex-end;gap:9px;padding-bottom:4px}
-.lp-ra-race div{display:grid;grid-template-columns:14px 1fr;align-items:center;gap:8px}
-.lp-ra-race em{font-style:normal;font-size:11px;font-weight:700;color:#9fb4cc}
-.lp-ra-race i{height:5px;border-radius:3px;background:rgba(255,255,255,.22)}
-.lp-ra-race div:first-child i{background:#d4b26a}
-.lp-ra-hand{align-items:center;gap:12px;padding-bottom:6px;height:72px;align-content:flex-end}
-.lp-av{width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);color:#cfdcea;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;margin-top:auto}
-.lp-av2{border-color:#d4b26a;color:#d4b26a}
-.lp-ra-hand>i{margin-top:auto;margin-bottom:20px;width:34px;height:1.5px;background:linear-gradient(90deg,rgba(255,255,255,.35),#d4b26a);position:relative}
-.lp-ra-hand>i::after{content:'';position:absolute;right:-1px;top:-4px;width:8px;height:8px;border-top:1.5px solid #d4b26a;border-right:1.5px solid #d4b26a;transform:rotate(45deg)}
-@media (max-width:1180px){.lp-rules-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.lp-rule:nth-child(4){border-left:0}.lp-rule:nth-child(n+4){border-top:1px solid rgba(255,255,255,.12)}}
 @media (max-width:1000px){.lp-board{grid-template-columns:repeat(2,minmax(0,1fr))}.lp-pts-head{flex-direction:column;align-items:flex-start;gap:12px}}
 @media (max-width:760px){.lp-pts.lp-card-lg{padding:22px 16px}.lp-pts .lp-h3,.lp-pts .lp-eyebrow,.lp-pts-sub{padding:0 4px}.lp-board{gap:8px;margin-top:18px}.lp-board-stack{gap:8px}.lp-pg-h{font-size:9.5px;padding:7px 8px 6px;letter-spacing:.08em}.lp-pg-r{font-size:12px;padding:0 8px;min-height:31px;gap:4px}.lp-pg-r span{gap:6px}.lp-mk{width:18px;height:18px;font-size:10px}
-.lp-rules{padding:24px 20px 10px}.lp-rules-grid{grid-template-columns:minmax(0,1fr);margin-top:18px}.lp-rule{flex-direction:row;align-items:center;gap:18px;padding:16px 0}.lp-rule+.lp-rule{border-left:0;border-top:1px solid rgba(255,255,255,.12)}.lp-rule-art{width:104px;flex:none;height:56px}.lp-ra-fee{font-size:44px}.lp-ra-fee small{font-size:19px;margin-bottom:22px}.lp-ra-fee em{display:none}.lp-ra-hand{height:56px}.lp-av{width:36px;height:36px;font-size:12px}.lp-ra-hand>i{width:20px;margin-bottom:17px}.lp-ra-majors i{width:14px;height:14px}.lp-ra-majors div{gap:6px}.lp-rule-t{margin-top:0}}
 
 .lp-tiers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:40px}
 .lp-tier{display:flex;flex-direction:column;align-items:center;gap:2px;padding:26px 12px;border-radius:20px;background:#f7fafc;border:2px solid #e3e9f0;color:#0b1b2e}
@@ -822,9 +758,8 @@ const CSS = `
 .lp-bar .lp-btn-navy{flex:1;min-height:50px;padding:0 12px}
 @media (max-width:1240px){.lp-chips{flex-wrap:wrap}}
 @media (max-width:1000px){
-  .lp-grid4,.lp-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .lp-steps::before{display:none}
-  .lp-step h3{white-space:normal}
+  .lp-grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lp-how{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:40px}
   .lp-tiers{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (max-width:380px){.lp-logo{height:42px!important;margin:-4px 0!important}.lp-hero-art{zoom:.74!important}.lp-pill{font-size:9.5px!important;padding:6px 10px!important}}
@@ -864,7 +799,12 @@ const CSS = `
   .lp-body{font-size:16px}
   .lp-split{gap:28px}
   .lp-col,.lp-col-wide{flex-basis:100%}
-  .lp-grid4,.lp-grid2,.lp-steps{grid-template-columns:minmax(0,1fr)}
+  .lp-grid4,.lp-grid2{grid-template-columns:minmax(0,1fr)}
+  .lp-how{grid-template-columns:minmax(0,1fr);row-gap:34px;margin-top:28px}
+  .lp-how img{aspect-ratio:16/11}
+  .lp-rules{grid-template-columns:minmax(0,1fr);gap:28px;margin-top:40px;padding-top:32px}
+  .lp-rules-list>div{grid-template-columns:minmax(0,1fr);gap:2px}
+  .lp-rules-shot img{max-width:280px}
   .lp-card-lg{padding:24px}
   .lp-art2{flex:none;width:470px;height:640px;zoom:.66;margin:0 auto}
   .lp-swipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;margin:28px -20px 0;padding:6px 20px 18px;scrollbar-width:none}
