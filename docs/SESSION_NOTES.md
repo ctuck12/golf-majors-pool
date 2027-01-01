@@ -106,7 +106,7 @@ go in here. Update it at the end of a long session.
   and EIN dates in Additional information (LLC is new, so databases may not list it), opt-in keyword START only.
   RoundLink went in with DBA "RoundLink"; Golf Majors Pool went in WITHOUT a DBA (if it bounces for DBA, add
   "Golf Majors Pool" and resubmit). Texas Assumed Name Certificates (Form 503) for both names were filed Jan 1
-  through SOSPortal (one already filed, one pending the Jan 4 reopening).
+  through SOSPortal; both show Filed the same day.
 
 ## Branches not to merge
 
