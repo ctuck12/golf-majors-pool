@@ -465,7 +465,7 @@ export function LandingPage({ onSignIn, onCreateAccount, onStartLeague }: Props)
               <p className="lp-body lp-body-light">Get the iPhone app for notifications and one-tap Venmo, or play right here on the web. One account works on both.</p>
               <div className="lp-ctas">
                 <AppStoreBadge />
-                <span className="lp-soon">Google Play · coming soon</span>
+                <GooglePlaySoon />
               </div>
               <ul className="lp-cta-ticks">
                 <li>Free to join</li><li>iPhone and web</li><li>One account for both</li>
@@ -701,7 +701,7 @@ const CSS = `
 .lp-mk-s1,.lp-mk-s2,.lp-mk-s3{border:1.25px solid #c0262f;color:#c0262f}
 .lp-mk-s2,.lp-mk-s3{box-shadow:0 0 0 2px #fff,0 0 0 3.25px #c0262f}
 @media (max-width:1000px){.lp-board{grid-template-columns:repeat(2,minmax(0,1fr))}.lp-pts-head{flex-direction:column;align-items:flex-start;gap:12px}}
-@media (max-width:760px){.lp-pts.lp-card-lg{padding:22px 16px}.lp-pts .lp-h3,.lp-pts .lp-eyebrow,.lp-pts-sub{padding:0 4px}.lp-board{gap:8px;margin-top:18px}.lp-board-stack{gap:8px}.lp-pg-h{font-size:9.5px;padding:7px 8px 6px;letter-spacing:.08em}.lp-pg-r{font-size:12px;padding:0 8px;min-height:31px;gap:4px}.lp-pg-r span{gap:6px}.lp-mk{width:18px;height:18px;font-size:10px}
+@media (max-width:760px){.lp-pts.lp-card-lg{padding:22px 16px}.lp-pts .lp-h3,.lp-pts .lp-eyebrow,.lp-pts-sub{padding:0 4px}.lp-board{gap:8px;margin-top:18px}.lp-board-stack{gap:8px}.lp-pg-h{font-size:9.5px;padding:7px 8px 6px;letter-spacing:.08em}.lp-pg-r{font-size:12px;padding:0 8px;min-height:31px;gap:4px}.lp-pg-r span{gap:6px}.lp-mk{width:18px;height:18px;font-size:10px}}
 
 .lp-tiers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:40px}
 .lp-tier{display:flex;flex-direction:column;align-items:center;gap:2px;padding:26px 12px;border-radius:20px;background:#f7fafc;border:2px solid #e3e9f0;color:#0b1b2e}
@@ -719,7 +719,6 @@ const CSS = `
 .lp-cta-ticks{list-style:none;margin:26px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px 22px;font-size:15px;font-weight:700;color:#d6e6f5}
 .lp-cta-ticks li{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .lp-cta-ticks li::before{content:'✓';width:22px;height:22px;border-radius:50%;background:#16a34a;color:#fff;font-size:12px;font-weight:900;display:inline-flex;align-items:center;justify-content:center}
-.lp-soon{display:inline-flex;align-items:center;min-height:56px;padding:0 18px;border-radius:12px;border:1px dashed rgba(255,255,255,.4);color:#c3d6e8;font-size:14px;font-weight:700}
 .lp-panel{flex:1 1 340px;min-width:0;background:#fff;color:#0b1b2e;border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,.3),0 0 0 6px rgba(255,255,255,.08)}
 .lp-panel-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
 .lp-panel-h b{font-size:22px;font-weight:900;letter-spacing:-.01em}

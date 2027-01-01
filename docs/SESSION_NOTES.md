@@ -46,11 +46,20 @@ go in here. Update it at the end of a long session.
 
 ## Recently shipped (Dec 2026)
 
-- **Landing "Everything, live" panel** (`app/landing-page.tsx`): five silent recordings of the real
-  app (`public/landing/live/*.mp4`, 600×1300) in a real-iPhone frame (`.lp-phone-feat`, `.lp-phone-swipe`
-  on phones). Recorded at a 430×932 viewport with an injected 9:41 status bar and tap pointer; player
-  stats were route-faked to show all 6 + 6 strokes-gained. The US Open has no Tournament/Season stats
-  toggle in the app on purpose, so profiles show season stats only.
+- **Landing "Everything, live" panel** (`app/landing-page.tsx`, FEATURES): six silent recordings of the
+  real app (`public/landing/live/*.mp4` + `.jpg` posters, 600×1300) in a real-iPhone frame: Pick your
+  roster (through Submit & pay and "Now opening Venmo", recorded from a member's login because Venmo
+  doesn't open for the commissioner), Live pool standings, Your roster (ends with Josh Patel's roster open,
+  so it flows seamlessly into) How every point was scored (+ Bonus Points and Points System), Live
+  leaderboard (ends on a golfer's ⓘ profile), Final results (medals, Pay Winners). Clicking an item keeps
+  the progress bar and the auto-cycle. Recorded at 430×932 with an injected 9:41 status bar and tap
+  pointer; player stats route-faked. Local demo DB only: Wyndham Clark swapped onto Josh Patel's US Open
+  roster; member Mike Dalton has venmo_declined=false.
+- **Landing How it works / Your league, your rules**: plain steps with real app screens
+  (`public/landing/how-*.jpg`) and a settings list beside the Entry Fees screen (`rules-fees.jpg`), replacing
+  the icon cards that looked AI-made. Hero has only the App Store badge and a "Coming soon to Google Play" badge.
+- **iPhone app sign-in** uses the website's AuthScreen (no Home button in the app); phones get a
+  "What you get" card.
 - **Promo video v4** (`public/videos/promo.mp4`, 1:45): energetic narration, opening of tournament
   row + "GOLF'S BIGGEST TOURNAMENTS", then "EVERY SHOT.", then "YOUR WHOLE GROUP.", then the logo; real-iPhone
   phones; end card with App Store + "Coming soon to Google Play" + web. The build files (scene page,
