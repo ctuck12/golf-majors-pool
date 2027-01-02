@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- small static images from /public */
 
 // The iPhone app's first screen for someone who has never signed in on this phone: the headline, the
-// five tournaments drifting past in a strip, one phone showing live standings, and two buttons, which
+// five tournaments drifting past in a strip, one phone showing a live roster, and two buttons, which
 // open the Create account or Sign in tab. Tournament names are the plain lettering from the promo
 // video (public/welcome), not the official logos.
 const NAMES = [
@@ -36,7 +36,7 @@ export function AppWelcome({ onCreateAccount, onSignIn }: { onCreateAccount: () 
       <div className="aw-stage" aria-hidden="true">
         <div className="aw-glow" />
         <div className="aw-phone">
-          <img src="/landing/a-standings.jpg" alt="" />
+          <img src="/landing/b-roster.jpg" alt="" />
           <span className="aw-live"><b />Live · Round 2</span>
         </div>
       </div>
@@ -83,7 +83,7 @@ const CSS = `
 .aw-phone{position:absolute;left:50%;top:24px;width:min(64vw,270px);aspect-ratio:9/19.2;transform:translateX(-50%) rotate(-4deg);
   background:#050d18;border-radius:38px;padding:8px;box-shadow:0 40px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08)}
 .aw-phone img{display:block;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:30px;background:#fff}
-.aw-live{position:absolute;right:-22px;top:18%;display:flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;
+.aw-live{position:absolute;right:-22px;top:9%;display:flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;
   background:#fff;color:#0a2540;font-size:13px;font-weight:800;box-shadow:0 12px 28px rgba(0,0,0,.35);transform:rotate(4deg)}
 .aw-live b{width:8px;height:8px;border-radius:50%;background:#e0262f;box-shadow:0 0 0 4px rgba(224,38,47,.18);animation:aw-pulse 1.6s ease-in-out infinite}
 @keyframes aw-pulse{50%{box-shadow:0 0 0 7px rgba(224,38,47,0)}}
