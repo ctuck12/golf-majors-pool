@@ -79,7 +79,7 @@ const CSS = `
 .aw-body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:10px 0}
 .aw-word{margin-bottom:4px}
 .aw-h1{margin:0 0 16px;text-align:center;font-size:clamp(30px,9.4vw,40px);line-height:1.02;font-weight:900;letter-spacing:-.02em;text-transform:uppercase}
-.aw-h1 em,.aw-h1 span{font-style:normal;color:#e6bf5f}
+.aw-h1 em,.aw-h1 span{font-style:normal;color:#fff}
 .aw-h1 span{display:block}
 
 /* The five names drift past; the strip is doubled so it loops without a seam. */
@@ -105,11 +105,11 @@ const CSS = `
   background:radial-gradient(circle at 50% 35%,rgba(230,191,95,.22),rgba(230,191,95,.06));
   box-shadow:inset 0 0 0 1.5px rgba(230,191,95,.55),0 0 22px rgba(230,191,95,.18)}
 .aw-lines b{display:block;font-size:15px;line-height:1.12;font-weight:900;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
-.aw-lines b em{display:block;font-style:normal;color:#e6bf5f}
+.aw-lines b em{display:block;font-style:normal;color:#fff}
 
 .aw-actions{display:grid;gap:10px;padding-top:12px}
 .aw-btn{height:54px;border-radius:16px;font:inherit;font-size:17px;font-weight:800;cursor:pointer}
-.aw-btn-main{border:none;background:#fff;color:#0a2540;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.aw-btn-main{border:none;background:#61b3e5;color:#0f2a47;box-shadow:0 12px 30px rgba(0,0,0,.3)}
 .aw-btn-alt{border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06);color:#fff}
 .aw-note{margin:2px 0 0;text-align:center;font-size:13px;text-wrap:balance;color:rgba(255,255,255,.62)}
 @media (max-height:760px){
