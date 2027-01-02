@@ -2,29 +2,27 @@
 /* eslint-disable @next/next/no-img-element -- small static images from /public */
 
 
-// The iPhone app's first screen for someone who has never signed in on this phone: the headline, the
-// five tournaments drifting past in a strip, three numbers, and two buttons, which
+// The iPhone app's first screen for someone who has never signed in on this phone: the logo and
+// headline, the five tournaments (each with its trophy, or the Masters azalea) drifting past in a strip,
+// three numbered lines, and two buttons, which
 // open the Create account or Sign in tab. Tournament names are the plain lettering from the promo
 // video (public/welcome), not the official logos.
 const NAMES = [
-  { src: '/welcome/players.png', label: 'The Players', h: 15 },
-  { src: '/welcome/masters.png', label: 'The Masters', h: 21 },
-  { src: '/welcome/pga.png', label: 'PGA Championship', h: 22 },
-  { src: '/welcome/us-open.png', label: 'U.S. Open', h: 20 },
-  { src: '/welcome/open.png', label: 'The Open', h: 30 },
+  { src: '/welcome/players.png', icon: '/trophies/players.png', label: 'The Players', h: 15, ih: 38 },
+  { src: '/welcome/masters.png', icon: '/azalea.png', label: 'The Masters', h: 21, ih: 32 },
+  { src: '/welcome/pga.png', icon: '/trophies/pga.png', label: 'PGA Championship', h: 22, ih: 34 },
+  { src: '/welcome/us-open.png', icon: '/trophies/us-open.png', label: 'U.S. Open', h: 20, ih: 36 },
+  { src: '/welcome/open.png', icon: '/trophies/open.png', label: 'The Open', h: 30, ih: 38 },
 ] as const;
 
-const STATS = [
-  ['5', 'Tournaments'],
-  ['4', 'Rounds each'],
-  ['$0', 'To join'],
-] as const;
+const LINES = ['Pick six golfers', 'Follow every shot live', 'Win your league'] as const;
 
 export function AppWelcome({ onCreateAccount, onSignIn }: { onCreateAccount: () => void; onSignIn: () => void }) {
   const strip = (copy: number) => (
     <div className="aw-strip" aria-hidden={copy > 0 ? true : undefined}>
       {NAMES.map((n) => (
         <span key={n.src} className="aw-item">
+          <img className="aw-trophy" src={n.icon} alt="" style={{ height: n.ih }} />
           <img src={n.src} alt={copy > 0 ? '' : n.label} style={{ height: n.h }} />
           <i className="aw-dot" />
         </span>
@@ -37,18 +35,17 @@ export function AppWelcome({ onCreateAccount, onSignIn }: { onCreateAccount: () 
       <div className="aw-brand">
         <img className="aw-mark" src="/welcome/circle.png" alt="" />
         <img className="aw-word" src="/welcome/wordmark.png" alt="Golf Majors Pool" />
+        <h1 className="aw-h1">Golf’s <em>biggest</em><span>tournaments</span></h1>
       </div>
       <div className="aw-body">
-      <h1 className="aw-h1">Golf’s <em>biggest</em><span>tournaments</span></h1>
-      <p className="aw-lead">Pick your golfers, follow every shot live and win your league.</p>
       <div className="aw-ticker">
         <div className="aw-track">{strip(0)}{strip(1)}</div>
       </div>
-      <div className="aw-stats">
-        {STATS.map(([num, label]) => (
-          <div key={label}><b>{num}</b><span>{label}</span></div>
+      <ol className="aw-lines">
+        {LINES.map((line, i) => (
+          <li key={line}><span>{i + 1}</span>{line}</li>
         ))}
-      </div>
+      </ol>
       </div>
       <div className="aw-actions">
         <button type="button" className="aw-btn aw-btn-main" onClick={onCreateAccount}>Create account</button>
@@ -70,31 +67,31 @@ const CSS = `
 .aw-brand{display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:22px}
 .aw-mark{height:clamp(96px,21svh,190px);width:auto;filter:drop-shadow(0 0 40px rgba(64,160,230,.45))}
 .aw-word{width:min(90%,380px);height:auto}
-.aw-body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:10px}
-.aw-h1{margin:0;font-size:clamp(30px,9.4vw,40px);line-height:1.02;font-weight:900;letter-spacing:-.02em;text-transform:uppercase}
+.aw-body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:10px 0}
+.aw-h1{margin:14px 0 0;text-align:center;font-size:clamp(30px,9.4vw,40px);line-height:1.02;font-weight:900;letter-spacing:-.02em;text-transform:uppercase}
 .aw-h1 em,.aw-h1 span{font-style:normal;color:#e6bf5f}
 .aw-h1 span{display:block}
-.aw-lead{margin:10px 0 0;font-size:15px;line-height:1.4;color:rgba(255,255,255,.74);text-wrap:balance}
 
 /* The five names drift past; the strip is doubled so it loops without a seam. */
-.aw-ticker{position:relative;margin:20px -22px 0;padding:13px 0;overflow:hidden;
+.aw-ticker{position:relative;margin:0 -22px;padding:13px 0;overflow:hidden;
   border-top:1px solid rgba(230,191,95,.28);border-bottom:1px solid rgba(230,191,95,.28);
   background:linear-gradient(90deg,rgba(255,255,255,.02),rgba(255,255,255,.07),rgba(255,255,255,.02));
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
 .aw-track{display:flex;width:max-content;animation:aw-scroll 26s linear infinite}
 .aw-strip{display:flex;align-items:center}
-.aw-item{display:flex;align-items:center;gap:22px;padding-right:22px;height:30px}
+.aw-item{display:flex;align-items:center;gap:12px;padding-right:22px;height:40px}
+.aw-item .aw-dot{margin-left:10px}
+.aw-trophy{filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
 .aw-item img{width:auto;display:block}
 .aw-dot{width:6px;height:6px;border-radius:50%;background:#e6bf5f;box-shadow:0 0 10px rgba(230,191,95,.8)}
 @keyframes aw-scroll{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.aw-track{animation:none}}
 
-/* Three big numbers. */
-.aw-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
-.aw-stats div{padding:14px 6px 12px;border-radius:18px;text-align:center;
-  background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.12)}
-.aw-stats b{display:block;font-size:34px;line-height:1;font-weight:900;letter-spacing:-.03em;color:#e6bf5f}
-.aw-stats span{display:block;margin-top:6px;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+/* Three numbered lines. */
+.aw-lines{list-style:none;margin:22px auto 0;padding:0;display:grid;gap:14px;width:max-content;max-width:100%}
+.aw-lines li{display:flex;align-items:center;gap:14px;font-size:19px;font-weight:800;letter-spacing:-.01em}
+.aw-lines li span{flex:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:900;color:#0a2540;background:linear-gradient(180deg,#f1d27e,#d9a93f);box-shadow:0 0 14px rgba(230,191,95,.35)}
 
 .aw-actions{display:grid;gap:10px;padding-top:12px}
 .aw-btn{height:54px;border-radius:16px;font:inherit;font-size:17px;font-weight:800;cursor:pointer}
@@ -103,14 +100,13 @@ const CSS = `
 .aw-note{margin:2px 0 0;text-align:center;font-size:13px;text-wrap:balance;color:rgba(255,255,255,.62)}
 @media (max-height:760px){
   .aw-brand{gap:10px;margin-top:4px}
-  .aw-mark{height:78px}
+  .aw-mark{height:clamp(78px,15svh,110px)}
   .aw-word{width:min(70%,270px)}
-  .aw-h1{font-size:29px}
-  .aw-lead{font-size:14px;margin-top:6px}
-  .aw-ticker{margin-top:14px;padding:10px 0}
-  .aw-stats{margin-top:12px}
-  .aw-stats div{padding:10px 4px 9px}
-  .aw-stats b{font-size:28px}
+  .aw-h1{font-size:29px;margin-top:10px}
+  .aw-ticker{padding:8px 0}
+  .aw-lines{margin-top:16px;gap:10px}
+  .aw-lines li{font-size:17px}
+  .aw-lines li span{width:28px;height:28px;font-size:14px}
   .aw-actions{gap:8px}
   .aw-btn{height:48px;font-size:16px}
 }
