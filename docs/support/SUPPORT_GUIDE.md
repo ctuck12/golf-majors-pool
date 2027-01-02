@@ -150,9 +150,10 @@ is one minute away.", or "Welcome back." for Sign in) and the form on the right,
 **Create account** and **Sign in**. On a phone the whole screen fits without scrolling: the panel is a short
 header above the form (a larger logo, then "Welcome back." / "See your standings, make picks, run your league."
 or "Your seat at the majors is one minute away." / "Free to join, on the web and in the app."), the form has no
-title of its own (the header and tabs say it), and under the form a small "What you get" row of four icons: Live
-scoring, Venmo built in, Pick alerts, Free to join (on a small phone like the iPhone SE, Create account leaves the
-row out so the form fits). On a computer the line under the form is
+title of its own (the header and tabs say it), and under the form "What you get" as four small tiles: Live
+scoring (shot by shot), Venmo built in (amounts filled in), Pick alerts (before picks lock), Free to join (commish
+buys a pass). Create account shows the tiles without the heading or second lines, and on a small phone like the
+iPhone SE leaves them out so the form fits. On a computer the line under the form is
 "Secure sign-in · Free to join · Web and iPhone". Then Terms · Privacy · Help and "Powered by Tucker App
 Studio" near the bottom of the screen (there is no App Store button on this screen; the front page has it).
 "‹ Home" goes back to the front page. Invite links say "You're

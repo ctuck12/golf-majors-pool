@@ -91,12 +91,12 @@ export function AuthScreen({ mode, onMode, onHome, joinName, error, children }: 
         </div>
         {/* Phones: what you get, filling the space under the form (the side panel's list is hidden there). */}
         <div className="au-perks au-only-m">
-          <div className="au-perks-h">What you get</div>
+          <div className="au-perks-h"><span>What you get</span></div>
           <div className="au-perks-grid">
-            <div className="au-perk"><span><ChartNoAxesColumn size={17} /></span><b>Live scoring</b></div>
-            <div className="au-perk"><span><Wallet size={17} /></span><b>Venmo built in</b></div>
-            <div className="au-perk"><span><BellRing size={17} /></span><b>Pick alerts</b></div>
-            <div className="au-perk"><span><Users size={17} /></span><b>Free to join</b></div>
+            <div className="au-perk"><ChartNoAxesColumn size={16} /><div><b>Live scoring</b><small>Shot by shot</small></div></div>
+            <div className="au-perk"><Wallet size={16} /><div><b>Venmo built in</b><small>Amounts filled in</small></div></div>
+            <div className="au-perk"><BellRing size={16} /><div><b>Pick alerts</b><small>Before picks lock</small></div></div>
+            <div className="au-perk"><Users size={16} /><div><b>Free to join</b><small>Commish buys a pass</small></div></div>
           </div>
         </div>
         <div className="au-trust au-hide-m">
@@ -261,14 +261,18 @@ const CSS = `
   .au-card form label > span{display:none}
   .au-card form button[type=submit]{min-height:52px!important;font-size:16px!important;border-radius:14px!important;margin-top:2px}
   .au-card form + div{margin-top:12px!important}
-  .au-perks{display:block!important;width:100%;margin-top:12px;background:#fff;border:1px solid #e3e9f0;border-radius:20px;padding:12px 12px 12px;box-shadow:0 14px 34px rgba(10,37,64,.07)}
-  .au-perks-h{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#0b6fa4;text-align:center;margin-bottom:10px}
-  .au-perks-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
-  .au-perk{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
-  .au-perk>span{width:36px;height:36px;border-radius:11px;background:linear-gradient(160deg,#e9f4fb,#d8eaf6);color:#0b6fa4;display:grid;place-items:center}
-  .au-perk b{font-size:11px;line-height:1.2;font-weight:800;color:#0b1b2e;white-space:nowrap}
-  /* Sign in has room to spare: the row sits halfway between the form and the footer. */
-  .au:not(.au-reg) .au-perks{margin:auto 0;padding:16px 12px}
+  .au-perks{display:block!important;width:100%;margin-top:14px}
+  .au-perks-h{display:flex;align-items:center;gap:10px;margin:0 4px 10px;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#7a8a9a}
+  .au-perks-h::before,.au-perks-h::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,#cfd9e3)}
+  .au-perks-h::after{background:linear-gradient(90deg,#cfd9e3,transparent)}
+  .au-perks-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .au-perk{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 12px;background:rgba(255,255,255,.85);border:1px solid #e2e9f0;border-radius:14px;box-shadow:0 1px 2px rgba(10,37,64,.04),0 6px 16px rgba(10,37,64,.04)}
+  .au-perk>svg{flex-shrink:0;color:#1d6fa8}
+  .au-perk>div{min-width:0}
+  .au-perk b{display:block;font-size:13px;line-height:1.2;font-weight:700;color:#0b1b2e;white-space:nowrap;letter-spacing:-.005em}
+  .au-perk small{display:block;margin-top:2px;font-size:11.5px;line-height:1.2;color:#6b7b8b;white-space:nowrap}
+  /* Sign in has room to spare: the chips sit halfway between the form and the footer. */
+  .au:not(.au-reg) .au-perks{margin:auto 0}
   .au:not(.au-reg) .au-bottom{margin-top:0}
   .au-bottom{padding-top:14px}
   .au-foot{margin-top:0}
@@ -283,7 +287,10 @@ const CSS = `
   .au-reg .au-steps{margin-bottom:10px}
   .au-reg .au-tabs{margin-bottom:10px}
   .au-reg .au-perks-h{display:none}
-  .au-reg .au-perks{padding:10px;margin-top:10px}
+  .au-reg .au-perks{margin-top:10px}
+  .au-reg .au-perks-grid{gap:6px}
+  .au-reg .au-perk{padding:8px 11px;border-radius:12px}
+  .au-reg .au-perk small{display:none}
   .au-reg .au-bottom{padding-top:10px}
 }
 /* Short phones (iPhone SE and the like): a little smaller again so it still fits. */
