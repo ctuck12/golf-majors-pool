@@ -147,8 +147,10 @@ account and confirm your email, then start your league and pay for its pass by c
 
 **The sign-in screen** (website and iPhone app alike): a navy panel on the left ("Your seat at the majors
 is one minute away.", or "Welcome back." for Sign in) and the form on the right, with two tabs at the top:
-**Create account** and **Sign in**. On a phone the panel is a short header above the form, and under the form
-a "What you get" card (live standings, Venmo, alerts, free to join). On a computer the line under the form is
+**Create account** and **Sign in**. On a phone the whole screen fits without scrolling: the panel is a short
+header above the form (Create account's line there is "Free to join. One account for the web and the app."), the
+form has no title of its own (the header and tabs say it), and on Sign in only a "What you get" card sits under
+the form (live standings for the majors and The Players, Venmo, alerts, free to join). On a computer the line under the form is
 "Secure sign-in · Free to join · Web and iPhone". Then Terms · Privacy · Help and "Powered by Tucker App
 Studio" near the bottom of the screen (there is no App Store button on this screen; the front page has it).
 "‹ Home" goes back to the front page. Invite links say "You're

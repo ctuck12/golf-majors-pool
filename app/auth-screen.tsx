@@ -24,7 +24,7 @@ type Props = {
 };
 
 const BENEFITS = [
-  ['Live standings', ' for all five majors, scored shot by shot.'],
+  ['Live standings', ' for the four majors and The Players, scored shot by shot.'],
   ['Pay and get paid on Venmo', ', with every amount filled in.'],
   ['Free to join.', ' Only a league’s commissioner buys a pass, and it comes back to them from the pots.'],
 ] as const;
@@ -49,13 +49,14 @@ export function AuthScreen({ mode, onMode, onHome, joinName, error, children }: 
         <h1 className="au-h1">
           {joinName ? <>You’re invited to {joinName}.</> : register ? 'Your seat at the majors is one minute away.' : 'Welcome back.'}
         </h1>
-        <p className="au-lead">
+        <p className={joinName || !register ? 'au-lead' : 'au-lead au-hide-m'}>
           {joinName
             ? `${register ? 'Create your account' : 'Sign in'} and you’ll land right in the league. Joining is free.`
             : register
               ? 'One account for the web and the iPhone app. Join your friends’ league with their code, or start your own and run it as commissioner.'
               : 'Sign in to see your standings, make your picks and run your league.'}
         </p>
+        {!joinName && register ? <p className="au-lead au-lead-m">Free to join. One account for the web and the app.</p> : null}
         <ul className="au-list au-hide-m">
           {BENEFITS.map(([b, rest]) => (
             <li key={b}><span aria-hidden="true">✓</span><div><b>{b}</b>{rest}</div></li>
@@ -89,9 +90,9 @@ export function AuthScreen({ mode, onMode, onHome, joinName, error, children }: 
           {error ? <div className="au-error" role="alert">{error}</div> : null}
         </div>
         {/* Phones: what you get, filling the space under the form (the side panel's list is hidden there). */}
-        <div className="au-perks au-only-m">
+        <div className={register ? 'au-perks au-only-m au-perks-reg' : 'au-perks au-only-m'}>
           <div className="au-perks-h">What you get</div>
-          <div className="au-perk"><span><ChartNoAxesColumn size={18} /></span><div><b>Live standings</b>All five majors, scored shot by shot.</div></div>
+          <div className="au-perk"><span><ChartNoAxesColumn size={18} /></span><div><b>Live standings</b>The majors and The Players, shot by shot.</div></div>
           <div className="au-perk"><span><Wallet size={18} /></span><div><b>Pay and get paid on Venmo</b>Every amount and note filled in for you.</div></div>
           <div className="au-perk"><span><BellRing size={18} /></span><div><b>Alerts that matter</b>Pick reminders, and a ping when you’re winning.</div></div>
           <div className="au-perk"><span><Users size={18} /></span><div><b>Free to join</b>Only a league’s commissioner buys a pass.</div></div>
@@ -240,10 +241,62 @@ const CSS = `
   .au-perk b{display:block;font-size:15px;color:#0b1b2e}
   .au-perk>span{width:38px;height:38px;flex-shrink:0;border-radius:12px;background:#e6f0f8;color:#0b6fa4;display:grid;place-items:center}
 }
+/* Phones: the whole screen fits without scrolling (sign-in with the perks card, create account
+   without it). The card's own title is hidden there, since the header and the tabs already say it;
+   create account gets a one-line lead; fields and gaps are a little tighter. */
+.au-lead-m{display:none}
+@media (max-width:760px){
+  .au-lead-m{display:block}
+  .au-side{padding:12px 18px 84px}
+  .au-logo{height:36px}
+  .au-h1{margin-top:16px;font-size:27px;line-height:1.08;text-wrap:balance}
+  .au-lead{font-size:14.5px;line-height:1.45;margin-top:8px;text-wrap:balance}
+  .au-main{margin-top:-66px;padding:0 12px 14px}
+  .au-card{padding:14px 16px 16px;border-radius:22px}
+  .au-head{display:none}
+  .au-tabs{margin:0 0 12px;padding:4px;border-radius:14px}
+  .au-tab{min-height:40px;font-size:14.5px}
+  .au-steps{margin-bottom:12px}
+  .au-card form{gap:10px!important}
+  .au-card form input:not([type=checkbox]){min-height:48px!important;border-radius:13px!important}
+  .au-card form div:has(> input[autocomplete$="password"]){border-radius:13px!important}
+  .au-card form div:has(> input[autocomplete$="password"]) > input{min-height:45px!important}
+  .au-card form label > span{display:none}
+  .au-card form button[type=submit]{min-height:52px!important;font-size:16px!important;border-radius:14px!important;margin-top:2px}
+  .au-card form + div{margin-top:12px!important}
+  .au-perks{gap:10px!important;margin-top:12px!important;padding:14px 16px!important;border-radius:22px!important}
+  .au-perks-h{font-size:11.5px!important}
+  .au-perk{gap:11px!important;font-size:13px!important;line-height:1.35!important}
+  .au-perk b{font-size:14.5px!important}
+  .au-perk>span{width:32px!important;height:32px!important;border-radius:10px!important}
+  .au-perks-reg{display:none!important}
+  .au-bottom{padding-top:14px}
+  .au-foot{margin-top:0}
+  .au-powered{margin-top:8px}
+}
+/* Short phones (iPhone SE and the like): a little smaller again so it still fits. */
+@media (max-width:760px) and (max-height:700px){
+  .au-side{padding-top:10px;padding-bottom:80px}
+  .au-logo{height:32px}
+  .au-h1{margin-top:12px;font-size:23px}
+  .au-lead{font-size:13.5px;margin-top:6px}
+  .au-tabs{margin-bottom:10px}
+  .au-tab{min-height:36px;font-size:14px}
+  .au-steps{margin-bottom:10px}
+  .au-card form{gap:8px!important}
+  .au-card form input:not([type=checkbox]){min-height:44px!important}
+  .au-card form div:has(> input[autocomplete$="password"]) > input{min-height:41px!important}
+  .au-card form button[type=submit]{min-height:48px!important}
+  .au-perks{gap:8px!important;padding:12px 14px!important}
+  .au-perks-h{display:none}
+  .au-perk>span{width:28px!important;height:28px!important;border-radius:9px!important}
+  .au-perk>span svg{width:16px;height:16px}
+  .au-bottom{padding-top:10px}
+}
 /* iPhone app: no Home button or front page. The clock and battery stay dark, so the strip behind them
    stays light and the navy header is a rounded card below it, like the app's own header; the screen
    fills what's left after the safe areas. */
 .native-app .au{min-height:calc(100svh - var(--app-pad-y))}
-.native-app .au-side{margin:6px 10px 0;border-radius:28px;padding-top:22px}
-.native-app .au-main{padding-bottom:16px}
+.native-app .au-side{margin:6px 10px 0;border-radius:28px;padding-top:16px}
+.native-app .au-main{padding-bottom:10px}
 `;
