@@ -3,15 +3,16 @@
 
 import { Radio, Trophy, Users } from 'lucide-react';
 
+// Tournament names are the plain lettering from the promo video (public/welcome), not the official logos.
 // The iPhone app's first screen for someone who has never signed in on this phone: the five
 // tournaments the pool is played on, how it works in three words, and two buttons, which open the
 // Create account or Sign in tab.
 const EVENTS = [
-  { id: 'players', icon: '/trophies/players.png', name: '/tab-wordmarks/white/players.png', label: 'The Players', month: 'Mar', nameH: 15 },
-  { id: 'masters', icon: '/azalea.png', name: '/tab-wordmarks/white/masters.png', label: 'The Masters', month: 'Apr', nameH: 24 },
-  { id: 'pga', icon: '/trophies/pga.png', name: '/tab-wordmarks/white/pga.png', label: 'PGA Championship', month: 'May', nameH: 26 },
-  { id: 'us-open', icon: '/trophies/us-open.png', name: '/tab-wordmarks/white/us-open.png', label: 'U.S. Open', month: 'Jun', nameH: 23 },
-  { id: 'open', icon: '/trophies/open.png', name: '/tab-wordmarks/white/open.png', label: 'The Open', month: 'Jul', nameH: 34 },
+  { id: 'players', icon: '/trophies/players.png', name: '/welcome/players.png', label: 'The Players', month: 'Mar', nameH: 16 },
+  { id: 'masters', icon: '/azalea.png', name: '/welcome/masters.png', label: 'The Masters', month: 'Apr', nameH: 24 },
+  { id: 'pga', icon: '/trophies/pga.png', name: '/welcome/pga.png', label: 'PGA Championship', month: 'May', nameH: 28 },
+  { id: 'us-open', icon: '/trophies/us-open.png', name: '/welcome/us-open.png', label: 'U.S. Open', month: 'Jun', nameH: 24 },
+  { id: 'open', icon: '/trophies/open.png', name: '/welcome/open.png', label: 'The Open', month: 'Jul', nameH: 38 },
 ] as const;
 
 export function AppWelcome({ onCreateAccount, onSignIn }: { onCreateAccount: () => void; onSignIn: () => void }) {
