@@ -145,6 +145,16 @@ sign-in screen, where you can also tap "Forgot password?".
 **A:** Yes. On golfmajorspool.com tap **Start your league** (or **Create a free account**), create your
 account and confirm your email, then start your league and pay for its pass by card.
 
+**The app's first screen** (iPhone app, for someone who has never signed in on that phone): the welcome screen:
+the logo, "Your golf majors pool, live.", the app's screens with the "You're in the money" notification, and two
+buttons, **Create account** and **Sign in**, which open those tabs of the sign-in screen. "Free to join. Got a league
+code? Create an account." sits under them. On the sign-in screen, "Home" goes back to it. Someone who has signed in on
+that phone before, or who opens an invite link, skips it and goes straight to the sign-in screen.
+
+**Q:** I opened the app for the first time. Where do I enter my league code?
+**A:** Tap **Create account**; the last box is "League code (optional)". Already have an account? Tap **Sign in**,
+then join with the code from the "You're in" screen or the Leagues panel.
+
 **The sign-in screen** (website and iPhone app alike): a navy panel on the left ("Your seat at the majors
 is one minute away."; for Sign in, "Welcome back." on a phone or computer that has been signed in before, otherwise
 "Sign in to your league.") and the form on the right, with two tabs at the top:
