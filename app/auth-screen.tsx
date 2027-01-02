@@ -257,18 +257,16 @@ const CSS = `
   .au-art .au-phone{border-radius:30px;padding:7px;box-shadow:0 24px 50px rgba(0,0,0,.45)}
   .au-art .au-phone img{border-radius:24px}
   .au-art .au-phone-back{left:auto;right:118px;top:8px;width:140px;height:300px;transform:rotate(-7deg);opacity:.9}
-  /* Its screenshot starts with the bottom of another card: crop that off so the phone opens on the title. */
-  .au-art .au-phone-back img{height:115%;transform:translateY(-13%);clip-path:inset(13% 0 0 0 round 24px)}
   .au-art .au-phone-front{left:auto;right:12px;top:6px;width:150px;height:320px}
-  .au-art .au-toast{left:16px;top:48px;width:250px;z-index:2;transform:scale(.78);transform-origin:left top}
+  .au-art .au-toast{left:12px;top:84px;width:250px;z-index:2;transform:scale(.72);transform-origin:left top}
   .au-reg .au-side{position:relative}
   .au-reg .au-h1{max-width:68%;font-size:23.5px}
   .au-reg .au-lead{display:none!important}
   .au-reg .au-main{padding-top:10px!important}
   .au-reg .au-side{padding-bottom:16px!important}
-  .au-reg .au-art{position:absolute;right:0;top:0;bottom:0;width:36%;height:auto;margin:0}
+  .au-reg .au-art{position:absolute;right:0;top:0;bottom:0;width:40%;height:auto;margin:0}
   .au-reg .au-art .au-phone-back,.au-reg .au-art .au-toast{display:none}
-  .au-reg .au-art .au-phone-front{right:10px;top:18px;width:112px;height:242px;transform:rotate(6deg)}
+  .au-reg .au-art .au-phone-front{right:4px;top:14px;width:128px;height:276px;transform:rotate(6deg)}
   .au-head h2{font-size:21px}
   .au-head p{margin-top:2px;font-size:13px}
   .au-tabs{margin-top:12px!important}
@@ -312,8 +310,8 @@ const CSS = `
   .au-card form button[type=submit]{min-height:48px!important}
   .au-bottom{padding-top:10px}
   .au-art{height:148px;margin-top:10px}
-  .au-art .au-toast{top:44px;transform:scale(.78)}
-  .au-reg .au-art .au-phone-front{top:14px;right:8px;width:96px;height:208px}
+  .au-art .au-toast{top:70px;transform:scale(.66)}
+  .au-reg .au-art .au-phone-front{top:12px;right:4px;width:106px;height:228px}
   .au-reg .au-head{display:none!important}
   .au-reg .au-tabs{margin-top:0!important}
 }
