@@ -145,6 +145,17 @@ sign-in screen, where you can also tap "Forgot password?".
 **A:** Yes. On golfmajorspool.com tap **Start your league** (or **Create a free account**), create your
 account and confirm your email, then start your league and pay for its pass by card.
 
+**The app's first screen** (iPhone app, for someone who has never signed in on that phone): the welcome screen:
+the flag-circle logo with "GOLF MAJORS POOL" centered under it, "GOLF'S BIGGEST TOURNAMENTS" just above the five
+tournament names drifting past in a strip (each with its trophy, the Masters with an azalea), three gold icons side by
+side ("Pick six golfers", "Follow every shot live", "Win your league"), and two buttons, **Create account** and **Sign in**, which open those tabs of the sign-in screen. "Free to join. Got a league
+code? Create an account." sits under them. On the sign-in screen, "Home" goes back to it. Someone who has signed in on
+that phone before, or who opens an invite link, skips it and goes straight to the sign-in screen.
+
+**Q:** I opened the app for the first time. Where do I enter my league code?
+**A:** Tap **Create account**; the last box is "League code (optional)". Already have an account? Tap **Sign in**,
+then join with the code from the "You're in" screen or the Leagues panel.
+
 **The sign-in screen** (website and iPhone app alike): a navy panel on the left ("Your seat at the majors
 is one minute away."; for Sign in, "Welcome back." on a phone or computer that has been signed in before, otherwise
 "Sign in to your league.") and the form on the right, with two tabs at the top:
@@ -154,7 +165,9 @@ league." and the app's screens with the "You're in the money" notification; on C
 beside the headline), then the white card on its own with its title and the form (on a small phone like the iPhone SE, Create account
 drops the card title so the form fits). On a computer only, a line sits under the form:
 "Secure sign-in · Free to join · Web and iPhone". Then Terms · Privacy · Help and "Powered by Tucker App
-Studio" near the bottom of the screen (there is no App Store button on this screen; the front page has it).
+Studio" near the bottom of the screen (there is no App Store button on this screen; the front page has it). Warnings (a missing box, a wrong password) show in a red box
+(on a phone, floating near the bottom of the screen) and go away after about 4 seconds, or as soon as they clear
+everything they typed.
 "‹ Home" goes back to the front page. Invite links say "You're
 invited to <league>." The iPhone app shows the same screen without "‹ Home" (the app has no front page),
 with the navy header as a rounded card below the clock.
@@ -1620,9 +1633,11 @@ Customers often paste the exact message. Find it here; the section in brackets h
 | Enter a valid email address. | Typo in the email. |
 | Enter a valid mobile number, like (555) 123-4567. | 10-digit US number, or +country code. The number is optional: leave the box empty instead. |
 | Enter the 6-digit code from the email. | They typed fewer than 6 digits. |
+| Enter your email and password. / Enter your email. / Enter your password. | Sign in with a box left empty. |
 | Enter valid payout amounts. | "Set exact amounts for <tournament>" needs numbers (0 for a place that doesn't pay). [§12] |
 | Enter your first and last name. / Enter your name (at least 2 characters). | Both names are required at sign-up. |
 | Enter your Venmo username. | The Venmo box was empty; type the @name, or leave it blank to remove it. [§9] |
+| Still needed: first name, last name, email, password | Create account: lists every required box still empty or wrong in one line ("valid email" = typo in the email; "8+ character password" = password too short). |
 | Every league has one commissioner. Hand the role to another member instead. | [§12] |
 | Fill in an amount for each place. | Payout plan: every place except "The rest" needs a number. [§12] |
 | <First name> added their own Venmo, so only they can change it (in their account menu). It's used in every league they're in. | Commissioners can't overwrite a member's own Venmo; the member changes it in their account menu. [§12] |

@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic';
 import { isNativeApp, settleViewAfterKeyboard } from './native-bridge';
 import { LandingPage } from './landing-page';
 import { AuthScreen } from './auth-screen';
+import { AppWelcome } from './app-welcome';
 import { DeleteAccountForm, EmailForm, LeagueGate, LeagueModal, PhoneForm } from './league-panel';
 import { PaywallModal } from './paywall';
 import { PassCheckoutReturn } from './pass-checkout-return';
@@ -25,7 +26,7 @@ import { formatVenmo } from '@/app/lib/venmo';
 import { AlertCircle, CircleUserRound, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Eye, EyeOff, KeyRound, Layers, LogOut, Mail, Settings, Smartphone, Trash2, Trophy, UserRound, Wallet } from 'lucide-react';
 import { FounderLeagueContext, TournamentTabName } from './tournament-wordmark';
 import { useEscapeClosesPopups } from './escape-close';
-import { SALARY_CAP, REQUIRED_GOLFERS, TOURNAMENTS, TOURNAMENT_TAB_LOGOS, TOURNAMENT_TAB_WORDMARKS, FOUNDER_TAB_FULL_LOGOS, KNOCKOUT_TAB_LOGOS, TOURNAMENT_TAB_LOGO_HEIGHTS, TOURNAMENT_CARD_WIDTH, TOURNAMENT_CARD_HEIGHT, MAIN_TABS, STORAGE_PREFIX, REPORT_OPTIONS, REPORT_TOURNAMENT_SOLID, fieldStyle, type TournamentId, type ReportType, type PoolInfo, type SessionPayload } from './pool-data';
+import { SALARY_CAP, REQUIRED_GOLFERS, TOURNAMENTS, TOURNAMENT_TAB_LOGOS, TOURNAMENT_TAB_WORDMARKS, FOUNDER_TAB_FULL_LOGOS, KNOCKOUT_TAB_LOGOS, TOURNAMENT_TAB_LOGO_HEIGHTS, TOURNAMENT_CARD_WIDTH, TOURNAMENT_CARD_HEIGHT, MAIN_TABS, STORAGE_PREFIX, hasSignedInBefore, REPORT_OPTIONS, REPORT_TOURNAMENT_SOLID, fieldStyle, type TournamentId, type ReportType, type PoolInfo, type SessionPayload } from './pool-data';
 import { usePoolPage } from './pool-page-state';
 import { usePopupScrollLock } from './popup-scroll-lock';
 import { OPEN_HOW_TO_EVENT, TipSpot, TipsProvider } from './tips';
@@ -93,6 +94,15 @@ function readBootState(): 'landing' | 'app' {
   return !isNativeApp && !saved && !window.location.search && !window.location.hash ? 'landing' : 'app';
 }
 
+// No saved sign-in on this device (signing out clears it).
+function readNoSavedSession() {
+  try { return !window.localStorage.getItem(`${STORAGE_PREFIX}:session`); } catch { return false; }
+}
+
+function readNeverSignedIn() {
+  return !hasSignedInBefore();
+}
+
 export default function Page() {
   const p = usePoolPage();
   useEscapeClosesPopups();
@@ -150,6 +160,7 @@ export default function Page() {
     sessionLoading,
     authBusy,
     authError,
+    authErrorHadInput,
     setAuthError,
     loginForm,
     setLoginForm,
@@ -301,6 +312,12 @@ export default function Page() {
   const bootState = useSyncExternalStore(subscribeNever, readBootState, () => 'server');
   const bootMounted = bootState !== 'server';
   const bootShowsLanding = bootState === 'landing';
+  // Signed out on this device: while the session check runs, show the Sign in screen straight away
+  // instead of flashing "Loading your pool..." first (in the app, and on invite links).
+  const noSavedSession = useSyncExternalStore(subscribeNever, readNoSavedSession, () => false);
+  // The app's welcome screen (Create account / Sign in) for someone who has never signed in on this phone.
+  const neverSignedInHere = useSyncExternalStore(subscribeNever, readNeverSignedIn, () => false);
+  const [welcomeOpen, setWelcomeOpen] = useState(true);
   // The head script paints the page navy for signed-out visits until React is up; drop that once mounted.
   useEffect(() => {
     if (bootMounted) document.getElementById('boot-style')?.remove();
@@ -417,7 +434,8 @@ export default function Page() {
     };
   }, [preCardShowing, selectedTournament]);
 
-  if ((sessionLoading || serverUnreachable) && !sessionUser) {
+  const skipLoadingScreen = bootMounted && noSavedSession && sessionLoading && !serverUnreachable;
+  if ((sessionLoading || serverUnreachable) && !sessionUser && !skipLoadingScreen) {
     // Website first load: until the page is running in the browser, show a plain screen (the head
     // script in layout.tsx colours it navy for signed-out visitors, light for signed-in ones), then go
     // straight to the front page for a signed-out visitor instead of flashing "Loading your pool...".
@@ -1058,14 +1076,27 @@ export default function Page() {
             </div>
   );
 
+  if (!sessionUser && welcomeOpen && isNativeApp && neverSignedInHere && !pendingJoinCode && !forgotOpen) {
+    return (
+      <AppWelcome
+        onCreateAccount={() => { setAuthMode('register'); setAuthError(''); setWelcomeOpen(false); }}
+        onSignIn={() => { setAuthMode('login'); setAuthError(''); setWelcomeOpen(false); }}
+      />
+    );
+  }
+
   if (!sessionUser) {
+    // The warning also goes away once every field is cleared out again (an invite's league code doesn't count).
+    const authFieldsEmpty = authMode === 'login'
+      ? !loginForm.email && !loginForm.password
+      : !registerForm.firstName && !registerForm.lastName && !registerForm.email && !registerForm.phone && !registerForm.password;
     return (
       <AuthScreen
         mode={authMode === 'login' ? 'login' : 'register'}
         onMode={(mode) => { setAuthMode(mode); setAuthError(''); }}
-        onHome={pendingJoinCode || isNativeApp ? undefined : () => { setLandingOpen(true); setAuthError(''); window.scrollTo(0, 0); }}
+        onHome={pendingJoinCode ? undefined : isNativeApp ? (neverSignedInHere ? () => { setWelcomeOpen(true); setAuthError(''); } : undefined) : () => { setLandingOpen(true); setAuthError(''); window.scrollTo(0, 0); }}
         joinName={pendingJoinCode ? pendingJoinName || `league ${pendingJoinCode}` : undefined}
-        error={authError || undefined}
+        error={authError && !(authFieldsEmpty && authErrorHadInput) ? authError : undefined}
       >
         {authCard}
       </AuthScreen>

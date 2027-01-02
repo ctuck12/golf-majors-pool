@@ -268,6 +268,14 @@ const CSS = `
   .au-reg .au-art .au-phone-back,.au-reg .au-art .au-toast{display:none}
   .au-reg .au-art .au-phone-front{right:2px;top:10px;width:150px;height:324px;transform:rotate(6deg)}
   .au-head h2{font-size:21px}
+  /* The Home button stays above the app screens, which reach the top corner on Create account. */
+  .au-side-top{position:relative;z-index:4}
+  .au-home{background:rgba(8,27,48,.72)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  /* Warnings float just above the bottom of the screen for a few seconds instead of pushing the page down. */
+  .au-error{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:50;margin:0;
+    padding:11px 14px;font-size:13.5px;font-weight:600;text-align:center;box-shadow:0 14px 34px rgba(9,34,51,.18);
+    animation:au-err-in .2s ease-out}
+  @keyframes au-err-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
   .au-head p{margin-top:2px;font-size:13px}
   .au-tabs{margin-top:12px!important}
   .au-trust{margin-top:18px;gap:6px 14px;font-size:12px}

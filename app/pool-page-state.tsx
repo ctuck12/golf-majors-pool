@@ -260,6 +260,8 @@ export function usePoolPage() {
   const [sessionLoading, setSessionLoading] = useState(true);
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState('');
+  // Whether the form had anything typed in when the warning appeared: clearing it all out again hides it.
+  const [authErrorHadInput, setAuthErrorHadInput] = useState(false);
   const [loginForm, setLoginForm] = useState({ email: '', password: '' });
   const [authMode, setAuthMode] = useState<AuthMode>('login');
   const [forgotOpen, setForgotOpen] = useState(false);
@@ -297,6 +299,12 @@ export function usePoolPage() {
     password: '',
     joinCode: '',
   });
+  // A Sign in / Create account warning goes away on its own after 4 seconds.
+  useEffect(() => {
+    if (!authError) return;
+    const timer = window.setTimeout(() => setAuthError(''), 4000);
+    return () => window.clearTimeout(timer);
+  }, [authError]);
 
   // Invite links (golfmajorspool.com/download?join=CODE&league=Name, opened on the website or, through
   // Universal Links, in the iPhone app): signed out, the app opens Sign in (the website, likely a new
@@ -1197,7 +1205,23 @@ export function usePoolPage() {
     return lock !== null && nowTick >= lock;
   };
 
+  // Everything still missing, in one line (the server checks one thing at a time).
+  const listMissing = (items: string[]) => items.join(', ');
+
   const handleRegister = async () => {
+    const f = registerForm;
+    const email = f.email.trim();
+    const missing = [
+      !f.firstName.trim() && 'first name',
+      !f.lastName.trim() && 'last name',
+      !email ? 'email' : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && 'valid email',
+      !f.password ? 'password' : f.password.length < 8 && '8+ character password',
+    ].filter((item): item is string => !!item);
+    setAuthErrorHadInput(!!(f.firstName || f.lastName || f.email || f.phone || f.password));
+    if (missing.length) {
+      setAuthError(`Still needed: ${listMissing(missing)}`);
+      return;
+    }
     setAuthBusy(true);
     setAuthError('');
 
@@ -1220,6 +1244,12 @@ export function usePoolPage() {
   };
 
   const handleLogin = async () => {
+    const missing = [!loginForm.email.trim() && 'email', !loginForm.password && 'password'].filter((item): item is string => !!item);
+    setAuthErrorHadInput(!!(loginForm.email || loginForm.password));
+    if (missing.length) {
+      setAuthError(`Enter your ${missing.join(' and ')}.`);
+      return;
+    }
     setAuthBusy(true);
     setAuthError('');
 
@@ -3383,6 +3413,7 @@ export function usePoolPage() {
     authBusy,
     setAuthBusy,
     authError,
+    authErrorHadInput,
     setAuthError,
     loginForm,
     setLoginForm,
