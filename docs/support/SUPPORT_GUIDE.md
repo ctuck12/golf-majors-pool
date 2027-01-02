@@ -151,9 +151,8 @@ is one minute away."; for Sign in, "Welcome back." on a phone or computer that h
 **Create account** and **Sign in**. On a phone it's the same look stacked, and the whole screen fits without
 scrolling: the navy header (a larger logo and the headline; on Sign in also "See your standings, make picks, run your
 league." and the app's screens with the "You're in the money" notification; on Create account one app screen peeks in
-beside the headline), then the white card on its own with its title and the form, then (on Sign in) "Secure sign-in · Free to join · Web
-and iPhone". Create account leaves that line out on phones, and on a small phone like the iPhone SE also the card
-title, so the form fits. On a computer that line is also under the form:
+beside the headline), then the white card on its own with its title and the form (on a small phone like the iPhone SE, Create account
+drops the card title so the form fits). On a computer only, a line sits under the form:
 "Secure sign-in · Free to join · Web and iPhone". Then Terms · Privacy · Help and "Powered by Tucker App
 Studio" near the bottom of the screen (there is no App Store button on this screen; the front page has it).
 "‹ Home" goes back to the front page. Invite links say "You're
