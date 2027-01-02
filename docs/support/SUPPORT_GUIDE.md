@@ -146,8 +146,9 @@ sign-in screen, where you can also tap "Forgot password?".
 account and confirm your email, then start your league and pay for its pass by card.
 
 **The app's first screen** (iPhone app, for someone who has never signed in on that phone): the welcome screen:
-the logo, "Your golf majors pool, live.", the app's screens with the "You're in the money" notification, and two
-buttons, **Create account** and **Sign in**, which open those tabs of the sign-in screen. "Free to join. Got a league
+the logo, "GOLF'S BIGGEST TOURNAMENTS", "One pool with your friends, all season long.", the five tournaments with
+their trophies and months (The Players Mar, Masters Apr, PGA May, U.S. Open Jun, The Open Jul), "Pick golfers · Follow
+it live · Win your league", and two buttons, **Create account** and **Sign in**, which open those tabs of the sign-in screen. "Free to join. Got a league
 code? Create an account." sits under them. On the sign-in screen, "Home" goes back to it. Someone who has signed in on
 that phone before, or who opens an invite link, skips it and goes straight to the sign-in screen.
 
