@@ -148,10 +148,11 @@ account and confirm your email, then start your league and pay for its pass by c
 **The sign-in screen** (website and iPhone app alike): a navy panel on the left ("Your seat at the majors
 is one minute away.", or "Welcome back." for Sign in) and the form on the right, with two tabs at the top:
 **Create account** and **Sign in**. On a phone it's the same look stacked, and the whole screen fits without
-scrolling: the navy header (a larger logo, the "Live scoring for golf's five biggest weeks" pill on Sign in, the
-headline, one short line, and on Sign in three checks: live standings, Venmo payments, free to join), then the white
-card with its title and the form, then "Secure sign-in · Free to join · Web and iPhone" (on a small phone like the
-iPhone SE, Create account drops the card title and that line so the form fits). On a computer that line is also under the form:
+scrolling: the navy header (a larger logo and the headline; on Sign in also "See your standings, make picks, run your
+league." and the app's screens with the "You're in the money" notification; on Create account one app screen peeks in
+beside the headline), then the white card on its own with its title and the form, then "Secure sign-in · Free to
+join · Web and iPhone" (on a small phone like the iPhone SE, Create account drops the card title and that line so the
+form fits). On a computer that line is also under the form:
 "Secure sign-in · Free to join · Web and iPhone". Then Terms · Privacy · Help and "Powered by Tucker App
 Studio" near the bottom of the screen (there is no App Store button on this screen; the front page has it).
 "‹ Home" goes back to the front page. Invite links say "You're

@@ -29,13 +29,6 @@ const BENEFITS = [
   ['Free to join.', ' Only a league’s commissioner buys a pass, and it comes back to them from the pots.'],
 ] as const;
 
-// Phones: the same list, shorter, so the whole screen fits.
-const BENEFITS_SHORT = [
-  ['Live standings', ' for the majors and The Players.'],
-  ['Venmo payments', ' with every amount filled in.'],
-  ['Free to join.', ' Only the commissioner buys a pass.'],
-] as const;
-
 export function AuthScreen({ mode, onMode, onHome, joinName, error, children }: Props) {
   const register = mode === 'register';
   return (
@@ -69,14 +62,7 @@ export function AuthScreen({ mode, onMode, onHome, joinName, error, children }: 
             <li key={b}><span aria-hidden="true">✓</span><div><b>{b}</b>{rest}</div></li>
           ))}
         </ul>
-        {!joinName ? (
-          <ul className="au-list au-list-m">
-            {BENEFITS_SHORT.map(([b, rest]) => (
-              <li key={b}><span aria-hidden="true">✓</span><div><b>{b}</b>{rest}</div></li>
-            ))}
-          </ul>
-        ) : null}
-        <div className="au-art au-hide-m" aria-hidden="true">
+        <div className="au-art" aria-hidden="true">
           <div className="au-phone au-phone-back"><img src="/landing/f-leaderboard.jpg" alt="" /></div>
           <div className="au-phone au-phone-front"><img src="/landing/a-standings.jpg" alt="" /></div>
           <NotificationCard className="au-toast" />
@@ -246,7 +232,6 @@ const CSS = `
    navy panel (logo, pill, headline, a one-line lead and, on Sign in, a short check list), the white card
    with its title, and the trust line under it. Fields and gaps are a little tighter. */
 .au-lead-m{display:none}
-.au-list-m{display:none!important}
 @media (max-width:760px){
   .au-lead-m{display:block}
   .au-side{padding:12px 18px 84px}
@@ -255,16 +240,29 @@ const CSS = `
   .au-lead{font-size:14.5px;line-height:1.45;margin-top:8px;text-wrap:balance}
   .au-main{margin-top:-66px;padding:0 12px 14px}
   .au-card{padding:14px 16px 16px;border-radius:22px}
+  /* Header: logo, headline, one line, and the app's screens with the notification, as on a computer.
+     Sign in: the phones sit under the text, cut off by the header's bottom edge. Create account: one
+     phone peeks in from the right beside the headline. The white card sits apart below the header. */
+  .au-pill{display:none!important}
+  .au-side{overflow:hidden;padding-bottom:0!important}
+  .au-main{margin-top:0!important;padding-top:14px!important}
+  .au-art{display:block!important;position:relative;flex:none;height:178px;min-height:0;margin:14px -18px 0}
+  .au-art .au-phone{border-radius:30px;padding:7px;box-shadow:0 24px 50px rgba(0,0,0,.45)}
+  .au-art .au-phone img{border-radius:24px}
+  .au-art .au-phone-back{left:auto;right:118px;top:30px;width:140px;height:300px;transform:rotate(-7deg);opacity:.9}
+  .au-art .au-phone-front{left:auto;right:12px;top:6px;width:150px;height:320px}
+  .au-art .au-toast{left:16px;top:58px;width:250px;z-index:2;transform:scale(.84);transform-origin:left top}
+  .au-reg .au-side{position:relative}
+  .au-reg .au-h1{max-width:64%}
+  .au-reg .au-lead{display:none!important}
+  .au-reg .au-main{padding-top:10px!important}
+  .au-reg .au-side{padding-bottom:18px!important}
+  .au-reg .au-art{position:absolute;right:0;top:0;bottom:0;width:38%;height:auto;margin:0}
+  .au-reg .au-art .au-phone-back,.au-reg .au-art .au-toast{display:none}
+  .au-reg .au-art .au-phone-front{right:-18px;top:78px;width:124px;height:268px;transform:rotate(7deg)}
   .au-head h2{font-size:21px}
   .au-head p{margin-top:2px;font-size:13px}
   .au-tabs{margin-top:12px!important}
-  .au-pill{margin-top:12px;padding:5px 11px;font-size:10px;gap:8px}
-  .au-pill span{width:6px;height:6px;box-shadow:0 0 0 3px rgba(61,181,234,.2)}
-  .au-list-m{display:grid!important;margin-top:12px;gap:7px}
-  .au-list-m li{font-size:13.5px;line-height:1.35;gap:9px}
-  .au-list-m li>span{width:20px;height:20px;border-radius:6px;font-size:11px}
-  .au-reg .au-list-m,.au-reg .au-pill{display:none!important}
-  .au-reg .au-h1{margin-top:14px}
   .au-trust{margin-top:auto;padding-top:12px;gap:6px 14px;font-size:12px}
   .au-trust + .au-bottom{margin-top:0}
   .au-tabs{margin:0 0 12px;padding:4px;border-radius:14px}
@@ -305,7 +303,9 @@ const CSS = `
   .au-card form div:has(> input[autocomplete$="password"]) > input{min-height:41px!important}
   .au-card form button[type=submit]{min-height:48px!important}
   .au-bottom{padding-top:10px}
-  .au-pill{display:none!important}
+  .au-art{height:148px;margin-top:10px}
+  .au-art .au-toast{top:44px;transform:scale(.78)}
+  .au-reg .au-art .au-phone-front{top:60px;width:110px;height:240px}
   .au-reg .au-head,.au-reg .au-trust{display:none!important}
   .au-reg .au-tabs{margin-top:0!important}
   .au-reg .au-trust + .au-bottom{margin-top:auto}
