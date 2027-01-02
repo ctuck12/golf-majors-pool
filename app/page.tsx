@@ -155,6 +155,7 @@ export default function Page() {
     sessionLoading,
     authBusy,
     authError,
+    authErrorHadInput,
     setAuthError,
     loginForm,
     setLoginForm,
@@ -1068,13 +1069,17 @@ export default function Page() {
   );
 
   if (!sessionUser) {
+    // The warning also goes away once every field is cleared out again (an invite's league code doesn't count).
+    const authFieldsEmpty = authMode === 'login'
+      ? !loginForm.email && !loginForm.password
+      : !registerForm.firstName && !registerForm.lastName && !registerForm.email && !registerForm.phone && !registerForm.password;
     return (
       <AuthScreen
         mode={authMode === 'login' ? 'login' : 'register'}
         onMode={(mode) => { setAuthMode(mode); setAuthError(''); }}
         onHome={pendingJoinCode || isNativeApp ? undefined : () => { setLandingOpen(true); setAuthError(''); window.scrollTo(0, 0); }}
         joinName={pendingJoinCode ? pendingJoinName || `league ${pendingJoinCode}` : undefined}
-        error={authError || undefined}
+        error={authError && !(authFieldsEmpty && authErrorHadInput) ? authError : undefined}
       >
         {authCard}
       </AuthScreen>
