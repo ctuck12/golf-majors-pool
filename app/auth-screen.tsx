@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- small static images from /public */
 
 import type { ReactNode } from 'react';
-import { ArrowLeft, BellRing, ChartNoAxesColumn, Lock, Smartphone, Users, Wallet } from 'lucide-react';
+import { ArrowLeft, Lock, Smartphone, Users } from 'lucide-react';
 import { NotificationCard } from './notification-card';
 import { PoweredBy } from './powered-by';
 
@@ -29,6 +29,13 @@ const BENEFITS = [
   ['Free to join.', ' Only a league’s commissioner buys a pass, and it comes back to them from the pots.'],
 ] as const;
 
+// Phones: the same list, shorter, so the whole screen fits.
+const BENEFITS_SHORT = [
+  ['Live standings', ' for the majors and The Players.'],
+  ['Venmo payments', ' with every amount filled in.'],
+  ['Free to join.', ' Only the commissioner buys a pass.'],
+] as const;
+
 export function AuthScreen({ mode, onMode, onHome, joinName, error, children }: Props) {
   const register = mode === 'register';
   return (
@@ -45,7 +52,7 @@ export function AuthScreen({ mode, onMode, onHome, joinName, error, children }: 
           )}
           {onHome ? <button type="button" className="au-home" onClick={onHome}><ArrowLeft size={15} /> Home</button> : null}
         </div>
-        <div className="au-pill au-hide-m"><span />Live scoring for golf’s five biggest weeks</div>
+        <div className="au-pill"><span />Live scoring for golf’s five biggest weeks</div>
         <h1 className="au-h1">
           {joinName ? <>You’re invited to {joinName}.</> : register ? 'Your seat at the majors is one minute away.' : 'Welcome back.'}
         </h1>
@@ -62,6 +69,13 @@ export function AuthScreen({ mode, onMode, onHome, joinName, error, children }: 
             <li key={b}><span aria-hidden="true">✓</span><div><b>{b}</b>{rest}</div></li>
           ))}
         </ul>
+        {!joinName ? (
+          <ul className="au-list au-list-m">
+            {BENEFITS_SHORT.map(([b, rest]) => (
+              <li key={b}><span aria-hidden="true">✓</span><div><b>{b}</b>{rest}</div></li>
+            ))}
+          </ul>
+        ) : null}
         <div className="au-art au-hide-m" aria-hidden="true">
           <div className="au-phone au-phone-back"><img src="/landing/f-leaderboard.jpg" alt="" /></div>
           <div className="au-phone au-phone-front"><img src="/landing/a-standings.jpg" alt="" /></div>
@@ -89,17 +103,7 @@ export function AuthScreen({ mode, onMode, onHome, joinName, error, children }: 
           {children}
           {error ? <div className="au-error" role="alert">{error}</div> : null}
         </div>
-        {/* Phones: what you get, filling the space under the form (the side panel's list is hidden there). */}
-        <div className="au-perks au-only-m">
-          <div className="au-perks-h"><span>What you get</span></div>
-          <div className="au-perks-grid">
-            <div className="au-perk"><ChartNoAxesColumn size={16} /><div><b>Live scoring</b><small>Shot by shot</small></div></div>
-            <div className="au-perk"><Wallet size={16} /><div><b>Venmo built in</b><small>Amounts filled in</small></div></div>
-            <div className="au-perk"><BellRing size={16} /><div><b>Pick alerts</b><small>Before picks lock</small></div></div>
-            <div className="au-perk"><Users size={16} /><div><b>Free to join</b><small>Commish buys a pass</small></div></div>
-          </div>
-        </div>
-        <div className="au-trust au-hide-m">
+        <div className="au-trust">
           <span><Lock size={14} /> Secure sign-in</span>
           <span><Users size={14} /> Free to join</span>
           <span><Smartphone size={14} /> Web and iPhone</span>
@@ -234,14 +238,15 @@ const CSS = `
   .au-steps{gap:4px;justify-content:space-between}
   .au-steps li{font-size:11.5px;gap:5px}
   .au-steps li + li::before{width:8px}
-  /* The footer sits at the very bottom, with the perks card filling the space above it. */
+  /* The footer sits at the very bottom. */
   .au-main{flex:1}
   .au-bottom{margin-top:auto;padding-top:24px}
 }
-/* Phones: the whole screen fits without scrolling (sign-in with the perks card, create account
-   without it). The card's own title is hidden there, since the header and the tabs already say it;
-   create account gets a one-line lead; fields and gaps are a little tighter. */
+/* Phones: the same look as the computer, stacked, and the whole screen fits without scrolling: the
+   navy panel (logo, pill, headline, a one-line lead and, on Sign in, a short check list), the white card
+   with its title, and the trust line under it. Fields and gaps are a little tighter. */
 .au-lead-m{display:none}
+.au-list-m{display:none!important}
 @media (max-width:760px){
   .au-lead-m{display:block}
   .au-side{padding:12px 18px 84px}
@@ -250,7 +255,18 @@ const CSS = `
   .au-lead{font-size:14.5px;line-height:1.45;margin-top:8px;text-wrap:balance}
   .au-main{margin-top:-66px;padding:0 12px 14px}
   .au-card{padding:14px 16px 16px;border-radius:22px}
-  .au-head{display:none}
+  .au-head h2{font-size:21px}
+  .au-head p{margin-top:2px;font-size:13px}
+  .au-tabs{margin-top:12px!important}
+  .au-pill{margin-top:12px;padding:5px 11px;font-size:10px;gap:8px}
+  .au-pill span{width:6px;height:6px;box-shadow:0 0 0 3px rgba(61,181,234,.2)}
+  .au-list-m{display:grid!important;margin-top:12px;gap:7px}
+  .au-list-m li{font-size:13.5px;line-height:1.35;gap:9px}
+  .au-list-m li>span{width:20px;height:20px;border-radius:6px;font-size:11px}
+  .au-reg .au-list-m,.au-reg .au-pill{display:none!important}
+  .au-reg .au-h1{margin-top:14px}
+  .au-trust{margin-top:auto;padding-top:12px;gap:6px 14px;font-size:12px}
+  .au-trust + .au-bottom{margin-top:0}
   .au-tabs{margin:0 0 12px;padding:4px;border-radius:14px}
   .au-tab{min-height:40px;font-size:14.5px}
   .au-steps{margin-bottom:12px}
@@ -261,24 +277,11 @@ const CSS = `
   .au-card form label > span{display:none}
   .au-card form button[type=submit]{min-height:52px!important;font-size:16px!important;border-radius:14px!important;margin-top:2px}
   .au-card form + div{margin-top:12px!important}
-  .au-perks{display:block!important;width:100%;margin-top:14px}
-  .au-perks-h{display:flex;align-items:center;gap:10px;margin:0 4px 10px;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#7a8a9a}
-  .au-perks-h::before,.au-perks-h::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,#cfd9e3)}
-  .au-perks-h::after{background:linear-gradient(90deg,#cfd9e3,transparent)}
-  .au-perks-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .au-perk{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 12px;background:rgba(255,255,255,.85);border:1px solid #e2e9f0;border-radius:14px;box-shadow:0 1px 2px rgba(10,37,64,.04),0 6px 16px rgba(10,37,64,.04)}
-  .au-perk>svg{flex-shrink:0;color:#1d6fa8}
-  .au-perk>div{min-width:0}
-  .au-perk b{display:block;font-size:13px;line-height:1.2;font-weight:700;color:#0b1b2e;white-space:nowrap;letter-spacing:-.005em}
-  .au-perk small{display:block;margin-top:2px;font-size:11.5px;line-height:1.2;color:#6b7b8b;white-space:nowrap}
-  /* Sign in has room to spare: the chips sit halfway between the form and the footer. */
-  .au:not(.au-reg) .au-perks{margin:auto 0}
-  .au:not(.au-reg) .au-bottom{margin-top:0}
   .au-bottom{padding-top:14px}
   .au-foot{margin-top:0}
   .au-powered{margin-top:8px}
 }
-/* Create account on phones: the longer form is a little tighter so the "What you get" row still fits. */
+/* Create account on phones: the longer form is a little tighter so it still fits. */
 @media (max-width:760px){
   .au-reg .au-card form{gap:8px!important}
   .au-reg .au-card form input:not([type=checkbox]){min-height:44px!important}
@@ -286,11 +289,6 @@ const CSS = `
   .au-reg .au-card form button[type=submit]{min-height:48px!important}
   .au-reg .au-steps{margin-bottom:10px}
   .au-reg .au-tabs{margin-bottom:10px}
-  .au-reg .au-perks-h{display:none}
-  .au-reg .au-perks{margin-top:10px}
-  .au-reg .au-perks-grid{gap:6px}
-  .au-reg .au-perk{padding:8px 11px;border-radius:12px}
-  .au-reg .au-perk small{display:none}
   .au-reg .au-bottom{padding-top:10px}
 }
 /* Short phones (iPhone SE and the like): a little smaller again so it still fits. */
@@ -307,7 +305,10 @@ const CSS = `
   .au-card form div:has(> input[autocomplete$="password"]) > input{min-height:41px!important}
   .au-card form button[type=submit]{min-height:48px!important}
   .au-bottom{padding-top:10px}
-  .au-reg .au-perks{display:none!important}
+  .au-pill{display:none!important}
+  .au-reg .au-head,.au-reg .au-trust{display:none!important}
+  .au-reg .au-tabs{margin-top:0!important}
+  .au-reg .au-trust + .au-bottom{margin-top:auto}
 }
 /* iPhone app: no Home button or front page. The clock and battery stay dark, so the strip behind them
    stays light and the navy header is a rounded card below it, like the app's own header; the screen
