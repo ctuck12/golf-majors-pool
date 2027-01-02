@@ -186,8 +186,9 @@ No ref line? Look up the address they wrote from instead:
     from each tournament the league plays (`shares`)
   - `passPurchases`: every pass used on this league: which `pass`, `boughtIn` (iPhone app through
     Apple, or website by card through Stripe), `usedTo` (create, upgrade or renew), `season`, when
-    (`at`), what a website payment `charged`, and `test` for a test purchase. Stripe ones: refunds are
-    Clayton's only (SUPPORT_GUIDE §4, §10)
+    (`at`), what a website payment `charged`, `test` for a test purchase, and `refund`: whether a
+    website pass still qualifies for the 14-day refund (or "App Store purchase" for Apple ones). Stripe
+    ones: refunds are Clayton's only (SUPPORT_GUIDE §4, §10)
   - `tournaments[]`, each for the event on show (`name` includes the year): `leagueStatus`,
     `lockAtUtc`, `picksOpen`, `locked`, `entryFee`, `membersWithPicks` / `membersWithoutPicks`, `pot`
     (entry fee × members with picks in, paid or not), `seasonPassShare` (taken out first),

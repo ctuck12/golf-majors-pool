@@ -48,8 +48,9 @@ everything in §4 to Clayton.
 ## 4. Always escalate to Clayton (never auto-send)
 
 - Refunds only when the customer is angry, claims fraud or an unauthorized charge, or paid some way
-  other than the App Store. Ordinary refund requests get the Apple answer in §10. **Every refund of a
-  pass paid by card on the website (Stripe) goes to Clayton**: only he can refund those.
+  other than the App Store. Ordinary App Store refund requests get the Apple answer in §10. **Every refund of a
+  pass paid by card on the website (Stripe) goes to Clayton**: only he can refund those (check the
+  14-day rule in §10 first and say in the escalation whether it's met).
 - Money disputes between members or with a commissioner (the app never holds money — see §9).
 - Account deletion, an email change, a commissioner hand-over or applying a pass asked by someone
   who isn't a verified sender, or refused by the agent's action twice (§17).
@@ -696,8 +697,23 @@ Golf Majors Pool for every league at once, not by commissioners.
   the Golf Majors Pool purchase and a reason; Apple usually replies within a day or two (by email).
   If they haven't used the pass, mention they can still use it instead ("Use" on the purchase screen).
   Escalate only if they're angry, say the charge was fraud or not theirs, or paid some way other than
-  the App Store. **Paid by card on the website?** Apple can't refund that: escalate to Clayton (he
-  refunds through Stripe; a refunded pass that was already used is his call).
+  the App Store.
+- **Refunds of passes paid by card on the website (Stripe):** the Terms promise a **full refund if they
+  email within 14 days of buying and the league hasn't played a tournament with the pass yet** (no
+  tournament's picks have locked since the pass was applied; an unused pass always qualifies within 14 days).
+  The league report works it out: each pass in `passPurchases` has a `refund` line ("yes, full refund if
+  asked by <date>…", "no: more than 14 days…" or "no: <tournament> picks locked after the pass was applied").
+  Then escalate to Clayton, quoting that line; don't promise the refund yourself. Clayton refunds in the Stripe dashboard
+  (Payments → the payment → Refund) and then has the pass taken off the league: a Stripe refund does
+  **not** remove the pass by itself. Past 14 days, or after a tournament was played, the answer is a
+  polite no unless Clayton decides otherwise (billing mistakes, double charges and fraud are always his call).
+- **Q:** I bought a pass on the website by mistake. Can I get my money back? **A:** Yes, if it's within
+  14 days of buying and your league hasn't played a tournament with it yet. Reply with the league name and
+  we'll refund it in full to the card you used (it usually shows up in 5 to 10 business days). The league
+  will then need a pass again before its next tournament.
+- **Q:** I bought the pass in the iPhone app. Can you refund it? **A:** App Store purchases are refunded by
+  Apple, not us: go to reportaproblem.apple.com, sign in with your Apple ID, choose "Request a refund" and
+  pick the Golf Majors Pool purchase.
 - **Q:** Can I start a league on the website instead of the app? **A:** Yes. Sign in at
   golfmajorspool.com and tap **Set up my league** (or open Account → Leagues → "Create a league"), name it,
   pick a size and pay by card, Apple Pay or Google Pay on the secure checkout page. Your league is ready as
@@ -1510,8 +1526,12 @@ screenshots with sample data in `public/sms-opt-in/`); if the opt-in box or its 
 - **Example:** a commissioner on a laptop picks "Up to 30 members", pays $44.99 on Stripe's page, comes
   back to "Saturday Skins is ready" (the invite screen, `LeagueReady` in `app/create-league-flow.tsx`). The support league report shows the pass under `passPurchases` as
   "website (card payment through Stripe)", charged $44.99, and the payback is $9 from each of 5 pots.
-- **Refunds:** Apple refunds App Store passes; Stripe card payments are refunded only by Clayton in
-  the Stripe dashboard (the agent escalates).
+- **Refunds:** Apple refunds App Store passes. Website (Stripe) passes: full refund within 14 days of
+  buying if the league hasn't played a tournament with the pass (Terms, "Refunds", `public/terms.html#refunds`).
+  Why: it's a one-time digital purchase, so once a tournament has been scored with it the league got what it
+  paid for; 14 days covers mistakes and changed plans. Example: bought Jan 5, asks Jan 12, The Players picks
+  haven't locked → full refund; asks Jan 25 → no (past 14 days). Only Clayton refunds, in the Stripe
+  dashboard, and a refund doesn't remove the pass by itself (it has to be taken off the league separately).
 - **Code:** `app/lib/stripe.ts` (Stripe API, webhook signature), `app/lib/web-pass.ts` (finishing a
   payment), `redeemWebPurchase` in `app/lib/pool-store-postgres.ts`, routes
   `app/api/leagues/passes/web-checkout`, `.../web-complete`, `app/api/stripe/webhook`; the screens are

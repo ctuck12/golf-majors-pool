@@ -2985,10 +2985,22 @@ export async function supportLeagueReport(leagueId: string) {
   });
   // Passes spent on this league: where each was bought (the iPhone app through Apple, or the
   // website by card through Stripe) and what it did.
-  const passRows = await db()<{ product_id: string; store: string | null; action: string | null; season: number | null; redeemed_at: Date; paid_cents: number | null; is_sandbox: boolean }[]>`
-    select product_id, store, action, season, redeemed_at, paid_cents, is_sandbox from league_purchases
+  const passRows = await db()<{ product_id: string; store: string | null; action: string | null; season: number | null; redeemed_at: Date; purchased_at: Date | null; paid_cents: number | null; is_sandbox: boolean }[]>`
+    select product_id, store, action, season, redeemed_at, purchased_at, paid_cents, is_sandbox from league_purchases
     where league_id = ${leagueId} and redeemed_at is not null order by redeemed_at
   `;
+  // Website (Stripe) passes: refundable in full within 14 days of buying if no tournament's picks have
+  // locked for this league since the pass was applied (Terms → "Refunds"; guide §10). App Store passes: Apple's call.
+  const REFUND_DAYS = 14;
+  const refundNote = (r: (typeof passRows)[number]) => {
+    if (r.store !== 'stripe') return 'App Store purchase: refunds are requested from Apple';
+    const bought = (r.purchased_at ?? r.redeemed_at).getTime();
+    const until = bought + REFUND_DAYS * 86_400_000;
+    if (now > until) return `no: more than ${REFUND_DAYS} days since it was bought (window ended ${new Date(until).toISOString().slice(0, 10)})`;
+    const played = tournaments.find((t) => t.leagueStatus === 'played' && t.lockAtUtc && Date.parse(t.lockAtUtc) > r.redeemed_at.getTime() && Date.parse(t.lockAtUtc) <= now);
+    if (played) return `no: ${played.name} picks locked after the pass was applied`;
+    return `yes, full refund if asked by ${new Date(until).toISOString().slice(0, 10)} and before the next tournament's picks lock (only Clayton refunds, in Stripe)`;
+  };
   const seasonPool = pool.seasonPools?.[season];
   return {
     name: league.name,
@@ -3010,6 +3022,7 @@ export async function supportLeagueReport(leagueId: string) {
       at: r.redeemed_at.toISOString(),
       ...(r.paid_cents !== null ? { charged: `$${(r.paid_cents / 100).toFixed(2)}` } : {}),
       ...(r.is_sandbox ? { test: true } : {}),
+      refund: refundNote(r),
     })),
     venmo: venmoOn ? "on (entry fees go to the commissioner's Venmo)" : 'off',
     paymentNote: venmoOn ? null : pool.paymentNote ?? null,
