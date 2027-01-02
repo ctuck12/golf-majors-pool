@@ -93,6 +93,11 @@ function readBootState(): 'landing' | 'app' {
   return !isNativeApp && !saved && !window.location.search && !window.location.hash ? 'landing' : 'app';
 }
 
+// No saved sign-in on this device (signing out clears it).
+function readNoSavedSession() {
+  try { return !window.localStorage.getItem(`${STORAGE_PREFIX}:session`); } catch { return false; }
+}
+
 export default function Page() {
   const p = usePoolPage();
   useEscapeClosesPopups();
@@ -301,6 +306,9 @@ export default function Page() {
   const bootState = useSyncExternalStore(subscribeNever, readBootState, () => 'server');
   const bootMounted = bootState !== 'server';
   const bootShowsLanding = bootState === 'landing';
+  // Signed out on this device: while the session check runs, show the Sign in screen straight away
+  // instead of flashing "Loading your pool..." first (in the app, and on invite links).
+  const noSavedSession = useSyncExternalStore(subscribeNever, readNoSavedSession, () => false);
   // The head script paints the page navy for signed-out visits until React is up; drop that once mounted.
   useEffect(() => {
     if (bootMounted) document.getElementById('boot-style')?.remove();
@@ -417,7 +425,8 @@ export default function Page() {
     };
   }, [preCardShowing, selectedTournament]);
 
-  if ((sessionLoading || serverUnreachable) && !sessionUser) {
+  const skipLoadingScreen = bootMounted && noSavedSession && sessionLoading && !serverUnreachable;
+  if ((sessionLoading || serverUnreachable) && !sessionUser && !skipLoadingScreen) {
     // Website first load: until the page is running in the browser, show a plain screen (the head
     // script in layout.tsx colours it navy for signed-out visitors, light for signed-in ones), then go
     // straight to the front page for a signed-out visitor instead of flashing "Loading your pool...".
