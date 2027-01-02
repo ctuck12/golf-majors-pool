@@ -2,7 +2,9 @@
 /* eslint-disable @next/next/no-img-element -- small static images from /public */
 
 import type { ReactNode } from 'react';
+import { useSyncExternalStore } from 'react';
 import { ArrowLeft, Lock, Smartphone, Users } from 'lucide-react';
+import { hasSignedInBefore } from './pool-data';
 import { NotificationCard } from './notification-card';
 import { PoweredBy } from './powered-by';
 
@@ -29,8 +31,13 @@ const BENEFITS = [
   ['Free to join.', ' Only a league’s commissioner buys a pass, and it comes back to them from the pots.'],
 ] as const;
 
+const noSubscribe = () => () => {};
+
 export function AuthScreen({ mode, onMode, onHome, joinName, error, children }: Props) {
   const register = mode === 'register';
+  // "Welcome back." only on a device that has been signed in before (read after load, so the page
+  // the server sends and the first render match).
+  const returning = useSyncExternalStore(noSubscribe, hasSignedInBefore, () => false);
   return (
     <div className={register ? 'au au-reg' : 'au'}>
       <style>{CSS}</style>
@@ -47,7 +54,7 @@ export function AuthScreen({ mode, onMode, onHome, joinName, error, children }: 
         </div>
         <div className="au-pill"><span />Live scoring for golf’s five biggest weeks</div>
         <h1 className="au-h1">
-          {joinName ? <>You’re invited to {joinName}.</> : register ? 'Your seat at the majors is one minute away.' : 'Welcome back.'}
+          {joinName ? <>You’re invited to {joinName}.</> : register ? 'Your seat at the majors is one minute away.' : returning ? 'Welcome back.' : 'Sign in to your league.'}
         </h1>
         <p className={joinName ? 'au-lead' : 'au-lead au-hide-m'}>
           {joinName
@@ -246,25 +253,25 @@ const CSS = `
   .au-pill{display:none!important}
   .au-side{overflow:hidden;padding-bottom:0!important}
   .au-main{margin-top:0!important;padding-top:14px!important}
-  .au-art{display:block!important;position:relative;flex:none;height:178px;min-height:0;margin:14px -18px 0}
+  .au-art{display:block!important;position:relative;flex:none;height:158px;min-height:0;margin:10px -18px 0}
   .au-art .au-phone{border-radius:30px;padding:7px;box-shadow:0 24px 50px rgba(0,0,0,.45)}
   .au-art .au-phone img{border-radius:24px}
   .au-art .au-phone-back{left:auto;right:118px;top:30px;width:140px;height:300px;transform:rotate(-7deg);opacity:.9}
   .au-art .au-phone-front{left:auto;right:12px;top:6px;width:150px;height:320px}
-  .au-art .au-toast{left:16px;top:58px;width:250px;z-index:2;transform:scale(.84);transform-origin:left top}
+  .au-art .au-toast{left:16px;top:48px;width:250px;z-index:2;transform:scale(.84);transform-origin:left top}
   .au-reg .au-side{position:relative}
-  .au-reg .au-h1{max-width:64%}
+  .au-reg .au-h1{max-width:78%;font-size:23.5px}
   .au-reg .au-lead{display:none!important}
   .au-reg .au-main{padding-top:10px!important}
-  .au-reg .au-side{padding-bottom:18px!important}
-  .au-reg .au-art{position:absolute;right:0;top:0;bottom:0;width:38%;height:auto;margin:0}
+  .au-reg .au-side{padding-bottom:16px!important}
+  .au-reg .au-art{position:absolute;right:0;top:0;bottom:0;width:34%;height:auto;margin:0}
   .au-reg .au-art .au-phone-back,.au-reg .au-art .au-toast{display:none}
-  .au-reg .au-art .au-phone-front{right:-18px;top:78px;width:124px;height:268px;transform:rotate(7deg)}
+  .au-reg .au-art .au-phone-front{right:-34px;top:16px;width:118px;height:256px;transform:rotate(8deg)}
   .au-head h2{font-size:21px}
   .au-head p{margin-top:2px;font-size:13px}
   .au-tabs{margin-top:12px!important}
-  .au-trust{margin-top:auto;padding-top:12px;gap:6px 14px;font-size:12px}
-  .au-trust + .au-bottom{margin-top:0}
+  .au-trust{margin-top:18px;gap:6px 14px;font-size:12px}
+  .au-reg .au-trust{display:none!important}
   .au-tabs{margin:0 0 12px;padding:4px;border-radius:14px}
   .au-tab{min-height:40px;font-size:14.5px}
   .au-steps{margin-bottom:12px}
@@ -275,7 +282,7 @@ const CSS = `
   .au-card form label > span{display:none}
   .au-card form button[type=submit]{min-height:52px!important;font-size:16px!important;border-radius:14px!important;margin-top:2px}
   .au-card form + div{margin-top:12px!important}
-  .au-bottom{padding-top:14px}
+  .au-bottom{padding-top:16px}
   .au-foot{margin-top:0}
   .au-powered{margin-top:8px}
 }
@@ -287,7 +294,6 @@ const CSS = `
   .au-reg .au-card form button[type=submit]{min-height:48px!important}
   .au-reg .au-steps{margin-bottom:10px}
   .au-reg .au-tabs{margin-bottom:10px}
-  .au-reg .au-bottom{padding-top:10px}
 }
 /* Short phones (iPhone SE and the like): a little smaller again so it still fits. */
 @media (max-width:760px) and (max-height:700px){
@@ -306,9 +312,8 @@ const CSS = `
   .au-art{height:148px;margin-top:10px}
   .au-art .au-toast{top:44px;transform:scale(.78)}
   .au-reg .au-art .au-phone-front{top:60px;width:110px;height:240px}
-  .au-reg .au-head,.au-reg .au-trust{display:none!important}
+  .au-reg .au-head{display:none!important}
   .au-reg .au-tabs{margin-top:0!important}
-  .au-reg .au-trust + .au-bottom{margin-top:auto}
 }
 /* iPhone app: no Home button or front page. The clock and battery stay dark, so the strip behind them
    stays light and the navy header is a rounded card below it, like the app's own header; the screen

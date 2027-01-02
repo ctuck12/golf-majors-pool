@@ -146,18 +146,27 @@ sign-in screen, where you can also tap "Forgot password?".
 account and confirm your email, then start your league and pay for its pass by card.
 
 **The sign-in screen** (website and iPhone app alike): a navy panel on the left ("Your seat at the majors
-is one minute away.", or "Welcome back." for Sign in) and the form on the right, with two tabs at the top:
+is one minute away."; for Sign in, "Welcome back." on a phone or computer that has been signed in before, otherwise
+"Sign in to your league.") and the form on the right, with two tabs at the top:
 **Create account** and **Sign in**. On a phone it's the same look stacked, and the whole screen fits without
 scrolling: the navy header (a larger logo and the headline; on Sign in also "See your standings, make picks, run your
 league." and the app's screens with the "You're in the money" notification; on Create account one app screen peeks in
-beside the headline), then the white card on its own with its title and the form, then "Secure sign-in · Free to
-join · Web and iPhone" (on a small phone like the iPhone SE, Create account drops the card title and that line so the
-form fits). On a computer that line is also under the form:
+beside the headline), then the white card on its own with its title and the form, then (on Sign in) "Secure sign-in · Free to join · Web
+and iPhone". Create account leaves that line out on phones, and on a small phone like the iPhone SE also the card
+title, so the form fits. On a computer that line is also under the form:
 "Secure sign-in · Free to join · Web and iPhone". Then Terms · Privacy · Help and "Powered by Tucker App
 Studio" near the bottom of the screen (there is no App Store button on this screen; the front page has it).
 "‹ Home" goes back to the front page. Invite links say "You're
 invited to <league>." The iPhone app shows the same screen without "‹ Home" (the app has no front page),
 with the navy header as a rounded card below the clock.
+
+**Q:** It said "Welcome back" but it's my first time. / Why doesn't it say Welcome back?
+**A:** The Sign in heading says "Welcome back." only on a phone or computer where someone has signed in before;
+otherwise it says "Sign in to your league." Either way, sign in with the email and password you made your account with.
+
+**Q:** Do I have to sign in every time I open the app?
+**A:** No. You stay signed in until you tap Sign out. Each time you open the app your sign-in is renewed; it only
+ends on its own if the app goes unused for 30 days.
 
 **Q:** The app's sign-in screen looks different since the update. Is that right?
 **A:** Yes. The iPhone app now uses the same sign-in and create-account screen as the website: tap **Create

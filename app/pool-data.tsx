@@ -1312,6 +1312,16 @@ export function writeStoredSession(payload: SessionPayload) {
     `${STORAGE_PREFIX}:session`,
     JSON.stringify({ ...payload, cachedAt: Date.now() }),
   );
+  // Kept after signing out, so the Sign in screen can say "Welcome back." only on a device that
+  // has been signed in before.
+  if (payload.user) {
+    try { window.localStorage.setItem(`${STORAGE_PREFIX}:signed-in-before`, '1'); } catch {}
+  }
+}
+
+export function hasSignedInBefore() {
+  if (typeof window === 'undefined') return false;
+  try { return window.localStorage.getItem(`${STORAGE_PREFIX}:signed-in-before`) === '1'; } catch { return false; }
 }
 
 export function clearStoredSession() {
