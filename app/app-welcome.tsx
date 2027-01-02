@@ -1,10 +1,12 @@
 'use client';
 /* eslint-disable @next/next/no-img-element -- small static images from /public */
 
+import { Radio, Trophy, Users } from 'lucide-react';
+
 
 // The iPhone app's first screen for someone who has never signed in on this phone: the logo and
 // headline, the five tournaments (each with its trophy, or the Masters azalea) drifting past in a strip,
-// three numbered lines, and two buttons, which
+// three icons (pick, follow, win), and two buttons, which
 // open the Create account or Sign in tab. Tournament names are the plain lettering from the promo
 // video (public/welcome), not the official logos.
 const NAMES = [
@@ -15,7 +17,11 @@ const NAMES = [
   { src: '/welcome/open.png', icon: '/trophies/open.png', label: 'The Open', h: 30, ih: 38 },
 ] as const;
 
-const LINES = ['Pick six golfers', 'Follow every shot live', 'Win your league'] as const;
+const LINES = [
+  { Icon: Users, top: 'Pick six', bottom: 'golfers' },
+  { Icon: Radio, top: 'Follow every', bottom: 'shot live' },
+  { Icon: Trophy, top: 'Win your', bottom: 'league' },
+] as const;
 
 export function AppWelcome({ onCreateAccount, onSignIn }: { onCreateAccount: () => void; onSignIn: () => void }) {
   const strip = (copy: number) => (
@@ -35,17 +41,20 @@ export function AppWelcome({ onCreateAccount, onSignIn }: { onCreateAccount: () 
       <div className="aw-brand">
         <img className="aw-mark" src="/welcome/circle.png" alt="" />
         <img className="aw-word" src="/welcome/wordmark.png" alt="Golf Majors Pool" />
-        <h1 className="aw-h1">Golf’s <em>biggest</em><span>tournaments</span></h1>
       </div>
       <div className="aw-body">
+      <h1 className="aw-h1">Golf’s <em>biggest</em><span>tournaments</span></h1>
       <div className="aw-ticker">
         <div className="aw-track">{strip(0)}{strip(1)}</div>
       </div>
-      <ol className="aw-lines">
-        {LINES.map((line, i) => (
-          <li key={line}><span>{i + 1}</span>{line}</li>
+      <ul className="aw-lines">
+        {LINES.map(({ Icon, top, bottom }) => (
+          <li key={top}>
+            <span className="aw-line-icon"><Icon size={26} strokeWidth={2.1} /></span>
+            <b>{top}<em>{bottom}</em></b>
+          </li>
         ))}
-      </ol>
+      </ul>
       </div>
       <div className="aw-actions">
         <button type="button" className="aw-btn aw-btn-main" onClick={onCreateAccount}>Create account</button>
@@ -68,7 +77,8 @@ const CSS = `
 .aw-mark{height:clamp(96px,21svh,190px);width:auto;filter:drop-shadow(0 0 40px rgba(64,160,230,.45))}
 .aw-word{width:min(90%,380px);height:auto}
 .aw-body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:10px 0}
-.aw-h1{margin:14px 0 0;text-align:center;font-size:clamp(30px,9.4vw,40px);line-height:1.02;font-weight:900;letter-spacing:-.02em;text-transform:uppercase}
+.aw-word{margin-bottom:4px}
+.aw-h1{margin:0 0 16px;text-align:center;font-size:clamp(30px,9.4vw,40px);line-height:1.02;font-weight:900;letter-spacing:-.02em;text-transform:uppercase}
 .aw-h1 em,.aw-h1 span{font-style:normal;color:#e6bf5f}
 .aw-h1 span{display:block}
 
@@ -87,11 +97,15 @@ const CSS = `
 @keyframes aw-scroll{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.aw-track{animation:none}}
 
-/* Three numbered lines. */
-.aw-lines{list-style:none;margin:22px auto 0;padding:0;display:grid;gap:14px;width:max-content;max-width:100%}
-.aw-lines li{display:flex;align-items:center;gap:14px;font-size:19px;font-weight:800;letter-spacing:-.01em}
-.aw-lines li span{flex:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  font-size:15px;font-weight:900;color:#0a2540;background:linear-gradient(180deg,#f1d27e,#d9a93f);box-shadow:0 0 14px rgba(230,191,95,.35)}
+/* Pick, follow, win: three icons, each with a two-line label styled like the headline. */
+.aw-lines{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr)}
+.aw-lines li{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:0 4px}
+.aw-lines li + li{border-left:1px solid rgba(230,191,95,.22)}
+.aw-line-icon{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#e6bf5f;
+  background:radial-gradient(circle at 50% 35%,rgba(230,191,95,.22),rgba(230,191,95,.06));
+  box-shadow:inset 0 0 0 1.5px rgba(230,191,95,.55),0 0 22px rgba(230,191,95,.18)}
+.aw-lines b{display:block;font-size:15px;line-height:1.12;font-weight:900;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
+.aw-lines b em{display:block;font-style:normal;color:#e6bf5f}
 
 .aw-actions{display:grid;gap:10px;padding-top:12px}
 .aw-btn{height:54px;border-radius:16px;font:inherit;font-size:17px;font-weight:800;cursor:pointer}
@@ -102,11 +116,13 @@ const CSS = `
   .aw-brand{gap:10px;margin-top:4px}
   .aw-mark{height:clamp(78px,15svh,110px)}
   .aw-word{width:min(70%,270px)}
-  .aw-h1{font-size:29px;margin-top:10px}
+  .aw-h1{font-size:29px;margin-bottom:12px}
   .aw-ticker{padding:8px 0}
-  .aw-lines{margin-top:16px;gap:10px}
-  .aw-lines li{font-size:17px}
-  .aw-lines li span{width:28px;height:28px;font-size:14px}
+  .aw-lines{margin-top:16px}
+  .aw-line-icon{width:46px;height:46px}
+  .aw-line-icon svg{width:22px;height:22px}
+  .aw-lines li{gap:8px}
+  .aw-lines b{font-size:13px}
   .aw-actions{gap:8px}
   .aw-btn{height:48px;font-size:16px}
 }
