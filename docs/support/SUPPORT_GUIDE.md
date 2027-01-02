@@ -1,5 +1,5 @@
 # Golf Majors Pool — Support Guide
-<!-- guide-synced-through: ab9d090 2027-01-01 -->
+<!-- guide-synced-through: efda26c 2027-01-02 -->
 
 This is the playbook the support agent reads before drafting any reply. It describes what the app
 actually does today. **When the app changes, update this file in the same change.** A nightly sync
@@ -342,8 +342,8 @@ The agent can also send a new code to the account's own address (§17).
   leagues", "Have a code?") → "Join league", or by opening the invite link the commissioner sent
   (`golfmajorspool.com/download?join=CODE&league=<league name>`). New users can enter the code while creating their account.
 - **The invite link** ("Share invite" in the Leagues panel), wherever it's sent (Messages, email…):
-  - iPhone **with the app**: opens the app. Signed out → "Sign in" with "Sign in to join <league>." under
-    the title (switching to "Create account" has the League code filled in). Signed in (right away, or once
+  - iPhone **with the app**: opens the app. Signed out → the sign-in screen headed "You're invited to
+    <league>." with the **Create account** and **Sign in** tabs (Create account has the League code filled in). Signed in (right away, or once
     they sign in) → the Leagues panel opens on "Join a league" with "You're invited to <league>. Tap Join
     league to join." and the code filled in; they tap **"Join league"**.
   - iPhone **without the app**: goes to the App Store. A new install can't carry the link through, so
@@ -703,7 +703,7 @@ Golf Majors Pool for every league at once, not by commissioners.
   confirmation link (`request-apply-pass`, §17) to renew or upgrade their league with the unused pass;
   they open it and tap "Use the pass". If they run several leagues or have several passes, ask which
   one first. Using a pass to **create** a new league is only done by them (app or website).
-- **Refunds:** season passes are bought through Apple, and **Apple decides refunds**, not us: we
+- **Refunds of App Store passes:** a pass bought in the iPhone app is paid to Apple, and **Apple decides refunds**, not us: we
   can't see their card or issue money back. Answer (don't escalate) with: request it at
   reportaproblem.apple.com → sign in with their Apple ID → "I'd like to" → "Request a refund" → pick
   the Golf Majors Pool purchase and a reason; Apple usually replies within a day or two (by email).
