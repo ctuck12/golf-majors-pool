@@ -23,7 +23,7 @@
 <header><a href="/" aria-label="Golf Majors Pool home"><img src="/email/logo-header.jpg" alt="Golf Majors Pool" width="960" height="411"></a></header>
 <main>
   <h1>Privacy Policy</h1>
-  <p class="muted">Last updated December 20, 2026</p>
+  <p class="muted">Last updated January 2, 2027</p>
 
   <p>Golf Majors Pool is a season-long golf pool for The Players Championship and the four men's majors, played in private leagues with friends. It is operated by Tucker App Studio LLC in Abilene, Texas. This policy covers the iPhone app and the website at golfmajorspool.com.</p>
 
@@ -43,7 +43,7 @@
   <p>For each league you belong to, we store your membership and role (member or commissioner), your roster of golfers and tie-break answer for each tournament, and when you submitted them. A league's name, join code and payout settings are stored with the league. Your picks for a tournament are hidden from the other members until that tournament starts; after that, everyone in the league can see them, because comparing rosters is the game.</p>
 
   <h2>Purchases</h2>
-  <p>League season passes are bought in the iPhone app through Apple's In-App Purchase. Apple handles the payment; we never see your card or payment details. RevenueCat, which manages in-app purchases for us, tells our server which passes belong to your account, identified by your account's internal ID rather than your name or email. We keep a record of each purchase (what was bought, when, and which league and season it was used on) so a pass is applied once and your league stays unlocked for the season.</p>
+  <p>League season passes are bought in the iPhone app through Apple's In-App Purchase, or on our website by card through Stripe. Either way, we never see your card or payment details. On the website, Stripe's checkout page takes your card (or Apple Pay or Google Pay) and we send Stripe your email address so it can send your receipt; Stripe tells us only whether the payment went through, the amount, and which league and pass it was for. In the app, Apple handles the payment, and RevenueCat, which manages in-app purchases for us, tells our server which passes belong to your account, identified by your account's internal ID rather than your name or email. We keep a record of each purchase (what was bought, when, and which league and season it was used on) so a pass is applied once and your league stays unlocked for the season.</p>
 
   <h2>Venmo payments between members</h2>
   <p>Entry fees and winnings are paid between members directly in Venmo. The app only opens Venmo with the amount and a note filled in; it never sees or handles the payment, and we don't receive any information back from Venmo.</p>
@@ -88,6 +88,7 @@
     <li><strong>Twilio</strong> sends the league text messages you turn on, and tells us when you reply STOP or START.</li>
     <li><strong>Google Workspace</strong> (Gmail) receives and stores support emails, and <strong>Anthropic</strong> (Claude) helps us draft replies to them.</li>
     <li><strong>Apple</strong> processes in-app purchases, and <strong>RevenueCat</strong> records them for us, as described under Purchases.</li>
+    <li><strong>Stripe</strong> processes card payments for passes bought on the website, as described under Purchases.</li>
     <li><strong>Capgo</strong> delivers app updates. It receives the app's version and an anonymous device identifier so it can send the right update.</li>
   </ul>
 
