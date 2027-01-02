@@ -11,11 +11,11 @@ import { Radio, Trophy, Users } from 'lucide-react';
 // open the Create account or Sign in tab. Tournament names are the plain lettering from the promo
 // video (public/welcome), not the official logos.
 const NAMES = [
-  { src: '/welcome/players.png', icon: '/trophies/players.png', label: 'The Players', h: 16, ih: 38 },
+  { src: '/welcome/players.png', icon: '/trophies/players.png', label: 'The Players', h: 19, ih: 38 },
   { src: '/welcome/masters.png', icon: '/azalea.png', label: 'The Masters', h: 20, ih: 32 },
   { src: '/welcome/pga.png', icon: '/trophies/pga.png', label: 'PGA Championship', h: 19, ih: 34 },
-  { src: '/welcome/us-open.png', icon: '/trophies/us-open.png', label: 'U.S. Open', h: 19, ih: 36 },
-  { src: '/welcome/open.png', icon: '/trophies/open.png', label: 'The Open', h: 32, ih: 38 },
+  { src: '/welcome/us-open.png', icon: '/trophies/us-open.png', label: 'U.S. Open', h: 23, ih: 36 },
+  { src: '/welcome/open.png', icon: '/trophies/open.png', label: 'The Open', h: 38, ih: 38 },
 ] as const;
 
 const LINES = [
@@ -90,24 +90,27 @@ const CSS = `
 .aw-word{width:min(90%,380px);height:auto}
 .aw-body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:10px 0}
 .aw-word{margin-bottom:4px}
-.aw-h1{margin:0 0 16px;text-align:center;font-size:clamp(27px,8.4vw,36px);line-height:1.02;font-weight:900;letter-spacing:-.02em;text-transform:uppercase}
+.aw-h1{margin:0 0 16px;text-align:center;font-size:31px;line-height:1.02;font-weight:900;letter-spacing:-.02em;text-transform:uppercase}
 .aw-h1 em,.aw-h1 span{font-style:normal;color:#fff}
 .aw-h1 span{display:block}
 
 /* The five names drift past; the strip is doubled so it loops without a seam. */
 .aw-ticker{position:relative;margin:0 -22px;padding:13px 0;overflow:hidden;
   border-top:1px solid rgba(230,191,95,.28);border-bottom:1px solid rgba(230,191,95,.28);
-  background:linear-gradient(90deg,rgba(255,255,255,.02),rgba(255,255,255,.07),rgba(255,255,255,.02));
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
-.aw-track{display:flex;width:max-content;animation:aw-scroll 26s linear infinite;will-change:transform;transform:translate3d(0,0,0);backface-visibility:hidden}
-.aw-strip{flex:none}
-.aw-strip{display:flex;align-items:center}
+  background:linear-gradient(90deg,rgba(255,255,255,.02),rgba(255,255,255,.07),rgba(255,255,255,.02))}
+/* Soft edges drawn on top in the screen's navy. (A CSS mask here made iPhones skip drawing parts of the
+   moving strip and flash at the loop point.) */
+.aw-ticker::before,.aw-ticker::after{content:'';position:absolute;top:0;bottom:0;width:44px;z-index:1;pointer-events:none}
+.aw-ticker::before{left:0;background:linear-gradient(90deg,#0b2846,rgba(11,40,70,0))}
+.aw-ticker::after{right:0;background:linear-gradient(270deg,#0b2846,rgba(11,40,70,0))}
+.aw-track{display:flex;width:max-content;animation:aw-scroll 22s linear infinite}
+.aw-strip{flex:none;display:flex;align-items:center}
 .aw-item{display:flex;align-items:center;gap:12px;padding-right:22px;height:40px}
 .aw-item .aw-dot{margin-left:10px}
 .aw-trophy{filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
 .aw-item img{width:auto;display:block}
 .aw-dot{width:6px;height:6px;border-radius:50%;background:#e6bf5f;box-shadow:0 0 10px rgba(230,191,95,.8)}
-@keyframes aw-scroll{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+@keyframes aw-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.aw-track{animation:none}}
 
 /* Pick, follow, win: three icons, each with a two-line label styled like the headline. */
@@ -129,7 +132,7 @@ const CSS = `
   .aw-brand{gap:10px;margin-top:4px}
   .aw-mark{height:clamp(78px,15svh,110px)}
   .aw-word{width:min(70%,270px)}
-  .aw-h1{font-size:26px;margin-bottom:12px}
+  .aw-h1{font-size:25px;margin-bottom:12px}
   .aw-ticker{padding:8px 0}
   .aw-lines{margin-top:16px}
   .aw-line-icon{width:46px;height:46px}

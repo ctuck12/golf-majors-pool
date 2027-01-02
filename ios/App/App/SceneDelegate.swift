@@ -29,5 +29,12 @@ class AppViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
         webView?.scrollView.bounces = true
+        // iOS 26 draws a soft light fade over the top of scrolling content, behind the clock and
+        // Dynamic Island. On the dark screens (the welcome screen) it showed as a white haze.
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            webView?.scrollView.topEdgeEffect.isHidden = true
+        }
+        #endif
     }
 }
